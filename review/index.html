@@ -7,6 +7,8 @@
  <title>Frunze · Map review</title>
  <link rel="icon" type="image/svg+xml" href="frunze.svg">
  <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="buildings.css">
+ <script src="views.js"></script>
  <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -22,6 +24,7 @@
    <div class="headerTools">
      <button id="showSearch" class="icon" data-icon="search" aria-label="Search"></button>
      <button id="connection" aria-label="Local save status"><i></i><span>Connecting</span></button>
+     <button id="showBuildings" class="secondary" data-icon="building" aria-label="Compare buildings" title="Compare building models (B)" aria-haspopup="dialog" hidden><span>Buildings</span></button>
      <button id="showReviews" data-icon="reviews" class="primary" aria-expanded="false">Reviews <span id="reviewCount">0</span></button>
      <button id="more" class="icon" data-icon="more" aria-label="Review options" aria-expanded="false" title="Import, export and help"></button>
    </div>
@@ -98,6 +101,7 @@
    <aside id="panel" hidden aria-label="Review panel"></aside>
  </main>
  <div id="toast" role="status" hidden></div>
+ <dialog id="buildings" aria-labelledby="buildingTitle"></dialog>
  <dialog id="dialog"></dialog>
  <noscript>Enable JavaScript to load this local map.</noscript>
 </body>

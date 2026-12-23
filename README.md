@@ -13,7 +13,7 @@ Explore **0.4656 km²** of Yaroslavl around Prospekt Frunze. Walk along the aven
 * **Serve a stop.** In a bus, follow the yellow stop marker on the minimap. Pull up parallel to the kerb and hold the brake at the stop. When both doors close you can continue along the avenue. See the [transit guide](Unity/Transit.md).
 * **Explore.** M opens the map. V opens the street comparisons. H hides the interface, R resets the walk or returns a vehicle to its pickup position, and Esc opens the menu. See the [Unity guide](Unity/README.md) for gamepad and touch controls.
 * **Inspect the buildings.** Open the [70-view comparison](tools/architecture/review/index.html) from a local clone. Drag the handle to see the old and new geometry under the same light. See [references and reconstruction limits](SOURCES.md).
-* **Leave local notes.** Run [the review tool](review/README.md), then open [the map](http://127.0.0.1:48377/). Use a pin for a location, an area for a group of buildings or an extension to propose more walkable land. Saved notes stay on your computer and are excluded from Git and Pages.
+* **Leave local notes.** Run [the review tool](review/README.md), then open [the map](http://127.0.0.1:48377/). Use a pin for a location, an area for a group of buildings or an extension to propose more walkable land. Saved notes stay on your computer and are excluded from Git and Pages. Press **B** to compare the [35 buildings](http://127.0.0.1:48377/#buildings) or open a saved outline to compare just the models inside it. Select **Comment on building** to include the footprint and viewing angle in a new review.
 
 | [Take the wheel](https://vpukhanov.github.io/Frunze/#drive) | [Catch the next bus](https://vpukhanov.github.io/Frunze/#bus) |
 | --- | --- |

@@ -4,6 +4,8 @@ import {ReviewStore,Conflict,uid,same,fields,prompt,importFeatures} from './stor
 import {View} from './view.js'
 import {paint,drawing,current,handleAt,featureAt,snap} from './overlay.js'
 import {icon,putIcons} from './icons.js'
+import {installComparisons} from './buildings.js'
+import {byWay} from './sites.js'
 
 const el=id=>document.getElementById(id)
 const panel=el('panel'), dialog=el('dialog'), search=el('search')
@@ -14,7 +16,7 @@ const opts=(o,selected)=>Object.entries(o).map(([v,t])=>'<option value="'+v+'" '
 const date=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 const state={page:'',mode:'pan',drawing:[],draft:null,hover:null,inspection:null}
 const filters={q:'',kind:'',status:''}
-let atlas,view,timer,alt=false
+let atlas,view,timer,comparisons,alt=false
 const store=new ReviewStore(changed,connection)
 const stash='frunze.review.draft.v1'
 putIcons()
@@ -42,6 +44,8 @@ function reference(feature) {
   if(kind==='extension')action=addedArea(points)<.01
     ?'Verify this integrated extension in the game and review map. Address the saved comment and any remaining terrain, building, collision or routing issues.'
     :'Extend the playable area through this polygon. Update the terrain, models, collision and routes, then verify access in the game and review map.'
+  if(byWay.get(feature.properties.sourceWayId)?.views.includes(feature.properties.comparison))action+=
+    ' Look at OSM way '+feature.properties.sourceWayId+' and the “'+feature.properties.comparison+'” comparison in tools/architecture/review/index.html.'
   copy('Read review/data/feedback.geojson, feature ID '+feature.id+
     ' ('+fields.kind[kind].toLowerCase()+', '+format(center(points))+'). '+action,'Reference copied')
 }
@@ -128,7 +132,11 @@ document.querySelector('[data-layer="boundary"]').addEventListener('change',e=>{
   if(!e.target.checked && state.compare)compareCoverage(false)
   el('compareArea').hidden=!state.growth || !e.target.checked || !!state.page
 })
-window.addEventListener('hashchange',()=>{if(view)compareCoverage(location.hash==='#coverage')})
+window.addEventListener('hashchange',()=>{
+  if(!view)return
+  compareCoverage(location.hash==='#coverage')
+  comparisons?.deepLink()
+})
 function reset(mode='pan') {
   Object.assign(state,{page:'',mode,draft:null,drawing:[],inspection:null,hover:null})
   panel.hidden=true
@@ -243,7 +251,7 @@ function drop() {
   else {remember();tools()}
 }
 function tap(p,handle,touch) {
-  if(store.busy || dialog.open) return
+  if(store.busy || dialog.open || el('buildings').open) return
   const d=state.draft
   if(d) {
     if(handle) {
@@ -314,6 +322,7 @@ function editorHTML(d) {
       <div class="row between">${typeBadge(d.kind)}<span id="areaSize" class="muted"></span></div>
       <div id="summary"></div>
       ${ext?'<p class="proposal" id="extensionInfo"></p>':''}
+      <button id="compareEdited" class="compareButton" aria-haspopup="dialog" hidden></button>
       <div id="conflict" class="warning" hidden>
         <b>This review has changed elsewhere.</b>
         <p id="theirs"></p>
@@ -451,10 +460,15 @@ function updateDraft() {
       const extra=addedArea(d.points)
       el('summary').textContent=extra<.01?'Included in this map':areaText(extra)+' to add'
       el('extensionInfo').textContent=extra<.01?'The playable area covers this outline. Drag a corner beyond the purple line to expand it further.':'Save this outline and copy its reference to have Codex extend the game.'
-    } else el('summary').textContent=d.props.footprintName||'Review area'
+    } else {
+      const ref=byWay.get(d.props.sourceWayId)
+      const shot=ref?.views.includes(d.props.comparison) && globalThis.frunzeViews?.find(v=>v[0]===d.props.comparison)
+      el('summary').textContent=shot?ref.name+' · '+shot[1].split(' · ').at(-1):d.props.footprintName||'Review area'
+    }
     el('index').textContent='Corner '+(d.active+1)+' of '+d.points.length
     el('remove').disabled=d.points.length<=3
   }
+  comparisons?.area(el('compareEdited'),d.points,d.props)
   el('undoEdit').hidden=!d.history.length
   draftError(d.pending?'Finish editing the coordinates.':geometryError(d.kind,d.points))
   remember()
@@ -518,6 +532,7 @@ function inspect(point,place,zoom=false,prop=null) {
         <div class="row between"><span class="mono">${format(point)}</span>${btn('copyPos','copy','Copy coordinates')}</div>
         <div class="mono">${survey(pos,alt)}</div>
       </div>
+      <button id="compareInspected" class="compareButton" aria-haspopup="dialog" hidden></button>
       <button id="pinHere" class="wide primary">${icon('pin')} Add pin here</button>
       ${b?`<button id="outline" class="wide secondary">${icon('area')} Use building outline</button>`:''}
       <hr>
@@ -525,6 +540,7 @@ function inspect(point,place,zoom=false,prop=null) {
       ${pano?`<a href="${escape(pano.url)}" target="_blank" rel="noreferrer">Street panorama · ${pano.provider} ${pano.year} ${icon('external',15)}</a>`:''}
       <a href="https://www.openstreetmap.org/${id?(b?'way':place.kind)+'/'+id:'?mlat='+point[1]+'&amp;mlon='+point[0]+'#map=19/'+point[1]+'/'+point[0]}" target="_blank" rel="noreferrer">OpenStreetMap ${id?'· '+id:''} ${icon('external',15)}</a>
     </div>`)
+  if(b)comparisons?.at(el('compareInspected'),b.id)
   const frame=()=>b?view.fit(b.path.map(lonLat),8):view.go(point,Math.max(5,view.k))
   el('frame').onclick=frame
   el('close').onclick=()=>reset()
@@ -664,6 +680,7 @@ el('help').onclick=()=>modal('Reviewing Frunze',`
   <p>Pan by dragging. Zoom with the wheel, pinch or + and −. Select a building to inspect its model, add a pin or trace its footprint.</p>
   <p><b>Pin</b> marks a point. For <b>Area</b> and <b>Extension</b>, add at least three corners and select Finish or the first corner. Extensions snap to the playable boundary. Hold Alt to skip snapping.</p>
   <p>Select a review to drag its marker or corners, edit coordinates and change status. Save it before sharing a reference with Codex.</p>
+  <p>Use <b>Buildings</b> or press <kbd>B</kbd> to compare models. Open a review area to see just the buildings it touches. Use the left and right arrows to switch views and up and down for buildings.</p>
   <p>Use the search field for addresses in English or Russian, OSM way IDs, or latitude and longitude. Switch to the online map in Layers for places beyond the local extract.</p>
   <p><kbd>V</kbd> Pan &nbsp; <kbd>P</kbd> Pin &nbsp; <kbd>A</kbd> Area &nbsp; <kbd>E</kbd> Extension</p>
   <p><kbd>F</kbd> Fit &nbsp; <kbd>/</kbd> Search &nbsp; <kbd>Esc</kbd> Cancel</p>
@@ -699,7 +716,7 @@ el('finish').onclick=finish
 el('cancel').onclick=()=>start('pan')
 document.addEventListener('keydown',e=>{
   alt=e.altKey
-  if(!view || dialog.open || store.busy) return
+  if(!view || dialog.open || el('buildings').open || store.busy) return
   if(e.key==='Escape') {
     if(!el('layers').hidden)return layers(false)
     if(!el('options').hidden)return options(false)
@@ -712,6 +729,7 @@ document.addEventListener('keydown',e=>{
   const key=e.key.toLowerCase()
   const mode={v:'pan',a:'area',e:'extension',p:'pin'}[key]
   if(mode)start(mode)
+  if(key==='b')comparisons?.open()
   if(key==='f')view.fit()
   if(key==='+'||key==='=')view.zoom(1.55)
   if(key==='-')view.zoom(1/1.55)
@@ -742,12 +760,30 @@ async function init() {
     }
     view=new View(atlas,{message,paint:(ctx,v)=>paint(ctx,v,state,store.features),
       handle:(p,t)=>!store.busy && handleAt(p,view,state,t),drag,drop,hover,tap})
+    comparisons=installComparisons(atlas,{
+      currentID:()=>state.draft?.props.sourceWayId,
+      onMap:site=>leave(()=>inspect(site.point,site.way,true)),
+      onMark:(site,shot)=>{
+        if(state.draft?.props.sourceWayId===site.id) {
+          state.draft.props.comparison=shot.id
+          updateDraft()
+          el('comment').focus({preventScroll:true})
+          message('View selected. Save the review to keep it.')
+          return
+        }
+        leave(()=>{
+          newReview('area',site.outline,{footprintName:site.name,sourceWayId:site.id,comparison:shot.id})
+          view.fit(site.outline,9)
+        })
+      }
+    })
     el('header').inert=false
     el('map').inert=false
     el('loading').hidden=true
     tools()
     restore()
     if(location.hash==='#coverage')compareCoverage(true)
+    else comparisons?.deepLink()
   }catch(err){
     el('loading').hidden=false
     el('loading').textContent='Map unavailable · '+err.message+'. Check local assets and reload.'

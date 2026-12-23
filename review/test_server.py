@@ -96,6 +96,11 @@ class ServerTest(unittest.TestCase):
         for path in ['/../README.md', '/server.py', '/data/feedback.geojson', '/%2e%2e/.git/config']:
             self.assertEqual(self.request(path=path)[0], 404)
             self.assertEqual(self.request('PUT', path, collection())[0], 404)
+        for path in ['/frames/tyres6-before.jpg', '/frames/tp849-after.jpg']:
+            status, headers, data = self.request(path=path)
+            self.assertEqual((status, headers['Content-Type'], data[:2]), (200, 'image/jpeg', b'\xff\xd8'))
+        for path in ['/frames/index.html', '/frames/../views.js', '/frames/tyres6-before.jpg/missing']:
+            self.assertEqual(self.request(path=path)[0], 404)
         for path in ['/map.osm.json.gz', '/world.json.gz']:
             status, headers, data = self.request(path=path)
             self.assertEqual((status, headers['Content-Encoding'], data[:2]), (200, 'gzip', b'\x1f\x8b'))

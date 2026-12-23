@@ -14,6 +14,15 @@ The Python standard library is enough. The server binds only to 127.0.0.1 on thi
 
 Choose [**Added land**](http://127.0.0.1:48377/#coverage) at the lower left. Teal shows land added to the original four-corner survey. The dashed line marks the old edge and the solid purple outline is the playable perimeter. This view temporarily hides reviews. Choose **Done** or press **Esc** to restore them. Select **Mapped area** for the current coordinates and area change. The comparison uses the compiled survey, so deleting or moving a comment never removes playable land.
 
+## Compare the buildings
+
+Choose **Buildings** or press **B** to browse [all 35 fitted buildings](http://127.0.0.1:48377/#buildings). The comparison uses paired renders from the game. Drag the divider to see the original on the left and the current model on the right. Use up and down to change buildings and left and right to switch angles. When the divider has focus, left and right move it. On phones, use the selectors above and below the picture.
+
+* **Inspect an area.** Open a saved polygon and choose **Compare buildings** to see the fitted models it intersects, including partially covered wings. Dragging the corners updates the selection. The button also appears when you inspect one of those buildings or mark a pin on it.
+* **Flag a detail.** Choose a view and press **Comment on building**. This starts a separate local note that follows the model footprint. Add your comment and choose **Save review**. The note stores the OSM way and comparison ID. Open that note again and choose **Use this view** to change its reference. Save to keep the new angle.
+* **Check the location.** Choose **On map** to inspect the footprint, or **In game** to open the local Unity player near the building. A source link opens a street photo, panorama, listing or aerial reference. Several façades and unobserved sides are estimates.
+* **Link to a view.** A link such as [Leskova construction site](http://127.0.0.1:48377/#buildings/920041902/skeleton) contains a public building and view identifier. It contains no annotations. Opening and closing the comparison leaves the current edit untouched.
+
 ## Mark a location
 
 1. Drag to pan, scroll or pinch to zoom, and use the focus button to return to the playable area. Search in English or Russian, by a building’s OSM way ID, or by a coordinate pair such as `57.5803425, 39.9136245`.
@@ -26,6 +35,7 @@ The purple line follows the current game survey in `assets/world.json.gz`. The f
 
 | Key | Action |
 | --- | --- |
+| B | Compare buildings |
 | V, P, A, E | Pan, Pin, Area, Extension |
 | / | Search |
 | F, +, − | Fit mapped area, zoom in, zoom out |
@@ -55,7 +65,7 @@ Save submits a note to the server. The server stores [feedback.geojson](data/fee
 
 ## Maps and privacy
 
-The default map renders the project’s `tools/map.osm.json.gz` extract locally. A faint grid indicates incomplete coverage beyond the extract. The server also reads `assets/world.json.gz` and the project fonts. Model footprints and object locations describe the reconstruction. They may differ from current street conditions. If the model file is unavailable, local street review still works.
+The comparison images are local Unity renders from `tools/architecture/review/`. The map only loads an external reference when you open a source link. The default map renders the project’s `tools/map.osm.json.gz` extract locally. A faint grid indicates incomplete coverage beyond the extract. The server also reads `assets/world.json.gz` and the project fonts. Model footprints and object locations describe the reconstruction. They may differ from current street conditions. If the model file is unavailable, local street review still works.
 
 To plan beyond the extract, enable **Layers → Online street map**. Only then does the browser request visible tiles directly from OpenStreetMap. This reveals the viewed map region to the tile service. The app sends no comments with those requests. Network failure returns to the local layer. There is no tile prefetching, archival download, account, or telemetry. External panorama and map links open only when selected.
 

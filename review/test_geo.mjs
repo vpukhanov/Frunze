@@ -78,3 +78,32 @@ assert.throws(()=>importFeatures({...f,geometry:{type:'Point',coordinates:[57,39
 assert.throws(()=>importFeatures({...f,geometry:{type:'Polygon',coordinates:[boundary]}},[]))
 console.log('Verified boundary, elevation, extensions, coordinate order, search, '+world.buildings.length+' model footprints, panoramas and GeoJSON imports.')
 
+
+// The comparison selector and its source frames must cover every enhanced
+// model. These tests use public game geometry only.
+await import('../tools/architecture/review/views.js')
+const {listSites,within,intersects,visitPoint}=await import('./buildings.js')
+const sites=listSites(atlas)
+const anchorFile=new URL('../Unity/Frunze/Assets/Frunze/Architecture/Anchors.csv',import.meta.url)
+const ids=readFileSync(anchorFile,'utf8').trim().split('\n').slice(1).map(line=>Number(line.split(',')[0]))
+assert.deepEqual(sites.map(s=>s.id).sort(),ids.sort())
+const angles=new Set()
+for(const site of sites) {
+  assert.equal(geometryError('area',site.outline),'',site.name)
+  assert.deepEqual(within(sites,site.outline).map(s=>s.id),[site.id],site.name)
+  assert.match(visitPoint(site),/^#review=/)
+  assert.equal(within(sites,[site.point])[0]?.id,site.id)
+  assert.deepEqual(site.shots.map(s=>s.id),site.views)
+  for(const shot of site.shots)angles.add(shot.id)
+}
+assert.equal(angles.size,globalThis.frunzeViews.length)
+for(const angle of angles)for(const stage of ['before','after']){
+  const path='../tools/architecture/review/'+angle+'-'+stage+'.jpg'
+  assert.equal(readFileSync(new URL(path,import.meta.url)).readUInt16BE(),0xffd8)
+}
+const courtBox={outline:[[0,0],[4,0],[4,4],[0,4]],holes:[[[1,1],[1,3],[3,3],[3,1]]]}
+assert(!intersects([[1.5,1.5],[1.6,2.4],[2.1,1.7]],courtBox))
+assert(!intersects([[7,0],[9,0],[9,2]],courtBox))
+assert(intersects([[-1,2],[5,2],[5,2.1],[-1,2.1]],courtBox))
+assert(intersects([[-1,3],[.05,3],[.05,4],[-2,4]],courtBox))
+console.log(sites.length+' model outlines and '+angles.size+' pairs verified, including partial intersections and holes.')

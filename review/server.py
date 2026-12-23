@@ -31,11 +31,22 @@ ASSETS = {
     '/world.json.gz': (ROOT / 'assets/world.json.gz', 'application/json'),
 }
 for name in ('index.html', 'frunze.svg', 'style.css', 'app.js', 'icons.js', 'geo.js',
-             'atlas.js', 'cartography.js', 'view.js', 'overlay.js', 'store.js'):
+             'atlas.js', 'cartography.js', 'view.js', 'overlay.js', 'store.js',
+             'sites.js', 'buildings.js', 'buildings.css'):
     mime = {'html': 'text/html', 'css': 'text/css', 'js': 'text/javascript',
             'svg': 'image/svg+xml'}[name.split('.')[-1]]
     ASSETS['/' + name] = (HERE / name, mime + '; charset=utf-8')
 ASSETS['/'] = ASSETS['/index.html']
+# Only the shared catalog and complete pairs of generated game frames.
+# Do not expose the tools directory, reference photographs or note files.
+GALLERY = ROOT / 'tools/architecture/review'
+ASSETS['/views.js'] = (GALLERY / 'views.js', 'text/javascript; charset=utf-8')
+for frame in GALLERY.glob('*-after.jpg'):
+    key = frame.name[:-10]
+    pair = [GALLERY / f'{key}-{side}.jpg' for side in ('before', 'after')]
+    if re.fullmatch('[a-z0-9]{1,30}', key) and all(p.is_file() and not p.is_symlink() for p in pair):
+        for item in pair:
+            ASSETS['/frames/' + item.name] = (item, 'image/jpeg')
 
 
 def etag(content):
