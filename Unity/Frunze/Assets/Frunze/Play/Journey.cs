@@ -39,6 +39,8 @@ namespace Frunze
         public bool Driving=>Drive!=null && Drive.Active;
         public Itinerary Guide {get;private set;}
         public int Comparison {get;private set;}=-1;
+        public int Building {get;private set;}=-1;
+        int lastBuilding;
         public event Action<Page> Changed;
         public event Action<string> Message;
         public event Action<Cue> Sound;
@@ -125,7 +127,7 @@ namespace Frunze
             Drive.LeaveForTravel();
             Player.Reset(district.Data.landmarks[0]);
             Guide.Clear();
-            Comparison=-1;
+            Building=Comparison=-1;
             SetPage(Page.Street);
             lastEdge=-10;
             Play(Cue.Travel);
@@ -137,7 +139,7 @@ namespace Frunze
             Started=false;
             titleTime=0;
             Guide.Clear();
-            Comparison=-1;
+            Building=Comparison=-1;
             Player.Reset(district.Data.landmarks[0]);
             SetPage(Page.Welcome);
             TitlePose(0);
@@ -205,7 +207,7 @@ namespace Frunze
         internal void VehicleChanged()
         {
             ResetControls();
-            Comparison=-1;
+            Building=Comparison=-1;
             if(Guide.Active)Guide.Follow(Player);
             Aim(0,true);
             Refresh?.Invoke();
@@ -269,6 +271,7 @@ namespace Frunze
         {
             if(!Guide.Set(goal,caption)) {Message?.Invoke("Choose a point closer to a path");return;}
             reached=false;
+            Building=Comparison=-1;
             Guide.Follow(Player);
             SetPage(Page.Street);
             Play(Cue.Pin);
@@ -277,7 +280,7 @@ namespace Frunze
         {
             Guide.Clear();Refresh?.Invoke();Play();
         }
-        public void Travel(Survey.Stop stop,int reference=-1)
+        public void Travel(Survey.Stop stop,int reference=-1,int building=-1)
         {
             if(Driving)
             {
@@ -287,9 +290,11 @@ namespace Frunze
             if(!Player.Travel(stop)){Message?.Invoke("Choose a nearby street");return;}
             Guide.Clear();
             Comparison=reference;
+            Building=building;
+            if(building>=0)lastBuilding=building;
             SetPage(Page.Street);
             Play(Cue.Travel);
-            Message?.Invoke(stop.name);
+            if(building<0)Message?.Invoke(stop.name);
         }
 
         // WebGL SendMessage accepts a fixed set of places or numeric WGS84
@@ -298,6 +303,12 @@ namespace Frunze
         public void VisitMap(string address)
         {
             if(string.IsNullOrEmpty(address) || address.Length>96)return;
+            if(address.StartsWith("view=",StringComparison.Ordinal))
+            {
+                int view=BuildingView.Index(address.Substring(5));
+                if(view>=0)GoToBuilding(view);
+                return;
+            }
             if(address=="drive"){Drive.FindCar();return;}
             if(address=="bus")
             {
@@ -332,14 +343,27 @@ namespace Frunze
             index=(index+count)%count;
             Travel(district.Data.views[index],index);
         }
+        public void BuildingTour()
+        {
+            if(Exploring && Building>=0)LeaveComparison();
+            else if(State==Page.Compare || State==Page.Welcome || (Exploring && !Driving))
+                GoToBuilding(lastBuilding);
+        }
+        public void GoToBuilding(int index)
+        {
+            var views=BuildingView.All;
+            int i=(index%views.Length+views.Length)%views.Length;
+            Travel(views[i].Stop,-1,i);
+        }
         public void Index(int offset)
         {
-            if(Exploring && Comparison>=0)Compare(Comparison+offset);
+            if(Exploring && Building>=0)GoToBuilding(Building+offset);
+            else if(Exploring && Comparison>=0)Compare(Comparison+offset);
             else if(State==Page.Map || State==Page.Compare) Pick?.Invoke(offset);
         }
         public void LeaveComparison()
         {
-            Comparison=-1;Refresh?.Invoke();
+            Building=Comparison=-1;Refresh?.Invoke();
         }
         public void Link(int index)
         {
@@ -376,7 +400,7 @@ namespace Frunze
                 eyes.SetPositionAndRotation(Drive.CameraPoint,Drive.CameraAim);
             }
             else eyes.SetPositionAndRotation(Player.Eye,Player.Aim);
-            float fov=Driving?Drive.Fov:fieldOfView+(Player.Boosting?Player.Flight!=Pack.Off?5:2:0);
+            float fov=Driving?Drive.Fov:(Building>=0?62:fieldOfView)+(Player.Boosting?Player.Flight!=Pack.Off?5:2:0);
             lens.Lens.FieldOfView=cut?fov:Mathf.Lerp(lens.Lens.FieldOfView,fov,1-Mathf.Exp(-dt*6.8f));
             if(cut)lens.PreviousStateIsValid=false;
         }

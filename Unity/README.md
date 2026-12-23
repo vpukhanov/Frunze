@@ -1,6 +1,6 @@
 # Frunze in Unity
 
-[Play on GitHub Pages](https://vpukhanov.github.io/Frunze/) · [Driving](https://vpukhanov.github.io/Frunze/#drive) · [Bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Bridge](https://vpukhanov.github.io/Frunze/#bridge) · [Residents](https://vpukhanov.github.io/Frunze/#residents)
+[Play on GitHub Pages](https://vpukhanov.github.io/Frunze/) · [Driving](https://vpukhanov.github.io/Frunze/#drive) · [Bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Bridge](https://vpukhanov.github.io/Frunze/#bridge) · [Residents](https://vpukhanov.github.io/Frunze/#residents) · [Building tour](https://vpukhanov.github.io/Frunze/#view=packages)
 
 ![The avenue from the opening camera](Images/Avenue.jpg)
 
@@ -23,15 +23,23 @@ Use **Start exploring** for the avenue or **Drive** to appear beside a parked ve
 | Horn | Q | Left bumper |
 | Map and route | M | X or View |
 | Street comparisons | V | D-pad up |
+| Building tour on foot | B | Street comparisons → Building tour |
+| Previous or next tour view | [ or ] | D-pad left or right |
 | Reset walk or recover vehicle | R | D-pad down |
 | Hide interface | H | Right stick press |
 | Menu, release pointer | Esc, Tab | Start, B |
 
 Touch devices use the left stick to move, the right side to look and contextual buttons for the current activity. On a small screen, use landscape orientation. Press the map to set a pin. On foot the guide follows streets and paths. A bearing guides flight and driving. The district has a hard playable edge. The jetpack can cross the river and land on the banks, bridge or a suitable roof.
 
+### Building tour
+
+Choose **Building tour** from Street references or press **B**. The arrows move through 86 viewpoints on 35 buildings. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://vpukhanov.github.io/Frunze/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
+
 ### From the driver's seat
 
-Press **C** once after entering a car or bus. Steer to see the wheel turn. The instrument cluster shows road speed and gear. The screen shows your local map until reverse engages, when it shows the [space behind the rear bumper](Images/Reverse.jpg). You can turn your head with the mouse, the right stick or the right side of the screen. Press **C** again to move to the bonnet and once more to follow the vehicle from behind.
+Press **C** once after entering a car or bus. Steer to see the wheel turn. The instrument cluster shows road speed and gear. The screen shows your local map until reverse engages, when it shows the [space behind the rear bumper](Images/Reverse.jpg). The curves mark the path of the rear corners as you turn the wheel. You can turn your head with the mouse, the right stick or the right side of the screen. Press **C** again to move to the bonnet and once more to follow the vehicle from behind.
+
+At parking speeds, watch below the speedometer for **Front** or **Rear**. This is the estimated travel remaining at the present steering angle until any part of your vehicle touches an obstacle. It includes the swing of the front bumper when reversing. The gauge appears within 2.6 m. It uses the current position of traffic, so check your mirrors for moving cars and pedestrians.
 
 ![A view from the driver's seat with the district reflected in the mirror](Images/Cabin.jpg)
 
@@ -59,7 +67,9 @@ unity build Unity/Frunze --profile "Assets/Settings/Build Profiles/WebGL.asset" 
 python3 -B Unity/WebLauncher/serve.py --root WebPlayer --open
 ```
 
-For Pages, use [the static player staging tool](../tools/pages.py). It creates a temporary project copy, enables decompression fallback and hashed file names, builds with the Web profile, then stages only the public files. A hosted build lives on the `gh-pages` branch. The local review service and its annotations are separate.
+For Pages, use [the static player staging tool](../tools/pages.py). It creates a temporary project copy, enables Brotli compression with a JavaScript fallback and hashed file names, builds with the Web profile and stages a static site. Large data files travel as 8 MiB parts, with four requests in flight. The loader checks size, verifies SHA-256 when Web Crypto is available and retries a failed part up to twice. The offline packager verifies the hashes and puts the pieces back together.
+
+The `gh-pages` branch holds the player and a [read-only building gallery](https://vpukhanov.github.io/Frunze/buildings/). Its images load only if someone opens the gallery. The staging tool checks the public camera list against the Unity poses and copies only their paired renders and viewer code. The local review service and its annotations stay outside the site.
 
 To generate a self-contained offline copy, package the staged site using the following commands. Open the resulting HTML file in a WebGL 2 browser. Save it to disk first on systems that display a file preview.
 
@@ -81,12 +91,14 @@ run_scene_tool() {
 unity command --project-path "$PWD" asset refresh
 unity command --project-path "$PWD" script recompile --wait --timeout 140
 run_scene_tool LocalPlayerSettings Apply
+run_scene_tool InputBindings Apply
 run_scene_tool BuildWorld Apply
 run_scene_tool InstallArchitecture Apply
 run_scene_tool VehicleMaterials Apply
 run_scene_tool ArchitectureTest Run
 run_scene_tool ArchitectureTest Entries
 run_scene_tool ArchitectureTest Shops
+run_scene_tool StreetStepTest Run
 run_scene_tool HudBuilder Apply
 unity command --project-path "$PWD" scene save
 ```

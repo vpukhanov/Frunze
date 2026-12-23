@@ -88,6 +88,31 @@ half4 DistrictColor(Interpolator i) : SV_Target {
         float track=frac((abs(roadOffset)-6.3)/3.48);
         float wear=smoothstep(.08,.25,abs(track-.5))*smoothstep(5.,7.,abs(roadOffset))*(1.-smoothstep(16.,19.,abs(roadOffset)));
         c=(base-.045*wear)*float3(.988,.993,1.01);
+        // The parcel centre forecourt is laid in running bond, with a
+        // single band of headers separating the pavers from the gravel.
+        // Axes follow the angled frontage, not the grid of the avenue.
+        if(st.y>392. && st.x>221. && st.x<270.){
+            float2 delta=st-float2(262.7,421.47);
+            float2 block=float2(dot(delta,float2(-.882948,-.469472)),
+                                dot(delta,float2(.469472,-.882948)));
+            if(block.x> -1.33 && block.x<30.24 && block.y> -9.23 && block.y< -1.48){
+                float rim=min(min(block.x+1.31,30.2-block.x),block.y+9.2);
+                float face=rim<.24?1.:0.;
+                float2 courses=lerp(block,block.yx,face)/float2(.24,.12);
+                float2 footprint=fwidth(courses);
+                float close=1.-smoothstep(.36,1.24,max(footprint.x,footprint.y));
+                courses.x+=.5*frac(.5*floor(courses.y))*2.;
+                float2 offset=abs(frac(courses+.5)-.5);
+                float2 lines=1.-smoothstep(float2(.0,.0),float2(.027,.052)+.52*footprint,offset);
+                float joint=max(lines.x,lines.y)*close;
+                float shift=(FHash(floor(courses))-.49)*close;
+                float dirt=FNoise(st*.75);
+                float edge=1.-smoothstep(.04,.78,rim+.38*dirt);
+                c=(.618+.096*shift-.097*joint-.063*face-.064*edge
+                   +.34*grain+.21*micro+.078*(dirt-.5))*float3(1.05,1.008,.965);
+                if(bump>.001)n=grooves(wp,n,(shift*.0028-.0036*joint)*bump*close);
+            }
+        }
         // Oxidised paving, grass in the joints and soil washed into the old lot.
         if(fieldInfo.a<.245){
             float2 s=st-float2(465.5,-179.25);

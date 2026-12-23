@@ -10,6 +10,7 @@ namespace Frunze
         // On WebGL a texture must never be sampled from its active framebuffer.
         // Only publish a completed buffer, then render to the opposite one.
         static readonly int Rear=Shader.PropertyToID("_Rear"),RearOn=Shader.PropertyToID("_RearOn");
+        static readonly int Guide=Shader.PropertyToID("_RearGuide");
         Camera reverseCamera;
         readonly RenderTexture[] buffers=new RenderTexture[2];
         int completed=-1;
@@ -77,6 +78,7 @@ namespace Frunze
             if(completed!=-1)paint.SetTexture(Rear,buffers[completed]);
             bool backing=drive.Gear<0;
             paint.SetFloat(RearOn,completed<0?0:backing?2:1);
+            if(backing)paint.SetVector(Guide,drive.RearGuide);
             float now=Time.unscaledTime;
             if(now<nextFrame)return;
             // Cap the extra draw rate and disable it entirely outside the cab.

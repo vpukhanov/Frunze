@@ -88,6 +88,16 @@ def construction_block(b):
    f.panel(w/2,-.32,1.94,3.6,2.9,'3d3329')
    for i in [-1,1]:f.box(w/2+i*1.99,-.34,1.94,.26,.63,3.12,ash,5)
    f.box(w/2,-.35,4.9,4.42,.73,.474,ash,5)
+  if j==9:
+   # Short portico on the avenue. The detailed catalog fits a separate
+   # curtain wall over these same datums.
+   f.box(w/2,-2.17,-.185,14.35,4.66,2.145,'918779',5)
+   for x in (-5.37,-3.68,3.68,5.37):
+    f.box(w/2+x,-3.64,1.92,.739,.78,3.28,'b5aa8a',5)
+   f.box(w/2,-2.19,5.2,15.5,5.09,1.08,'a8a395',5)
+   for i in range(10):
+    f.box(w/2,-4.67-i*.335,-.184,6.6,.34,.357+.1787*(9-i),'9f9989',5)
+   f.panel(w/2,-.32,1.94,3.6,2.9,'3d3329')
  f.frame();f.roof(pts,H+.06,'555454')
  for x,y,a,d in [(-147,183,.568,7.4),(-213,146,.568,7.5),(-183,99,.568,6.78),(-120,141,.568,6.8),(-134,166,.568,9.34)]:
   f.frame(x,y,a)

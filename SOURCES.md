@@ -32,6 +32,8 @@ Detailed visual evidence is grouped by area. Each ledger explains what was seen,
 * [Frunze 45–51](tools/architecture/avenue_north_evidence.md)
 * [Lebedevskaya and the school](tools/architecture/schools_evidence.md)
 * [Leskova and Ilyinsky Lane](tools/architecture/leskova_evidence.md)
+* [Ilyinsky Lane 25, November 2026 shopfronts, footprint and forecourt](tools/ilyinsky_references.md)
+* [Ilyinsky Lane 20 and 22, buildings beyond the playable perimeter](tools/lane22_references.md)
 * [Frunze 51 к4, 56В, 56Г, 56Д and 56И](tools/architecture/shops_evidence.md)
 * [Yaroslavskaya workshop and the round utility building](tools/architecture/services_evidence.md)
 * [Frunze Avenue blocks](tools/avenue_references.md)
@@ -42,6 +44,8 @@ Detailed visual evidence is grouped by area. Each ledger explains what was seen,
 * [North](tools/north_references.md), [west](tools/west_references.md) and [east](tools/east_references.md) skyline
 
 Rear elevations, window contents, building heights without surveyed dimensions, roof equipment, individual garage bays and tree species are estimates. Vehicles and pedestrians are simulated. Store names identify existing places. No affiliation is implied.
+
+At Ilyinsky Lane 25, the eastern end of the row reaches beyond the playable edge. The [street view in the game](https://vpukhanov.github.io/Frunze/#view=lane25) shows the reconstructed shopfronts from inside the district. The eastern entrance location, room fittings and obscured sides are estimates. The 56И service building has only map and overhead evidence for its massing. Its four shutters are an interpretation.
 
 The 2025 [Leskova panoramas](tools/architecture/leskova_evidence.md) inform the inset bay, sign positions, sheet-metal hoarding and unfinished forecourt. In [frontages.py](tools/frontages.py), measured points on the reconstructed stairs anchor paths and aprons. Widths, surfaces, kerb positions and the distribution of gravel are estimated from the street and overhead references. Terrain checks against the interpolated raster measure consistency within the game. The source DEM cannot resolve individual steps or kerbs.
 

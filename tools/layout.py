@@ -1,6 +1,8 @@
 """Generate a local east/north site plan. Run from the Frunze directory."""
 from geo import *
-from avenue_blocks import avenue_colliders
+import ilyinsky
+from lane22 import replace_lane_blocks
+from avenue_blocks import avenue_colliders,avenue_footprint
 from retail_blocks import retail_colliders
 from courtyard_blocks import courtyard_colliders
 from west_skyline import west_additions
@@ -58,11 +60,12 @@ def wall(g):
  for l in lines(g):
   if l.length>.1:barriers.append(coords(l))
 limits=[]
-def solid(g,cap=1.25):
- for p in pack(g):
+def solid(g,cap=1.25,minarea=.05):
+ for p in pack(g,minarea):
   solids.append(p[0]);limits.append(cap)
 # Some housings use multiple perimeter ways instead of a single stored ring.
 for key,pts,tags in west_additions(ways):ways[key]=(Polygon(pts),tags)
+ilyinsky.replace_house(ways)
 # Resolve the tyre workshop address from the two street panoramas.
 ways[118481774][1].update({'addr:housenumber':'51 к4','name':'Шиномонтаж'})
 # Restore the multipolygon school and court from the two original untagged rings.
@@ -90,21 +93,28 @@ for i,(g,t) in ways.items():
  for f in polys(g):
   if f.area<4:continue
   bodies.append(f)
-  if f.intersects(apron):solid(f,1.18 if i==938592049 else 'b'+str(i))
+  if f.intersects(apron):solid(avenue_footprint(i,f),1.18 if i==938592049 else 'b'+str(i))
   blocks.append(dict(id=i,outline=coords(f.exterior)[:-1],holes=[coords(w)[:-1] for w in f.interiors],levels=n,kind=t.get('building','retail'),address=t.get('addr:housenumber',''),street=t.get('addr:street',''),name=t.get('name',''),near=f.distance(area)<32))
   if f.intersects(apron):
    block=blocks[-1]
+   # Ground steps are already in retail_colliders. Keep the unusually
+   # high pharmacy landing out of the independent roof / awning index.
+   if i==99779099:block['walkDeck']=2.358
    for footprint in avenue_colliders(block):solid(Polygon(footprint),'b'+str(i))
-   for loop,cap in retail_colliders(block):solid(Polygon(loop),cap)
+   for loop,cap in retail_colliders(block):solid(Polygon(loop),cap,.01 if i==118481774 else .05)
    for loop,cap in courtyard_colliders(block):solid(Polygon(loop),cap)
    if i==920041902:
-    p,q=block['outline'][16:18]
-    L=math.dist(p,q);a=atan2(q[1]-p[1],q[0]-p[0])
-    solid(orientbox(*shift(*p,a,L*.5,-2.17),a,14.35,4.66),1.96)
-    for u in [-5.37,-3.68,3.68,5.37]:
-     solid(orientbox(*shift(*p,a,L*.5+u,-3.64),a,.74,.78),12.04)
-    for j in range(10):
-     solid(orientbox(*shift(*p,a,L*.5,-4.53-j*.335),a,6.6,.345),.067+(10-j)*.184)
+    # The spoke facing Frunze has a shorter column line and meets a
+    # lower pad. The opposite entrance retains its own landing and rise.
+    for edge in (16,9):
+     p,q=block['outline'][edge:edge+2]
+     L=math.dist(p,q);a=atan2(q[1]-p[1],q[0]-p[0])
+     solid(orientbox(*shift(*p,a,L*.5,-2.17),a,14.35,4.66),1.96)
+     for u in [-5.37,-3.68,3.68,5.37]:
+      solid(orientbox(*shift(*p,a,L*.5+u,-3.64),a,.739,.78),5.20 if edge==9 else 12.04)
+     for j in range(10):
+      y,depth,top=(-4.67,.340,.173+(9-j)*.1787) if edge==9 else (-4.53,.345,.067+(10-j)*.184)
+      solid(orientbox(*shift(*p,a,L*.5,y-j*.335),a,6.6,depth),top)
 B=multi(bodies)
 roads=[];walks=[];paths=[];main=[];crosses=[];roadmap=[];secondary=[];service=[];alley=[];segments=[]
 for i,(g,t) in ways.items():
@@ -448,7 +458,12 @@ for l in secondary:
   q=m.intersection(Point(158,-54).buffer(63)).difference(multi([p.buffer(3.65) for p in crosses+[LineString([(137,-70),(189,-36)])]]+[platform51.buffer(1.96)]))
   fence(q,'Cross rail')
 # Metal construction hoarding with an access opening
-fence(ways[467638778][0].exterior.difference(multi(roads+walks+[Point(-116,192).buffer(10)])),'Hoard')
+works=ways[467638778][0].exterior
+openings=multi(roads+walks+[Point(-116,192).buffer(10)])
+# The long Frunze run is blue profiled steel. The return is pale zinc.
+front=LineString(works.coords[3:5])
+fence(works.difference(front).difference(openings),'Hoard')
+fence(front.difference(openings),'Blue works fence')
 lamps=[]
 for i,(p,t) in nodes.items():
  if t.get('highway')=='street_lamp':
@@ -696,9 +711,12 @@ trees[:]=[t for t in trees if not contains_xy(verge,t[0],t[1])]
 # Surfaces are triangulated once. The web runtime never has to run the GIS pipeline.
 playmat=multi(play).difference(road.union(B))
 from frontages import access, clear_landings
+ilyinsky.parking(car)
 C=clear_landings(props,carboxes,solids)
 road=road.union(C.buffer(.46,join_style=2))
 road,side,dirt=access(road,side,dirt,B,playmat,trees,unsafe,roadmap,props)
+road,side,dirt=ilyinsky.locale(ways,B,C,road,side,dirt,props,trees,prop,fence,solid,roadmap,co_wires)
+B=replace_lane_blocks(ways,blocks,solids,limits,trees,area,B)
 side=side.difference(playmat).buffer(0)
 dirt=dirt.difference(side.union(playmat))
 paved=multi([side,road,dirt,playmat,water,channel])

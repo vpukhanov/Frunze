@@ -4,6 +4,8 @@ Run with Blender in background mode. See README.md. No image providers,
 original Blender file, district layout or Unity scene are needed for editing.
 """
 import argparse
+import csv
+import re
 import gzip
 import io
 from math import cos, radians, sin
@@ -39,85 +41,28 @@ ADDRESSES.update({99779099:'Frunze 45',94511643:'Frunze 47',95867670:'Frunze 49'
                   169317900:'Leskova 21',109972592:'Ilyinsky Lane 21',
                   95867627:'Ilyinsky Lane 25',920041902:'Leskova · construction',
                   95867607:'Yaroslavskaya 33А',95867625:'Dunayka · wastewater'})
-# Saved inspection views correspond to review/index.html. Absolute eye heights
-# in metres from the expanded survey, so opening this file needs no terrain.
-VIEWS=[
-    ('53 · Avenue',262,-117,-.1964,110,14),
-    ('53 · Entrance',268,-125,-.2581,56,5),
-    ('53 · Pickup point',288,-150,-.6107,16,5),
-    ('51 · Panel block',247,-36,.3038,238,14),
-    ('51 к2 · Window returns',295,-28,.3635,53,11),
-    ('51 к3 · Courtyard',350,24,-.9755,107,18),
-    ('51 · Service buildings',261,-64,.0637,63,2),
-    ('53 · Kiosks',234,-112,1.9658,61,-9),
-    ('Ilyinskaya 30 · West wall',292.5,-99,10.9669,58,12),
-    ('Ilyinskaya 30 · Courtyard',317,-46,34.6633,148,-12),
-    ('53 · Lower roof',282,-109,32.752,158,-6),
-    ('53 · Stepped roof',330,-120,46.7705,247,-23),
-    ('Ilyinskaya 19 · Street',418.5,93.55,-4.1283,197.2,10),
-    ('56В · ПиццаФабрика',111,-63,2.2694,282,7),
-    ('56В · Inside the window',104,-57,2.626,266,0),
-    ('56В · Playground side',95,-75,2.6534,315,3),
-    ('56В · Kitchen roof',59,-77,15.9884,50,-20),
-    ('56Г · Dental offices',152,-111,0.148,263,15),
-    ('56Г · Stair tower',138,-115,1.1848,307,0),
-    ('56Г · Миллион роз',133.592,-98.007,1.202,224,2),
-    ('56Г · Rear wall',112,-117,1.302,75,12),
-    ('56Г · Roof equipment',123,-126,15.1883,2,-15),
-    ('51 к4 · Tyre workshop',62,2,1.6323,240,3),
-    ('51 к4 · Beneath the awning',60,-10,1.713,300,3),
-    ('56И · Service bays',-19,-20,2.2116,321,3),
-    ('56И · Service door',-17,5,2.3364,237,5),
-    ('56Д · Hypermarket',76,-224,0.306,237,7),
-    ('56Д · Лента entrance',45,-244,0.8429,237,7),
-    ('56Д · Sliding doors',40.638,-250.956,1.0009,248,-1),
-    ('56Д · Roof sign',61,-249,12.1001,276,-5),
-    ('56Д · Loading yard',-37,-337,18.6434,34,-15),
-    ("Frunze 45 · Arcade",-46.999,293.186,11.88,104.5,-10.28),
-    ("Frunze 45 · Doors",-20.181,288.5,2.348,78.48,7.08),
-    ("Frunze 45 · Pharmacy",-5.43,254.546,2.728,17.38,8.09),
-    ("Frunze 45 · Roof",-29.88,251.87,26.728,46.12,-23.11),
-    ("Frunze 47 · Avenue",-5.9,225.5,13.01,45.12,8.5),
-    ("Frunze 47 · Loggias",15.366,260.506,1.919,84.43,13.81),
-    ("Frunze 47 · Entrance",50.273,267.123,1.639,258.3,3.84),
-    ("Frunze 49 · Avenue",7.743,205.031,23.2,101.16,-4.3),
-    ("Frunze 49 · Balcony detail",57.672,194.979,4.336,80.59,14.66),
-    ("Frunze 49 · Entrance",98.402,191.653,2.056,237.97,8.09),
-    ("Frunze 49 к2 · Shop corner",205.244,102.201,-0.415,20.37,3.68),
-    ("Frunze 49 к2 · Courtyard",205.907,170.459,-0.515,65.31,15.61),
-    ("Frunze 49 к2 · Long wing",211.234,61.166,12.51,10.78,2.86),
-    ("Frunze 51 · Courtyard entry",206.53,44.382,0.393,257.59,-0.12),
-    ("Frunze 51 · Street corner",116.559,75.216,0.693,115.7,8.5),
-    ("Lebedevskaya 26 · Kindergarten 99",130.89,239.72,3.1,72.7,12.5),
-    ("Kindergarten 99 · Classroom wing",151.86,232.11,3.111,151.8,15.24),
-    ("Kindergarten 99 · Service wing",140.4,217.16,4.622,246.78,-9.65),
-    ("Lebedevskaya 24 · Apartments",218.591,294.824,2.79,34.11,8.12),
-    ("Lebedevskaya 24 · Door",251.351,301.365,2.39,254.07,4.02),
-    ("Lebedevskaya 24 · ГРП-68",223.262,366.594,2.059,86.53,-1.05),
-    ("Leskova · ТП-849",76.721,277.079,2.184,74.08,-2.78),
-    ("Leskova · Service building",92.003,310.358,3.212,123.55,-2.04),
-    ("Leskova · Two-storey outbuilding",125.568,299.317,3.092,40.83,3.64),
-    ("Leskova 23 · Eastern wing",89,378,4.662,140.36,12.41),
-    ("Leskova 23 · Eastern stairs",101.573,315.545,1.592,315.04,1.36),
-    ("Leskova 23 · Western wing",52.323,292.447,4.774,340.62,5.19),
-    ("Leskova 23 · Street",26,349,19.1,138.53,-0.9),
-    ("Leskova 21 · Tower",165.7,377.1,8.066,49.18,18.45),
-    ("Leskova 21 · Entrance",214.515,365.089,1.756,312.93,1.36),
-    ("Ilyinsky Lane 21 · Elevation",295.437,377.465,3.908,231.34,12.13),
-    ("Ilyinsky Lane 25 · Small building",269.85,419.142,1.382,228.74,1.36),
-    ("Leskova · Construction site",-225.74,213.73,20.6,134.2,-9.6),
-    ("Leskova · Structure",-196.76,182.588,7.135,137.11,2.32),
-    ("Leskova · Upper level",-131.5,159.6,33.896,314.47,-35.02),
-    ("Yaroslavskaya 33А · Workshop",448.36,-235.08,-4.5,15.1,2.55),
-    ("Yaroslavskaya 33А · Bay",446.891,-230.26,-4.56,47.35,1.72),
-    ("Yaroslavskaya 33А · Street",457.647,-239.552,-4.504,352.31,1.21),
-    ("Dunayka · Round utility building",391.992,-174.85,-8.702,171.79,-3.12)
-]
+# Each position comes from the installed Unity scene. Use the rendered
+# gallery order so camera numbers stay aligned with the side-by-side index.
+def read_views():
+    review=HERE/'review'
+    with (review/'poses.csv').open(encoding='utf-8', newline='') as file:
+        poses={key:tuple(map(float,values)) for key,*values in list(csv.reader(file))[1:]}
+    text=(review/'views.js').read_text(encoding='utf-8')
+    entries=re.findall(r'''^\s*\[\s*['"]([a-z0-9]+)['"]\s*,\s*['"]([^'"]+)['"]\s*,''',
+                       text,re.MULTILINE)
+    if not entries or len(entries)!=len(poses) or {key for key,_ in entries}!=set(poses):
+        raise ValueError('Refresh review/poses.csv and views.js from the same camera catalog.')
+    if any(len(row)!=5 for row in poses.values()):
+        raise ValueError('Incomplete inspection pose')
+    return [(title,*poses[key]) for key,title in entries]
+
+
+VIEWS=read_views()
 LAYERS={0:'Solid',5:'Precast',6:'Brick',7:'Ribbed zinc',8:'Timber',11:'Sign',
         12:'Apartment window',13:'Paint',14:'Glazing',16:'Lamp',19:'Metal',
         23:'Panel',33:'Frames',34:'Felt',35:'Entry',36:'Render',37:'Enamel',
         38:'Shutter',39:'Deck AO',40:'Terracotta',41:'Tiled panel',
-        42:'Mosaic',43:'Galvanised sheet',**shops.FINISHES}
+        42:'Mosaic',43:'Galvanised sheet',60:'Facing brick with dark joints',**shops.FINISHES}
 
 
 def checksum(raw):

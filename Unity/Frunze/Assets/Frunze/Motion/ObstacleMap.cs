@@ -73,7 +73,7 @@ namespace Frunze
                 var part=source[item.id];
                 caps[item.id]=part.anchor.y+part.mesh.bounds.max.y;
                 if(!item.near) continue;
-                var roof=new Roof(part,item.baseHeight);
+                var roof=new Roof(part,item.baseHeight,item.walkDeck);
                 roofs.Add(item.id,roof);
                 Index(overhang,roof.area,roof);
             }

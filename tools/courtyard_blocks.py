@@ -197,7 +197,14 @@ def ct_entry(f,x,num,depth=0,arch=False,ozon=False):
     """Street-level vestibule with doorbell, handrails and a numbered hood."""
     y=-depth
     if isinstance(f,ct_CollisionBuilder):
-        f.rect(x,2.56,y-1.607,y+.04,.495)
+        if f.roof_id=='b95867655':
+            for j in range(3):
+                a=y-1.607+j*.2895+.333
+                f.rect(x,2.56-.076*j,a,a+.296 if j<2 else y+.04,.195+.15*j)
+            for side in (-1,1):
+                f.rect(x+side*1.14,.085,y-1.55,y-.299,1.274)
+        else:
+            f.rect(x,2.56,y-1.607,y+.04,.495)
         f.rect(x,1.62,y-.254,y+.04,2.74)
         return
     for j in range(3):f.box(x,y-.782+j*.146,.025+j*.15,2.56-j*.076,1.65-j*.287,.17,'9b9a94',5,31)
@@ -261,7 +268,17 @@ def ct_shaft(f,r,x,w,H,n,t,num,brick,cream,arch=False,depth=.62):
 def ct_pickup(f):
     # The two collection points share a corner and a pair of perpendicular signs.
     if isinstance(f,ct_CollisionBuilder):
-        f.rect(1.17,2.23,-3.185,.018,.817)
+        # Five distinct risers below the paired pickup signs. The pavement
+        # here is 12–22 mm above the building datum. Set the tread fronts
+        # back by the foot support radius, keeping their physical pitch.
+        for j in range(5):
+            y=-3.185+.3*j+.333
+            f.rect(1.17,2.23,y,y+.304 if j<4 else .01,.165+.159*j)
+        f.rect(1.52,1.105,-.254,.018,f.roof_id)
+        # The left edge is open. The right rail rises to the landing.
+        for n in range(4):
+            y=-3.153+n*.768
+            f.rect(2.246,.085,y,y+.777,min(1.787,1.313+.397*n))
         return
     for j in range(5):
         f.box(1.17,-1.59+j*.149,.018+j*.159,2.23,3.19-j*.302,.163,'a39992',5,31)
@@ -1087,22 +1104,43 @@ def ct_cottage(f,r,b):
     return f
 
 def ct_lane25(f,r,b):
-    """Short ochre masonry return with the conspicuous street-side gas main."""
-    H=4.014
-    ct_shell(f,b,H,'d2b577','73685b',6,.336)
+    """The north-west pickup frontage. See ilyinsky_references.md.
+    Shared shell for the lightweight game, the base scene and roof collision.
+    The Unity model replaces the five opaque bays with divided glass and rooms.
+    """
+    H=4.643
+    ct_shell(f,b,H,'d9bf8b','564738',6,.22)
     for k,L in ct_edges(f,b):
-        f.box(L*.5,.052,H+.075,L+.162,.297,.16,'544c43',19)
         if k==0:
-            for u in [.363,.879]:
-                x=L*u
-                f.box(x,-.094,.281,1.16,.21,2.144,'5c4641',19,27)
-                f.panel(x,-.207,1.041,.972,.94,'414744',14)
-            f.tube((.676,-.183,2.628),(L*.701,-.183,2.628),.057,'e4ae42',19,8)
-            for x in [.676,L*.701]:f.tube((x,-.183,.177),(x,-.183,2.628),.055,'e4ae42',19,8)
-            for j in range(3):f.box(1.036+j*.248,-.075,2.177,.168,.149,.185,'d1c7ac',19)
-        if k==2:
-            for u in [.293,.668]:ct_window(f,r,L*u,1.371,1.26,1.139)
+            assert 28.8<L<29.0
+            for i in range(6):
+                x=5.35+3.922*i
+                f.box(x,-.055,.143,1.054,.118,4.71,'50423b',6)
+                f.box(x,-.055,4.845,1.114,.21,.075,'514f4d',19)
+                if i==5:continue
+                x+=1.961
+                f.panel(x,-.021,.25,2.876,2.79,'36434a',14)
+                for t in (-1.405,-.903,.881,1.405):
+                    f.box(x+t,-.055,.241,.066,.064,2.84,'23272a',19,27)
+                for z in (.235,.813,2.444,3.016):
+                    f.box(x,-.051,z,2.81,.061,.062,'25272b',19,27)
+            for x,w,h in [(2.477,1.711,2.43),(27.09,1.148,2.28)]:
+                f.panel(x,-.022,.145,w,h,'252122',19)
+                f.panel(x,-.037,.224,w-.151,h-.16,'384049',14)
+                f.box(x-.182,-.067,.218,.061,.094,h-.076,'272726',19,27)
+            # Current storefront has three separate illuminated rail signs.
+            for x,c,w in [(2.39,'e9eafa',2.71),(3.985,'ce50b0',.524),
+                          (6.07,'dd3c98',2.183),(8.64,'e53e23',.922),(10.34,'e9e5dd',2.367)]:
+                f.box(x,-.162,3.106,w,.121,.447,c,19,27)
+        elif k==5:
+            for u in (.22,.706):
+                ct_window(f,r,L*u,1.057,1.29,1.42)
+            f.tube((.5,-.17,2.95),(6.94,-.17,2.95),.051,'e5b548',19,8)
+            f.tube((.5,-.17,.18),(.5,-.17,2.95),.051,'e5b548',19,8)
+        elif k==4:
+            f.panel(L*.77,-.037,.147,1.12,2.2,'554940',19)
     return f
+
 
 def ct_pavilion(f,r,b):
     """Frunze 53 forecourt. Enamel siding, narrow shutter boxes and low frontage."""

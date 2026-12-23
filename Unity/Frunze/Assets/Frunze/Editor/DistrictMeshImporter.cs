@@ -11,7 +11,7 @@ namespace Frunze.Editor
 {
     // One imported asset per Blender catalog. Each mesh has a stable subasset
     // identifier independent of array indices and of the district's extent.
-    [ScriptedImporter(1, "frmesh")]
+    [ScriptedImporter(2, "frmesh")]
     public sealed class DistrictMeshImporter : ScriptedImporter
     {
         static byte[] Read(BinaryReader r, int size)
@@ -25,6 +25,7 @@ namespace Frunze.Editor
         {
             var set = ScriptableObject.CreateInstance<MeshCatalog>();
             set.name = Path.GetFileNameWithoutExtension(ctx.assetPath);
+            var glass = GlassAssignments.Read(ctx,set.name);
             var parts = new List<MeshCatalog.Part>();
             using var file = File.OpenRead(ctx.assetPath);
             using var zip = new GZipStream(file, CompressionMode.Decompress);
@@ -63,6 +64,7 @@ namespace Frunze.Editor
                     normal[i] = new Vector3((sbyte)direction[3*i], (sbyte)direction[3*i+2], (sbyte)direction[3*i+1]).normalized;
                     if(normal[i].sqrMagnitude < .1f) normal[i] = Vector3.up;
                 }
+                glass?.Apply(key,colors);
                 Buffer.BlockCopy(Read(r,count*4),0,indices,0,count*4);
                 // Y/Z exchange reverses handedness.
                 for (int i=0; i<count; i+=3)

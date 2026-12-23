@@ -153,6 +153,7 @@ namespace Frunze
         void ResetMotor()
         {
             Speed=Steering=spin=lean=pitch=shiftDelay=blockedTime=noticeTime=hornDelay=Throttle=Revs=0;
+            ClearRange();
             reverse=Braking=Blocked=Leaving=false;
             Gear=1;
         }
@@ -314,7 +315,7 @@ namespace Frunze
             noticeTime-=dt;
             if(Leaving){brake=true;input=Vector2.zero;}
             fleet.TrafficSnapshot(start);
-            if(Bus && BusStep(dt,brake && !Leaving))return;
+            if(Bus && BusStep(dt,brake && !Leaving)){ClearRange();return;}
             float before=Speed;
             int steps=Clamp(CeilToInt(dt*Max(80,Abs(Speed)/.102f)),1,48);
             float h=dt/steps;
@@ -343,6 +344,7 @@ namespace Frunze
             Car.SetPose(ground,lean,pitch);
             fleet.Report();
             player.Ride(Car.point,Heading,Abs(Speed),travel,boost);
+            ParkingRange(dt);
             if(Leaving && Abs(Speed)<.12f)Exit();
         }
 
@@ -350,7 +352,10 @@ namespace Frunze
         {
             float v=Abs(Speed);
             var spec=Car.spec;
-            float turn=input.x*(Bus?.64f:.623f)/(1+v*v*(Bus?.0039f:.006f));
+            // Retain the physical steering lock for a slow parking crawl.
+            // Blend into the reduced high-speed lock above walking pace.
+            float damp=SmoothStep(0,1,(v-.72f)/1.4f);
+            float turn=input.x*(Bus?.64f:.623f)/(1+damp*v*v*(Bus?.0039f:.006f));
             Steering=MoveTowards(Steering,turn,dt*(Abs(input.x)<.05f?2.5f:Bus?1.16f:1.6f));
             float pedal=Abs(input.y)<.09f?0:input.y;
             bool opposite=pedal!=0 && (pedal<0)!=reverse;

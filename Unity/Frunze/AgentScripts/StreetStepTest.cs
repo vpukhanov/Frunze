@@ -1,0 +1,78 @@
+// Exercise the same continuous capsule and ground query as a live game.
+// A doorway can pass static checks but stop a moving player on its last riser.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Frunze;
+
+public static class StreetStepTest
+{
+    public static object Run()
+    {
+        var d=UnityEngine.Object.FindAnyObjectByType<District>();
+        var player=new Explorer(d);
+        player.Bob=false;
+        var ways=d.Data.buildings.ToDictionary(b=>b.id);
+        var records=new List<object>();
+        var fail=new List<string>();
+        int trials=0;
+        void Walk(string name,int way,int edge,float across,float start,float walk,float target,float end, float tolerance=.055f)
+        {
+            var b=ways[way];
+            var p=b.outline.p;
+            var a=p[edge];var axis=(p[(edge+1)%p.Length]-a).normalized;
+            var inward=new Vector2(-axis.y,axis.x);
+            Vector2 XY(float x,float y)=>a+axis*x+inward*y;
+            float grade(float distance)=>d.Terrain.Ground(XY(across,distance))-b.baseHeight;
+            float depth()=>Vector2.Dot(player.Point-a,inward);
+            float height()=>player.Feet-b.baseHeight;
+            float peak=0,closest=99,farthest=0,upper=-99,lower=99,maxFloorError=0;
+            var bad=new HashSet<string>();
+            foreach(int hz in new[]{30,60,90,144})
+            foreach(bool fast in new[]{false,true}){
+                trials++;
+                var origin=XY(across,start);
+                if(!player.Travel(origin,Survey.Yaw(axis)) || (origin-player.Point).magnitude>.015f){
+                    bad.Add("spawn moved");continue;
+                }
+                void Go(float sign,float seconds)
+                {
+                    float factor=fast && sign!=0?2.12f/5.95f:1;
+                    for(int i=0;i<Mathf.RoundToInt(hz*seconds*factor);i++){
+                        float y=height();
+                        player.Advance(1f/hz,new Vector2(0,sign),fast,0);
+                        peak=Mathf.Max(peak,height()-y);
+                        if(player.Flight!=Pack.Off)bad.Add("pack");
+                    }
+                }
+                Go(1,walk); Go(0,.41f);
+                closest=Mathf.Min(closest,depth());
+                farthest=Mathf.Max(farthest,depth());
+                upper=Mathf.Max(upper,height());lower=Mathf.Min(lower,height());
+                if(depth()<end)bad.Add("short approach");
+                if(Mathf.Abs(height()-target)>tolerance)bad.Add("landing height");
+                Go(-1,Mathf.Max(.85f,(depth()-start+.37f)/2.12f));Go(0,.49f);
+                float delta=Mathf.Abs(player.Feet-d.Terrain.Feet(player.Point));
+                maxFloorError=Mathf.Max(delta,maxFloorError);
+                if(depth()>start+.22f || delta>.038f)bad.Add("return");
+            }
+            if(bad.Count>0)fail.Add(name+" "+string.Join("/",bad));
+            records.Add(new{name,grade=grade(start),closest,farthest,lower,upper,peak,maxFloorError});
+        }
+        Walk("Directory",99779099,9,1.657f,-3.67f,3.72f,1.804f,2.48f);
+        Walk("Pharmacy",99779099,9,36.803f,-2.71f,4.67f,2.358f,5.52f);
+        Walk("Basement",99779099,0,8.64f,-2.899f,2.775f,.227f,1.05f);
+        Walk("Parcels",95867655,9,1.369f,-5.17f,3.45f,.817f,-.68f);
+        foreach(int k in new[]{16,9}){
+            var p=ways[920041902].outline.p;
+            float middle=(p[k]-p[k+1]).magnitude*.5f;
+            Walk("Portico "+k,920041902,k,middle,-10.94f,5.33f,1.96f,-.84f);
+        }
+        Walk("Lane display",95867627,0,11.23f,-4.25f,2.83f,.173f,-.47f,.10f);
+        Walk("Lane service",95867627,0,27.09f,-4.25f,2.83f,.173f,-.47f,.10f);
+        Walk("Workshop",118481774,3,15.218f,-2.5f,1.86f,.081f,-.58f,.13f);
+        if(fail.Count>0)throw new InvalidOperationException("Step checks failed for "+string.Join(", ",fail));
+        return new{trials,records};
+    }
+}

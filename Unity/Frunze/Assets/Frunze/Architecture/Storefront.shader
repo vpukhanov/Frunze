@@ -49,8 +49,14 @@ Shader "Frunze/Storefront"
                 float2 edge=min(q,1.-q);
                 float seam=min(edge.x,edge.y);
                 float3 tint=i.tint;
-                float dark=step(51.5,(float)i.finish);
-                float frosted=step(52.5,(float)i.finish);
+                int material=(int)i.finish;
+                int station=-1;
+                if(material>=64) {
+                    station=(material-64)/3;
+                    material=51+(material-64)%3;
+                }
+                float dark=step(51.5,(float)material);
+                float frosted=step(52.5,(float)material);
                 float2 coord=float2(dot(p.xy,t),p.z);
                 // Millimetres of edge roll and slight bow vary by sheet.
                 float lip=1.-smoothstep(.0,.063,seam);
@@ -58,7 +64,7 @@ Shader "Frunze/Storefront"
                 n=normalize(n+float3(t*(bend.x+(tint.g-.82)*.052),bend.y+(tint.b-.826)*.089));
                 float facing=saturate(dot(n,eye));
                 float3 ray=reflect(-eye,n);
-                float3 view=Neighbourhood(p,n,ray,dist);
+                float3 view=Neighbourhood(p,station,ray,dist);
                 float reflectance=.212+.205*dark+.214*(tint.r-.67)+.582*pow(1.-facing,4.6);
                 float3 sun=normalize(_Solar.xzy);
                 float4 shadow=TransformWorldToShadowCoord(i.positionWS+n.xzy*.024,false);

@@ -20,7 +20,7 @@ Choose **Buildings** or press **B** to browse [all 35 fitted buildings](http://1
 
 * **Inspect an area.** Open a saved polygon and choose **Compare buildings** to see the fitted models it intersects, including partially covered wings. Dragging the corners updates the selection. The button also appears when you inspect one of those buildings or mark a pin on it.
 * **Flag a detail.** Choose a view and press **Comment on building**. This starts a separate local note that follows the model footprint. Add your comment and choose **Save review**. The note stores the OSM way and comparison ID. Open that note again and choose **Use this view** to change its reference. Save to keep the new angle.
-* **Check the location.** Choose **On map** to inspect the footprint, or **In game** to open the local Unity player near the building. A source link opens a street photo, panorama, listing or aerial reference. Several façades and unobserved sides are estimates.
+* **Check the location.** Choose **On map** to inspect the footprint, or **In game** to open the local Unity player at that exact camera. The game’s **B** key toggles the 86-view tour. Use **[** and **]** or the on-screen arrows to move between stops. For example, [Ilyinsky Lane 25](http://127.0.0.1:48375/#view=packages) starts at the parcel shops. A source link opens a street photo, panorama, listing or aerial reference. Several façades and unobserved sides are estimates.
 * **Link to a view.** A link such as [Leskova construction site](http://127.0.0.1:48377/#buildings/920041902/skeleton) contains a public building and view identifier. It contains no annotations. Opening and closing the comparison leaves the current edit untouched.
 
 ## Mark a location

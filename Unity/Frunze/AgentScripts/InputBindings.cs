@@ -35,6 +35,7 @@ public static class InputBindings
             Buttons("Descend","<Keyboard>/q","<Keyboard>/c","<Gamepad>/leftShoulder");
             Buttons("Sprint","<Keyboard>/rightShift","<Gamepad>/rightTrigger");
             Buttons("Map","<Keyboard>/m","<Gamepad>/buttonWest","<Gamepad>/select");
+            Buttons("Buildings","<Keyboard>/b");
             Buttons("Compare","<Keyboard>/v","<Gamepad>/dpad/up");
             Buttons("Restart","<Keyboard>/r","<Gamepad>/dpad/down");
             Buttons("Pause","<Keyboard>/escape","<Gamepad>/start","<Gamepad>/buttonEast");
@@ -42,8 +43,8 @@ public static class InputBindings
             Buttons("Hide","<Keyboard>/h","<Gamepad>/rightStickPress");
             Buttons("Controls","<Keyboard>/slash","<Keyboard>/f1");
             Buttons("FullScreen","<Keyboard>/f");
-            Buttons("Previous","<Keyboard>/leftBracket");
-            Buttons("Next","<Keyboard>/rightBracket");
+            Buttons("Previous","<Keyboard>/leftBracket","<Gamepad>/dpad/left");
+            Buttons("Next","<Keyboard>/rightBracket","<Gamepad>/dpad/right");
             Buttons("PitchUp","<Keyboard>/pageUp");
             Buttons("PitchDown","<Keyboard>/pageDown");
             // All input edits are serialized by the installed Input System package.

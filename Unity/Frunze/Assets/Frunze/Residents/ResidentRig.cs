@@ -67,17 +67,21 @@ namespace Frunze
             public Quaternion shoe;
         }
 
+        struct Placement
+        {
+            public float x,z,roll,swing;
+            public Quaternion rotation;
+        }
+
         // Heel strike, foot flat, heel lift, toe-off, recovery, late extension.
         // In stance the sole's pivot recedes exactly as far as the root travels.
-        Step Contact(Walker w,float cycle,int s,Vector3 position,Quaternion turn,Vector2 travel,
+        Placement PlanShoe(Walker w,float cycle,int s,Vector3 position,Quaternion turn,Vector2 travel,
                      ref Anchor foot,float dt,bool reset)
         {
             float blend=w.motion,size=w.scale;
-            const float heel=-.075f,toe=.19f;
             float swing=Clamp01((cycle-.6f)*2.5f);
             float roll=12*SmoothStep(1,0,cycle/.11f)-46*SmoothStep(0,1,(cycle-.396f)/.236f)
                         +58*SmoothStep(0,1,(cycle-.636f)/.318f);
-            float lift=Sin(swing*PI);
             float slide=.25f-cycle+SmoothStep(0,1,swing);
             float x=travel.x*slide;
             // Fade from a staggered resting stance to a narrower walking track.
@@ -104,11 +108,35 @@ namespace Frunze
             var swivel=Clamp(DeltaAngle(w.yaw,foot.yaw),-40,40);
             var rotation=Quaternion.Euler(0,Lerp(lead+splay,swivel,pin),0);
             var localFlat=Quaternion.Inverse(turn)*(Survey.World(flat,position.y)-position)/size-rotation*ball;
-            z=s*Clamp(s*localFlat.z,.045f,.315f);
-            x=Clamp(localFlat.x,-.47f,.35f);
+            return new Placement{
+                x=Clamp(localFlat.x,-.47f,.35f),
+                z=s*Clamp(s*localFlat.z,-.06f,.41f),
+                roll=roll*blend*Clamp01(travel.x),rotation=rotation,swing=swing
+            };
+        }
+
+        // A fast sidestep can take the pelvis across the planted foot.
+        // Keep shoe widths apart by moving the unloaded foot. Constraining
+        // each shoe to its own half of the torso would drag both along.
+        static void Separate(ref Placement right,ref Placement left,float cycle)
+        {
+            float clearance=Max(0,.112f-(left.z-right.z));
+            float shift=SmoothStep(0,1,.5f+1.8f*Sin(2*PI*(cycle-.02f)));
+            left.z+=clearance*shift;
+            right.z-=clearance*(1-shift);
+        }
+
+        Step Contact(Walker w,Placement pose,Vector3 position,Quaternion turn,
+                     ref Anchor foot,float dt,bool reset)
+        {
+            const float heel=-.075f,toe=.19f;
+            float x=pose.x,z=pose.z,roll=pose.roll,swing=pose.swing;
+            float blend=w.motion,size=w.scale,lift=Sin(swing*PI);
+            var ball=new Vector3(.06f,0,0);
+            var rotation=pose.rotation;
             var previous=foot.last;
             if(reset || dt>0)foot.last=Survey.Plan(position+turn*(new Vector3(x,0,z)+rotation*ball)*size);
-            var pitch=Quaternion.Euler(0,0,roll*blend*Clamp01(travel.x));
+            var pitch=Quaternion.Euler(0,0,roll);
             var pivot=new Vector3(roll>=0?heel:toe,-Ankle,0);
             var delta=rotation*(pivot-pitch*pivot);
             var ankle=new Vector3(x,Ankle,z)+delta;
@@ -210,8 +238,11 @@ namespace Frunze
             root.localScale=Vector3.one*size;
 
             var travel=Survey.Direction(w.direction)*StrideLength(w.direction);
-            var right=Contact(w,cycle,-1,position,turn,travel,ref stance.right,dt,reset);
-            var left=Contact(w,Repeat(cycle+.5f,1),1,position,turn,travel,ref stance.left,dt,reset);
+            var r=PlanShoe(w,cycle,-1,position,turn,travel,ref stance.right,dt,reset);
+            var l=PlanShoe(w,Repeat(cycle+.5f,1),1,position,turn,travel,ref stance.left,dt,reset);
+            Separate(ref r,ref l,cycle);
+            var right=Contact(w,r,position,turn,ref stance.right,dt,reset);
+            var left=Contact(w,l,position,turn,ref stance.left,dt,reset);
             float t=2*PI*cycle,arc=Cos(t-.14f),weight=Sin(t-.22f);
             float breath=Sin(2.02f*time),shift=Sin(time*.87f);
             float sway=Lerp(shift*.026f,-.029f*weight,motion);

@@ -765,7 +765,7 @@ def retail_colliders(b):
  """
  import math
  key=b['id']
- if key not in (481261831,894952980,1495438872,99779099,364446968):return []
+ if key not in (481261831,894952980,1495438872,99779099,364446968,118481774):return []
  p=b['outline']
  top='b'+str(key)
  rings=[]
@@ -786,6 +786,19 @@ def retail_colliders(b):
   # A narrow leader and the short angled shoe at the pavement.
   bay(i,x,.202,y+.078)
   bay(i,x,.165,y+.302,.50)
+ if key==118481774:
+  # Five slender canopy posts on Frunze 51 k4 and three upright tyres
+  # near the grilles. Keep the corridor below the awning open.
+  L=length(3)
+  a,c=p[3],p[0]
+  dx,dy=(c[0]-a[0])/L,(c[1]-a[1])/L
+  def post(u,v):return [round(a[0]+dx*u-dy*v,3),round(a[1]+dy*u+dx*v,3)]
+  for x in (.064,5.963,9.409,15.174,L-.059):
+   rings.append(([post(x+.073*math.cos(j*math.pi/4),-3.277+.073*math.sin(j*math.pi/4))
+                  for j in range(8)],2.76))
+  for x,r in ((11.366,.313),(12.004,.307),(13.175,.291)):
+   bay(3,x,2*r,.3315,.011+2*r,.0365)
+  return rings
  if key==481261831:
   L=length(2);C=L/2
   for s in (-1,1):
@@ -843,25 +856,43 @@ def retail_colliders(b):
    for x in (.32,length(i)-.299):drain(i,x)
   # The freestanding cabinet next to the north corner belongs to the site plan.
  elif key==99779099:
-  # Only the first three steps project past the mapped corner. The rest of the
-  # stairs and the recessed glass vestibule fall inside the existing outline.
-  for k in range(3):
-   bay(9,1.658,2.482,.817-k*.307,.268+k*.1714,max(-.024,.497-k*.307))
-  for x in (.541,2.734):bay(9,x,.092,.804,1.481)
+  # Support tests include the 337 mm walking radius. Shift the front
+  # edge of each successive tread by the same amount so the vertical
+  # change happens at its nosing. Heights are above the graded base.
+  reach=.333
+  def flight(x,w,y0,run,count,z0,rise,back):
+   for j in range(count):
+    y=y0+j*run+reach
+    bay(9,x,w,-y,z0+j*rise,-(y+run+.005 if j+1<count else back))
+  flight(1.658,2.474,-.797,.307,10,.247,.1714,2.283+reach)
+  bay(9,1.592,2.382,-(2.26+reach),1.804,-2.968)
+  for x in (.541,2.734):
+   for j in range(4):
+    bay(9,x,.092,.804-j*.773,1.47+j*.384,.019-j*.773)
   for x in (.237,3.028):bay(9,x,.563,.16)
-  bay(9,4.55,3.267,1.256,1.792)
+  # Recessed grocery door, landing, guardrail and ramp. Sample every
+  # 261 mm, well below the walking controller's step-up allowance.
+  bay(9,4.398,2.944,1.256,1.792,-.827)
   bay(9,4.607,2.981,1.255,2.82,1.188)
-  # Sample the slope independently of the outer rail so a pedestrian can
-  # stand on the granite. The far end of the rail opens onto the pavement.
+  for k in range(36):
+   x=6.027+(k+.5)*.261
+   z=1.795-(k+.5)*.046
+   bay(9,x-reach,.267,1.235,z)
   for k in range(12):
    x=6.027+(k+.5)*.783
-   z=1.795-(k+.5)*.138
-   bay(9,x,.784,1.235,z)
-   bay(9,x,.784,1.236,z+1.013,1.151)
+   bay(9,x,.786,1.236,2.711-k*.138,1.151)
+  # The flight below the pharmacy signs turns left at the top. There
+  # is also a separate shallow threshold on the short return.
+  flight(36.824,1.813,.005,.284,12,.198,.194,3.418+reach)
+  bay(9,36.844,1.82,-(3.403+reach),2.358,-6.244)
+  bay(0,5.646,1.132,-1.767,top,-2.131)
+  bay(0,8.443,1.967,.242,.233,-1.604)
+  bay(0,7.474,.124,.24,1.174,-.264)
   for x in (6.207,16.214):bay(9,x,.323,.318)
   bay(9,21.212,9.169,.254)
   bay(9,26.619,1.401,.20,5.682)
-  for k in range(4):bay(9,28.979+1.675*k,.922,.238,1.28)
+  for k in range(3):bay(9,29.086+2.247*k,.922,.238,1.28)
+  bay(9,27.174,.478,.359,1.36)
   bay(8,length(8)-3.302,.419,.296)
   for x in (9.831,14.282):bay(8,x,.94,.254,1.28)
   for i in range(8):
@@ -872,14 +903,14 @@ def retail_colliders(b):
    for k in range(n):
     x=L*(k+.5)/n
     if (k==0 and i in (1,5)) or (i==2 and k==2):
-     bay(i,x,2.348,.905,1.755)
+     bay(i,x,2.348,.905-reach,1.755)
      doors(i,x,1.753,.119,1.732,2.485)
      for j in range(9):
-      bay(i,x,2.014,1.197+j*.236,1.592-j*.17,.90+j*.236)
+      bay(i,x,2.014,1.197+j*.236-reach,1.592-j*.17,.90+j*.236-reach)
      for s in (-1,1):
       for j in range(3):
        bay(i,x+s,.096,1.695+j*.696,2.484-j*.508,.951+j*.696)
-    elif k%3:bay(i,x,.967,.249,1.28)
+    elif i!=0 and k%3:bay(i,x,.967,.249,1.28)
  elif key==364446968:
   for x in (2.994,7.845,12.708,17.598):bay(0,x,4.014,.226,3.322)
   bay(1,length(1)*.5-2.61,1.357,.328,2.387)

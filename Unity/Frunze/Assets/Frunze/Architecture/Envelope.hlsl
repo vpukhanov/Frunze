@@ -35,7 +35,7 @@ void Mineral(inout float3 c,inout float3 n,float3 p,float2 uv,uint k,float agl,f
     c*=1.-damp*(.11+.22*run);
     c=lerp(c,c*float3(.845,.79,.716),damp*ribs);
     float height=0.;
-    if(k==6 && abs(n.z)<.65) {
+    if((k==6 || k==60) && abs(n.z)<.65) {
         float2 metric=float2(.26,.083);
         float2 brick=wall/metric;
         float2 size=fwidth(brick);
@@ -45,12 +45,20 @@ void Mineral(inout float3 c,inout float3 n,float3 p,float2 uv,uint k,float agl,f
         float2 footprint=fwidth(wall);
         float pixel=max(footprint.x,footprint.y);
         float keep=1.-smoothstep(.026,.082,pixel);
-        float2 joint=JointCoverage(brick,.0093/metric,size);
+        float2 joint=JointCoverage(brick,(k==60?.0115:.0093)/metric,size);
         joint.x=lerp(joint.x,.036,smoothstep(.37,.83,size.y));
         float mortar=joint.x+(1.-joint.x)*joint.y;
         float face=smoothstep(.0,.013,min(d.x,d.y));
         c*=1.+(hash-.5)*.13*keep;
-        c=lerp(c,c*.363+float3(.236,.231,.226),mortar*.706);
+        if(k==60) {
+            // Recessed charcoal pointing on the buff facing brick. Keep
+            // the bed courses readable at eye level and stable in motion.
+            float3 jointColour=float3(.154,.146,.143)+grit*.11;
+            c*=1.065+.04*(1.-smoothstep(.67,1.2,agl));
+            c=lerp(c,jointColour,.91*mortar);
+        } else {
+            c=lerp(c,c*.363+float3(.236,.231,.226),mortar*.706);
+        }
         height=(face*.0026+.0017*(hash-.48))*(1.-smoothstep(.008,.027,pixel));
     } else if(k==23 || k==41){
         float2 panel=(uv-float2(0,.57))/float2(3.07,2.91);
@@ -104,6 +112,11 @@ void RoofFelt(inout float3 c,inout float3 n,float3 p,float2 uv,float detail)
 half4 ArchitectureColor(Interpolator i) : SV_Target
 {
     uint k=i.finish;
+    int station=-1;
+    if(k>=64u) {
+        station=(int)((k-64u)/2u);
+        k=(k%2u)==0u?12u:14u;
+    }
     float3 p=i.positionWS.xzy;
     float3 diff=_WorldSpaceCameraPos.xzy-p;
     float dist=length(diff);
@@ -124,7 +137,7 @@ half4 ArchitectureColor(Interpolator i) : SV_Target
     float contact=lerp(.55+.45*field,1.,smoothstep(.035,3.25,alt));
     float roughGloss=.0;
     bool window=k==12 || k==14;
-    if(k==5 || k==6 || k==23 || k==36 || k==40 || k==41 || k==42) {
+    if(k==5 || k==6 || k==23 || k==36 || k==40 || k==41 || k==42 || k==60) {
         Mineral(c,n,p,uv,k,alt,detail);
         roughGloss=k>=40?.058:.012;
     }else if(k==34 || k==39){
@@ -176,8 +189,14 @@ half4 ArchitectureColor(Interpolator i) : SV_Target
     float up=n.z*.5+.5;
     float3 ambient=lerp(float3(.509,.476,.452),float3(.731,.795,.884),up);
     float diffuse=lerp(lambert,sqrt(lambert),smoothstep(.08,.46,lambert));
+    // A shaded wall still receives sky from above and a weaker, warmer
+    // bounce from the paving. Do not brighten the deep canopy soffits.
+    float wallSky=smoothstep(.14,.52,up)*(1.-smoothstep(.71,.97,up));
+    float bounceWall=wallSky*(1.-saturate(diffuse*1.47)*vis);
+    ambient+=float3(.073,.083,.101)*bounceWall;
+    ambient+=float3(.062,.047,.032)*bounceWall*(1.-smoothstep(.48,5.9,alt));
     float3 light=ambient*contact+sunny*(diffuse*.612*vis)*lerp(.74,1.,contact);
-    if(window) c=Glazing(p,n,eye,uv,c,light,sunny,sun,vis,dist,k==12);
+    if(window) c=Glazing(p,n,eye,uv,c,light,sunny,sun,vis,dist,k==12,station);
     else{
         if(k==45 || k==46 || k==59) {
             // Small opaque rooms are seen through one transparent pane.

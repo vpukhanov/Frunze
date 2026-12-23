@@ -3,13 +3,16 @@
 export function roofIndex(b,geometry){
  const verts=geometry.getAttribute('position').array,indices=geometry.index.array
  const bins=new Map()
+ // Some shops stand on a high plinth. The entrance steps and landing
+ // are indexed as ground solids, independent of overhead clearance.
+ const deck=b.base+Math.max(2.2,(b.walkDeck||0)+.055)
  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,area=0,level=0
  for(let i=0;i<indices.length;i+=3){
   const a=indices[i]*3,c=indices[i+1]*3,d=indices[i+2]*3
   const x=verts[a],y=verts[a+1],z=verts[a+2]
   const X=verts[c],Y=verts[c+1],Z=verts[c+2],P=verts[d],Q=verts[d+1],R=verts[d+2]
   const u=X-x,v=Y-y,p=P-x,q=Q-y,det=u*q-v*p
-  if(Math.abs(det)<.007||Math.max(z,Z,R)<b.base+2.2)continue
+  if(Math.abs(det)<.007||Math.max(z,Z,R)<deck)continue
   if(Math.abs(det)>area){
    level=(z+Z+R)/3;area=Math.abs(det)
   }
@@ -38,7 +41,7 @@ export function roofIndex(b,geometry){
  }
  function roof(X,Y) {
    const hit=span(X,Y)
-   return hit&&hit.high>b.base+2.22?hit.high:fallback
+   return hit&&hit.high>deck?hit.high:fallback
  }
  roof.span=span
  if(area>0)roof.bounds={x0,y0,x1,y1}

@@ -82,7 +82,7 @@ console.log('Verified boundary, elevation, extensions, coordinate order, search,
 // The comparison selector and its source frames must cover every enhanced
 // model. These tests use public game geometry only.
 await import('../tools/architecture/review/views.js')
-const {listSites,within,intersects,visitPoint}=await import('./buildings.js')
+const {listSites,within,intersects}=await import('./buildings.js')
 const sites=listSites(atlas)
 const anchorFile=new URL('../Unity/Frunze/Assets/Frunze/Architecture/Anchors.csv',import.meta.url)
 const ids=readFileSync(anchorFile,'utf8').trim().split('\n').slice(1).map(line=>Number(line.split(',')[0]))
@@ -91,12 +91,27 @@ const angles=new Set()
 for(const site of sites) {
   assert.equal(geometryError('area',site.outline),'',site.name)
   assert.deepEqual(within(sites,site.outline).map(s=>s.id),[site.id],site.name)
-  assert.match(visitPoint(site),/^#review=/)
   assert.equal(within(sites,[site.point])[0]?.id,site.id)
   assert.deepEqual(site.shots.map(s=>s.id),site.views)
   for(const shot of site.shots)angles.add(shot.id)
 }
 assert.equal(angles.size,globalThis.frunzeViews.length)
+const cameraFile=new URL('../Unity/Frunze/Assets/Frunze/Play/BuildingView.cs',import.meta.url)
+const stops=[...readFileSync(cameraFile,'utf8').matchAll(/new\(Group\.\w+,"([a-z0-9]+)",/g)].map(m=>m[1])
+assert.deepEqual([...stops].sort(),[...angles].sort())
+const rows=readFileSync(new URL('../tools/architecture/review/poses.csv',import.meta.url),'utf8').trim().split(/\r?\n/).slice(1).map(s=>s.split(','))
+assert.deepEqual(rows.map(r=>r[0]),stops,'Every player stop has a matching Blender view')
+const marks=[...readFileSync(cameraFile,'utf8').matchAll(/new\(Group\.\w+,"([a-z0-9]+)","[^"]*","[^"]*",([-+.f\d,]+)\)/g)]
+assert.equal(marks.length,stops.length)
+for(const [i,[key,x,y,h,heading,pitch]] of rows.entries()){
+  const [east,north,yaw,tilt,lift=0]=marks[i][2].replaceAll('f','').split(',').map(Number)
+  assert.deepEqual([+x,+y,+heading,+pitch],[east,north,yaw,tilt],key)
+  assert(inside(lonLat([east,north]),boundary),key+' must be in the walkable district')
+  // Unity adds the measured kerb (one byte at 0.502 mm per step).
+  const kerb=+h-(altitude(world.relief,[east,north])-world.relief.datum+1.67+lift)
+  assert(kerb>-.0002&&kerb<.1282,key+' pavement height')
+  assert(Math.abs(kerb/.000502-Math.round(kerb/.000502))<.17,key+' pavement precision')
+}
 for(const angle of angles)for(const stage of ['before','after']){
   const path='../tools/architecture/review/'+angle+'-'+stage+'.jpg'
   assert.equal(readFileSync(new URL(path,import.meta.url)).readUInt16BE(),0xffd8)

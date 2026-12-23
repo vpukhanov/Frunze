@@ -12,18 +12,26 @@ using Frunze.Architecture;
 
 public static class CaptureReflections
 {
-    // East / height / north. Keep index order aligned with the glass shader.
-    static readonly Vector3[] Stations = {
-        new(249,8,-133), new(297,8,-105), new(324,9,-148), new(313,7,-40),
-        new(344,9,-92), new(317,9,22), new(357,9,-7), new(220,8,-69),
-        new(57,3.1f,-1), new(-22,3.3f,-13), new(110,3.4f,-61), new(91,3.3f,-46),
-        new(90,3.4f,-76), new(146,3.4f,-115), new(140,4,-94), new(47,3.3f,-242)
-    };
+    // Share positions, headings and station order with the pane matcher.
+    static (Vector3[] positions,float[] headings) ReadStations(bool shops)
+    {
+        const string table="Assets/Frunze/Architecture/GlassViews.csv";
+        var rows=File.ReadLines(table)
+            .Where(s=>s.StartsWith(shops?"Shop,":"Home,",System.StringComparison.Ordinal))
+            .Select(s=>s.Split(',')).ToArray();
+        var stations=new Vector3[rows.Length];
+        var bearings=new float[rows.Length];
+        float Read(string s)=>float.Parse(s,System.Globalization.CultureInfo.InvariantCulture);
+        for(int i=0;i<rows.Length;i++){
+            var v=rows[i];
+            if(int.Parse(v[1])!=i) throw new InvalidDataException("Reflection station order");
+            stations[i]=new Vector3(Read(v[2]),Read(v[3]),Read(v[4]));
+            bearings[i]=Read(v[5]);
+        }
+        if(rows.Length<1 || rows.Length>(shops?32:64)) throw new InvalidDataException("Reflection station count");
+        return (stations,bearings);
+    }
 
-    // Forward directions of the eight main shop elevations. The panorama
-    // devotes more pixels to the facing street and the horizon, while still
-    // wrapping through 360 degrees. See Glazing.hlsl for the inverse.
-    static readonly float[] Bearing = {60,143.4f,90,0,180,90,54.9f,57.5f};
     // The first eight positions sample the avenue every 80 m of northing.
     // The last four are local views from service yards and courtyards.
     static Vector3[] StreetStations(District district)
@@ -114,8 +122,9 @@ public static class CaptureReflections
         var traffic = city.traffic;
         var ground = city.groundCover;
         var active = RenderTexture.active;
-        var stations=trafficGlass?StreetStations(city.GetComponent<District>()):Stations.Skip(shops?8:0).Take(8).ToArray();
-        int side=trafficGlass?576:shops?768:192;
+        var (stations,bearings)=ReadStations(shops);
+        if(trafficGlass) stations=StreetStations(city.GetComponent<District>());
+        int side=trafficGlass?576:shops?768:160;
         int width=trafficGlass?768:shops?1024:side,height=trafficGlass?132:shops?176:side;
         var cube=new Color32[4][];
         var strip=shops?new Texture2D(width,height,TextureFormat.RGBA32,false):null;
@@ -144,9 +153,9 @@ public static class CaptureReflections
             camera.aspect = 1;
             camera.targetTexture = target;
             file.Write(1);
-            // A frlayers asset contains at most 32 surfaces. The materials
+            // Each station uses either a horizontal strip or four faces. We
             // use separate arrays so each collection can be recaptured alone.
-            file.Write(shops?stations.Length:32);
+            file.Write(shops?stations.Length:stations.Length*4);
             int station=0;
             foreach (var origin in stations)
             for(int face=0;face<4;face++)
@@ -170,7 +179,7 @@ public static class CaptureReflections
                 if(shops){
                     cube[face]=pixels;
                     if(face<3)continue;
-                    strip.SetPixels32(Panorama(cube,side,trafficGlass?57.3f:Bearing[station],width,height));
+                    strip.SetPixels32(Panorama(cube,side,trafficGlass?57.3f:bearings[station],width,height));
                     station++;
                 }else{
                     texture.SetPixels32(pixels);
@@ -204,6 +213,6 @@ public static class CaptureReflections
         string path=trafficGlass?"Assets/Frunze/Rendering/Resources/Frunze/Lanes.frlayers":
             "Assets/Frunze/Architecture/"+(shops?"Shopfront":"Reflections")+".frlayers";
         File.WriteAllBytes(path,store.ToArray());
-        return new {views=stations.Length*4,layers=shops?stations.Length:32,path,width,height,bytes=store.Length};
+        return new {views=stations.Length*4,layers=shops?stations.Length:stations.Length*4,path,width,height,bytes=store.Length};
     }
 }

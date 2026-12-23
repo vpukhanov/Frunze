@@ -1,4 +1,4 @@
-import {bounds,center,gameFragment,geometryError,inside,lonLat,round,xy} from './geo.js'
+import {bounds,center,geometryError,inside,lonLat,round,xy} from './geo.js'
 import {byWay} from './sites.js'
 import {icon} from './icons.js'
 
@@ -49,16 +49,6 @@ export function within(sites,points) {
   if(!points?.length||points.length===2)return []
   const a=points.map(xy),box=bounds(a)
   return sites.filter(s=>intersects(a,s.way.model,box))
-}
-
-export function visitPoint(site) {
-  // A footprint can straddle the edge. In that case pick a position just
-  // inside its street-facing side so the player stays in mapped land.
-  for(const p of [site.point,...site.outline]){
-    const fragment=gameFragment([p])
-    if(fragment)return fragment
-  }
-  return null
 }
 
 export function installComparisons(atlas,{onMap,onMark,currentID}) {
@@ -117,6 +107,7 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
   function openFrame(index) {
     shot=site.shots[wrap(index,site.shots.length)]
     views.value=shot.id
+    el('visitBuilding').href='/game#view='+shot.id
     el('siteNote').textContent=shot.note
     el('pairProblem').hidden=true
     for(const key of keys){
@@ -140,10 +131,7 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     source.href=site.url||'https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center='+x+','+y+'&level=19'
     source.replaceChildren(site.source||'Aerial reference')
     source.insertAdjacentHTML('beforeend',icon('external',15))
-    const game=visitPoint(site)
     el('markBuilding').innerHTML=icon('area',17)+(site.id===currentID()?'Use this view':'Comment on building')
-    el('visitBuilding').hidden=!game
-    el('visitBuilding').href=game?'/game'+game:''
     el('markBuilding').disabled=!!geometryError('area',site.outline)
     const solo=site.shots.length===1
     el('priorFrame').hidden=el('nextFrame').hidden=solo

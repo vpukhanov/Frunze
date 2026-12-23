@@ -30,18 +30,17 @@ def rect(x,y,a,length=4.55,width=1.83):
 def service_yard(world):
     """Replace the survey's 2025 rack and door, leaving the offline walk intact.
 
-    The slab and non-enterable workshop keep their original collision. Origins,
-    rack extents and hinge angle match tools/architecture/services.py.
+    The steel leaf opens inward within the non-enterable footprint.
+    Reassign the three old obstacles to the rack, boards and narrow ramp
+    matching tools/architecture/services.py. All rises are above grade.
     """
     workshop=next(b for b in world['buildings'] if b['id']==95867607)
     a,b=workshop['outline'][2:4]
     yaw=math.atan2(b[1]-a[1],b[0]-a[0])
     def xy(u,v):return offset(*a,yaw,u,v)
-    leaf=yaw-1.388
-    hinge=xy(7.017,-.046)
-    moves=[((2.73,-1.68),rect(*xy(.019,-.7),yaw,1.424,.829),2.318),
-           ((9,-.84),rect(*xy(-1.16,-.77),yaw,.725,.714),.707),
-           ((7.17,-.582),rect(*offset(*hinge,leaf,.603,0),leaf,1.237,.148),2.385)]
+    moves=[((2.73,-1.68),rect(*xy(-.472,-1.371),yaw,1.547,.945),2.471),
+           ((9,-.84),rect(*xy(2.850,-.935),yaw,4.174,1.814),.181),
+           ((7.17,-.582),rect(*xy(5.669,-.533),yaw,.922,1.183),.208)]
     index=range(len(world['solids']))
     for old,p,height in moves:
         target=Point(xy(*old))
@@ -76,6 +75,21 @@ def prepare(world):
     vehicle_ids={i for i,car in positions}
     assert len(vehicle_ids)==len(positions)
     original=[solids[i] for i,car in positions]
+    # A parallel space generated against the Ilyinskaya driveway overlaps
+    # the ends of two perpendicular rows. Park nose out, between those cars.
+    # Preserve the original outlines above to remove the baked contact shadows.
+    for i,car in positions:
+        if math.hypot(car[0]-327.921,car[1]+91.457)>.1:continue
+        flank=[q for j,q in positions if j!=i and math.dist(q[:2],car[:2])<4.7]
+        if len(flank)!=2:continue
+        left,right=sorted(flank,key=lambda q:q[0])
+        x,y=[round((a+b)/2,3) for a,b in zip(left[:2],right[:2])]
+        a=round(math.atan2(right[1]-left[1],right[0]-left[0])-math.pi/2,5)
+        trial=Polygon(rect(x,y,a))
+        if any(trial.distance(solids[j])<.25 for j,_ in positions if j!=i):continue
+        car[:3]=x,y,a
+        world['solids'][i]=rect(x,y,a)
+        solids[i]=trial
     fixed=[p for i,p in enumerate(solids) if i not in vehicle_ids]
     fixed.extend(LineString(line).buffer(.061) for line in world['walls'])
     fixed.extend(Polygon(p) for p in world['channels'])
@@ -90,7 +104,7 @@ def prepare(world):
         stall=solids[i]
         if not safe.contains(stall) or len(obstacles.query(stall.buffer(.13),predicate='intersects')):
             blocked.append((i,car))
-    occupied=STRtree(fixed+original)
+    occupied=STRtree(fixed+[solids[i] for i,_ in positions])
     parking=unary_union([Polygon(p[0],p[1:]) for p in world['parking']])
     parking=parking.buffer(.15)
     slots=[]

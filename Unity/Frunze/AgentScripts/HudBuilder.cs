@@ -362,7 +362,7 @@ public static class HudBuilder
             if(i%2==0)Panel(panel,"Row "+i,32,y,1028,31,Hex("FFFFFF",.038f));
             for(int j=0;j<3;j++)Text(panel,fields[j],fields[j],x[j],y, j==1?361:311,31,18,j==0?white:pale,j==0?bold:body);
         }
-        Text(panel,"Touch help","Face a vehicle to flag it down. In a bus, hold the brake at a marked stop to let passengers on and off.",44,592,791,60,19,muted);
+        Text(panel,"Travel help","Hold the brake at a marked bus stop to board passengers.\nB   Building tour     [  ]   Previous or next view",44,592,798,60,18,muted);
         Focus(Control(panel,"Return",Cmd.Back,872,596,185,58,"Got it",null,true),Page.Controls);
     }
 
@@ -462,8 +462,10 @@ public static class HudBuilder
         Control(panel,"Open link",Cmd.Panorama,661,613,236,66,"Open panorama","external",false,0,19);
         Control(panel,"Set view",Cmd.View,910,613,204,66,"Go to view","camera",true,0,20);
         Tall(Column(panel,"Comparison",previewColumn,660,121,454,558),58,-655,1.19f);
-        var note=Text(panel,"External link notice","Panoramas open online in your browser.",36,621,595,58,19,muted);
-        Tall(note,333,-610);
+        var note=Text(panel,"External link notice","Panoramas open online.",36,617,278,58,18,muted);
+        var tour=Control(panel,"Building tour",Cmd.Buildings,322,616,302,60,"Building tour     B","camera",false,0,20);
+        Tall(note,170,-610);
+        Tall(tour,475,-610);
         Focus(ui.shots[0],Page.Compare);
     }
 
@@ -700,7 +702,14 @@ public static class HudBuilder
         Control(panel,"Previous",Cmd.Previous,13,13,53,53,"","previous");
         ui.compareTitle=Text(panel,"Address","",84,6,258,37,23,white,bold);
         ui.compareSource=Text(panel,"Reference","",84,43,257,27,16,pale,mono);
-        Control(panel,"Panorama",Cmd.OpenCurrent,345,13,54,53,"","external");
+        ui.compareSource.enableAutoSizing=true;
+        ui.compareSource.fontSizeMin=13;
+        ui.compareSource.fontSizeMax=16;
+        ui.compareTitle.enableAutoSizing=true;
+        ui.compareTitle.fontSizeMin=18;
+        ui.compareTitle.fontSizeMax=23;
+        ui.comparisonIcon=Control(panel,"Panorama or return to viewpoint",Cmd.OpenCurrent,345,13,54,53,"","external").icon;
+        ui.openPhoto=ui.comparisonIcon.sprite;
         Control(panel,"Next",Cmd.Next,409,13,53,53,"","next");
         Control(panel,"Dismiss",Cmd.CloseView,474,13,53,53,"","close");
         Touch(p);

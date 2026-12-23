@@ -16,7 +16,7 @@
   small{font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#39544d}
   button,select{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:6px;color:inherit;background:transparent;min-height:37px;padding:6px 12px}
   button:hover,select:hover{background:#e0e5db}
-  button:focus-visible,select:focus-visible{outline:3px solid var(--accent)}
+  button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent)}
   select{max-width:calc(96vw - 100px)}
   nav{gap:5px;font-size:14px}
   nav button{font-size:17px;width:40px}
@@ -34,7 +34,10 @@
   .tag{top:14px;left:14px;color:white;background:#111916d9;border-radius:4px;padding:6px 11px;font-size:13px;font-weight:600;pointer-events:none}
   #right{right:14px;left:auto}
   footer{margin-top:13px;font-size:14px}
-  figcaption{max-width:69ch}
+  figcaption{max-width:70ch;flex:1;min-width:min(240px,90vw)}
+  #walk{text-decoration:none;display:inline-flex;align-items:center;min-height:37px;gap:.55em;border-radius:6px;padding:6px 14px;background:var(--accent);color:white;font-weight:600}
+  #walk:hover{background:#12493c}#walk span{color:var(--handle);font-size:16px}
+  .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .switch{gap:0}
   .switch button{border-radius:0;margin-left:-1px}
   .switch button:first-child{border-radius:6px 0 0 6px}
@@ -48,7 +51,7 @@
     footer{margin-top:9px}figcaption{flex:1;min-width:0}
     p{margin-top:9px;padding-top:7px}
   }
-  @media(max-width:770px){main{width:94vw}footer{flex-direction:column;align-items:start}.tag{top:8px;left:8px;font-size:11px}#right{right:8px}nav{width:100%}select{flex:auto}}
+  @media(max-width:770px){.actions{gap:8px;width:100%;justify-content:space-between}.actions button,#walk{padding:6px 9px}main{width:94vw}footer{flex-direction:column;align-items:start}.tag{top:8px;left:8px;font-size:11px}#right{right:8px}nav{width:100%}select{flex:auto}}
 </style>
 <main>
   <header>
@@ -71,14 +74,15 @@
     </div>
     <footer>
       <figcaption aria-live="polite"></figcaption>
-      <div class="switch" role="group" aria-label="Comparison mode">
+      <div class="actions"><div class="switch" role="group" aria-label="Comparison mode">
         <button type="button" data-pos="100">Before</button>
         <button type="button" data-pos="50">Compare</button>
         <button type="button" data-pos="0">After</button>
       </div>
+      <a id="walk" target="_blank" rel="noopener noreferrer">Play this view <span aria-hidden="true">↗</span></a></div>
     </footer>
   </figure>
-  <p id="help">Drag the divider or focus the image and use the arrow keys. Both views use the same Unity camera and sun on the 154-building survey. Street and planting work continued separately. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+  <p id="help">Drag the divider or focus the image and use the arrow keys. Both renders use the same Unity camera, terrain and sun. Play this view opens the game at the same spot. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
 </main>
 <script src="views.js"></script>
 <script>
@@ -115,6 +119,7 @@ function load(index){
  q('#old').src=id+'-before.jpg'
  q('#old').alt='Original '+name
  q('figcaption').textContent=caption
+ q('#walk').href='https://vpukhanov.github.io/Frunze/#view='+encodeURIComponent(id)
  if(location.hash!=='#'+id && (location.hash||index!==0)) location.hash=id
 }
 function fromLink(){

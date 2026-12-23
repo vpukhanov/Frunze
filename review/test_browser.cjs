@@ -68,6 +68,7 @@ async function checkComparisons(c) {
   await p.waitForSelector('#buildingList [data-way="364446968"][aria-pressed=true]')
   await p.waitForFunction(()=>['#beforeFrame','#afterFrame'].every(id=>document.querySelector(id).naturalWidth===1440))
   assert.equal(await p.inputValue('#chooseFrame'),'four')
+  assert.equal(await p.getAttribute('#visitBuilding','href'),'/game#view=four')
   assert.match(await p.textContent('#siteNote'),/estimates/)
   const box=await p.locator('#pair').boundingBox()
   const cursor=x=>[box.x+box.width*x,box.y+box.height*.6]
@@ -78,6 +79,7 @@ async function checkComparisons(c) {
   await p.click('#nextFrame')
   assert.equal(await p.inputValue('#chooseFrame'),'reception')
   assert.match(p.url(),/#buildings\/364446968\/reception$/)
+  assert.equal(await p.getAttribute('#visitBuilding','href'),'/game#view=reception')
   await p.click('#markBuilding')
   await textbox(p,'Check the gate')
   await p.click('#compareEdited')

@@ -14,6 +14,7 @@ import details
 from details import FRAME, TAR, CAST, ENAMEL, TILED_PANEL, MOSAIC, GALVANISED
 from details import span, square_frame
 import openings
+import shops
 
 
 ROZA, TOWER, NORTH, COURT, SOUTH = 99779099, 94511643, 95867670, 95867655, 94511646
@@ -267,11 +268,11 @@ def _open_rail(d, w):
         d.box(x,0,-.12,.033,.049,.17,'565350',19,27)
 
 
-def _porch_and_glass(b, shell, d, p, uv, col, offsets):
+def _porch_and_glass(b, shell, d, p, uv, col, offsets, removed):
     key=b['id']
     panel=key in (NORTH,SOUTH)
     for j,(i,end) in enumerate(zip(offsets,offsets[1:])):
-        if end-i!=4:
+        if end-i!=4 or j in removed:
             continue
         a,e,v=p[i:i+3]
         w=dist(a,e)
@@ -495,87 +496,182 @@ def _ozon(f, x, y, z, h):
             f.face([(centre+w*u,y,z+h*v) for u,v in shape],'f5f5f0',FRAME)
 
 
+def _letters(f, line, x, y, z, w, h, c, side='505052', depth=.064, lean=0, lit=False):
+    """Project typeface, physical metal returns, optional illuminated face."""
+    from shops import letters, LIGHT
+    a=len(f.tags)
+    letters(f,line,x,y,z,w,h,c,side,depth,lean)
+    if not lit:
+        for j in range(a,len(f.tags)):
+            if f.tags[j]==LIGHT:
+                f.tags[j]=FRAME
+
+
+def _cooler(s,d,x,y,z):
+    # A bracketed condenser, backed against the local wall at y.
+    s.box(x,y-.163,z,.818,.333,.584,'a9a99d',FRAME)
+    for u in (x-.27,x+.27):
+        d.box(u,y-.178,z-.051,.06,.403,.056,'606259',FRAME)
+        d.box(u,y-.031,z-.33,.053,.065,.336,'656459',FRAME)
+        d.tube((u,y-.035,z-.31),(u,y-.33,z-.04),.019,'575952',19,6)
+    anchor=d.x,d.y,atan2(d.s,d.c),d.z
+    d.frame(*d.pos(x-.411,y-.331,z)[:2],anchor[2],z+d.z)
+    details.compressor(d,.823,.584)
+    for j in range(6):
+        d.panel(.693,-.009,.265+j*.028,.171,.009,'77756c',FRAME)
+    d.frame(*anchor)
+
+
+def _plaque(f,word,x,y,z,w,style):
+    """Extruded round-corner blade, written on its front plane."""
+    wb=style=='WB'
+    for j in range(18):
+        # Tile the front in strips. The diagonal pink stripes on blue wrap
+        # up around the sides of the smaller Ozon lightboxes.
+        def edge(i,b):
+            v=i/18.
+            c=max(0.,abs(v-.5)-.31)
+            end=.31+math.sqrt(max(0.,.19**2-c*c))
+            a=-end if b==0 else end
+            return x+w*a,y,z+v*w
+        tone='c3207e' if wb else '2069c9'
+        a,b,c,e=edge(j,0),edge(j,1),edge(j+1,1),edge(j+1,0)
+        f.face([a,b,c,e],tone,FRAME)
+        for k,q in ((a,e),(c,b)):
+            f.face([k,q,(q[0],y+.089,q[2]),(k[0],y+.089,k[2])],'594056',FRAME)
+        if not wb:
+            for n in (-1,0,1):
+                def stripe(i,m):
+                    v=i/18.
+                    return min(.311,max(-.311,(v-.5)*.614+n*.33+.076*m+.04*sin(v*6)))
+                u=[stripe(i,m) for i,m in ((j,0),(j,1),(j+1,1),(j+1,0))]
+                if u[0]+.0001<u[1] and u[3]+.0001<u[2]:
+                    f.face([(x+k*w,y-.005,z+w*level/18.) for k,level in zip(u,(j,j,j+1,j+1))],
+                           'd2257c',FRAME)
+    f.box(x,y+.06,z,w*.62,.109,w,'883667' if wb else '204f91',FRAME,52)
+    if wb:
+        word(f,x+w*.017,y-.019,z+w*.323,'WB',w*.352,['faf7f3'])
+    else:
+        _ozon(f,x,y-.022,z+w*.421,w*.132)
+
+
 def _pickup(b,s,d,word):
-    """A shared flight, brick end, perpendicular fascia and two blade signs."""
-    L=span(s,b,9)
+    """The two brands share one entrance and a right-hand rail."""
+    span(s,b,9)
     span(d,b,9)
-    # Folded edges, paper notices and contrasting tiled cheeks on the stoop.
+    s.box(1.17,-1.59,-.222,2.225,3.188,.249,'635d56',5,27)
+    rng=random.Random(16415)
     for n in range(5):
         z=.181+n*.159
         y=-3.185+n*.3
-        d.box(1.17,y+.043,z-.027,2.206,.101,.038,'765c4f',FRAME,27)
+        d.box(1.17,y+.043,z-.027,2.206,.101,.038,'795f52',FRAME,27)
         d.box(1.17,y+.111,z+.001,2.196,.041,.009,'68635b',19,17)
         for k in range(5):
-            d.panel(1.17+(k-2)*.437,y-.012,z-.159,.427,.14,
+            x=1.17+(k-2)*.437
+            d.panel(x,y-.012,z-.159,.427,.14,
                     ['776459','725c52','856e5f'][(n+k)%3],5)
-    s.box(1.17,-1.59,-.222,2.225,3.188,.249,'635d56',5,27)
-    for X in (.171,2.277):
-        for n in range(4,8):
-            y=-.4-n*.362
-            z0=.181+.159*max(0,min(4,math.floor((y+3.185)/.3)))
-            z1=.775-(n-4)*.176
-            if z1>z0:
-                d.box(X,y,z0-.017,.032,.032,z1-z0+.026,'494a48',19)
-        d.box(X,-2.934,.165,.042,.043,.119,'4a4844',19)
-    for side in (-1,1):
-        for n in range(5):
-            y0=-3.185+n*.3
-            d.box(1.17+side*1.117,(y0+.01)/2,.026+n*.159,.027,.01-y0,.15,'a8aaa5',5,15)
-        for n in range(6):
-            d.box(1.17+side*1.117,-1.733+n*.31,.025,.041,.014,.755,'938a80',5,15)
-    # Reeded steel underside and concealed anchors along the two exposed edges.
-    for x in (.021,3.052):
-        d.box(x,-1.366,3.019,.074,2.684,.101,'343a3b',ENAMEL)
-    for n in range(7):
-        d.box(1.53,-.158-n*.393,3.051,3.038,.051,.084,'4f5153',19,59)
-    d.box(1.532,-1.06,3.018,.749,.279,.051,'e5e5cd',16)
-    d.box(1.532,-1.352,3.793,3.162,2.795,.036,'57585b',19)
-    # The 2025 shop photo shows a blue and magenta front, with the other
-    # lettering on a white return. Superseded flat decals were removed.
-    s.panel(1.54,-2.724,3.112,3.085,.681,'116eb7',FRAME)
-    for x in (.035,2.17,2.58):
-        s.face([(x,-2.731,3.125),(x+.202,-2.731,3.125),
-                (x+.47,-2.731,3.782),(x+.261,-2.731,3.782)],'d32c78',FRAME)
-    _ozon(s,1.534,-2.796,3.243,.431)
-    # Two suspended flags on steel brackets.
-    for x,colour,text in ((.148,'1371ca','OZON'),(2.834,'993171','WB')):
-        d.box(x,-2.193,2.961,.103,.138,.176,'454953',19)
-        s.box(x,-2.187,2.405,.55,.119,.578,colour,FRAME)
-        d.box(x,-2.186,2.983,.572,.143,.033,'8e9496',FRAME)
-        if text=='WB':
-            word(s,x,-2.261,2.603,'WB',.186,['f5f3e9'])
-        else:
-            for u in (-.253,-.019):
-                s.face([(x+u,-2.253,2.435),(x+u+.087,-2.253,2.435),
-                        (x+u+.253,-2.253,2.935),(x+u+.153,-2.253,2.935)],'d42b82',FRAME)
-            _ozon(s,x,-2.275,2.665,.081)
-    # Dark shop-door surround, pull bar and two colour brand plates.
-    square_frame(d,1.17,-.264,.85,1.411,2.197,.055,.07,'504744',CAST)
-    d.box(1.171,-.275,.875,1.264,.066,.156,'82604e',CAST)
-    for u in (.215,2.167):
-        d.box(u,-.088,1.836,.329,.094,.423,'8a255e',FRAME)
-        word(d,u,-.141,1.987,'WB',.111,['eeeae6'])
-    for z in (1.57,1.93):
-        d.box(1.75,-.317,z,.049,.151,.04,'9d8d76',FRAME)
-    d.box(1.75,-.397,1.549,.04,.048,.417,'c6beab',FRAME)
-    square_frame(d,1.17,-.266,2.991,1.437,.126,.028,.04,'aca492',FRAME)
-    # Painted plinth and utility line around the blank return.
+            for j in range(3):
+                d.panel(x+rng.uniform(-.162,.162),y-.015,z-rng.uniform(.072,.151),
+                        rng.uniform(.011,.087),rng.uniform(.009,.038),
+                        rng.choice(('a7907a','8f7e6a','69574b')),5)
+        for side in (-1,1):
+            d.box(1.17+side*1.117,(y+.01)/2,.026+n*.159,.027,.01-y,.15,'a8aaa5',5,15)
+    # Original treads stay in place. The 2026 angles show only one rail.
+    X=2.246
+    steel='333336'
+    for n in range(21):
+        y=-.126-n*.149
+        z=.181+.159*max(0,min(4,math.floor((y+3.185)/.3)))
+        level=1.801+min(0.,y+1.855)*.526
+        width=.044 if n in (0,12,20) else .022
+        s.box(X,y,z-.008,width,width,level-z+.013,steel,ENAMEL,15)
+        if n%2==0:
+            for u in (.439,.588):
+                t=z+u
+                d.tube((X,y,t-.03),(X,y,t),.014,steel,ENAMEL,6,.035)
+                d.tube((X,y,t),(X,y,t+.036),.035,steel,ENAMEL,6,.014)
+        d.box(X,y,z,.061,.064,.034,'54473e',19,31)
+    for dz in (0.,-.155):
+        _line(s,[(X,-.087,1.801+dz),(X,-1.855,1.801+dz),(X,-3.126,1.132+dz)],
+              .028 if dz==0 else .014,steel,ENAMEL,7)
+    # Wide blue canopy, white return, hanging flags on the right, and an
+    # additional small face-mounted sign on the left of the Ozon fascia.
+    s.box(1.604,-1.35,3.112,3.926,2.712,.68,'1a61ae',FRAME)
+    s.box(1.603,-1.349,3.793,3.977,2.758,.044,'646364',19)
+    s.box(1.603,-1.34,3.088,3.916,2.699,.025,'474846',19,43)
+    for x in (-.27,1.084,X,3.405):
+        d.box(x,-1.355,3.017,.049,2.67,.086,steel,ENAMEL)
+    for n in range(6):
+        d.box(1.606,-.156-n*.49,3.034,3.876,.039,.054,'4d4f50',19,59)
+    for x in (.427,X):
+        d.tube((x,-.043,2.627),(x,-1.312,3.065),.024,steel,ENAMEL,6)
+    s.box(X,-2.587,.499,.055,.061,2.598,steel,ENAMEL,15)
+    d.box(1.414,-.857,2.996,.749,.279,.073,'e5e5cd',16)
+    _line(d,[(.35,-.65,3.049),(.481,-1.112,2.976),(.595,-1.241,2.805),
+             (.624,-1.323,2.817),(.733,-1.59,3.039)],.009,'bbb6a9',19,5)
+    for i in range(20):
+        for n in range(-1,11):
+            def corner(j,offset):
+                v=j/20
+                return min(3.564,max(-.357,-.347+.404*n+v*.578+.051*sin(v*5.1+n*.31)+offset))
+            xs=[corner(j,dx) for j,dx in ((i,0),(i,.178),(i+1,.178),(i+1,0))]
+            if xs[1]-xs[0]<.0005 or xs[2]-xs[3]<.0005:continue
+            s.face([(xx,-2.712,3.116+.673*j/20.) for xx,j in zip(xs,(i,i,i+1,i+1))],
+                   'b32673',FRAME)
+    _ozon(s,1.691,-2.809,3.222,.466)
+    _plaque(s,word,.023,-2.789,3.18,.528,'OZON')
+    # At the right corner the two blades turn towards the bend in the path.
+    s.box(3.483,-2.438,2.126,.041,.062,.981,steel,ENAMEL,15)
+    d.box(3.538,-2.436,3.007,.314,.057,.056,steel,ENAMEL)
+    for f in (s,d):
+        f.frame(*f.pos(3.58,-2.435,0)[:2],atan2(f.s,f.c)-.581)
+    for u,z,w,style in ((.011,2.652,.457,'WB'),(-.061,2.009,.609,'OZON')):
+        _plaque(s,word,u,-.083,z,w,style)
+        d.box(u,-.037,z+w,.072,.046,.047,steel,ENAMEL)
+    span(s,b,9)
+    span(d,b,9)
+    # Both plaques are on the brick to the left of the graphite-coloured door.
+    s.box(1.521,-.095,.814,1.09,.231,2.226,'a09a8e',5,27)
+    s.box(1.521,-.202,.844,1.038,.057,2.149,'423731',CAST,27)
+    s.panel(1.521,-.239,.888,.943,2.041,'423632',19)
+    square_frame(d,1.521,-.246,.85,1.01,2.125,.044,.049,'2d292b',CAST)
+    for u,style in ((.267,'OZON'),(.715,'WB')):
+        _plaque(d,word,u,-.092,2.279,.355,style)
+        d.box(u,-.049,2.229,.301,.083,.051,'e1dbd4',FRAME,27)
+    d.box(.145,-.071,1.036,.152,.125,.18,'e4bc32',ENAMEL)
+    d.tube((.145,-.139,1.124),(.145,-.158,1.124),.039,'403838',ENAMEL,10,caps=True)
+    for z in (1.631,1.924):
+        d.box(1.121,-.287,z,.032,.112,.043,'797067',FRAME)
+    d.box(1.121,-.348,1.622,.036,.042,.334,'988e79',FRAME)
+    d.panel(1.54,-.245,1.993,.291,.362,'ebeadf',FRAME)
+    for i in range(7):
+        d.panel(1.54,-.249,2.038+i*.039,.229 if i%3==0 else .163,.009,'736e69',FRAME)
+    # Brick repairs and the wall-mounted condenser beside the first window.
+    _cooler(s,d,3.008,-.077,2.731)
+    for j in range(6):
+        d.panel(.137+.067*(j%2),-.039,.949+j*.082,.134,.077,'b6b6af',6)
     L=span(s,b,8)
     span(d,b,8)
     s.panel(L*.5,-.031,.541,L,3.119,'d9ceb1',details.SKIN)
     s.panel(L*.5,-.043,.532,L,.291,'d5d5ce',details.SKIN)
     for a,w,z,h,c in ((L-1.926,1.923,.831,.564,'bcb9ae'),
-                     (L-6.733,3.84,.803,.899,'e2d9c2'),(L-3.829,.688,1.118,.334,'c8c4b8')):
+                      (L-6.733,3.84,.803,.899,'e2d9c2'),(L-3.829,.688,1.118,.334,'c8c4b8')):
         s.panel(a+w*.5,-.056,z,w,h,c,details.SKIN)
     d.tube((.233,-.112,3.451),(L,-.112,3.451),.04,'d1a542',ENAMEL,7)
     for j in range(6):
         d.box((j+.43)*L/6,-.073,3.394,.051,.18,.116,'746943',19)
-    # Keep the existing sign mounting plane perpendicular to the main wall.
-    s.panel(L+1.356,-.063,3.114,2.697,.676,'e1dfd5',FRAME)
-    word(s,L+1.364,-.083,3.315,'WILDBERRIES',.181,
-         ['bf2769','a33076','785197','484a8b','24609a'])
-    # Part of the canopy overhang lies above the drive, outside the wall.
-    # Its sign is on the exposed west end of the canopy itself.
+    # The address tablet sits on the return just below the bracket.
+    d.box(L-.597,-.083,2.412,.834,.052,.192,'d3d7d3',FRAME)
+    d.panel(L-.322,-.115,2.417,.274,.178,'456886',FRAME)
+    _letters(d,'пр-т Фрунзе',L-.738,-.124,2.468,.498,.067,'395873',depth=.012)
+    _letters(d,'49к2',L-.322,-.126,2.462,.216,.079,'f1eee2',depth=.012)
+    s.panel(L+1.35,-.372,3.114,2.697,.676,'e1dfd5',FRAME)
+    word(s,L+1.36,-.416,3.338,'WILDBERRIES',.18,
+         ['852e55','683865','5d4684','39497a','27659b'])
+    # Shallow return at the far end of the otherwise blank service wall.
+    s.box(1.339,-.58,2.226,2.541,1.174,.081,'6f6a5f',19)
+    for x in (.281,2.447):
+        d.tube((x,-.065,2.624),(x,-1.075,2.259),.019,'5b534a',19,6)
 
 
 def _court(b, shell, d, word):
@@ -659,14 +755,299 @@ def _court(b, shell, d, word):
                          (q+.081,-depth+cut-.017,z),(q+.081,-.117,z)],.041,'c7a654',ENAMEL,7)
 
 
-def _court_cuts(s, p, uv, col, offsets):
+def _ceiling(s,d,x,y,z,w,n,depth,warm=False):
+    """A shallow ceiling grid and independently mounted diffusers."""
+    spacing=w/n
+    for j in range(n):
+        u=x+(j+.5-n*.5)*spacing
+        for k in range(2):
+            v=y+depth*(k+.5)*.5
+            width=min(.468,spacing*.63)
+            d.box(u,v,z-.061,width+.048,.535,.061,'838583',FRAME)
+            s.box(u,v,z-.069,width,.491,.019,'fff1cf' if warm else 'ebf0ec',shops.LIGHT,47)
+    for j in range(1,max(2,round(w/.61))):
+        u=x+w*(j/max(2,round(w/.61))-.5)
+        d.box(u,y+depth*.5,z-.022,.015,depth,.023,'878982',FRAME,35)
+
+
+def _stock(s,d,x,y,z,w,seed,medical=False):
+    """Short runs of cartons with folded shelf edges and pricing strips."""
+    rng=random.Random(seed)
+    tones=(('d6d9cc','dedecf','91bfae','e9d5c3','b5d3ce','e7e7d8','ded9c3') if medical else
+           ('9f4541','76593a','c99246','dccc99','d3987a','846843','779593','ac603d','7a874e'))
+    s.box(x,y+.216,z,w,.067,2.033,'848885' if medical else '525a55',shops.ROOM,27)
+    for side in (-1,1):
+        s.box(x+side*w*.493,y,z,.041,.411,2.017,'a6aeab',shops.ROOM,27)
+    for j in range(6):
+        level=z+j*.367
+        s.box(x,y,level,w,.451,.037,'d4d4c2' if medical else 'a09781',shops.ROOM)
+        d.panel(x,y-.234,level,w-.029,.031,'92bcb3' if medical else 'b1a18b',shops.ROOM)
+        u=x-w*.5+.041
+        while u<x+w*.5-.106:
+            span=min(rng.uniform(.113,.251) if medical else rng.uniform(.19,.361),x+w*.5-.021-u)
+            height=rng.uniform(.145,.296)
+            ink=rng.choice(tones)
+            d.box(u+span*.5,y-.01,level+.037,span-.015,.28,height,ink,shops.ROOM,27)
+            d.panel(u+span*.5,y-.153,level+height*.71,span-.023,height*.194,
+                    '517e7c' if medical else 'd8ceb1',shops.ROOM)
+            if rng.random()>.53:
+                d.panel(u+span*.5,y-.239,level-.006,.079,.039,'e2debb',shops.ROOM)
+            u+=span
+
+
+def _mailer(d,x,y,z,w,h,tone,seed):
+    """Wrapped parcels have crimped corners and a small adhesive label."""
+    rng=random.Random(seed)
+    rings=[]
+    for level,scale,reach in ((0,.84,.298),(.45,1.,.417),(1.,.84,.351)):
+        ring=[]
+        for a,b in ((-.83,-1),(.81,-1),(1,-.76),(1,.68),(.88,1),(-.84,1),(-1,.71),(-1,-.72)):
+            ring.append((x+a*scale*w*.5,y+b*reach*.5,z+level*h*rng.uniform(.88,1.04)))
+        rings.append(ring)
+    for low,high in zip(rings,rings[1:]):
+        for j in range(8):
+            tint=shops.tint(tone,rng.uniform(.89,1.07))
+            d.face([low[j-1],low[j],high[j],high[j-1]],tint,shops.ROOM)
+    for j in range(8):
+        d.face([rings[-1][j-1],rings[-1][j],(x,y,z+h*1.08)],tone,shops.ROOM)
+    u=x+w*rng.uniform(-.14,.14)
+    d.face([(u-.058,y-.211,z+h*.404),(u+.058,y-.211,z+h*.404),
+            (u+.058,y-.196,z+h*.761),(u-.058,y-.196,z+h*.761)],'dedfd7',shops.ROOM)
+
+
+def _pickup_room(s,d,x):
+    """The adjacent two-light window has a deep return. The door is solid."""
+    shops.glazed(s,d,s.storefront,x,.11,1.433,2.013,1.435,2,(),'bdc0bf',shops.CLEAR,.065)
+    shops.indoor(s,x,.122,.814,3.586,2.581,3.614,'b2b6b7','adb0af','bdb3a7','d9d9ce')
+    # A grey stock rack and pale desk against the lilac wall, as seen
+    # from the public side of the collection counter.
+    s.panel(x-.604,3.722,.817,2.371,2.559,'ad69c4',shops.ROOM)
+    s.box(x-.411,2.258,.816,1.87,.517,.959,'e2decf',shops.ROOM,31)
+    s.box(x-.411,2.258,1.765,1.929,.55,.069,'d5ccc4',shops.ROOM)
+    d.box(x-.553,2.285,1.836,.327,.22,.028,'aba29d',shops.ROOM)
+    d.box(x-.884,2.158,1.835,.297,.21,.012,'dbd8ca',shops.ROOM)
+    d.box(x-.861,2.168,1.847,.297,.21,.003,'b98fc3',shops.ROOM)
+    d.box(x+.515,3.615,.816,.103,.237,2.578,'575659',shops.ROOM)
+    s.panel(x+1.064,3.713,.832,.896,2.144,'493b37',shops.ROOM)
+    square_frame(d,x+1.064,3.673,.817,.974,2.193,.058,.121,'4f5051')
+    for u in (x-1.123,x-.321,x+.482,x+1.247):
+        for y in (.814,1.924,3.024):
+            s.tube((u,y,3.35),(u,y,3.393),.091,'faf0d2',shops.LIGHT,9,caps=True)
+    # The receiving area is visible through the glass. The rack on the right
+    # is tall enough to catch the eye-level sightline from the pavement.
+    u=x+.956
+    for k in range(6):
+        z=.857+.376*k
+        s.box(u,1.477,z,.985,.476,.035,'9a9c9d',shops.ROOM)
+        rng=random.Random(948+k)
+        j=0
+        while j<6:
+            units=min(rng.randint(2,4),6-j)
+            if units==1:break
+            X=u-.451+(j+units*.5)*.15
+            w=.147*units
+            if k<2 or k==5:
+                h=rng.uniform(.142,.305)
+                tone=rng.choice(('58483a','988673','4f5553','bba487'))
+                d.box(X,1.482,z+.036,w,.362,h,tone,shops.ROOM,31)
+                d.panel(X,1.298,z+.043+h*.48,.105,.044,'e3ddce',shops.ROOM)
+                d.panel(X,1.295,z+.047+h*.48,.072,.019,'8f8b85',shops.ROOM)
+            else:
+                layers=2 if k==4 or j else 1
+                for layer in range(layers):
+                    tone=rng.choice(('3a3d46','aea8a5','d8d6d4','aba79e','6d5a4e','3c4141'))
+                    _mailer(d,X,1.461,z+.035+layer*.148,w,.15 if layers==2 else .259,
+                            tone,723+k*31+j*3+layer)
+            j+=units
+    for i in (-1,1):
+        for j in (-1,1):
+            d.box(u+i*.471,1.477+j*.214,.811,.035,.035,2.316,'838784',FRAME,15)
+    for j in range(7):
+        d.box(x, .266+.521*j,.815,3.506,.015,.004,'8e867e',shops.ROOM,16)
+
+
+def _shop_room(s,d,w,h,y,z,n):
+    """One envelope aperture consumes its original blank glass and frame."""
+    grocery=z==1.899
+    pharmacy=z==2.694
+    office=z==6.384
+    tint=shops.DARK if z>6 else shops.CLEAR
+    cuts={1.899:(1.038,2.364),2.694:(1.371,),6.384:(1.674,),6.263:(1.458,2.587)}
+    shops.glazed(s,d,s.storefront,w*.5,y,0,w,h,n,cuts[z],
+                 'abb1a8' if z<5 else '929893',tint,.081 if w>3 else .063)
+    shops.sill(s,d,w*.5,y,-.008,w,'979892')
+    bottom=-.115 if grocery else (-.884 if pharmacy else -.214)
+    room_depth=4.431 if grocery else (2.138 if pharmacy else 2.997)
+    room_width=w+.217 if w>3 else w+.519
+    ceiling=h+.119
+    shops.indoor(s,w*.5,y+.013,bottom,room_width,ceiling-bottom,room_depth,
+                 '939890' if grocery else 'b7bbb5','92978d','868679','c8c9c1')
+    if grocery or pharmacy or office:
+        _ceiling(s,d,w*.5,y,ceiling,w,5 if w>3 else 1,room_depth,warm=grocery)
+    if grocery:
+        # Low perforated strip below the window and steel shelves behind
+        # the grille. The existing discount boards stay on the street side.
+        for i in range(5):
+            u=w*(i+.5)/5.
+            _stock(s,d,u,y+3.606,bottom+.206,w*.193,731+i)
+            if i%2==0:
+                s.box(u,y+2.164,bottom+.014,1.266,.744,1.083,'8b8173',shops.ROOM,31)
+                s.box(u,y+2.156,1.001,1.317,.767,.063,'b4b3ac',shops.ROOM,31)
+                for j in range(6):
+                    X=u+(j-2.5)*.19
+                    d.box(X,y+2.18,1.066,.171,.285,.22,'946343' if j%2 else 'b28454',shops.ROOM,27)
+        for j in range(4):
+            u=w*(j+.5)*.25
+            d.box(u,y+1.834,2.411,.533,.044,.389,'a13e33',shops.ROOM)
+            for v in (-.193,.193):
+                d.box(u+v,y+1.837,2.782,.009,.009,ceiling-2.781,'565853',FRAME,15)
+            d.panel(u,y+1.806,2.59,.347,.066,'d3c397',shops.ROOM)
+    elif pharmacy:
+        _stock(s,d,w*.5,y+1.636,bottom+.742,w+.279,round(s.x*19),True)
+        s.box(w*.5,y+.596,bottom+.005,w+.207,.529,.911,'94aba6',shops.ROOM,31)
+        s.box(w*.5,y+.596,bottom+.911,w+.231,.596,.037,'dbddcd',shops.ROOM)
+        for j in range(6):
+            d.box(w*(j+.5)/6,y+.622,.067,.176,.12,.17+.057*(j%3),
+                  ('cbd5c5','cec8b5','8eaea1')[j%3],shops.ROOM,27)
+        s.box(w*.5,y+.187,1.143,w-.047,.045,.674,'d0d4c8',shops.POLYMER,27)
+        d.box(w*.5,y+.187,1.117,w-.04,.048,.031,'a7a799',FRAME,27)
+    elif office:
+        for i in range(n):
+            u=w*(i+.5)/n
+            s.box(u,y+1.532,.07,1.362,.612,.634,'736855',shops.ROOM,31)
+            s.box(u,y+1.532,.704,1.447,.69,.054,'847863',shops.ROOM)
+            d.box(u+.177,y+1.684,.756,.041,.06,.226,'444846',FRAME)
+            s.box(u+.177,y+1.693,.952,.53,.069,.32,'40474b',shops.ROOM)
+            h0=(1.591,2.613,2.133,2.065,1.473)[i]
+            s.box(u,y+.176,h0,w/n-.061,.026,h-h0,'c4c4bb',shops.POLYMER,27)
+            d.box(u,y+.176,h0-.033,w/n-.061,.046,.03,'83857c',FRAME,27)
+    else:
+        s.box(w*.5,y+.147,2.147,w-.056,.052,h-2.139,'b3b5b3',shops.POLYMER,27)
+        s.box(w*.5,y+1.367,.04,w-.129,.71,.522,'847d76',shops.ROOM,31)
+        d.box(w*.5,y+1.367,.566,w-.09,.783,.082,'635750',shops.ROOM)
+        d.box(w*.5,y+1.332,1.214,w-.216,.166,.51,'726362',shops.ROOM)
+        for u in (w*.176,w*.824):
+            d.box(u,y+1.407,.488,.044,.044,.824,'54545a',FRAME,15)
+        s.box(w*.5,y+1.776,h-.049,.813,.481,.044,'d7d8ce',shops.LIGHT)
+
+
+def _follow(s):
+    g=s.storefront
+    g.frame(s.x,s.y,atan2(s.s,s.c),s.z)
+    return g
+
+
+def _open_door(s,d,x,y,z,w,h,side):
+    """The public counter behind the door is only visible from the landing."""
+    g=_follow(s)
+    if side:
+        shops.pane(g,x,y-.043,z+.714,w-.087,h-.754,shops.DARK)
+        shops.indoor(s,x,y-.026,z-.011,w+.015,h+.023,.474,'88816d','a09992','69645b','988e84')
+        s.box(x+.015,y+.392,z+1.127,.431,.063,.822,'7c413b',shops.ROOM)
+        for j in range(3):
+            d.panel(x+.015,y+.351,z+1.432+j*.101,.261-.034*j,.028,'cebf9b',shops.ROOM)
+        s.box(x,y+.234,z+h-.143,.414,.187,.047,'f7e9c5',shops.LIGHT)
+        return
+    seam=x-.11*w
+    for a,b in ((x-w*.5+.043,seam),(seam,x+w*.5-.043)):
+        for level,size in ((.039,.672),(.711,h-.752)):
+            shops.pane(g,(a+b)*.5,y-.043,z+level,b-a,size)
+    # Upper transom, set a little farther into the entrance than the leaves.
+    shops.glazed(s,d,g,x,y+.063,z+2.59,w,.921,2,(),'909795',shops.CLEAR,.069)
+    shops.indoor(s,x,y-.029,z-.006,2.345,3.594,2.065,'979d93','a8ada4','bab5a7','d4d4cc')
+    _ceiling(s,d,x,y,z+3.588,2.174,2,1.977,True)
+    s.box(x,y+1.815,z+.01,1.307,.229,2.353,'a7a99e',shops.ROOM,27)
+    for side in (-1,1):
+        s.panel(x+.298*side,y+1.693,z+.17,.54,2.079,'5b6761',shops.ROOM)
+        d.panel(x+.316*side,y+1.681,z+1.652,.39,.23,'9e4635',shops.ROOM)
+        for j in (0,1,2):
+            d.panel(x+.319*side,y+1.674,z+1.698+j*.053,.251-.03*j,.019,'d7caa8',shops.ROOM)
+    s.box(x,y+1.796,z+2.487,.831,.106,.211,'44775c',shops.ROOM)
+    d.panel(x,y+1.733,z+2.568,.379,.039,'e9e8c8',shops.ROOM)
+    # Grey herringbone tile, nested trolley baskets and a narrow drinks stack.
+    for i in range(4):
+        for sign in (-1,1):
+            dx=.345*sign
+            v=y+.271+i*.346
+            d.face([(x,v,z+.009),(x+dx,v+.149,z+.009),(x+dx,v+.226,z+.009),
+                    (x,v+.077,z+.009)],'797e78',shops.ROOM)
+    for i in range(3):
+        X=x-.642
+        Y=y+.367+i*.308
+        for side in (-1,1):
+            u=X+side*.202
+            for v in (Y-.124,Y+.149):
+                d.tube((u-.024,v,z+.084),(u+.019,v,z+.084),.083,'393c3a',shops.ROOM,8,caps=True)
+                d.tube((u,v,z+.129),(u,v-.056,z+.913),.013,'999f9a',FRAME,5)
+            d.box(u,Y,z+.157,.023,.302,.02,'a29992',FRAME)
+        for j in range(4):
+            d.box(X,Y-.167,z+.436+j*.123,.437,.017,.022,'bbc1bd',FRAME)
+        for j in range(7):
+            d.box(X-.195+j*.065,Y-.166,z+.433,.014,.017,.401,'989b92',FRAME)
+        d.box(X,Y-.207,z+.932,.471,.046,.056,'54945d',shops.ROOM)
+    s.box(x+.755,y+.801,z+.01,.586,1.174,.824,'947851',shops.ROOM)
+    for i in range(4):
+        for j in range(3):
+            p,q=x+.552+i*.13,y+.318+j*.257
+            d.tube((p,q,z+.832),(p,q,z+1.147),.056,'567586',shops.ROOM,7)
+            d.tube((p,q,z+1.146),(p,q,z+1.209),.056,'849a9b',shops.ROOM,7,.019)
+            d.tube((p,q,z+1.21),(p,q,z+1.243),.021,'355883',FRAME,6,caps=True)
+            d.tube((p,q,z+.928),(p,q,z+1.039),.058,'c8d6d4' if i%2 else '8d342e',shops.ROOM,7)
+
+
+def _basement_room(s,d):
+    """A view down the shallow, tiled corridor from the exterior sill."""
+    g=_follow(s)
+    shops.indoor(s,8.449,1.554,.225,1.813,2.262,2.73,'516567','87958f','71726a','9d9f96')
+    for a,b in ((7.728,8.185),(8.185,9.167)):
+        shops.pane(g,(a+b)*.5,1.564,.893,b-a,1.498,shops.CLEAR)
+        s.panel((a+b)*.5,1.565,.232,b-a,.663,'74796e',FRAME)
+    s.box(8.449,1.558,2.403,1.9,.115,.152,'656860',FRAME)
+    s.box(8.447,1.527,.845,1.483,.077,.062,'858a84',FRAME)
+    for u in (7.646,9.258):
+        s.box(u,1.579,.223,.194,.092,2.221,'666a64',FRAME,27)
+    _ceiling(s,d,8.452,1.626,2.487,.652,1,2.254)
+    s.box(8.311,3.513,.232,.937,.244,2.026,'536e7d',shops.ROOM,27)
+    d.panel(8.31,3.375,1.189,.683,.852,'9c6044',shops.ROOM)
+    _cards(d,8.323,3.36,1.205,3,3,.211,.267)
+    shops.radiator(d,9.034,2.557,.429,.41)
+
+
+def _court_cuts(b, s, d, p, uv, col, offsets):
     cuts=openings.cut(s,p,col,offsets)
     _recut(s,p,uv,col,offsets,cuts)
-    # The flat canopy lettering is replaced with raised faces.
+    # Keep the surveyed masonry returns. The window immediately to the
+    # right of the pickup door looks into a lit room behind two real panes.
+    first=offsets[:-1]
+    origin,ex,ey=_axis(b,9)
+    x,y=((p[first,:2]-origin)@np.stack((ex,ey),axis=1)).T
+    left=dist(b['outline'][9],b['outline'][0])*.108-1.0065
+    which=np.flatnonzero((col[first,3]==12)&(np.abs(x-left)<.001)&
+                         (np.abs(y-.110)<.001)&(np.abs(p[first,2]-1.433)<.001))
+    assert len(which)==1
+    j=which[0]
+    assert col[first[j-1],3]==5
+    old=len(s.openings)
+    s.openings=[op for op in s.openings
+                if dist(op[0],p[first[j]]-np.r_[ey*openings.DEPTH,0.])>.001]
+    assert len(s.openings)==old-1
+    for f in (s,d,s.storefront):span(f,b,9)
+    _pickup_room(s,d,left+1.0065)
+    # Strip the previous pickup door, canopy and two rails. Registration
+    # is by the two sign UVs. All five treads and the solid plinth survive.
     u,v=uv[offsets[:-1]].T
     slot=(u*4).astype(int)+4*(v*25).astype(int)
     remove=set(cuts)
-    remove.update(np.flatnonzero((col[offsets[:-1],3]==11)&np.isin(slot,[88,89])))
+    remove.update((j-1,j))
+    a,z=np.flatnonzero((col[offsets[:-1],3]==11)&np.isin(slot,[88,89]))
+    assert z==a+1 and slot[a]==89 and slot[z]==88
+    assert tuple(col[offsets[a-17],:3])==(83,65,50)
+    assert col[offsets[a-18],3]==5 and col[offsets[a+102],3]==5
+    remove.update(range(a-17,a+102))
+    # A smaller street tablet is mounted on the end wall under the fascia.
+    back=np.flatnonzero((col[offsets[:-1],3]==11)&(slot==80))[-1]
+    assert abs(p[offsets[back],2]-2.592)<.002
+    remove.update(range(back-5,back+1))
     return remove
 
 
@@ -675,6 +1056,7 @@ def retrofit(b,p,uv,col,norm,offsets,starts,tri,base,kit):
     assert key in IDS
     staged=kit['Form']()
     trim=kit['Form']()
+    if key in (ROZA,COURT):staged.storefront=kit['Form']()
     # Work in the source object's vertical datum. base() expects survey Z.
     local=p.astype('d')
     local[:,2]-=b['base']
@@ -684,7 +1066,7 @@ def retrofit(b,p,uv,col,norm,offsets,starts,tri,base,kit):
         _right_hand_bays(local,norm,col,offsets)
         _address_clearance(b,local,col,offsets)
     elif key==COURT:
-        remove=_court_cuts(staged,local,uv,col,offsets)
+        remove=_court_cuts(b,staged,trim,local,uv,col,offsets)
     elif key==ROZA:
         remove=_shop_cuts(b,staged,trim,local,uv,col,offsets)
     absolute=local.copy()
@@ -695,12 +1077,13 @@ def retrofit(b,p,uv,col,norm,offsets,starts,tri,base,kit):
     shell,d=base(b,*packet)
     _join(shell,staged)
     _join(d,trim)
+    if hasattr(staged,'storefront'):shell.storefront=staged.storefront
     shell.openings=getattr(staged,'openings',[])
     shell.shop_panes=getattr(staged,'shop_panes',[])
     if key==ROZA:
         _shop(b,shell,d)
     else:
-        _porch_and_glass(b,shell,d,local,uv,col,offsets)
+        _porch_and_glass(b,shell,d,local,uv,col,offsets,remove)
         if key in (NORTH,SOUTH):
             _panel_house(b,shell,d,local,col,offsets)
         elif key==TOWER:
@@ -713,10 +1096,43 @@ def retrofit(b,p,uv,col,norm,offsets,starts,tri,base,kit):
 # Frunze 45. Preserve the coffered corner portico and the separate roof
 # channel letters. The light aluminium cassettes and their backing skin
 # need full-depth openings cut through both faces.
+def _reshape_corner(b,p,col,offsets):
+    """Find the source blocks by their dimensions, not vertex indices."""
+    first=offsets[:-1]
+    k=col[first,3]
+    a=p[first]
+    width=np.linalg.norm((p[first+1]-a)[:,:2],axis=1)
+    h=p[first+2,2]-a[:,2]
+    # Replace the side elevation up to its existing rainwater leader.
+    side=dist(*b['outline'][:2])
+    side_start=np.flatnonzero((k==6)&(np.abs(h-1.849)<.001)&(np.abs(width-side)<.001))[0]
+    side_end=np.flatnonzero((k==19)&(np.abs(h-10.51)<.001)&(np.arange(len(h))>side_start))[0]
+    remove=set(range(side_start,side_end))
+    origin,bx,by=_axis(b,9)
+    # Return the full-length cap / plinth to the inner stair cheek.
+    j=np.flatnonzero((k==6)&(np.abs(h-2.075)<.001)&(width>31))[0]
+    v=p[offsets[j]:offsets[j+10]]
+    v[:,:2]-=np.maximum(0.,(v[:,:2]-origin)@bx-35.895)[:,None]*bx
+    # Three windows and three small grilles are visible in the close-up.
+    panes=np.flatnonzero((k==14)&(np.abs(a[:,2]-2.694)<.001))
+    assert len(panes)==4 and np.all(np.diff(panes)==97)
+    for i,j in enumerate(panes):
+        if i==3:
+            remove.update(range(j-4,j+93))
+            continue
+        x=28.979+1.675*i
+        delta=29.086+2.247*i-x
+        for lo,hi,factor in ((j-4,j+26,1.314),(j+26,j+93,1.0)):
+            v=p[offsets[lo]:offsets[hi]]
+            v[:,:2]+=(delta+(factor-1.)*((v[:,:2]-origin)@bx-x))[:,None]*bx
+    return remove
+
+
 def _shop_cuts(b,s,d,p,uv,col,offsets):
     first=offsets[:-1]
     k=col[first,3]
     rgb=col[first,:3].astype(int)
+    boundary=_reshape_corner(b,p,col,offsets)
     a=p[first]
     delta=p[first+1]-a
     width=np.linalg.norm(delta[:,:2],axis=1)
@@ -732,11 +1148,12 @@ def _shop_cuts(b,s,d,p,uv,col,offsets):
     axes=delta[wall,:2]/width[wall,None]
     normals=axes[:,::-1]*[-1.,1.]
     cuts={}
-    remove=set()
+    remove=set(boundary)
     s.shop_panes=[]
+    _,avenue,_=_axis(b,9)
     # Every assembly begins at the first clear light after its backplate.
     # The pane count and transom spacing follow the surveyed Frunze and
-    # Leskova elevations. The corner doors are already recessed.
+    # Leskova elevations. The two corner doors are rebuilt separately.
     schedule={
         .469:(1,1,.743,.118),          # grille
         1.899:(6,3,3.436,.216),        # supermarket
@@ -750,7 +1167,7 @@ def _shop_cuts(b,s,d,p,uv,col,offsets):
     }
     for j in np.flatnonzero((k==14)&(np.roll(k,1)!=14)):
         z=round(float(a[j,2]),3)
-        if z not in schedule:
+        if z not in schedule or j in boundary:
             continue
         n,m,h,recess=schedule[z]
         high=z==6.263
@@ -791,20 +1208,23 @@ def _shop_cuts(b,s,d,p,uv,col,offsets):
             start=j-4-(6 if high else 0)
             stop=j+n*m+4*((n+1)+(m+1)+1)+(6 if high else 0)
         p[offsets[start]:offsets[stop],:2]+=depth*yaxis
-        # Keep the hanging toys sign on its recessed window beam.
-        if (high and w>3) or z==6.384:
+        # Keep the Leskova toys sign on its recessed window beam.
+        if high and w>3:
             if k[stop+5]!=11:
                 raise ValueError('Retail banner backing changed')
             p[offsets[stop]:offsets[stop+6],:2]+=depth*yaxis
-        # Comparison points for the drawing set and the isolated ray test.
-        for q in range(j,j+n*m):
-            aim=.5*(p[first[q]]+p[first[q]+2])
-            s.shop_panes.append((aim,yaxis,depth))
         angle=atan2(xaxis[1],xaxis[0])
-        for f in (s,d):
+        for f in (s,d,s.storefront):
             f.frame(*p0[:2],angle,z)
-        # A dark folded liner behind the frame closes every narrow cut.
-        s.panel(w*.5,depth+.146,z0-.032,right-left+.098,z1-z0+.068,'393c3a',19)
+        glass=z in (1.899,2.694,6.384) or (high and xaxis@avenue>.99999)
+        if glass:
+            remove.update(range(start,stop))
+            _shop_room(s,d,w,h,depth,z,n)
+        else:
+            for q in range(j,j+n*m):
+                aim=.5*(p[first[q]]+p[first[q]+2])
+                s.shop_panes.append((aim,yaxis,depth))
+            s.panel(w*.5,depth+.146,z0-.032,right-left+.098,z1-z0+.068,'393c3a',19)
         y0=front-.006
         y1=depth+.124
         s.face([(left,y0,z0),(left,y1,z0),(left,y1,z1),(left,y0,z1)],'989b99',19)
@@ -826,25 +1246,47 @@ def _shop_cuts(b,s,d,p,uv,col,offsets):
                     d.box(x,.081,v0,.043,.228,.041,'585956',ENAMEL)
         if z==1.899:
             _supermarket(s,d,w,depth)
-    # The pair of doors behind the corner columns must open on to the
-    # landing. Turn the side entrance to face the head of the stair instead
-    # of crossing the two top treads. Keep all closer and handle geometry.
-    old,ax,ay=_axis(b,8)
-    new,bx,by=_axis(b,9)
-    start=np.flatnonzero((k==14)&(np.abs(a[:,2]-1.921)<.001))
-    assert len(start)==2
-    section=slice(offsets[start[0]-6],offsets[start[-1]+46+6])
-    old_c=np.asarray(b['outline'][9])-1.944*ax+2.719*ay
-    new_c=new+1.645*bx+2.802*by
-    rot=np.stack((ax,ay)).T @ np.stack((bx,by))
-    p[section,:2]=new_c+(p[section,:2]-old_c)@rot
-    p[section,2]+=.015
-    # Set the shop plaque in front of the corner fin. The lower fixing
-    # and the cast shadow are both conspicuous from Leskova.
+    # Remove the old opaque window behind the supermarket vestibule.
+    old=np.flatnonzero((k==14)&(np.abs(a[:,2]-1.796)<.0002))
+    assert len(old)==2 and old[-1]==old[0]+2
+    remove.update(range(old[0]-4,old[0]+4+4*(3+3+1)))
+    # The rear of the stair is a red directory. Its door is on the right
+    # and only spans the level landing. The other entrance has unequal leaves.
+    for z in (1.921,1.963):
+        start=np.flatnonzero((k==14)&(np.abs(a[:,2]-z)<.001))
+        assert len(start)==2 and start[1]-start[0]==46
+        remove.update(range(start[0]-6,start[-1]+46+6))
     u,v=uv[first].T
-    n=np.flatnonzero((k==11)&((u*4).astype(int)+4*(v*25).astype(int)==50))
-    if len(n)==1:
-        p[offsets[n[0]-5]:offsets[n[0]+1],:2]-=.158*ay
+    slot=(u*4).astype(int)+4*(v*25).astype(int)
+    def sign(i):
+        return np.flatnonzero((k==11)&(slot==i))[-1]
+    # Clear the older commercial panels and tenant lettering. The address
+    # tablet returns beside the final ground-floor window.
+    for j in (50,51,55):
+        remove.update(range(sign(j)-5,sign(j)+1))
+    first_letter=np.flatnonzero(np.all(rgb==[116,52,85],axis=1)&(a[:,2]>9.7))[0]
+    remove.update(range(first_letter,sign(79)+1))
+    # Keep the exposed metal framework under the pharmacy letters.
+    back=np.flatnonzero(np.all(rgb==[219,222,218],axis=1)&(np.abs(height-.874)<.001))[0]
+    remove.update(range(back,back+6))
+    origin,bx,by=_axis(b,9)
+    # Keep the Pyatyorochka '5' crest, reduce it to match the spandrel
+    # height and set it farther along the ramp. Replace both wordmarks.
+    remove.update(range(sign(52)-5,sign(52)+1))
+    badge=p[offsets[sign(52)+1]:offsets[sign(49)-5]]
+    badge[:,:2]+=((8.932-6.799)-.31*((badge[:,:2]-origin)@bx-6.799))[:,None]*bx
+    badge[:,2]=5.982+.69*(badge[:,2]-6.028)
+    remove.update(range(sign(49)-5,sign(49)+1))
+    # Open the entrance to the right of the three pharmacy windows through
+    # both tiled skin and gasket faces. The stair rises entirely inside.
+    x0=35.895
+    for q,index in enumerate(wall):
+        if index in remove or axes[q]@bx<.999999:continue
+        start=(a[index,:2]-origin)@bx
+        normal=(a[index,:2]-origin)@by
+        z=a[index,2]
+        if -.132<normal<.054 and start+width[index]>x0 and z<6.106:
+            cuts.setdefault(index,[]).append((x0-start,-z-.6,38.104-start,6.106-z))
     # Superseded six flat colour swatches on the old supermarket glass.
     remove.update(np.flatnonzero(((k==19)&(np.abs(height-.803)<.0001)&(np.abs(width-1.289)<.001)) |
                                   ((k==0)&(np.abs(height-.124)<.0001)&(np.abs(width-.924)<.001))))
@@ -871,7 +1313,7 @@ def _supermarket(s,d,w,y):
     gap=w/6
     for j in range(6):
         u=gap*(j+.5)
-        colour=('8e2930','704a33','44483c','424841','646141','7e6447')[j]
+        colour=('843032','704a33','44483c','424841','49433c','743932')[j]
         s.panel(u,y-.019,1.091,gap-.112,1.054,colour,FRAME)
         s.panel(u,y-.028,2.039,gap-.129,.094,'aeb39e',FRAME)
         if j in (0,5):
@@ -879,10 +1321,10 @@ def _supermarket(s,d,w,y):
             s.tube((u,y-.067,1.623),(u,y-.075,1.623),.322,'b5282d',FRAME,20,caps=True)
             _number(s,u,y-.082,1.405,'5',.435,'efece1')
         else:
-            _number(s,u,y-.047,1.223,('','19','49','79','49','')[j],.576,'d9a359')
+            _number(s,u,y-.047,1.223,('','5','9','49','79','')[j],.576,'d9a359')
             d.panel(u,y-.054,1.859,.769,.099,'ded5c1')
             d.panel(u,y-.058,1.895,.545,.019,'8d7961')
-        if j<4:
+        if j<6:
             # Expanded-metal pattern clipped to the lower pane.
             for side in (-1,1):
                 for n in range(-8,10):
@@ -910,10 +1352,12 @@ def _shop(b, shell, d):
     _entrance45(shell,d)
     _pharmacy(shell,d)
     _plant45(shell,d)
+    _south_end(b,shell,d)
+    span(d,b,9)
     # Split ashlar with dark mortar. Only selected individual stones project
     # from the base courses. Break these strips around the basement openings.
-    _ashlar(d,16.48,37.87,-.031,
-            [17.427+j*1.514 for j in range(6)]+[28.979+j*1.675 for j in range(4)],61)
+    _ashlar(d,16.48,35.894,-.031,
+            [17.427+j*1.514 for j in range(6)]+[29.086+j*2.247 for j in range(3)],61)
     L=span(d,b,8)
     span(shell,b,8)
     _ashlar(d,.06,L-3.142,-.027,[9.831,14.282],31)
@@ -996,14 +1440,32 @@ def _ashlar(d,start,end,y,windows,seed):
 
 
 def _entrance45(s,d):
-    # Three small wall lights and a looped supply wire below the red belt.
-    for x in (6.853,10.945,14.941):
-        d.box(x,-.176,4.898,.071,.352,.115,'53524c',ENAMEL)
-        d.box(x,-.354,4.813,.219,.169,.12,'5c5d59',FRAME)
-        d.box(x,-.364,4.801,.183,.129,.018,'d9dccd',16)
-    for start,end in ((6.853,10.945),(10.945,14.941)):
-        _line(d,[(start+(end-start)*t,-.117,4.982-.221*t*(1-t))
-                 for t in (0,.25,.5,.75,1)],.013,'535550',19,5)
+    # Lightboxes and open metal letters in the March and November views.
+    _letters(s,'ЛОМБАРД',4.866,-.332,8.314,2.625,.465,'dba72d','8c6528',.172)
+    s.box(4.871,-.232,9.091,2.619,.162,.519,'e6e4d7',FRAME)
+    d.panel(4.881,-.323,9.106,1.421,.132,'673944',FRAME)
+    _letters(s,'Пятёрочка',10.586,-.352,5.808,2.589,.376,'a72c31','5a3837',.191)
+    _letters(s,'24',12.187,-.349,5.809,.394,.316,'b4242c','602d2f',.181)
+    d.box(12.187,-.246,5.769,.451,.169,.027,'77303a',ENAMEL)
+    # Bright yellow newcomer on inset black rails above the shop windows.
+    s.box(21.597,-.078,5.565,6.992,.108,.391,'363538',ENAMEL,27)
+    _letters(s,'МАСТЕР ПАМЯТНИКИ',21.593,-.245,5.604,6.913,.317,
+             'eac437','746336',.126,lit=True)
+    s.tube((17.615,-.116,5.855),(17.615,-.244,5.855),.197,'dfb537',FRAME,13,caps=True)
+    s.box(17.632,-.176,5.594,.417,.146,.115,'e3bd32',FRAME)
+    d.tube((17.698,-.268,5.672),(17.503,-.263,5.977),.029,'80632d',ENAMEL,6)
+    # A bare frame remains around the corner, with exposed cable ends.
+    d.box(4.873,-.242,6.544,2.861,.076,.066,'45644e',ENAMEL)
+    _line(d,[(3.637,-.198,6.674),(3.673,-.238,6.398),(3.661,-.231,6.203),
+             (3.704,-.224,6.081)],.009,'625c58',19,5)
+    # The pink oval is a small blade fixed on the left pilaster.
+    for z in (5.336,5.703):
+        d.box(.292,-.213,z,.049,.28,.041,'55514f',FRAME)
+    s.tube((.237,-.437,5.551),(.349,-.437,5.551),.341,'9c2e5d',FRAME,18,caps=True)
+    for dx in (-.063,.064):
+        for j in range(4):
+            d.tube((.293+dx,-.598+j*.105,5.486),(.293+dx,-.526+j*.105,5.609),
+                   .017,'e8d4d1',FRAME,6)
     d.box(14.935,-.234,5.642,1.722,.398,.308,'aca176',FRAME)
     d.panel(14.935,-.439,5.666,1.614,.263,'e3dcb1',16)
     # Support skirts under all exterior treads. The original meshes started
@@ -1047,27 +1509,93 @@ def _entrance45(s,d):
     for j in range(10):
         z=.247+j*.1714
         d.box(1.658,-.711+j*.307,z+.003,2.39,.033,.009,'887e61',19,17)
-    # Fit the two glazed vestibules against the surrounding cladding.
+    # The red wall faces the street. The shopping centre door is at
+    # right angles to it, wholly on the landing above the final step.
     s.box(5.969,1.817,1.789,.323,1.903,3.781,'888b8b',19,27)
     s.box(6.117,.374,1.791,.196,1.098,3.79,'aaaba7',19,27)
-    s.box(2.957,1.819,1.795,.221,2.52,3.773,'868886',19,27)
-    for u,y,z,w,h in ((1.645,2.802,1.804,1.866,2.798),(4.734,.961,1.831,2.07,2.835)):
-        s.box(u,y-.07,1.771,w+.211,.465,z-1.652,'8c877c',5,27)
-        square_frame(d,u,y-.081,z,w+.104,h+.043,.066,.069,'8c908c')
-        d.box(u,y-.093,z+.075,.047,.058,h-.132,'989b99',FRAME,11)
-        for sign in (-1,1):
-            X=u+sign*(w*.5-.013)
-            for v in (.32,h*.546,h-.246):
-                d.tube((X,y-.119,z+v),(X,y-.119,z+v+.126),.023,'bdbcbc',FRAME,7,caps=True)
-            d.box(u+sign*w*.24,y-.084,z+.091,w*.454,.06,.124,'8f928e',FRAME,27)
-            d.box(u+sign*.316,y-.121,z+1.312,.156,.072,.088,'eee2bc',FRAME)
-            d.panel(u+sign*.316,y-.164,z+1.339,.103,.023,'766f62')
-            _line(d,[(u+sign*w*.25,y-.191,z+h-.051),
-                     (u+sign*w*.303,y-.219,z+h-.112),(X,y-.099,z+h-.003)],
-                  .014,'444642',19,5)
-    # Vertical directory beside the left door and a shadowed entrance mat.
-    d.box(.556,2.066,2.007,.533,.109,2.341,'762b37',FRAME)
-    _cards(d,.556,1.999,2.034,2,6,.253,.377)
+    s.box(2.957,1.389,1.795,.221,1.66,3.773,'868886',19,27)
+    s.box(2.957,2.641,4.219,.221,.86,1.349,'868886',19,43)
+    s.box(1.531,3.109,1.794,2.851,.214,3.742,'8c2630',ENAMEL,27)
+    d.box(1.546,2.993,2.443,2.244,.059,2.571,'3c3431',FRAME,27)
+    _cards(d,1.545,2.956,3.193,5,3,.433,.43)
+    d.panel(1.55,2.947,4.518,2.193,.442,'312e29',FRAME)
+    d.panel(1.545,2.95,2.541,2.161,.579,'41493c',FRAME)
+    for u in (1.079,2.137):
+        d.panel(u,2.943,2.66,.954,.226,'556542',FRAME)
+        for j in range(3):
+            d.panel(u,2.935,2.618+j*.151,.632+.058*j,.036,'d0ca8a',FRAME)
+        for j in range(4):
+            d.panel(u,2.932,4.59+j*.089,.723-.055*j,.019,'a49b88',FRAME)
+    for z in (2.229,3.227,4.811):
+        d.box(1.492,2.99,z,2.876,.056,.013,'58292a',ENAMEL,19)
+    left=.39
+    s.box(3.434,.985,1.791,.715,.221,3.752,'bfc1bd',FRAME)
+    s.box(5.706,.985,1.791,.537,.221,3.752,'bcc0bd',FRAME)
+    s.box(4.622,.986,4.245,1.716,.214,.156,'797d7b',FRAME,27)
+    for z in (2.931,4.102,5.18):
+        for u,w in ((3.436,.702),(5.716,.524)):
+            d.panel(u,.863,z,w,.018,'6e7070',FRAME)
+    # The dark hours panel and circular badge sit to the left of the door.
+    d.box(3.537,.837,3.27,.381,.063,.615,'252827',FRAME)
+    _number(d,3.537,.797,3.486,'24',.156,'e3e7da')
+    d.tube((3.537,.799,3.782),(3.537,.779,3.782),.062,'b1282d',ENAMEL,12,caps=True)
+    _number(d,3.537,.767,3.744,'5',.073,'f6f4e9')
+    for i,r in enumerate(('7fa054','b98942','b53a31')):
+        d.tube((3.423+i*.114,.809,3.362),(3.423+i*.114,.786,3.362),
+               .051,r,ENAMEL,10,caps=True)
+    d.box(3.752,.828,3.117,.068,.082,.071,'33342e',19)
+    for side in (False,True):
+        charts=[(f.x,f.y,atan2(f.s,f.c),f.z) for f in (s,d)]
+        if side:
+            for f in (s,d):
+                f.frame(*f.pos(2.79,2.614,0)[:2],atan2(f.s,f.c)-pi*.5)
+            u,y,z,w,h=0.,0.,1.802,.781,2.417
+        else:
+            u,y,z,w,h=4.61,.879,1.795,1.654,2.451
+        _open_door(s,d,u,y,z,w,h,side)
+        square_frame(s,u,y-.056,z,w,h,.086,.083,'b6bbb7')
+        seam=u+(.5 if side else left-.5)*w
+        if not side:
+            s.box(seam,y-.059,z+.064,.079,.097,h-.128,'bcbfb9',FRAME,27)
+            d.box(seam-.019,y-.118,z+.046,.011,.027,h-.082,'676b68',FRAME,11)
+        s.box(u,y-.057,z+.676,w-.091,.091,.076,'b1b8b2',FRAME)
+        if side:
+            s.panel(u,y-.054,z+.044,w-.121,.648,'9a9f9d',FRAME)
+        else:
+            for i in range(6):
+                d.panel(u-.503,y-.062,z+.826+i*.222,.366,.168,
+                        ('cebb91','c9a488','e3dbc1','cec5b9','d4b9a3','e7d9c7')[i],FRAME)
+                for j in range(2):
+                    d.panel(u-.513,y-.069,z+.883+i*.222+j*.047,.251-.043*j,.015,'886659',FRAME)
+            d.panel(u+.236,y-.062,z+1.424,.533,.153,'9c413f',FRAME)
+            d.panel(u+.231,y-.067,z+1.493,.401,.031,'e1d9bf',FRAME)
+        for X in (u-w*.5+.079,u+w*.5-.079):
+            for v in (.26,h*.684,h-.227):
+                d.tube((X,y-.109,z+v),(X,y-.109,z+v+.106),.019,'bdbcbc',FRAME,7,caps=True)
+        pull=seam+(-.136 if side else .097)
+        _line(d,[(pull,y-.09,z+.874),(pull,y-.169,z+.874),(pull,y-.214,z+.916),
+                 (pull,y-.214,z+1.266),(pull,y-.17,z+1.311),(pull,y-.089,z+1.311)],
+              .018,'c0c2bb',FRAME,8)
+        _line(d,[(u,y-.163,z+h-.067),(u+w*.145,y-.193,z+h-.111),
+                 (u+w*.266,y-.086,z+h-.003)],.012,'474945',19,5)
+        s.box(u,y-.091,z-.033,w+.051,.18,.058,'8a887e',5)
+        for f,c in zip((s,d),charts):f.frame(*c)
+    # Stained dark granite panels on the ramp cheek. The November photo
+    # shows the once-missing tile already replaced.
+    for i in range(5):
+        for j in range(3):
+            u=3.241+i*.65
+            d.panel(u,-1.273,.027+j*.569,.637,.558,
+                    ('777676','716e6e','727170','7a7875')[(2*i+j)%4],5)
+    for i in range(12):
+        x=6.027+i*.783
+        h=1.795-i*.138
+        for j in range(3):
+            z=.024+j*.538
+            if h-.186<=z:continue
+            d.face([(x+.006,-1.244,z),(x+.775,-1.244,z),
+                    (x+.775,-1.244,min(z+.525,h-.183)),(x+.006,-1.244,min(z+.525,h-.049))],
+                   ('686968','727171','716e6d','74726f')[(j+i)%4],5)
     d.box(4.731,.121,1.792,1.892,.767,.014,'474640',5,17)
     for j in range(14):
         d.box(4.731,-.196+j*.047,1.807,1.867,.019,.004,'575852',19,17)
@@ -1098,6 +1626,8 @@ def _pharmacy(s,d):
     for w,depth,h,z,c in ((.206,1.001,.361,5.318,'2a594b'),(.206,.369,.993,5.002,'2a594b'),
                           (.228,.961,.324,5.336,'27aa70'),(.228,.329,.951,5.023,'27aa70')):
         s.box(x,-.867,z,w,depth,h,c,FRAME)
+    # Pair of anchors behind the steel rails and the projecting cross.
+    d.box(37.536,-.416,5.481,.105,.289,.076,'454843',ENAMEL)
     # Vertical ШТОРЫ column. White stroke paths drawn in the project frame.
     s.box(26.619,-.213,1.777,1.337,.071,3.844,'b2393c',ENAMEL)
     paths={'Ш':[((0,1),(0,0),(1,0),(1,1)),((.5,1),(.5,0))],
@@ -1117,17 +1647,176 @@ def _pharmacy(s,d):
                 s.face([point(a,-1,-.56),point(a,1,-.56),point(e,1,.56),point(e,-1,.56)],'f0e5d8',FRAME)
     d.box(26.619,-.237,1.774,1.395,.159,.076,'7e6968',19)
     d.box(26.619,-.254,5.589,1.393,.14,.079,'8a7976',FRAME)
-    for j in range(4):
-        u=28.979+j*1.675
+    for j in range(3):
+        u=29.086+j*2.247
         d.box(u,-.046,4.622,.194,.141,.108,'484944',19)
         d.tube((u,-.097,4.676),(u,-.176,4.668),.047,'767670',FRAME,7,caps=True)
-    # Junction box beside the pickup sign with a cable run behind the plinth.
+    # Junction box beneath the curtain sign with a cable run on the plinth.
     d.box(27.174,-.179,.335,.484,.344,1.023,'8a918b',CAST)
     d.panel(27.174,-.357,.381,.403,.879,'a1a7a1',CAST)
     for j in range(4):
         d.panel(27.174,-.37,1.009+j*.049,.296,.017,'66716f',FRAME)
     details.warning(d,27.174,-.368,.794)
     d.tube((27.177,-.158,.068),(27.177,-.158,.335),.04,'6d7471',FRAME,6)
+
+
+def _south_end(b,s,d):
+    """Frunze 45. Two entrances at different levels on the short return."""
+    from shops import modules,recess
+    span(s,b,9)
+    span(d,b,9)
+    # Commercial graphics visible above the avenue windows. The dark logo
+    # on the upper ribbon is italic with slim returns.
+    for z in (10.205,10.642):
+        s.box(32.17,-.088,z,4.058,.143,.033,'423c42',19)
+    _letters(s,'Fit Стиль',32.22,-.302,10.247,4.01,.563,'432038','301c30',.176,.147)
+    # Narrow runoff marks under the mounting rails, interrupted by the seams.
+    for x in (30.481,30.604,31.473,32.939,33.312,33.429,33.966):
+        d.panel(x,-.024,9.986,.032,.206,'bcbbb4',FRAME)
+        d.panel(x+.009,-.025,9.926,.011,.074,'bdbebb',FRAME)
+    for x,ink in ((29.756,'66813e'),(32.928,'5e3e65')):
+        d.panel(x,.093,8.013,1.19,.752,ink,FRAME)
+        for j in range(3):
+            d.panel(x,.084,8.115+.171*j,.697+.057*j,.046,'d1c8b8',FRAME)
+    # Brackets visible between the original avenue pharmacy letters.
+    for z in (4.878,5.468):
+        d.box(31.681,-.332,z,5.281,.058,.034,'68675f',ENAMEL)
+        for j in range(6):
+            d.box(29.394+j*.951,-.199,z-.013,.036,.342,.062,'717069',FRAME)
+    d.box(32.094,-.214,4.572,.491,.466,.214,'4e453e',CAST)
+    for u in (31.971,32.234):
+        d.tube((u,-.365,4.664),(u,-.461,4.664),.064,'292c2d',CAST,9,caps=True)
+    d.box(35.106,-.083,3.547,1.017,.089,.349,'32475a',FRAME)
+    _letters(d,'пр-т ФРУНЗЕ 45',35.106,-.146,3.669,.958,.106,'e7e9e2',depth=.023)
+    d.box(35.532,-.084,1.894,.513,.082,.699,'35665e',FRAME)
+    for j in range(4):
+        d.panel(35.532,-.134,2.021+j*.123,.271+.033*j,.026,'b5c8c0',FRAME)
+    # Stairs lead from the avenue up to a landing which looks onto the side
+    # street. Remain inside the mapped outline including the top tread.
+    s.box(35.89,3.36,-.264,.091,6.752,6.408,'918f89',19)
+    s.box(37.825,.659,-.145,.382,1.359,2.532,'696457',details.SKIN)
+    s.box(36.967,1.721,6.085,2.157,3.478,.113,'979996',19)
+    for n in range(12):
+        y=.008+.284*n
+        z=.198+.194*n
+        s.box(36.828,y+.143,-.219,1.788,.291,z+.219,'837970',5,31)
+        d.box(36.828,y+.022,z-.037,1.789,.061,.045,'665b4e',19,19)
+        if n%2==0:
+            d.box(37.624,y+.066,z-.015,.041,.037,.947,'827961',ENAMEL,15)
+    for dz in (0.,-.312):
+        _line(s,[(37.624,.031,1.101+dz),(37.624,3.246,3.295+dz),(37.624,4.263,3.295+dz)],
+              .028 if dz==0 else .017,'9d926e',19,6)
+    for j in range(4):
+        s.box(35.938,.917+j*1.632,2.151,.043,.021,3.964,'636362',19,9)
+    d.box(35.985,.411,2.614,.046,.786,.349,'d9d5c7',FRAME)
+    d.box(36.013,.524,2.624,.018,.593,.129,'475870',FRAME)
+    L=span(s,b,0)
+    span(d,b,0)
+    # Plinth, pier and handrails around the head of the stair.
+    def cassette(u,w,z,h,n,m,y=-.021,c='c9cdcb'):
+        modules(s,u,y,z,w,h,c,n,m,.017,FRAME,'585957')
+    s.box(3.594,.067,-.259,7.184,.202,2.617,'6d695f',details.SKIN,31)
+    s.box(5.315,1.046,2.273,3.822,2.091,.085,'888579',5,31)
+    _ashlar(d,.003,7.18,-.049,[],128)
+    for j in range(6):
+        for i in range(15):
+            w=.47
+            d.panel(.238+i*.478,-.067,1.707+j*.106,w,.095,
+                    ('74716b','736d61','757067','86827a')[(j*3+i)%4],details.SKIN)
+    s.box(3.572,-.064,2.328,7.163,.217,.079,'7c7c73',FRAME)
+    for u,w in ((.63,1.258),(6.749,1.048)):
+        s.box(u,.253,2.368,w,.559,3.745,'b6b7b2',FRAME,31)
+        cassette(u,w,2.375,3.737,1,3,-.046)
+    for z in (2.514,3.339):
+        d.box(3.72,-.059,z,5.112,.042,.049,'55554c',19)
+    for j in range(8):
+        d.box(1.33+j*.688,-.067,2.381,.035,.038,.978,'535850',19,15)
+    # The recessed end wall closes the passage behind the stair. A small
+    # plaque hangs immediately beside the right-hand door.
+    s.box(3.673,1.095,6.08,7.363,2.236,.101,'929590',19,47)
+    s.box(6.654,1.132,2.325,.867,1.917,3.804,'9e9d92',FRAME,27)
+    s.box(7.208,1.132,-.236,.857,2.273,2.619,'706d62',details.SKIN,31)
+    cassette(3.699,4.995,2.376,3.732,4,3,2.014,'aaaead')
+    s.box(5.646,1.943,2.35,1.107,.176,2.429,'625d59',CAST,27)
+    s.panel(5.646,1.846,2.396,1.02,2.298,'49463a',14)
+    square_frame(d,5.646,1.813,2.365,1.079,2.41,.05,.096,'65625b')
+    d.panel(5.667,1.831,3.066,.787,1.26,'887d61',FRAME)
+    d.box(6.012,1.726,3.29,.041,.144,.367,'b3ada2',FRAME)
+    d.box(4.738,1.966,3.791,.376,.139,.343,'8f2a61',FRAME)
+    _ozon(d,4.738,1.877,3.921,.058)
+    _cooler(s,d,3.752,1.991,5.136)
+    d.tube((5.71,2.009,4.942),(5.71,1.88,4.942),.119,'463e30',CAST,11,caps=True)
+    d.tube((5.71,1.873,4.942),(5.71,1.85,4.942),.084,'c7b890',16,11,caps=True)
+    _line(d,[(1.21,1.945,4.371),(2.275,1.923,4.195),(3.71,1.94,4.381)],.012,'493e32',19,5)
+    # Side street canopy and vertical return, with an aluminium-framed
+    # two-light window behind striped blinds above the lower entrance.
+    cassette(3.596,7.196,6.093,1.772,4,2)
+    cassette((7.196+L)*.5,L-7.196,5.387,2.478,2,2)
+    cassette(L*.5,L,7.865,3.333,7,3)
+    cassette((9.489+L)*.5,L-9.489,2.381,3.006,1,3)
+    s.box(7.266,.526,3.435,.236,1.039,2.028,'adb0ac',19)
+    s.box(9.423,.146,3.438,.146,.341,1.991,'9da09b',FRAME)
+    s.box(9.657,.106,2.322,.658,.234,.146,'968f84',5)
+    s.box(9.739,.56,-.211,.602,1.194,2.618,'8d8876',6)
+    shops.indoor(s,8.304,.212,2.959,2.186,2.579,2.585,'a1a29e','858982','85847c','babbb6')
+    _stock(s,d,8.301,2.321,3.113,1.986,1987)
+    _ceiling(s,d,8.307,.307,5.538,1.491,1,2.146)
+    recess(s,8.304,3.453,2.148,1.949,-.027,.249,'8d8b82')
+    for u in (7.771,8.837):
+        shops.pane(_follow(s),u,.214,3.473,1.066,.744)
+        shops.pane(s.storefront,u,.214,4.217,1.066,1.161,shops.DARK)
+    square_frame(s,8.304,.164,3.452,2.144,1.946,.047,.083,'878783')
+    s.box(8.303,.164,3.506,.043,.082,1.844,'98968e',19)
+    s.box(8.303,.164,4.194,2.083,.081,.049,'898c8a',19)
+    for j in range(18):
+        d.panel(8.304,.287,4.255+j*.054,2.044,.039,'a6a79e',FRAME)
+    # Basement entrance, physical jambs, overhead light and a short
+    # paved sill. The ground mesh remains uncut beyond the outer doors.
+    recess(s,8.457,.202,1.864,2.345,-.032,1.659,'847e71',6)
+    s.box(8.441,.739,-.25,1.963,1.963,.446,'8e887b',5,31)
+    s.box(8.44,.811,.19,1.856,1.93,.037,'938c7b',5,31)
+    _basement_room(s,d)
+    square_frame(s,8.449,1.52,.222,1.461,2.197,.056,.086,'7a7e75',FRAME)
+    s.box(8.185,1.524,.234,.047,.082,2.116,'888884',19)
+    d.box(8.413,1.462,.941,.034,.112,.421,'787a6f',FRAME)
+    d.panel(8.384,1.521,1.588,.28,.285,'b9b4a9',FRAME)
+    for j in range(6):
+        d.box(9.332,.04+j*.252,.223,.051,.028,2.14,'827666',19,15)
+    for j in range(2):
+        d.box(8.449,.345+j*.775,2.362,.317,.163,.056,'c3bba7',16)
+    _line(d,[(7.47,-.154,.177),(7.47,-.154,1.16),(7.47,.111,1.051)],
+          .023,'835132',ENAMEL,6)
+    # Side lettering in the November gallery. Two levels of unrelated
+    # entrances share this elevation and the terrace rail carries a banner.
+    for z in (6.666,7.267):
+        d.box(3.434,-.167,z,6.024,.063,.046,'56504c',19)
+        for i in range(6):
+            d.box(.763+i*1.069,-.084,z,.041,.206,.044,'574c49',19)
+    _letters(s,'АПТЕКА',3.477,-.384,6.632,5.914,.757,'a6383d','613132',.211)
+    _letters(s,'ПАМЯТНИКИ',3.867,-.237,9.992,3.726,.38,'c4c3ba','404043',.222)
+    s.box(.196,-.517,6.617,.911,.132,.747,'2b2925',ENAMEL)
+    s.panel(.196,-.437,6.617,.911,.747,'35302a',ENAMEL,reverse=True)
+    _letters(s,'ПАМЯТНИКИ',.196,-.621,6.704,.852,.098,'e2c457','6d5c3c',.054)
+    d.tube((.197,-.589,7.059),(.197,-.604,7.059),.126,'d2b447',FRAME,12,caps=True)
+    for z in (6.774,7.179):
+        d.box(.581,-.27,z,.049,.523,.05,'45413c',19)
+    s.box(8.216,-.233,2.417,3.178,.487,1.042,'8d8d87',FRAME)
+    _letters(s,'Уют',8.222,-.66,2.656,2.432,.644,'c22d34','89462e',.205,.061)
+    s.box(3.822,-.121,2.646,3.826,.058,.669,'d7bc50',FRAME)
+    _letters(s,'ХОЗТОВАРЫ',3.491,-.173,2.938,2.942,.313,'a82d2b','6e482d',.027)
+    _letters(d,'ДЛЯ ДОМА И ДАЧИ',3.481,-.175,2.693,2.953,.169,'244d3a','62553c',.031)
+    for a,c in [(0,'7a402a'),(.022,'c95e38')]:
+        d.face([(u,-.172-a,v) for u,v in ((5.019,3.102),(5.158,3.237),(5.539,2.963),(5.427,2.816))],c,FRAME)
+        d.face([(u,-.174-a,v) for u,v in ((5.212,2.758),(5.618,2.696),(5.599,3.059))],c,FRAME)
+    for u,z,bg,ink,label in ((.62,2.473,'dfd6c8','48382e','ВСЕ ДЛЯ ДОМА'),
+                              (.631,1.486,'333030','c09853','ПАМЯТНИКИ'),
+                              (1.713,1.496,'dddac9','377198','Яроблтур'),
+                              (5.76,1.55,'396580','c9c3a8','ОФИС'),
+                              (6.749,1.558,'2e2b29','bfbaa9','ПАМЯТНИКИ')):
+        d.box(u,-.122,z,.942,.104,.814,bg,FRAME)
+        _letters(d,label,u,-.192,z+.591,.806,.105,ink,depth=.021)
+        for i in range(4):
+            d.panel(u,-.185,z+.128+i*.089,.407+.089*(i%3),.027,ink,FRAME)
 
 
 def _plant45(s,d):

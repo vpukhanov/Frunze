@@ -14,7 +14,10 @@ public static class ResidentFootworkTest
     static object Read(object item,string key)=>item.GetType().GetField(key,
         BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).GetValue(item);
 
-    public static object Run()
+    public static object Run()=>Check(60);
+    public static object Rates()=>new[]{Check(24),Check(30),Check(45),Check(60),Check(90),Check(120)};
+
+    static object Check(int hz)
     {
         if(!Application.isPlaying)throw new InvalidOperationException("Enter Play Mode first");
         var district=UnityEngine.Object.FindAnyObjectByType<District>();
@@ -35,6 +38,8 @@ public static class ResidentFootworkTest
         int frames=0;
         try
         {
+            // Timesteps also exercise the changing support point during
+            // lateral avoidance, where both feet used to slide over a kerb.
             // The first two people are in conversation, followed by the two
             // through walkers and, in the expansion, the bridge and drive.
             for(int index=2;index<(expanded?6:4);index++)
@@ -55,12 +60,12 @@ public static class ResidentFootworkTest
                     var planted=new Vector2[2];
                     var onGround=new bool[2];
                     float last=0;
-                    for(int i=0;i<26*60;i++)
+                    for(int i=0;i<26*hz;i++)
                     {
                         var eye=expanded?new Vector2(324,-60.1f):new Vector2(311,-58.1f);
-                        if(index==4)eye=start+forward*(11.2f-i/60f);
+                        if(index==4)eye=start+forward*(11.2f-(float)i/hz);
                         if(index==5)eye=new Vector2(297,-65);
-                        tick.Invoke(mover,new object[]{paths,eye,0f,1/60f});
+                        tick.Invoke(mover,new object[]{paths,eye,0f,1f/hz});
                         var p=(Vector2)Read(w,"position");
                         var pos=Survey.World(p,terrain.Feet(p)+.002f);
                         show.Invoke(rig,new object[]{mesh,w,pos,0f,0f});
@@ -97,8 +102,8 @@ public static class ResidentFootworkTest
         finally{rigType.GetMethod("Dispose").Invoke(rig,null);}
         drift.Sort();
         float p95=drift[(int)(.95f*drift.Count)],worst=drift[drift.Count-1];
-        if(min<-.012f || max>.03f || p95>.035f || maxRise>.025f)
-            throw new InvalidOperationException($"Support {min} to {max}, slide {p95}, vertical step {maxRise}");
-        return new{frames,contacts=drift.Count,min,max,p95,worst,maxRise};
+        if(min<-.012f || max>.03f || p95>.035f || (expanded && worst>.025f) || maxRise>1.5f/hz)
+            throw new InvalidOperationException($"{hz} Hz support {min} to {max}, slide p95 {p95} max {worst}, vertical step {maxRise}");
+        return new{hz,frames,contacts=drift.Count,min,max,p95,worst,maxRise};
     }
 }

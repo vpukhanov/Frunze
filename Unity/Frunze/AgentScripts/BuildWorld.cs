@@ -111,6 +111,21 @@ public static class BuildWorld
         d.SetSun(1);
         int added=0;
         var existing=b.GetComponentsInChildren<Address>(true).ToDictionary(v=>v.wayId,v=>v.gameObject);
+        // Former single-storey lots replaced by the two new blocks across Ilyinsky Lane.
+        // Retire only our generated placeholders. Preserve unrecognised scene edits.
+        int retired=0;
+        foreach(var id in new[]{110242163,1148487779,305704254,1148487789,95867586})
+        {
+            if(info.ContainsKey(id) || !existing.TryGetValue(id,out var old))continue;
+            var address=old.GetComponent<Address>();
+            if(old.transform.childCount!=0 || old.transform.parent!=(address.detailed?within:distant) ||
+               old.name!=address.address.Replace('/','⁄').Trim()+"   ·   "+id ||
+               old.GetComponents<Component>().Any(o=>!(o is Transform || o is MeshFilter || o is MeshRenderer || o is Address || o is MeshCollider)))
+                throw new InvalidOperationException("Migrate custom scene content before retiring "+old.name);
+            Undo.DestroyObjectImmediate(old);
+            existing.Remove(id);
+            retired++;
+        }
         foreach(var item in d.architecture.entries)
         {
             int way=int.Parse(item.key);
@@ -143,6 +158,6 @@ public static class BuildWorld
         EditorSceneManager.MarkSceneDirty(scene);
         AssetDatabase.SaveAssets();
         if(!EditorSceneManager.SaveScene(scene))throw new Exception("Scene save failed");
-        return new {added,detail=within.childCount,context=distant.childCount,colliders=root.GetComponentsInChildren<MeshCollider>().Length,grid=grid.n,eye=pos.y,scene=scene.path};
+        return new {added,retired,detail=within.childCount,context=distant.childCount,colliders=root.GetComponentsInChildren<MeshCollider>().Length,grid=grid.n,eye=pos.y,scene=scene.path};
     }
 }

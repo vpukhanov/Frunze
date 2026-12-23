@@ -17,8 +17,8 @@ import openings
 
 
 SHORT, LONG = 95867597, 95867575
-TOWER, LANE, LOW, SITE = 169317900, 109972592, 95867627, 920041902
-IDS = {SHORT, LONG, TOWER, LANE, LOW, SITE}
+TOWER, LANE, SITE = 169317900, 109972592, 920041902
+IDS = {SHORT, LONG, TOWER, LANE, SITE}
 WINGS = {SHORT, LONG}
 
 
@@ -266,7 +266,234 @@ def _upper_storey(s, d, L, z, H, end, rng):
         d.box(L*.5, -.101, v, L, .186, .042, '5c5a53', 19, 49)
 
 
+def _frunze_portico(s, d, x):
+    """Second unfinished portico, on the avenue. Its exact dimensions below
+    the hoarding are inferred from the existing Leskova landing and stair.
+    x is relative to the start of surveyed edge 9, y is negative outside.
+    """
+    # Full-depth cast landing and ten independent nosings down to the site pad.
+    s.box(x, -2.17, -.185, 14.35, 4.66, 2.145, '918779', 5, 31)
+    for i in range(10):
+        y, top = -4.67-i*.335, .173+.1787*(9-i)
+        # Touch at the cheeks without coplanar overlapping side faces.
+        inner = -4.5 if i == 0 else y+.1675
+        outer = y-(.17 if i == 9 else .1675)
+        s.box(x, (outer+inner)*.5, -.184, 6.6, inner-outer, top+.184,
+              'a49b8b', 5, 27)
+        strip(d, x, y-.165, top-.053, 6.575, .051, .049, '867d6f', 5)
+    for side in (-1, 1):
+        u = x+side*5.238
+        strip(s, u, -4.486, 1.763, 3.722, .196, .193, 'a89f8e', 5)
+        for k in range(3):
+            d.panel(u-1.567+1.242*k, -4.505, .076, .018, 1.693, '6a5f53', 5)
+        d.panel(u, -4.506, .687, 3.773, .026, '746859', 5)
+    # The street photographs show two pairs of rectangular posts. Leave
+    # their shafts and slab underside visible when the close mesh is culled.
+    for a in (-5.37, -3.68, 3.68, 5.37):
+        u = x+a
+        s.box(u, -3.64, 1.96, .739, .78, 3.24, 'b0a696', 5, 15)
+        strip(s, u, -3.642, 1.953, .913, .149, .949, '998f81', 5)
+        strip(d, u, -3.643, 5.053, .901, .151, .927, '8d8374', 5)
+        for j in range(3):
+            v = 2.677+j*1.003
+            d.panel(u, -4.038, v, .735, .022, '897866', 5)
+            for sign in (-1, 1):
+                d.panel(u+sign*.193, -4.039, v+.169, .039, .041, '6a5a49', 5)
+    s.box(x, -2.19, 5.2, 15.08, 4.81, .894, '989081', 5)
+    s.box(x, -2.19, 6.094, 15.5, 5.09, .186, 'b0aa9d', 5)
+    for i in range(12):
+        u = x-6.93+i*1.26
+        d.box(u, -2.162, 5.159, .086, 4.81, .055, '857a6c', 5)
+        d.panel(u, -4.604, 5.232, .026, .85, '766a59', 5)
+        for v in (5.392, 5.953):
+            d.panel(u+.27, -4.609, v, .043, .045, '726958', 5)
+    # Deep unfinished entrance below the glazed middle bay. The recess
+    # terminates at dark formwork, offset from the horizontal brace boards.
+    for side in (-1, 1):
+        u = x+side*2.528
+        strip(s, u, .235, 1.953, .365, 3.271, 1.231, '968877', 5)
+        strip(s, u, -.158, 1.969, .155, 3.192, .594, 'aca08b', 5)
+    s.box(x, .365, 5.147, 4.79, 1.257, .183, '867c66', 5)
+    strip(s, x, .522, 1.851, 4.785, .114, 1.02, '787160', 5)
+    s.panel(x, .835, 1.945, 4.811, 3.349, '272727')
+    for i in (0, 1, 2, 3, 4, 9, 10, 11, 12, 13):
+        strip(s, x+(i-6.5)*.335, .736, 1.974, .319, 3.148, .087,
+              ('745942', '634833', '735740')[i % 3], 8)
+    for v in (2.358, 3.513, 4.927):
+        strip(d, x, .651, v, 4.652, .142, .091, '846345', 8)
+
+
+def _frunze_parapet(s, d, k, width):
+    """Concrete fascia in front of the retained roof edge and its caps."""
+    x = width*.5
+    mid = k == 9
+    top = 27.713 if mid else 27.358
+    s.box(x, -.133, 25.72, width+.048, .241, top-25.72, 'a09b8e', 5)
+    strip(s, x, -.079, top-.022, width+.089, .101, .457, '85847f', 19)
+    strip(s, x, -.166, 25.673, width+.083, .133, .281, '777669', 5)
+    if mid:
+        for sign in (-1, 1):
+            strip(s, x+sign*(x-.032), -.079, 27.297, .346, .131, .464, '85847f', 19)
+        # Distinct stepped silhouette of the centre bay.
+        s.box(x, .018, top-.026, 9.215, .542, 1.479, 'a29f92', 5)
+        strip(s, x, .019, top+1.425, 9.351, .118, .623, '85817b', 19)
+        for sign in (-1, 1):
+            for a in (1.619, 3.769):
+                d.panel(x+sign*a, -.263, 25.858, .027, top-24.441, '827e73', 5)
+    elif k not in (8, 10):
+        for i in range(max(1, round(width/3.4))):
+            u = (i+.5)*width/max(1, round(width/3.4))
+            s.panel(u, -.268, 26.383, .238, .403, '3c3933')
+            strip(d, u, -.285, 26.329, .317, .048, .103, '888077', 19)
+            d.panel(u-.088, -.283, 26.382, .047, .393, '675e55', 19)
+    if k in (6, 8, 10, 12):
+        for side in (-1, 1):
+            strip(s, x+side*(x-.052), -.021, top-.028, .521, .127, .521, '85847f', 19)
+    for i in range(1, round(width/1.348)):
+        u = i*width/round(width/1.348)
+        d.panel(u, -.26, 25.816, .016, top-25.857, '777366', 5)
+
+
+def _frunze_wall(s, d, b, k):
+    """Frunze elevation. The corner views show three tall glass fronts,
+    two cream window fields and seven regular rows below the parapets.
+    The old Leskova return at edge 14 meets the last grid here at edge 13.
+    """
+    L = span(s, b, k)
+    span(d, b, k)
+    x = L*.5
+    rng = Random(SITE+k)
+    centre, wing, inset = k == 9, k in (5, 13), k in (7, 11)
+    _frunze_parapet(s, d, k, L)
+    if wing:
+        bays = [x+i*L for i in (-.333, -.161, .161, .333)]
+        glass = 5.665
+        _curtain(s, d, x, 8.944, glass, 13.821, 5, 12, rng)
+        for row in (4, 8, 10):
+            for sign in (-1, 1):
+                u, v = x+sign*2.492, 8.944+row*13.821/12
+                square_frame(s, u, -.272, v+.026, .417, 1.108,
+                             .042, .091, '534a3d', 19)
+    elif centre:
+        bays = [x+i for i in (-6.296, -1.653, 1.653, 6.296)]
+        glass = 6.416
+        _curtain(s, d, x, 6.305, glass, 16.397, 6, 15, rng)
+        # Paired opening lights in alternate rows of the tall centre
+        # screen stand proud of the fixed glazing in the winter photograph.
+        for row in (4, 8, 12):
+            for sign in (-1, 1):
+                u, v = x+sign*glass*.25, 6.305+16.397*row/15
+                square_frame(s, u, -.272, v+.016, glass/6-.032, 1.059,
+                             .064, .097, '3e3932', 19)
+                strip(d, u+sign*.392, -.337, v+.412, .024, .206, .053, '726655', 19)
+        # Narrow dark band between the large screen and glazed attic.
+        strip(s, x, -.139, 22.704, 6.686, .284, .342, '5c5447', 19)
+    elif inset:
+        # Closer pair at the end nearest the portico.
+        bays = [x+(1 if k == 11 else -1)*L*a for a in (-.384, -.202, .117, .395)]
+    else:
+        bays = []
+    # Each uninterrupted field is bounded by real wall openings. Light
+    # joints belong to the cream panels, steel rails to the unfilled rows.
+    for level in range(-1, 7):
+        z = -.371 if level == -1 else 1.86+level*3.49
+        top = 25.85 if level == 6 else 1.86+(level+1)*3.49
+        h = top-z
+        raw = level in (0, 1)
+        screen = (wing and 2 <= level <= 5) or (centre and 1 <= level <= 5)
+        holes = []
+        if centre and level == 0:
+            holes.append((x, 1.96, 4.79, 3.265))
+        if not centre or level >= 0:
+            for j,u in enumerate(bays):
+                if centre and j in (1, 2) and level < 6:
+                    continue
+                if screen and j in (1, 2):
+                    continue
+                if level < 0:
+                    hole = u, .573, 1.147, .645
+                elif centre and level == 1:
+                    hole = u, 6.414, 1.418, 1.625
+                else:
+                    hole = u, z+(.66 if level == 6 else .795), 1.418, 1.893
+                holes.append(hole)
+                _rough_hole(s, d, *hole, 'cellar' if level < 0 else 'paired', rng, True, L)
+        # Bound the pale stone piers explicitly. The outer wings are not
+        # continuous exposed masonry like the unfinished side elevations.
+        if level < 0:
+            fields = [(L, '69483a', 6)]
+        elif raw:
+            fields = [(L, ('866249', '937451')[level], 6 if level == 0 else SKIN)]
+        elif inset:
+            fields = [(L, rng.choice(('c6bda9', 'c6beac', 'c7beac')), details.TERRACOTTA)]
+        elif wing and level < 6:
+            fields = [(L*.071, '735d4b', SKIN), (L*.250, 'c1b5a0', details.TERRACOTTA),
+                      (L*.75, '756454', SKIN), (L*.929, 'c1b5a0', details.TERRACOTTA),
+                      (L, '735d4b', SKIN)]
+        elif centre and level == 6:
+            fields = [(x-3.184, '6c6257', SKIN), (x+3.184, '9cacb1', ENAMEL),
+                      (L, '6c6257', SKIN)]
+        else:
+            fields = [(L, '796753' if wing else '706357' if centre else '736b61', SKIN)]
+        # Cut the whole skin in vertical strips. Short headers and sills
+        # keep the shade of the pier to which they belong.
+        def patch(a, v, w, height):
+            if height < .003 or w < .003:
+                return
+            l, r = a, a+w
+            for stop, tint, finish in fields:
+                if stop <= l:
+                    continue
+                q = min(stop, r)
+                if q-l > .002:
+                    u = (l+q)*.5
+                    s.panel(u, 0, v, q-l, height, tint, finish)
+                    if level >= 0:
+                        for i in range(1, 5):
+                            v0 = z+i*h/5
+                            if v+.022 < v0 < v+height-.022:
+                                d.panel(u, -.012, v0, q-l, .018,
+                                        '998f7d' if finish == details.TERRACOTTA else '544c41', 19)
+                l = q
+                if l >= r-.001:
+                    break
+        a = 0
+        for u, v, w, height in sorted(holes):
+            l = u-w*.5
+            patch(a, z, l-a, h)
+            patch(l, z, w, v-z)
+            patch(l, v+height, w, top-v-height)
+            a = u+w*.5
+        patch(a, z, L-a, h)
+        if level < 0:
+            strip(s, x, -.043, 1.538, L, .169, .182, '94836d', 5)
+            continue
+        # Framing at the returns and the exposed vertical cladding grid.
+        steps = max(3, round(L/(1.223 if inset and not raw else .629)))
+        for i in range(steps+1):
+            u = .062+(L-.124)*i/steps
+            if screen and abs(u-x) < glass*.5+.15:
+                continue
+            if any(abs(u-a) < w*.5+.052 for a, _, w, _ in holes):
+                continue
+            if inset and not raw:
+                d.panel(u, -.016, z, .021, h, '968b79', 19)
+            else:
+                s.box(u, -.036, z, .052, .123, h, '5d5246', 19, 11)
+                if raw and i % 2 == 0:
+                    strip(d, u, -.102, z+.589, .124, .103, .093, '806853', 19)
+        if not screen:
+            strip(s, x, -.051, top-.127, L, .115, .156,
+                  'a29681' if inset else '796b5b', 19)
+        if centre and level == 6:
+            square_frame(s, x, -.094, 22.968, 6.619, 2.674, .086, .188, '544736', 19)
+    if centre:
+        _frunze_portico(s, d, x)
+
+
 def _site_wall(s, d, b, k, rng):
+    if 5 <= k <= 13:
+        return _frunze_wall(s, d, b, k)
     L = span(s, b, k)
     span(d, b, k)
     floor, pitch, H = 1.86, 3.49, 25.85
@@ -535,13 +762,6 @@ def _tune_housing(b, p, col, offsets, keep):
     # original elevations. Extend only the unsupported bottom of each riser.
     step = np.repeat(ink('9b9a94'), sizes) & (p[:, 2] < .04)
     p[step, 2] = -.197
-    if key == LOW:
-        # Two different steel leaves below the yellow gas pipe. The left
-        # one has a solid skin. The right one retains its small upper pane.
-        x, _ = _local(b, 0, centres[:, :2])
-        keep[ink('414744') & (x < 4)] = False
-        col[np.repeat(ink('5c4641'), sizes), 3] = ENAMEL
-        return
     if key in WINGS:
         paint(ink('d8d7cd') & (c[:, 3] == 23), 'd3d1c8')
         paint(ink('bfaa77'), 'c1ac7d')
@@ -831,9 +1051,6 @@ def _bay_profiles(s, d, b):
 
 def _fittings(s, d, b):
     key = b['id']
-    if key == LOW:
-        _low(s, d, b)
-        return
     _bay_profiles(s, d, b)
     for k, frac, depth in ENTRIES[key]:
         _entrance(s, d, b, k, frac, depth)
@@ -977,88 +1194,6 @@ def _lane(s, d, b):
             x1 = x-sign*(L*.5-3.085)*fraction
             d.tube((x, y, H+.196), (x1, y, H+.196+2.178*fraction),
                    .016, '8c7161', 19, 4)
-
-
-def _low(s, d, b):
-    """Flat buff-brick return, metalwork and the street-side gas supply."""
-    for i in range(4):
-        L = span(s, b, i)
-        span(d, b, i)
-        strip(d, L*.5, -.105, 4.052, L+.196, .046, .065, '7e7161', 19)
-        strip(d, L*.5, -.094, 3.947, L+.13, .071, .087, '827665', 19)
-        for k in range(1, ceil(L/1.298)):
-            strip(d, k*L/ceil(L/1.298), -.111, 4.001, .03, .221, .049, '665d54', 19)
-        for x in (.139, L-.139):
-            strip(d, x, -.008, .372, .262, 3.553, .047, 'cbb17e', 6)
-        if i == 2:
-            details.louvre(s, d, L*.841, -.049, 2.826, .471, .409)
-            strip(s, .33, -.026, .371, .374, .648, .204, '706a5a', ENAMEL)
-            details.warning(d, .33, -.141, .704)
-        if i != 0:
-            continue
-        for j, u in enumerate((.363, .879)):
-            x = L*u
-            square_frame(s, x, -.189, .245, 1.29, 2.247, .083, .133, '514338', 19)
-            # Only low threshold slabs project into the yard.
-            strip(s, x, -.193, -.184, 1.405, .352, .498, '938672', 5)
-            strip(s, x, -.113, .143, 1.337, .158, .373, 'a49782', 5)
-            strip(d, x, -.301, .275, 1.219, .027, .064, 'a29b8e', 19)
-            strip(s, x, -.056, 2.477, 1.507, .141, .188, 'c4aa78', 6)
-            strip(d, x, -.214, .358, 1.045, .194, .042, '7c7061', 19)
-            if j == 1:
-                square_frame(d, x, -.221, 1.031, .998, .987, .055, .089, '796958')
-                strip(d, x+.169, -.249, 1.082, .047, .878, .062, 'a69271')
-            else:
-                strip(d, x-.113, -.216, .296, .027, 2.106, .066, '413630', 19)
-                for v in (.602, 2.265):
-                    d.panel(x, -.21, v, 1.073, .022, '7f6958', 19)
-                d.panel(x-.33, -.224, 1.578, .167, .112, 'b5ae9c', ENAMEL)
-                for v in (1.611, 1.644):
-                    d.panel(x-.33, -.232, v, .103, .012, '564b40')
-            for v in (.426, 1.293, 2.115):
-                d.tube((x+.528, -.272, v), (x+.528, -.272, v+.154),
-                       .026, '7c6e60', 19, 7, caps=True)
-            strip(d, x-.375 if j else x-.045, -.225, .961, .097, .221, .084, '948575', 19)
-            strip(d, x-.327 if j else x+.013, -.281, 1.098, .163, .033, .056, 'c6b192', 19)
-        # Existing horizontal gas pipe and two drops are kept. Add union
-        # nuts, sleeves into the ground, straps and the three ivory boxes.
-        for x in (.676, L*.701):
-            s.tube((x, -.183, -.144), (x, -.183, .295), .087, '58513f', 19, 9)
-            for v in (.264, .949, 1.998, 2.454):
-                d.tube((x, -.183, v), (x, -.183, v+.071), .074, 'c3903e', 19, 9, caps=True)
-                strip(d, x, -.077, v+.012, .037, .046, .159, '966e3a', 19)
-            d.box(x, -.183, 2.569, .12, .121, .12, 'd6a345', ENAMEL)
-        for j in range(3):
-            x = 1.036+j*.248
-            square_frame(d, x, -.149, 2.177, .168, .185, .018, .033, 'afa58d')
-            d.panel(x, -.171, 2.263, .103, .052, '796d5c', 19)
-            for i in (-1, 1):
-                d.tube((x+i*.038, -.081, 2.348), (x+i*.038, -.081, 2.498),
-                       .012, 'b1aa91', 19, 6)
-            strip(d, x, -.122, 2.138, .041, .068, .074, 'a09680', 19)
-        for x in (1.115, 2.687, 4.209):
-            d.tube((x-.043, -.183, 2.628), (x+.043, -.183, 2.628),
-                   .069, 'b28939', 19, 9, caps=True)
-            strip(d, x, -.052, 2.589, .052, .071, .152, '8a764c', 19)
-        # A small two-digit enamel house number. Hand-set numerals keep
-        # this separate from the No. 21 plaque on the residential building.
-        x, z = L*.703, 2.964
-        strip(s, x, -.034, z, .562, .372, .098, '345477', ENAMEL)
-        square_frame(d, x, -.091, z+.01, .542, .35, .014, .025, 'dbd8c9')
-        for sign in (-1, 1):
-            u = x+sign*.109
-            for v in (.063, .173, .283):
-                d.panel(u, -.109, z+v, .133, .026, 'e4e1d5')
-            for v, off in ((.071, sign*.053), (.183, -sign*.053)):
-                d.panel(u+off, -.11, z+v, .027, .111, 'e4e1d5')
-    # Flashing and one short vent at the back of the nearly flat roof.
-    span(d, b, 0)
-    strip(d, 6.012, 8.018, 4.013, .603, .086, .591, '6a6259', 19)
-    d.tube((6.012, 8.018, 4.071), (6.012, 8.018, 4.437),
-           .092, '908675', 19, 9, caps=True)
-    d.tube((6.012, 8.018, 4.41), (6.012, 8.018, 4.524),
-           .176, '766f64', 19, 9, r2=.015, caps=True)
-
 
 
 ROOF_HUTS = ((-147, 183, 7.4, -1.08), (-213, 146, 7.5, 0),

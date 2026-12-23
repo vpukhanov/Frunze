@@ -5,6 +5,7 @@ from functools import partial
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 import shutil
 import threading
 from urllib.parse import unquote, urlsplit
@@ -20,6 +21,8 @@ TYPES = {
     ".wasm": "application/wasm",
     ".data": "application/octet-stream",
     ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".webp": "image/webp",
     ".unityweb": "application/octet-stream",
     ".txt": "text/plain; charset=utf-8",
 }
@@ -31,12 +34,16 @@ def files_in(root):
     index = {}
     if not root.is_dir():
         raise SystemExit("No Web build found at " + str(root))
-    candidates = [root / "index.html", root / "frunze.png", root / "credits.html"]
+    candidates = [root / "index.html", root / "frunze.png", root / "vista.webp", root / "credits.html"]
     if not (root / "licenses").is_symlink():
         candidates.extend(root / "licenses" / name for name in ("manrope.txt", "plex.txt", "liberation.txt"))
+    gallery = root / "buildings"
+    if gallery.is_dir() and not gallery.is_symlink():
+        candidates.extend(p for p in gallery.iterdir() if p.name in {"index.html", "views.js"}
+                          or re.fullmatch(r"[a-zA-Z0-9_-]+-(?:before|after)\.jpg", p.name))
     build = root / "Build"
     if build.is_dir() and not build.is_symlink():
-        candidates.extend(p for p in build.iterdir() if p.suffix != ".txt")
+        candidates.extend(p for p in build.iterdir() if p.suffix not in {".jpg", ".txt"})
     for p in candidates:
         if not p.is_file() or p.is_symlink() or p.name.startswith("."):
             continue
@@ -47,6 +54,8 @@ def files_in(root):
     if "/index.html" not in index or not any(i.endswith(".loader.js") for i in index):
         raise SystemExit("Keep the launcher next to index.html and the Unity Build folder.")
     index["/"] = index["/index.html"]
+    if "/buildings/index.html" in index:
+        index["/buildings/"] = index["/buildings/index.html"]
     if "/frunze.png" in index:
         index["/favicon.ico"] = index["/frunze.png"]
     return index

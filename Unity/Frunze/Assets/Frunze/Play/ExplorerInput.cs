@@ -90,10 +90,11 @@ namespace Frunze
                     else game.TogglePack();
                     break;
                 case "Map":if(game.Exploring || game.State==Page.Map || game.State==Page.Welcome)game.Show(Page.Map);break;
+                case "Buildings":game.BuildingTour();break;
                 case "Compare":if(game.Exploring || game.State==Page.Compare)game.Show(Page.Compare);break;
                 case "Controls":if(game.Exploring || game.State==Page.Controls || game.State==Page.Welcome)game.Show(Page.Controls);break;
-                case "Previous":game.Index(-1);break;
-                case "Next":game.Index(1);break;
+                case "Previous":if(game.Exploring || ctx.control.device is Keyboard)game.Index(-1);break;
+                case "Next":if(game.Exploring || ctx.control.device is Keyboard)game.Index(1);break;
             }
         }
     }

@@ -13,7 +13,7 @@ exec(compile((P/'garages.py').read_text(),'garages.py','exec'))
 exec(compile((P/'cooperative.py').read_text(),'cooperative.py','exec'))
 exec(compile((P/'industrial.py').read_text(),'industrial.py','exec'))
 designers=[]
-for file,func in [('avenue_blocks','avenue_building'),('courtyard_blocks','courtyard_building'),('retail_blocks','retail_building'),('north_skyline','north_building'),('west_skyline','west_building'),('east_skyline','east_building'),('dunayka','dunayka_building')]:
+for file,func in [('lane22','lane_building'),('avenue_blocks','avenue_building'),('courtyard_blocks','courtyard_building'),('retail_blocks','retail_building'),('north_skyline','north_building'),('west_skyline','west_building'),('east_skyline','east_building'),('dunayka','dunayka_building')]:
  path=P/(file+'.py')
  if path.exists():
   exec(compile(path.read_text(),path.name,'exec'))

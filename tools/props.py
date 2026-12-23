@@ -95,7 +95,50 @@ def permit_panel():
  return f
 
 
+def lane_object(key):
+ """Powder-coated yard rail, folded green sheet and a distribution post."""
+ f=Form()
+ if key=='Line post':
+  f.box(0,0,-.28,.208,.241,7.854,'aaa69b',5)
+  f.box(0,0,-.17,.269,.331,2.085,'93897e',5)
+  for z in (1.33,1.77,5.349,6.32,7.01):
+   f.box(0,0,z,.288 if z<2 else .247,.365 if z<2 else .28,.054,'515557',19)
+  for z in (6.45,7.14):
+   f.box(0,0,z-.131,.114,.755,.067,'57585b',19)
+   for t in (-.272,.272):
+    f.tube((0,t,z-.12),(0,t,z+.093),.051,'3e403c',19,8,caps=True)
+    for h in (-.075,-.016,.061):f.tube((0,t,z+h),(0,t,z+h+.02),.076,'543f2d',19,8)
+  for x in (-.108,.108):
+   f.box(x,0,2.1,.009,.162,.187,'dedbd0',19)
+   f.box(x*1.067,0,2.129,.007,.126,.046,'343b3f',19)
+  return f
+ if key=='Yard railing':
+  for x in (-1.501,1.501):
+   f.box(x,0,-.109,.063,.081,1.983,'22292e',19)
+   f.box(x,0,1.86,.085,.099,.044,'535558',19)
+  for h in (.205,1.696):
+   f.box(0,0,h,3.059,.064,.051,'363b40',19)
+  for j in range(1,19):
+   f.box(-1.5+3*j/19,0,.122,.027,.034,1.68,'2e3435',19)
+  return f
+ for x in (-1.507,1.507):
+  f.box(x,.043,-.149,.072,.081,2.029,'494e48',19)
+ for z in (.43,1.602):
+  f.box(0,.048,z,3.05,.044,.071,'45463e',19)
+ blue=key=='Blue works fence'
+ colors=('365985','51749b','3c6190','28476f') if blue else ('246156','397872','317063','234e4c')
+ # C18 box profile with folded edge capping. Draw both sides.
+ for j in range(22):
+  for a,b,y,v,t in [(0,.525,0,0,colors[0]),(.525,.676,0,-.024,colors[1]),
+                    (.676,.878,-.024,-.024,colors[2]),(.878,1,-.024,0,colors[3])]:
+   x,X=[-1.528+3.056*(j+u)/22 for u in (a,b)]
+   f.face([(x,y,.041),(X,v,.041),(X,v,1.937),(x,y,1.937)],t,7,[(x,0),(X,0),(X,1.9),(x,1.9)])
+ for h in (1.919,.032):f.box(0,-.011,h,3.057,.046,.022,colors[2],19)
+ return f
+
+
 def street(k):
+ if k in ('Yard railing','Line post','Lane sheet','Blue works fence'):return lane_object(k)
  if k=='Dunayka footbridge':return river_bridge()
  if k=='River culvert':return river_culvert()
  if k.startswith('Dunayka plants '):return river_plants(int(k.split()[-1]))
@@ -396,7 +439,7 @@ def place(stage,coll,kit):
   if k=='Dunayka footbridge':z+=.068
   if k.startswith('Dunayka plants '):z+=.01028
   ob=bpy.data.objects.new(k,kit[k].data);ob.location=(x,y,z);ob.rotation_euler[2]=a
-  if k.startswith('Garage') or k in ('Wagon','Crossover','Compact','Saloon','Courier','SUV','City','Estate','Liftback','Fence','Park fence','Rail','Hoard','Cross rail','Manhole','Drain'):
+  if k.startswith('Garage') or k in ('Wagon','Crossover','Compact','Saloon','Courier','SUV','City','Estate','Liftback','Fence','Park fence','Rail','Hoard','Cross rail','Manhole','Drain','Yard railing','Lane sheet','Blue works fence'):
    ob.rotation_euler[1]=-math.atan((elevation(x+cos(a),y+sin(a))-elevation(x-cos(a),y-sin(a)))*.5)
    ob.rotation_euler[0]=math.atan((elevation(x-sin(a),y+cos(a))-elevation(x+sin(a),y-cos(a)))*.5)
   ob.scale=(s,s,s) if isinstance(s,(float,int)) else s

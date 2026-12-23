@@ -1,0 +1,47 @@
+/* The opening frame is a camera capture of this build of the district.
+   Apply the same palette and alignment as the in-game welcome screen. */
+#launch {
+  --left:max(5.75vw,32px,calc(12px + env(safe-area-inset-left)));
+  background:
+    linear-gradient(0deg,rgba(6,17,20,.84),transparent 22%),
+    linear-gradient(90deg,rgba(4,18,20,.95) 0%,rgba(7,20,25,.72) 31%,rgba(9,16,21,.02) 77%),
+    #182832 url("vista.webp") center / cover no-repeat;
+  text-align:left;
+  justify-content:start;
+  padding-left:var(--left);
+}
+#launch section{padding:0;width:min(520px,87vw);display:flex;align-items:start;flex-direction:column}
+#launch small {
+  order:-1;display:flex;align-items:center;gap:14px;margin:0;color:#fff;
+  font:650 clamp(11px,1.18vw,16px)/1.2 system-ui,sans-serif;letter-spacing:.065em
+}
+#launch small img{width:clamp(31px,3.5vw,48px);height:auto}
+#launch h1{font-size:clamp(78px,min(10.5vw,18vh),168px);line-height:.96;letter-spacing:-.065em;margin:.135em 0 .46em -.049em;color:#fff}
+#launch .track{width:min(320px,81vw);height:5px;background:rgba(217,237,230,.25)}
+#launch #status{font-size:clamp(14px,1.18vw,19px);color:white;margin:12px 0 0;font-weight:530;font-variant-numeric:tabular-nums}
+#launch footer{left:var(--left);right:24px;bottom:max(3.7vh,env(safe-area-inset-bottom));text-align:left;font-size:clamp(11px,.95vw,15px);color:#e4efee;line-height:1.6}
+#launch footer a:hover,#launch footer a:focus-visible{color:var(--gold)}
+#launch.loaded{visibility:hidden;transition:opacity .32s,visibility 0s .32s}
+#launch #recovery{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:15px 0 0}
+#launch #recovery[hidden],#launch.failed .track{display:none}
+#recovery button,#recovery a{font:600 15px/1.25 system-ui,sans-serif;color:white;cursor:pointer}
+#recovery button{border:none;border-radius:6px;background:var(--gold);color:#142023;padding:.78em 1.25em}
+#recovery a{text-underline-offset:4px}
+#launch.failed h1{margin-bottom:.1em}
+#launch.failed{background-color:#10181b}
+#launch.failed #status{max-width:min(85vw,35ch);text-wrap:balance;text-shadow:0 1px 6px #061416}
+#launch footer{padding-right:env(safe-area-inset-right);text-shadow:0 1px 5px #061416}
+@media(max-height:540px){
+  #launch h1{font-size:clamp(48px,18vh,85px);margin:.12em 0 .32em -.05em}
+  #launch small img{width:27px}
+  #launch section{padding-bottom:26px}
+  #launch footer{bottom:max(7px,env(safe-area-inset-bottom))}
+  #launch #status{font-size:14px}
+  #launch.failed h1{font-size:47px}
+}
+@media(max-height:370px){
+  #launch.failed h1{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #launch,#launch.loaded,#bar{transition:none}
+}

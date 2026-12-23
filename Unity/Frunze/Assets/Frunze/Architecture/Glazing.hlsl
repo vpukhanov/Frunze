@@ -4,44 +4,21 @@
 TEXTURE2D_ARRAY(_Views); SAMPLER(sampler_Views);
 TEXTURE2D(_Rooms); SAMPLER(sampler_Rooms);
 
-float3 Neighbourhood(float3 p, float3 n, float3 ray, float distanceToEye)
+#include "GlassViews.hlsl"
+
+float3 Neighbourhood(float3 p, int index, float3 ray, float distanceToEye)
 {
     float3 sky = SkyRadiance(ray);
     float3 floorLight = float3(.17,.19,.165) + .065*FNoise(p.xy*.17);
     float3 farView = lerp(floorLight, sky, smoothstep(-.045,.09,ray.z));
     float reach=_Detail<1.5?54.:170.;
-    if (distanceToEye>reach || abs(ray.z)>.87 || _Detail<.5) return farView;
+    if (index<0 || distanceToEye>reach || abs(ray.z)>.87 || _Detail<.5) return farView;
 
-    // Pick the street or the court on the *outside* of this plane.
-    float3 origin;
-    int index;
+    // One unobstructed station per sheet. Deeply recessed panes with
+    // no clear line to a camera keep the sky and ground response.
+    float3 origin=ViewOrigin[index];
     #if defined(FRUNZE_SHOP_WINDOW)
-    float2 forward;
-    if (p.y< -172.) { origin=float3(47,-242,3.3); index=7; forward=float2(.84339,.53730); }
-    else if (p.x<9.) { origin=float3(-22,-13,3.3); index=1; forward=float2(.59622,-.80282); }
-    else if (p.x<63.) { origin=float3(57,-1,3.1); index=0; forward=float2(.86603,.5); }
-    else if (p.y< -85.) {
-        if (n.y>.33) { origin=float3(140,-94,4); index=6; forward=float2(.81815,.57501); }
-        else { origin=float3(146,-115,3.4); index=5; forward=float2(1.,0.); }
-    }
-    else if (n.x>.5) { origin=float3(110,-61,3.4); index=2; forward=float2(1.,0.); }
-    else if (n.y>.0) { origin=float3(91,-46,3.3); index=3; forward=float2(0.,1.); }
-    else { origin=float3(90,-76,3.4); index=4; forward=float2(0.,-1.); }
-    #else
-    if (p.y < -100. && p.x>255.) {
-        if(n.x>.56 && p.x>304.) { origin=float3(324,-148,9); index=2; }
-        else if (n.y>0.) { origin=float3(297,-105,8); index=1; }
-        else { origin=float3(249,-133,8); index=0; }
-    } else if(p.x<264.) {
-        if(n.y>0.) { origin=float3(220,-69,8); index=7; }
-        else { origin=float3(249,-133,8); index=0; }
-    } else if (p.x>344. && p.y> -35.) {
-        origin=float3(357,-7,9); index=6;
-    } else if (p.y< -49. && n.y<0.) {
-        origin=float3(344,-92,9); index=4;
-    } else if(p.y> -31. && n.y>0.) {
-        origin=float3(317,22,9); index=5;
-    } else { origin=float3(313,-40,7); index=3; }
+    float2 forward=ViewForward[index];
     #endif
     // Finite-depth parallax, reduced near grazing angles. Stations are
     // shared across many panes without a realtime camera per reflector.
@@ -111,7 +88,7 @@ float3 Interior(float2 xy, float2 cell, float2 slope, float seed, float lod)
 }
 
 float3 Glazing(float3 wp,float3 n,float3 eye,float2 tc,float3 tint,
-                float3 light,float3 sunny,float3 sun,float vis,float dist,bool residential)
+                float3 light,float3 sunny,float3 sun,float vis,float dist,bool residential,int station)
 {
     float2 tangent=float2(-n.y,n.x);
     float facing=saturate(dot(n,eye));
@@ -163,7 +140,7 @@ float3 Glazing(float3 wp,float3 n,float3 eye,float2 tc,float3 tint,
     }
     normal=normalize(normal);
     float3 reflected=reflect(-eye,normal);
-    float3 view=Neighbourhood(wp,n,reflected,dist);
+    float3 view=Neighbourhood(wp,station,reflected,dist);
     // Darker panes show reflections most clearly. A slightly green neutral
     // tint and grazing-angle response suggest the second sheet of glass.
     float fres=pow(1.-facing,4.);

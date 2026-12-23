@@ -78,14 +78,18 @@ namespace Frunze
 
         public bool Travel(Vector2 p,float heading,float pitch=0,float lift=0)
         {
-            if(!Obstacles.FindWalkable(p,out var valid))return false;
+            // Aerial views can be directly above a roof. Use the requested
+            // airspace if clear, even if the pavement below is inaccessible.
+            lift=Mathf.Clamp(lift,0,MaxAltitude);
+            var valid=p;
+            if(!(lift>0 && Obstacles.Inside(p) && Obstacles.Clear(p,.08f,terrain.Feet(p)+lift,true))
+                && !Obstacles.FindWalkable(p,out valid))return false;
             Point=valid;
             Speed=vertical=phase=bob=Altitude=0;
             Yaw=Mathf.Repeat(heading,360);
             Pitch=Mathf.Clamp(pitch,-89.4f,89.4f);
             Feet=terrain.Feet(Point);
-            lift=Mathf.Clamp(lift,0,MaxAltitude);
-            if(lift>0 && Obstacles.Clear(Point,0,Feet+lift))
+            if(lift>0 && Obstacles.Clear(Point,0,Feet+lift,true))
             {
                 Altitude=lift;
                 Feet+=lift;

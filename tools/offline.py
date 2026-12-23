@@ -1,7 +1,9 @@
 """Pack a staged Frunze player into one local HTML file, with no server required."""
 import argparse
 import base64
+import hashlib
 import html
+import json
 import re
 from pathlib import Path
 
@@ -43,20 +45,34 @@ def bundle(site, destination):
     loader = (site / match[1]).read_text()
     if '</script' in loader.lower():
         raise ValueError('The loader requires escaping before it can be inlined')
+    parts = []
+    block = re.search(r'<!-- frunze-transport -->(.*?)<!-- /frunze-transport -->', page, re.S)
+    if block:
+        manifest = re.search(r'id="frunze-parts">([^<]+)</script>', block[1])
+        parts = json.loads(manifest[1]) if manifest else []
+        if not parts or 'else launchFrunze(canvas,' not in page:
+            raise ValueError('Invalid multipart data manifest')
+        page = page.replace(block[0], '').replace('else launchFrunze(canvas,', 'else createUnityInstance(canvas,')
     head, tail = page.split(match[0])
     icon = 'data:image/png;base64,' + base64.b64encode((site / 'frunze.png').read_bytes()).decode()
     head = head.replace('"frunze.png"', '"' + icon + '"')
+    vista = base64.b64encode((site / 'vista.webp').read_bytes()).decode()
+    head = head.replace('"vista.webp"', '"data:image/webp;base64,' + vista + '"')
     head = head.replace('Preparing the district…', 'Opening the offline district…')
     head = head.replace('href="credits.html" target="_blank" rel="noopener"',
                         'href="#credits" onclick="event.preventDefault();document.getElementById(\'credits\').showModal()"')
+    gallery = 'href="https://vpukhanov.github.io/Frunze/buildings/"'
+    head = head.replace('href="buildings/"', gallery)
     if 'credits.html' in head:
         raise ValueError('Unexpected credits link')
     credits = (site / 'credits.html').read_text().split('<main>')[1].split('</main>')[0]
+    credits = credits.replace('href="buildings/"', gallery)
     credits = credits.replace('<a href="./">Play the game</a> · ', '')
     for name in ('manrope', 'plex', 'liberation'):
         license_text = html.escape((site / 'licenses' / (name + '.txt')).read_text())
         credits = re.sub(r'<a href="licenses/' + name + r'\.txt">([^<]+)</a>', r'\1', credits)
         credits += f'<details><summary>{name.title()}</summary><pre>{license_text}</pre></details>'
+    credits = credits.replace('href="buildings/"', gallery)
     credits = credits.replace('<a href=', '<a target="_blank" rel="noopener noreferrer" href=')
     head += ('<style>dialog{color:#f4f6ef;background:#10181b;border:0;border-radius:18px;'
              'width:min(88vw,640px);max-height:86vh;padding:1.5rem;overflow:auto;touch-action:pan-y}'
@@ -72,17 +88,33 @@ def bundle(site, destination):
         found = re.search(pattern, tail)
         if not found:
             raise ValueError(f'Missing {name} in player')
-        payloads[name] = site / found[1]
+        if name == 'data' and parts:
+            paths = []
+            for index, part in enumerate(parts):
+                filename = found[1][:-9] + f'.{index:03}.unityweb'
+                if part['name'] != filename:
+                    raise ValueError('Unexpected data part path')
+                path = site / filename
+                if path.is_symlink() or path.stat().st_size != part['size'] or (
+                        hashlib.sha256(path.read_bytes()).hexdigest() != part['sha256']):
+                    raise ValueError(f'Damaged data part {filename}')
+                paths.append(path)
+            payloads[name] = paths
+        else:
+            payloads[name] = [site / found[1]]
         tail = tail.replace(found[0], name + 'Url: localResource("' + name + '","application/octet-stream")')
+    tail = tail.replace("The download stopped. Check your connection, then try again.",
+                        "The offline file could not load. Extract the complete HTML file from the ZIP and try again.")
     tail = tail.replace('then(player=>{', 'then(player=>{\n  doneLoading();')
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open('x') as out:
         out.write(head + BEGIN + '<script>' + loader + '\n</script>\n')
-        for name, path in payloads.items():
-            with path.open('rb') as file:
-                while block := file.read(CHUNK):
-                    out.write('<script>addPart("' + name + '","' + base64.b64encode(block).decode()
-                              + '")</script>\n')
+        for name, paths in payloads.items():
+            for path in paths:
+                with path.open('rb') as file:
+                    while block := file.read(CHUNK):
+                        out.write('<script>addPart("' + name + '","' + base64.b64encode(block).decode()
+                                  + '")</script>\n')
         out.write(tail)
     print(f'{destination.name} ready, {destination.stat().st_size/1000000:.1f} MB')
 

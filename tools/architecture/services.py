@@ -44,31 +44,32 @@ def tyre(f,x,y,z,r=.321,w=.213,laying=False):
 
 
 def storage(s,d,rng):
-    # Angle iron, open at the back. The door and its landing are to the right.
-    x0,x1=-.658,.696
-    y0,y1=-1.079,-.321
+    """Three loaded decks, open above the top row. Loose casings below."""
+    x0,x1=-1.188,.244
+    y0,y1=-1.774,-.968
     for i,x in enumerate((x0,x1)):
         for j,y in enumerate((y0,y1)):
-            s.box(x,y,.062,.042,.024,2.197,RUST,FRAME)
-            s.box(x+(-1)**i*.013,y+(-1)**j*.023,.062,.016,.044,2.19,'654537',FRAME)
-            d.box(x,y,.066,.123,.138,.049,IRON,19)
-        d.tube((x,y0,.179),(x,y1,1.522),.013,'725347',FRAME,5)
-    for z in (.149,.843,1.538,2.227):
+            s.box(x,y,-.053,.042,.024,1.871,RUST,FRAME)
+            s.box(x+(-1)**i*.013,y+(-1)**j*.023,-.042,.016,.044,1.85,'654537',FRAME)
+            s.box(x,y,-.157,.107,.11,.152,'665b4e',CAST)
+            d.box(x,y,-.014,.113,.123,.043,IRON,19)
+        d.tube((x,y0,.082),(x,y1,1.502),.013,'725347',FRAME,5)
+    for level,z in enumerate((.368,1.051,1.729)):
         for y in (y0,y1):
-            s.box(.019,y,z,1.391,.036,.046,'745242',FRAME)
+            s.box(-.472,y,z,1.466,.036,.049,'735044',FRAME)
             for x in (x0,x1):
                 d.tube((x,y-.027,z+.023),(x,y-.035,z+.023),.012,'a89f84',19,6,caps=True)
-        for x in (x0,x1):
-            s.box(x,-.70,z,.044,.762,.046,'6a493a',FRAME)
+        for x in (x0,x1):d.box(x,-1.371,z,.044,.808,.048,'6a493a',FRAME)
         for i in range(4):
-            d.box(.018,-.442-i*.17,z+.006,1.256,.128,.029,rng.choice(('776857','877662','705e4d')),shops.WOOD)
-    for level,count in enumerate((4,5,4)):
-        for i in range(count):
-            x=-.478+.235*i+(level==2)*.17
-            r=.297+rng.uniform(-.013,.018)
-            tyre(s,x,-.70+rng.uniform(-.033,.026),.193+level*.695+r,r,.212)
-    for j in range(3):
-        tyre(s,-1.16+rng.uniform(-.02,.018),-.785+.014*j,.121+j*.209,.336,.211,True)
+            d.box(-.472,-1.069-i*.199,z+.012,1.377,.169,.034,
+                  rng.choice(('776857','877662','705e4d')),shops.WOOD)
+        for i in range((5,6,4)[level]):
+            x=-1.028+i*.22+(.064,0,.182)[level]
+            r=.302+rng.uniform(-.012,.017)
+            tyre(s,x,-1.401+rng.uniform(-.041,.032),z+.045+r,r,.21)
+    for x in (-.824,-.123):
+        for j in range(2):
+            tyre(s,x+rng.uniform(-.01,.01),-1.403+rng.uniform(-.03,.01),.039+j*.193,.322,.192,True)
 
 
 def painted(f,text,x,y,z,w,h,color,depth=.007,slope=0,lean=0,tag=ENAMEL):
@@ -91,6 +92,10 @@ def fascia(s,d,L,face):
     s.face([(0,.025,2.97),(L,.025,2.97),(L+.274,-.274,2.97),(-.274,-.274,2.97)],'664841',19)
     s.box(L/2,-.269,2.951,L+.553,.038,.049,'702e2b',FRAME)
     s.box(L/2,.012,3.694,L+.071,.078,.06,'823a34',FRAME)
+    # The front cap is stamped red roofing sheet with two visible lap lines.
+    if face==0:
+        for z in (3.186,3.433):
+            skin(-.102,-.292+.366*(z-2.97),z,4.121,.013,'643032',FRAME)
     for i in range(round(L/.151)):
         u=(i+.5)*L/round(L/.151)
         if face==0 and u>4.02:continue
@@ -120,7 +125,8 @@ def fascia(s,d,L,face):
 
 def led_panel(s,d):
     # Original 5 x 7 dot lettering. The image catches the display mid-scroll.
-    columns={'Л':[4,10,10,17,17,17,17],'Е':[31,16,16,30,16,16,31],
+    columns={'Р':[30,17,17,30,16,16,16],'У':[17,17,17,15,1,1,14],
+             'З':[14,17,1,6,1,17,14],
              'Г':[31,16,16,16,16,16,16],'К':[17,18,20,24,20,18,17],
              'О':[14,17,17,17,17,17,14],'В':[30,17,17,30,17,17,30],
              'Й':[10,4,17,19,21,25,17],'Ш':[21,21,21,21,21,21,31],
@@ -130,15 +136,18 @@ def led_panel(s,d):
     s.box(6.127,-.092,2.451,2.906,.142,.42,'422727',FRAME)
     s.panel(6.127,-.166,2.482,2.848,.359,'241c1e',0)
     square_frame(s,6.127,-.17,2.451,2.906,.42,.03,.026,IRON)
-    for k,letter in enumerate('ЛЕГКОВОЙ ШИНОМОНТАЖ'):
+    for k,letter in enumerate('ГРУЗОВОЙ ШИНОМОНТАЖ'):
         for i,mask in enumerate(columns.get(letter,())):
             for j in range(5):
                 if mask&(16>>j):
-                    d.panel(4.771+(k*6+j)*.024,-.17,2.763-.038*i,.017,.024,'cc3623',shops.LIGHT)
+                    d.panel(4.778+(k*6+j)*.024,-.177,2.736-.032*i,.017,.019,'b82c22',shops.LIGHT)
     for i in range(3):
         u=4.699+i*1.431
         d.box(u,-.077,2.407,.046,.151,.052,'756961',19)
         d.box(u,-.079,2.872,.047,.142,.084,'856b5d',19)
+    for j in range(28):
+        for z in (2.511,2.817):
+            d.panel(4.779+j*.099,-.177,z,.062,.009,'98352b',shops.LIGHT)
     for u in (3.31,7.91):
         s.box(u,-.26,2.687,.253,.093,.193,'292d2c',FRAME)
         d.box(u,-.132,2.77,.046,.236,.045,IRON,FRAME)
@@ -148,30 +157,35 @@ def led_panel(s,d):
     cable(d,(7.92,-.215,2.783),(9.575,-.035,2.944),.253)
     cable(d,(7.92,-.215,2.783),(7.52,-.116,2.829),.081)
 
-def grated_threshold(s,d,x):
-    """Expanded steel over a shallow ramp. Crop each diagonal at the same edge."""
-    a,b=x-.942,x+.942
-    h=lambda y:.187+.087*y
+def grated_threshold(s,d):
+    """Narrow diamond-mesh trolley ramp serving the open left half of the bay."""
+    x,w,run=5.669,.858,1.097
+    a,b=x-w/2,x+w/2
+    h=lambda y:.189+.145*y
     def p(u,v):return (u,v,h(v))
-    s.face([p(a,-1.31),p(b,-1.31),p(b,.02),p(a,.02)],'454547',19)
-    for u in (a,x,b):
-        s.tube(p(u,-1.315),p(u,.03),.032,'6d655f',FRAME,5)
-    for y in (-1.31,-.698,-.025):
-        d.box(x,y,h(y)-.014,1.901,.048,.032,'72685f',19)
+    s.face([p(a,-run),p(b,-run),p(b,.02),p(a,.02)],'474440',19)
+    for u in (a,b):
+        s.tube(p(u,-run),p(u,.02),.021,'6d655f',FRAME,6)
+        s.box(u,-run*.5,.003,.027,run,.026,'474744',19)
+        side=[(u,-run,.012),(u,.014,.012),p(u,.014),p(u,-run)]
+        s.face(side if u==b else side[::-1],'534b44',19)
+    for y in (-run,-run*.52,-.025):
+        d.box(x,y,h(y)-.021,w+.027,.046,.032,'736857',19)
     for sign in (-1,1):
-        for i in range(32):
-            offset=.109*i
-            v0=max(0,offset-1.884)
-            v1=min(1.31,offset)
+        for i in range(26):
+            offset=.082*i
+            v0=max(0,offset-w)
+            v1=min(run,offset)
             if v1<v0+.021:continue
             def end(v):
-                y=v-1.31
-                return x+sign*(offset-v-.942),y,h(y)+.006
+                y=v-run
+                return x+sign*(offset-v-w*.5),y,h(y)+.007
             u,v,z=end(v0)
-            w,r,t=end(v1)
-            d.face([(u-.011,v,z),(u+.011,v,z),(w+.011,r,t),(w-.011,r,t)],'928d80',19)
-    s.box(x,-.026,.056,1.916,.143,.148,'9e9889',CAST)
-    s.box(x,-1.299,.015,1.9,.063,.061,'64594d',19)
+            q,r,t=end(v1)
+            d.face([(u-.005,v,z),(u+.005,v,z),(q+.005,r,t),(q-.005,r,t)],'8e887c',19)
+    s.box(x,-run,-.025,w+.057,.063,.078,'605348',19)
+    s.box(6.095,.011,-.061,1.903,.146,.251,'928477',CAST)
+    s.box(6.247,-.052,-.052,.207,.218,.213,'8f6244',CAST)
 
 
 def balancer(s,d,x,y):
@@ -198,19 +212,73 @@ def balancer(s,d,x,y):
     cable(d,(x+.245,y-.377,.851),(x-.342,y-.488,.719),.55,.02)
 
 
+def equipment(s,d):
+    """January workshop details. Relative arrangement is a sightline estimate."""
+    # Cream square tiles with exposed grey side strips, faded conduit and
+    # a panel radiator on the light rear wall.
+    for i in range(8):
+        for j in range(14):
+            x=4.316+i*.36
+            y=.433+j*.36
+            tint=1-.018*((i*31+j*13)%5)-(.07 if j<3 else 0)
+            d.box(x,y,.18,.354,.354,.006,shops.tint('b2a58c',tint),shops.FLOOR,16)
+    for a,b in (((4.123,5.595,.295),(6.937,5.595,.295)),
+                ((5.465,5.591,.299),(5.465,5.591,2.651)),
+                ((5.465,5.591,2.651),(8.19,5.591,2.651))):
+        d.tube(a,b,.022,'c5beb1',19,6)
+    s.box(4.683,5.543,.413,1.179,.126,.647,'bdb8ae',FRAME)
+    for j in range(11):d.box(4.175+j*.1,5.468,.428,.084,.052,.609,'ccc6b9',19)
+    d.box(5.463,5.536,1.196,.093,.081,.281,'cac6bc',19)
+    for j in range(3):d.tube((5.463,5.483,1.242+j*.089),(5.463,5.478,1.242+j*.089),.026,'433f3c',19,8,caps=True)
+    d.box(5.993,5.523,1.585,.503,.235,.036,'8d7d65',shops.WOOD)
+    for j,c in enumerate(('45413e','dfd3b5','a08d63')):
+        d.box(5.852+j*.138,5.5,1.612,.096,.109,.083+j*.028,c,FRAME)
+    # Tyre changer with a horizontal tyre, screw column and low pedals.
+    x,y=6.726,3.942
+    blue='295585'
+    s.box(x,y,.191,.716,.807,.648,blue,ENAMEL)
+    s.box(x,y,.828,.719,.844,.064,'34373c',FRAME)
+    s.tube((x,y,.884),(x,y,1.019),.298,'9e978d',19,14,caps=True)
+    tyre(d,x,y,1.108,.343,.209,True)
+    s.box(x+.061,y+.349,.846,.141,.158,1.127,'204775',ENAMEL)
+    d.box(x+.062,y+.285,1.819,.171,.309,.158,'3a3b3c',19)
+    d.tube((x+.063,y+.21,1.913),(x+.063,y+.21,2.333),.041,'27282a',19,7)
+    for j in range(9):
+        d.tube((x+.063,y+.21,2.008+j*.032),(x+.063,y+.21,2.022+j*.032),.052,'444445',19,7)
+    d.box(x+.061,y+.192,1.514,.109,.119,.53,'6c706e',19)
+    d.box(x-.011,y+.179,1.245,.194,.146,.064,'8e8a7c',19)
+    d.box(x,y-.418,.263,.65,.061,.439,'363939',FRAME)
+    for j in range(3):
+        d.box(x-.166+j*.163,y-.51,.212,.091,.229,.063,'53504c',19)
+    # A small jack just inside the opening, as seen from the yard.
+    x=5.981
+    s.box(x,1.364,.231,.259,.654,.094,'805851',ENAMEL)
+    d.tube((x,1.57,.265),(x-.068,2.04,1.021),.017,'74685a',FRAME,6)
+    d.tube((x-.195,2.04,1.021),(x+.113,2.04,1.021),.023,RUBBER,0,6)
+    for u in (x-.125,x+.125):
+        for v in (1.146,1.614):
+            d.tube((u-.026,v,.258),(u+.026,v,.258),.072,RUBBER,0,8,caps=True)
+    for u,v in ((5.261,1.923),(6.746,4.081)):
+        d.box(u,v,2.751,1.334,.223,.063,'9e9c8e',19)
+        d.box(u,v,2.731,1.209,.152,.038,'ece6dc',shops.LIGHT)
+    cable(d,(5.466,5.48,1.244),(4.316,5.42,1.371),1.01,.013,'303132')
+    cable(d,(6.077,5.48,1.593),(5.816,5.391,.277),.29,.018,'3b3a37')
+    for j in range(18):
+        a=j*pi/9;b=a+pi/9
+        d.tube((4.933+.508*cos(a),4.331+.207*sin(a),.205),
+               (4.933+.508*cos(b),4.331+.207*sin(b),.205),.016,'393938',FRAME,5)
+
+
 def bay(s,d):
     x=6.095
     # Cut a true opening with an interior beyond the reveals. Interior corners
     # are concealed behind the jambs. Keep it possible to look well off axis.
     shops.recess(s,x,.18,1.8,2.242,0,.234,'d2cbc0',FRAME)
-    shops.indoor(s,x,.228,.179,4.418,2.651,5.414,'999891','92948b','968e80','c0beb8')
+    shops.indoor(s,x,.228,.179,4.418,2.651,5.414,'a4a6a5','8f9396','726e65','bcb9af')
     s.panel(x-1.551,.228,.182,1.309,2.652,'807f71',shops.ROOM,reverse=True)
     s.panel(x+1.551,.228,.182,1.309,2.652,'807f71',shops.ROOM,reverse=True)
     s.panel(x,.228,2.421,1.81,.414,'918f84',shops.ROOM,reverse=True)
-    for j in range(12):
-        d.box(x,.326+.451*j,.178,4.415,.009,.004,'67685e',FRAME,16)
-    for j in range(9):
-        d.box(x-1.804+.451*j,2.935,.178,.008,5.392,.004,'66675e',FRAME,16)
+    equipment(s,d)
     for z in (.291,1.012,1.754):
         s.box(7.293,5.293,z,1.804,.544,.048,'6b685a',FRAME)
     for u in (6.406,8.183):
@@ -218,58 +286,83 @@ def bay(s,d):
     for j in range(3):
         tyre(d,6.845,5.314,.438+j*.718,.304,.209,True)
         tyre(d,7.682,5.315,.44+j*.718,.309,.203,True)
-    balancer(s,d,5.397,3.142)
-    s.box(7.496,2.221,.209,.644,.819,.751,'284d76',ENAMEL)
-    s.box(7.516,2.495,.925,.151,.168,1.135,'21446a',ENAMEL)
-    s.box(7.526,2.19,1.939,.136,.746,.129,'2e4c77',ENAMEL)
-    d.tube((7.525,1.931,1.597),(7.525,1.931,1.978),.041,CHROME,19,8)
-    s.tube((7.496,2.115,.917),(7.496,2.115,1.019),.337,'999d97',19,14,caps=True)
-    for i in range(4):
-        d.box(7.496+.267*cos(i*pi/2),2.111+.267*sin(i*pi/2),1.003,.078,.08,.117,IRON,19)
-    for u,v in ((5.261,1.923),(6.746,4.081)):
-        d.box(u,v,2.751,1.334,.223,.063,'9e9c8e',19)
-        d.box(u,v,2.731,1.209,.152,.038,'eff1de',shops.LIGHT)
-    s.box(6.456,1.868,.233,.261,.698,.106,'9d3527',ENAMEL)
-    d.tube((6.456,2.119,.29),(6.571,2.783,1.052),.021,'a34132',FRAME,6)
-    d.tube((6.414,2.783,1.052),(6.724,2.783,1.052),.026,RUBBER,0,6)
-    for u in (6.336,6.577):
-        for v in (1.594,2.144):
-            d.tube((u-.027,v,.263),(u+.027,v,.263),.081,RUBBER,0,8,caps=True)
-    cable(d,(5.592,5.493,2.149),(6.989,5.475,1.98),.704,.026,'9b402c')
-    cable(d,(5.31,5.472,2.172),(5.827,5.394,1.81),1.39,.016,'333735')
+    balancer(s,d,4.803,2.716)
     for u in (5.188,7.002):
         s.box(u,-.023,.13,.106,.128,2.285,'d4cebc',FRAME)
         d.box(u,-.087,.181,.021,.029,2.223,'807d74',19)
     s.box(x,-.029,2.385,1.919,.137,.072,'b9b2a3',FRAME)
     # Wall notice and small fittings along the jamb.
-    d.box(4.754,-.049,1.361,.279,.029,.372,'eae9df',FRAME)
-    d.tube((4.754,-.065,1.605),(4.754,-.072,1.605),.081,'339793',ENAMEL,16,caps=True)
-    for i in range(3):d.box(4.751,-.069,1.42+.034*i,.116+.036*i,.008,.007,'687979',FRAME)
+    d.box(4.884,-.051,1.386,.348,.036,.525,'8ab6b4',FRAME)
+    d.panel(4.884,-.071,1.471,.306,.416,'e8e6dc',FRAME)
+    d.tube((4.884,-.075,1.655),(4.884,-.084,1.655),.089,'267f83',ENAMEL,18,caps=True)
     for i in range(3):
-        u=4.141+.123*i
-        d.tube((u,-.054,1.251),(u,-.158,1.187),.011,IRON,19,6)
-        d.tube((u,-.158,1.187),(u,-.169,1.232),.011,IRON,19,6)
-    grated_threshold(s,d,x)
+        d.box(4.884,-.079,1.815+.021*i,.138+.042*i,.011,.012,'484e50',FRAME)
+    for i in range(8):
+        d.box(4.777+i*.031,-.076,1.418,.018,.01,.029,'eee8db',FRAME)
+    for u in (3.274,4.121):
+        d.tube((u,-.054,1.473),(u,-.141,1.418),.011,IRON,19,6)
+        d.tube((u,-.141,1.418),(u,-.157,1.468),.011,IRON,19,6)
+    grated_threshold(s,d)
 
 
 def leaf(s,d):
-    # This frame is aligned with the hinge, positive X pointing into the yard.
-    s.box(.601,0,.203,1.215,.073,2.169,'555958',FRAME)
-    square_frame(s,.604,-.039,.203,1.202,2.161,.045,.037,'404344')
-    square_frame(d,.604,.041,.203,1.202,2.161,.046,.037,'565550')
-    for i in range(1,9):
-        z=.223+i*.234
-        d.box(.6,-.049,z,1.148,.025,.033,'62645e',FRAME)
-        d.box(.6,.043,z,1.141,.017,.025,'797974',19)
-    s.tube((.036,-.067,.307),(1.157,-.067,.867),.028,IRON,19,5)
-    for z in (.311,1.196,2.034):
-        d.tube((0,.026,z),(0,.026,z+.172),.03,'403629',19,8,caps=True)
-    for sign in (-1,1):
-        d.box(1.146,sign*.066,1.133,.126,.051,.052,'aa8459',19)
-        d.box(1.068,sign*.071,1.171,.044,.05,.105,'a88b57',19)
-    for i,j in enumerate((.264,.179,.202)):
-        d.box(.64,.041,1.741+i*.051,j,.012,.014,'a4a297',FRAME)
-    d.box(.566,.05,.303,.452,.023,.036,'805f46',FRAME)
+    # Local +X goes from the right jamb towards the middle of the room.
+    # The exposed metal face is +Y, the yard is on this side.
+    s.box(.491,0,.179,.988,.067,2.193,'423f39',FRAME)
+    square_frame(s,.49,.044,.182,.986,2.179,.036,.034,'554b3e')
+    square_frame(d,.49,-.041,.194,.979,2.16,.039,.041,'544a40')
+    rng=Random(691)
+    for z,h in ((.223,.704),(.951,.664),(1.645,.681)):
+        s.panel(.49,.037,z,.918,h,'383a38',19,reverse=True)
+        for j in range(43):
+            x=.059+rng.random()*.855
+            width=rng.uniform(.004,.019)
+            height=h*rng.uniform(.035,.24)
+            start=z+rng.uniform(.006,h-height-.004)
+            c=rng.choice(('40413c','484640','3b3c39','343936','45433e'))
+            d.face([(x-width,.042,start),(x,.042,start+height),
+                    (x+width,.042,start+height*.64),(x,.042,start-height*.08)],c,FRAME)
+    for z in (.913,1.608):
+        s.box(.49,.054,z,.94,.043,.037,'51483d',FRAME)
+        d.box(.49,.073,z+.027,.932,.016,.009,'907562',19)
+        d.box(.49,-.052,z,.956,.035,.041,'685441',FRAME)
+    s.tube((.037,.067,.911),(.95,.067,.239),.026,'5b5147',19,6)
+    for x in (.043,.953):
+        for j in range(19):
+            z=.218+rng.random()*2.04
+            width=rng.uniform(.004,.012)
+            d.panel(x,.064,z,width,.021+rng.random()*.086,
+                    rng.choice(('835a3c','815d45','604333')),FRAME,reverse=True)
+    for z in (.307,1.176,2.036):
+        d.tube((.011,.032,z),(.011,.032,z+.171),.03,'674832',19,8,caps=True)
+    d.box(.086,.078,1.157,.177,.046,.051,'93775d',19)
+    d.box(.105,.099,1.179,.085,.043,.068,'a7886e',19)
+    # Chalk lettering follows the hand-painted notices. A tiny stroke set
+    # keeps this legible at the doorway without an extra font or texture.
+    glyphs={'Н':('00 06','03 43','40 46'),'Е':('46 06 00 40','03 33'),
+            'К':('00 06','46 03 40'),'У':('06 23','46 00'),
+            'Р':('00 06 46 43 03',),'И':('06 00 46 40',),
+            'Т':('06 46','26 20'),'Ь':('06 00 40 43 03',),
+            'С':('46 06 00 40',),'Ч':('06 03 43','46 40')}
+    def stroke(a,b,thickness=.0037):
+        u,v=a;t,h=b
+        r=thickness/((t-u)**2+(h-v)**2)**.5
+        dx,dz=(h-v)*r,(u-t)*r
+        d.face([(u-dx,.05,v-dz),(t-dx,.05,h-dz),(t+dx,.05,h+dz),(u+dx,.05,v+dz)],
+               rng.choice(('9c9684','8c8b7f','ada493')),FRAME)
+    for text,z,step in (('НЕ КУРИТЬ',2.123,.097),('СТУЧИТЕ',1.718,.116)):
+        for i,ch in enumerate(text):
+            xx=.89-step*i
+            zz=z+rng.uniform(-.011,.009)
+            for line in glyphs.get(ch,()):
+                nodes=[(xx-int(a)*step*.174,zz+int(v)*.021) for a,v in line.split()]
+                for a,b in zip(nodes,nodes[1:]):stroke(a,b)
+    for j in range(14):
+        u=j*pi/7;v=(j+1)*pi/7
+        stroke((.49+.083*cos(u),1.986+.083*sin(u)),(.49+.083*cos(v),1.986+.083*sin(v)))
+    stroke((.601,1.901),(.383,2.064))
+    stroke((.614,1.987),(.379,1.987))
+
 
 def workshop(s,d,b):
     g=s.storefront=type(s)()
@@ -322,16 +415,16 @@ def workshop(s,d,b):
             d.box(1.677,-.008,1.046,.047,.121,.124,'585445',FRAME)
             d.box(1.616,-.08,1.091,.157,.028,.025,'4c504e',FRAME)
             s.box(1.347,-.074,.064,1.093,.252,.105,'837f71',5)
-            # Worn boards support the approach. Lower the far ends to the graded apron.
+            # Uneven duckboards meet the approach at the left of the ramp.
             for i in range(24):
                 u=.849+i*.174
-                h=.049+min(1,u*.2)*.063+rng.uniform(-.008,.008)
-                s.box(u,-.702,h,.159,1.165+rng.uniform(-.046,.03),.049,
-                      rng.choice(('897f69','95866e','a09376','7e705e')),shops.WOOD)
-                for y in (-.189,-1.212):
-                    d.box(u,y,h+.048,.013,.014,.003,'544737',19)
-            for y in (-.192,-1.219):
-                d.box(2.841,y,-.081,4.227,.085,.189,'514635',shops.WOOD)
+                h=.044+min(1,u*.2)*.047+rng.uniform(-.008,.008)
+                s.box(u,-.932,h,.158,1.761+rng.uniform(-.074,.049),.043,
+                      rng.choice(('7c7468','8c806e','918775','72695a')),shops.WOOD)
+                for y in (-.189,-1.712):
+                    d.box(u,y,h+.041,.013,.014,.005,'544737',19)
+            for y in (-.192,-1.709):
+                d.box(2.841,y,-.14,4.227,.085,.236,'514635',shops.WOOD)
             storage(s,d,rng)
             bay(s,d)
         if k==1:
@@ -351,17 +444,13 @@ def workshop(s,d,b):
     for y in (.062,H-.069):
         s.box(L/2,y,3.616,L,.114,.099,'7f817c',19)
     shops.exhaust(s,d,7.58,4.798,3.649,.647,.132)
-    # The open leaf is a separate obstacle with the same azimuth as this frame.
-    pos=s.pos(7.017,-.046,0)
-    angle=atan2(b2[1]-a[1],b2[0]-a[0])-1.388
+    # The right jamb is nearest. The free edge recedes into the bay.
+    # The non-enterable footprint already contains the whole steel leaf.
+    pos=s.pos(6.922,.047,0)
+    angle=atan2(b2[1]-a[1],b2[0]-a[0])+2.506
     for f in (s,d):f.frame(*pos[:2],angle)
     leaf(s,d)
-    # The rack feet contact the low strip of the terrain west of the door.
-    for u in (-.659,.697):
-        for v in (-1.077,-.323):
-            x,y=a
-            s.frame(x,y,angle+1.388)
-            s.box(u,v,-.085,.109,.122,.155,'655b50',CAST)
+
 
 def pump(s,d):
     """Panelised concrete below a shallow bituminous cone. Service fittings inferred."""

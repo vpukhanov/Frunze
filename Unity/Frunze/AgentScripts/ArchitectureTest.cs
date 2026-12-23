@@ -41,7 +41,7 @@ public static class ArchitectureTest
                 95867666,95867670,95867673,99779099,109830384,109972592,169317900,
                 432077750,920041902})
             Check(envelopes.ContainsKey(key.ToString()) && fittings.ContainsKey(key.ToString()),key+" remodel");
-        foreach(var key in new[]{118481774,364446968,481261831,894952980,1495438872,95867607})
+        foreach(var key in new[]{118481774,364446968,481261831,894952980,1495438872,95867607,95867627,99779099,95867655})
             Check(fronts.ContainsKey(key.ToString()),key+" missing storefront");
         var addresses=d.GetComponentsInChildren<Address>(true).ToDictionary(a=>a.wayId.ToString());
         var catalog=d.architecture.entries.ToDictionary(m=>m.key);
@@ -236,8 +236,9 @@ public static class ArchitectureTest
             result.Add(new{way,east=mm(p.x),north=mm(p.y),tread=mm(tread),rise=mm(tread-ground),
                 clear});
         }
+        Door(95867627,0,27.09f,.24f,.173f);
         Door(95867607,2,6.095f,1.31f,.081f);
-        Door(118481774,3,14.796f,.108f,.081f);
+        Door(118481774,3,15.218f,.108f,.081f);
         Door(118481774,3,2.664f,.196f,.087f);
         foreach(var x in new[]{2.994f,7.845f,12.708f,17.598f})Door(364446968,0,x,.25f,.098f);
         Door(894952980,1,6.23f,1.36f,.168f);

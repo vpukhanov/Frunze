@@ -10,6 +10,7 @@ Shader "Frunze/Bodywork"
         [NoScaleOffset] _Chart ("District map", 2D) = "black" {}
         [NoScaleOffset] _Rear ("Mirror camera", 2D) = "black" {}
         _RearOn ("Live mirror", Float) = 0
+        _RearGuide ("Steering, width, lens and overhang", Vector) = (0,.92,1.22,1)
         _Readings ("Engine, gear and destination", Vector) = (0,0,-2,-2)
         _Solar ("Sun vector", Vector) = (-.71,.855,-.49,0)
         _Warmth ("Warmth", Float) = .84

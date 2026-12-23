@@ -235,6 +235,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Buildings",
+                    "type": "Button",
+                    "id": "a125dc74-cc84-49d8-a4a2-31fae033b1c5",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -939,6 +949,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "PitchDown",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5a3c338f-c23d-452e-b6b2-471b776db79c",
+                    "path": "<Keyboard>/b",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Buildings",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -34,6 +34,8 @@ namespace Frunze
         public RectTransform altitudeBar;
         public GameObject flight,walkHints,airHints,routePanel,touchDown,referenceBar;
         public TMP_Text compareTitle,compareSource;
+        public Image comparisonIcon;
+        public Sprite openPhoto;
         public CanvasGroup toast;
 
         [Header("Vehicle controls")]
@@ -43,6 +45,7 @@ namespace Frunze
         public Sprite car,bus,cameraIcon,brake,horn,downIcon;
         string lastVehicle;
         bool wasDriving;
+        Color velocityInk;
         Pickup lastOffer;
         bool serving,waitingSeat;
 
@@ -77,6 +80,7 @@ namespace Frunze
 
         void Awake()
         {
+            velocityInk=velocity.color;
             buttons=GetComponentsInChildren<HudButton>(true);
             game.Changed+=Present;
             game.Refresh+=Refresh;
@@ -173,6 +177,7 @@ namespace Frunze
             mini.gameObject.SetActive(game.minimap);
             PositionMini();
             flight.SetActive(aerial || driving);
+            velocity.color=velocityInk;
             speedIcon.sprite=driving?game.Drive.Bus?bus:car:fly;
             walkHints.SetActive(!aerial && !driving);
             drivingHints.SetActive(driving);
@@ -186,8 +191,15 @@ namespace Frunze
             packLabel.text=driving?"View":!aerial?"Jetpack":landingNow?"Hover":"Land";
             packHint.text=driving?"C":"J";
             routePanel.SetActive(game.Guide.Active);
-            referenceBar.SetActive(game.Comparison>=0);
-            if(game.Comparison>=0)
+            referenceBar.SetActive(game.Comparison>=0 || game.Building>=0);
+            comparisonIcon.sprite=game.Building>=0?cameraIcon:openPhoto;
+            if(game.Building>=0)
+            {
+                var view=BuildingView.All[game.Building];
+                compareTitle.text=view.name;
+                compareSource.text=(game.Building+1)+" / "+BuildingView.All.Length+"   "+view.detail;
+            }
+            else if(game.Comparison>=0)
             {
                 var shot=Data.views[game.Comparison];
                 compareTitle.text=shot.name;
@@ -249,7 +261,11 @@ namespace Frunze
                     return;
                 case Command.Clear:game.ClearPin();clearRoute.SetActive(false);line.Set(null,1);return;
                 case Command.Panorama:game.Link(source);return;
-                case Command.OpenCurrent:game.Link(game.Comparison);return;
+                case Command.Buildings:game.BuildingTour();return;
+                case Command.OpenCurrent:
+                    if(game.Building>=0)game.GoToBuilding(game.Building);
+                    else game.Link(game.Comparison);
+                    return;
                 case Command.View:game.Compare(source);return;
                 case Command.Previous:game.Index(-1);return;
                 case Command.Next:game.Index(1);return;
@@ -397,7 +413,7 @@ namespace Frunze
             DoorPrompt();
             bool aircraft=Actor.Flight!=Pack.Off;
             bool route=game.Guide.Active;
-            mouseGuide.SetActive(!game.touch && !game.Driving && !game.Drive.Available && !route && game.Comparison<0 && !aircraft && time-started<8 && Actor.Distance<8);
+            mouseGuide.SetActive(!game.touch && !game.Driving && !game.Drive.Available && !route && game.Comparison<0 && game.Building<0 && !aircraft && time-started<8 && Actor.Distance<8);
             compass.Turn(Actor.Yaw);
             if(game.Driving)
             {
@@ -405,8 +421,14 @@ namespace Frunze
                 flightState.text=drive.Serving?drive.Aligning?"DOCKING":drive.Closing?"CLOSING":"BOARDING":
                     drive.AtStop?"BUS STOP":drive.Leaving?"PARKING":drive.Braking?"BRAKING":drive.Gear<0?"REVERSE":"DRIVE";
                 altitude.SetText("{0:0} km/h",Mathf.Round(Mathf.Abs(drive.Speed)*3.6f));
+                velocity.color=drive.NearObstacle?(drive.ParkingClearance<.55f?new Color32(255,134,112,255):gold):velocityInk;
                 if(drive.Serving)velocity.SetText("{0:0} on  {1:0} off",drive.On,drive.Off);
                 else if(drive.AtStop)velocity.text="Hold brake";
+                else if(drive.NearObstacle)
+                {
+                    if(drive.ParkingClearance<.1f)velocity.text=drive.Gear<0?"Stop  ·  Rear":"Stop  ·  Front";
+                    else velocity.SetText(drive.Gear<0?"Rear {0:1} m":"Front {0:1} m",Mathf.Floor(drive.ParkingClearance*10)*.1f);
+                }
                 else if(drive.HasStop)velocity.SetText("Stop  {0:0} m",Mathf.Round(drive.StopDistance));
                 else if(drive.Gear<0)velocity.text="R";
                 else velocity.SetText("D{0:0}  {1:1} km",drive.Gear,drive.Odometer*.001f);

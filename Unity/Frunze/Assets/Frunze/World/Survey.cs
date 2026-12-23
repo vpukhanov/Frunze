@@ -45,7 +45,7 @@ namespace Frunze
             public int id, levels;
             public string title;
             public bool near;
-            public float baseHeight;
+            public float baseHeight,walkDeck;
             public Shape outline;
             public Shape[] holes;
         }

@@ -5,6 +5,7 @@ TEXTURE2D(_Chart); SAMPLER(sampler_Chart);
 float4 _Readings;
 TEXTURE2D(_Rear); SAMPLER(sampler_Rear);
 float _RearOn;
+float4 _RearGuide;
 
 float3 MirrorImage(float2 uv)
 {
@@ -15,12 +16,29 @@ float3 MirrorImage(float2 uv)
 float3 RearDisplay(float2 uv)
 {
     float3 c=MirrorImage(float2(.5+(.5-uv.x)*.615,uv.y));
-    float2 fromCentre=uv-.5;
-    float band=abs(abs(fromCentre.x)-(.357-.381*uv.y));
-    if(uv.y<.606 && uv.y>.061 && (band<.012 ||
-        (abs(frac(uv.y*5.+.49)-.5)<.067 && band<.071)))
-        c=uv.y<.211?float3(1.2,.266,.152):uv.y<.373?float3(1.16,.841,.029):float3(.268,.971,.428);
-    return c;
+    // Project the mirrored 3:1 camera onto the local road plane. The
+    // 64 degree vertical field, 10 degree tilt and centre crop match RearView.
+    float2 ray=(uv-.5)*float2(3.*.615,1.)*1.249739;
+    float down=.173648-.984808*ray.y;
+    if(down<.08)return c;
+    float height=_RearGuide.z;
+    float d=height*(.984808+.173648*ray.y)/down;
+    float x=height*ray.x/down;
+    float k=_RearGuide.x,w=_RearGuide.y+.06,overhang=_RearGuide.w;
+    float range=clamp(height*.81,1.,1.55);
+    if(d>6.*range || uv.y<.026 || k*x>.94)return c;
+
+    // Both rear corners follow circles about the same turn centre as
+    // the rear axle. An implicit circle also covers straight steering.
+    float side=x-.5*k*(x*x + d*(d+2.*overhang) - w*w);
+    float edge=abs(abs(side)-w);
+    float tick=min(abs(d-1.64*range),min(abs(d-2.95*range),abs(d-5.7*range)));
+    float stroke=min(edge-.037,max(edge-.218,tick-.047));
+    float aa=.006+.009*d;
+    float3 ink=d<1.82*range?float3(1.22,.238,.123):
+               d<3.16*range?float3(1.25,.855,.06):float3(.273,.985,.457);
+    c*=.49+.51*smoothstep(0.,aa*2.5,stroke);
+    return lerp(ink,c,smoothstep(-aa,aa,stroke));
 }
 
 float3 Glyph(float2 p,float index)

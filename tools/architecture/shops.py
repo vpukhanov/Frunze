@@ -410,90 +410,160 @@ def shutter(s,d,g,x,w,h,skin='909893',y=.102,z=.091,lights=3,idx=0):
 
 
 def workshop(s,d,g,b):
-    """51 к4. Long east face under an asymmetric two-material roof."""
+    """51 к4. See shops_evidence.md for the frontal and north-end views."""
     D=dist(*b['outline'][:2])
     L=frame(s,d,g,b,3)
-    peak=4.485
-    low=3.029
-    wallh=3.514
-    footing(s,b,.081,'67675e')
+    peak=4.385
+    low=2.996
+    wallh=3.197
+    footing(s,b,.081,'64605b')
     frame(s,d,g,b,3)
-    door=14.796
-    X=10.833
-    wall(s,L,wallh,'a8afae',SIDING,[(.895,4.432,.081,3.08),(X-.84,X+.84,1.112,1.97),
-                                   (door-.56,door+.56,.081,2.411)],maxsize=1.44)
-    shutter(s,d,g,2.6635,3.537,2.988,'9b9c96',.078,.087,0)
-    for j in range(2):
-        recess(s,(X,door)[j],(1.112,.081)[j],(1.68,1.12)[j],(.858,2.33)[j],0,.107,'717773')
-    indoor(s,X,.084,1.076,1.72,.943,1.31,'74675b')
-    glazed(s,d,g,X,.055,1.112,1.68,.858,3,(),'666f69',DARK,.052)
-    sill(s,d,X,.014,1.112,1.68)
-    stock(s,d,X,1.061,1.091,1.69,.902)
-    indoor(s,door,.081,.082,1.127,2.352,2.2,'715648')
-    glazed(s,d,g,door,.078,.079,1.118,2.337,1,[.756],'3e4140',DARK)
-    s.panel(door,.062,.081,1.086,.749,'525655',ENAMEL)
-    strip(d,door,.051,.092,1.064,.083,.031,'767c80',ALLOY)
-    handle(d,door+.377,-.012,1.017,.379)
-    notice(d,door+1.042,-.032,1.137,.452,.507,'tyres')
-    notice(d,L-1.008,-.042,2.036,.73,.439,'workshop')
-    d.panel(door,1.82,2.022,.824,.049,'efe0b1',LIGHT)
-    stock(s,d,door,1.997,.194,.966,1.492)
-    for x in (5.63,9.111,13.433,17.142):
-        strip(s,x,-.024,.074,.065,3.32,.059,'a6aaa7',ALLOY)
-    # Compact wall-mounted bench below the hatch, within the mapped apron.
-    for j in range(4):
-        d.box(8.219,-.11-j*.074,.434,1.955,.065,.046,'756152',WOOD)
-        strip(d,8.219,-.075,.596+j*.078,1.955,.069,.043,'695847',WOOD)
-    for x in (7.417,9.022):
-        strip(s,x,-.204,.024,.069,.416,.073,'4f5450')
-        strip(d,x,-.199,.39,.059,.056,.417,'494e4a')
-        strip(d,x,-.03,.433,.061,.462,.071,'494e4a')
-    strip(s,L*.5,-.043,3.269,L+.111,.241,.134,'b0b2ae',ALLOY)
-    # The columns hug the footprint. The eaves cantilever beyond them.
-    # No new obstacle is placed in the car approach.
-    front=-1.937
-    back=.764
+
+    # The shutter bay has vertical ribs. The occupied section has pale blue
+    # horizontal siding, a broad steel double door, and two security grilles.
+    windows=((11.248,1.679,.997,.932),(17.233,1.516,1.013,.904))
+    door=15.218
+    split=5.425
+    holes=[(.895,4.432,.081,2.934),(door-.851,door+.851,.081,2.265)]
+    holes+=[(x-w/2,x+w/2,z,z+h) for x,w,z,h in windows]
+    wall(s,split,wallh,'b9bbb9',7,holes[:1],maxsize=1.44)
+    wall(s,L,wallh,'829eb0',SIDING,[(0,split,.08,wallh),*holes[1:]],maxsize=1.44)
+    shutter(s,d,g,2.6635,3.537,2.846,'b8b7af',.078,.087,0)
+    for j in range(25):
+        x=.109+j*.218
+        z=3.039 if .785<x<4.544 else .089
+        strip(d,x,-.017,z,.044,wallh-z,.047,'a4a8a8',ALLOY)
+    # Siding's shadow course remains legible from the apron, below the canopy.
+    for j in range(1,22):
+        z=.08+j*.142
+        last=split
+        for a,b1,u,v in sorted(holes[1:]+[(L,L,0,wallh)]):
+            if u-.011<z<v+.011:
+                strip(d,(last+a)*.5,-.006,z,a-last,.011,.017,'668599',SIDING)
+                last=b1
+    for x in (split,6.289,9.393,12.554,16.141,L-.065):
+        strip(s,x,-.021,.079,.067,wallh-.079,.062,'a7b8c2',ALLOY)
+    for x,w,z,h in windows:
+        recess(s,x,z,w,h,0,.135,'748183')
+        indoor(s,x,.116,z-.044,w+.097,h+.095,1.72,'5d605f','57554e','675f5a','777a74')
+        glazed(s,d,g,x,.083,z,w,h,3,(),'c6ccc7',DARK,.052)
+        sill(s,d,x,.018,z,w)
+        stock(s,d,x,1.423,z-.021,w+.01,h+.038)
+        # Dark welded grille with small circular knots across the mid-rail.
+        tone='444b49'
+        square_frame(s,x,-.085,z-.045,w+.105,h+.094,.034,.054,tone)
+        n=10 if w>1.6 else 9
+        for i in range(1,n):
+            u=x+w*(i/n-.5)
+            strip(d,u,-.093,z,.016,h,.025,tone)
+        for t in (.18,.49,.82):
+            strip(d,x,-.097,z+h*t,w+.059,.015,.021,tone)
+        for i in range(n):
+            u=x+w*((i+.5)/n-.5)
+            for j in range(8):
+                a=j*pi/4
+                c=a+pi/4
+                r=.071
+                d.face([(u+q*cos(t),-.117,z+h*.49+q*sin(t))
+                        for t,q in ((a,r),(c,r),(c,r-.011),(a,r-.011))],tone,FRAME)
+    steel_door(s,d,door,.069,.081,1.705,2.181,'766355',True)
+    strip(s,door-.419,-.038,.129,.766,2.074,.027,'b8b8ac',ENAMEL)
+    for i in range(4):
+        strip(d,door-.408,-.055,.159+i*.039,.711-i*.099,.018,.017,'786557')
+    strip(d,door-.018,-.061,.146,.043,2.086,.036,'333537')
+    notice(d,door+.422,-.066,1.474,.275,.341,'tyres')
+    strip(s,door,.024,2.249,1.827,.068,.135,'bec0b4',ALLOY)
+    # Lower planks of the counter wall are dulled by overspray.
+    for i in range(5):
+        for a,t in ((split,door-.944),(door+.96,L-.082)):
+            d.panel((a+t)*.5,-.004,.087+i*.142,t-a,.126,
+                    tint('849eae',.739+i*.048),SIDING)
+    # Three upright discarded tyres. The back shoulder touches the wall.
+    def casing(x,r,depth):
+        rings=((r*.589,0),(r*.626,-.032),(r*.904,-.038),(r,-.002),
+               (r,.137),(r*.909,.173),(r*.608,.16),(r*.589,0))
+        for j in range(20):
+            a0=2*pi*j/20
+            a1=2*pi*(j+1)/20
+            def point(a,R,y):return (x+R*cos(a),depth+y+.154*R*sin(a),r+.011+R*sin(a))
+            for k,((p,u),(q,v)) in enumerate(zip(rings,rings[1:])):
+                d.face([point(a0,p,u),point(a0,q,v),point(a1,q,v),point(a1,p,u)],
+                       ('2b2b2a','28292a','23262a','292b2e','242529','272827','16171a')[k],FRAME)
+            for y in (.027,.076,.119):
+                d.face([point(a0,r+.003,y),point(a0,r+.003,y+.011),
+                        point(a1,r+.003,y+.011),point(a1,r+.003,y)],'181a1d',FRAME)
+    for x,r in ((11.366,.313),(12.004,.307),(13.175,.291)):
+        casing(x,r,-.248)
+
+    # Fitted to the straight and oblique views. Keep the entrance clear
+    # except for the five round steel posts just under the fascia.
+    front=-3.405
+    back=.763
+    eave=2.962
+    header=2.693
+    strip(s,L*.5,-.044,3.012,L+.111,.156,.134,'b2babd',ALLOY)
+    posts=(.064,5.963,9.409,15.174,L-.059)
+    for x in posts:
+        s.tube((x,front+.128,-.382),(x,front+.128,header+.065),.063,'c4c4bc',ALLOY,10)
+        d.tube((x,front+.128,-.087),(x,front+.128,.123),.067,'796f61',ALLOY,10)
+        d.tube((x,front+.128,.112),(x,front+.128,.192),.065,'999489',ALLOY,10)
+        strip(d,x,front+.128,header-.077,.138,.097,.166,'a4a8a7',ALLOY)
+        for dz in (.26,header-.114):
+            d.tube((x,front+.075,dz),(x,front+.058,dz),.014,'717677',ALLOY,6,caps=True)
+    strip(s,L*.5,front+.142,header,L+.433,.075,.114,'afb5b3',ALLOY)
+    for k in range(28):
+        strip(d,.071+k*(L-.142)/27,front+.136,header+.064,.045,eave-header-.061,.074,'8f989b',FRAME)
+    def arch(t):
+        return front+(back-front)*(1-cos(t*pi*.5)),eave+(peak-eave)*sin(t*pi*.5)
     for i in range(11):
-        x=.078+(L-.156)*i/10
-        if i in (0,3,5,7,10):
-            strip(s,x,-.164,.037,.095,3.188,.098,'c6c7bf',ALLOY)
-            strip(d,x,-.164,.011,.162,.214,.156,'696d6a')
-            s.tube((x,-.164,2.675),(x,-1.311,3.201),.033,'9aa39c',ALLOY,6)
-        strip(s,x,-.926,3.189,.064,.08,2.018,'a6aba7',ALLOY)
+        x=.065+(L-.124)*i/10
+        strip(s,x,(front+.14)*.5,header+.02,.065,.082,.16-front,'99a5a6',ALLOY)
         for j in range(6):
-            u0=j/6;u1=(j+1)/6
-            def arch(t):return (front+(back-front)*(1-cos(t*pi*.5)),3.242+(peak-3.242)*sin(t*pi*.5))
-            y,z=arch(u0);Y,Z=arch(u1)
-            d.tube((x,y,z-.039),(x,Y,Z-.039),.029,'859199',ALLOY,5)
-            if j>0 and y<0 and i%2==0:
-                d.tube((x,y,3.23),(x,Y,Z-.058),.018,'bcc2bb',ALLOY,4)
+            y,z=arch(j/6); Y,Z=arch((j+1)/6)
+            d.tube((x,y,z-.036),(x,Y,Z-.036),.029,'768693',ALLOY,5)
+            if j>0 and y<0:
+                d.tube((x,y,header+.088),(x,Y,Z-.058),.019,'a6b0b2',ALLOY,5)
+                d.tube((x,y,header+.088),(x,y,z-.035),.019,'a7b3b5',ALLOY,5)
         if i in (0,10):
-            for j in range(6):
-                u=back*j/6
-                d.tube((x,u,3.198),(x,u,peak-.037),.023,'c2c5bc',FRAME,5)
+            for j in range(4):
+                u=back*j/4
+                d.tube((x,u,wallh-.011),(x,u,peak-.087),.024,'bbc4be',FRAME,5)
     for j in range(14):
         y,z=arch(j/14);Y,Z=arch((j+1)/14)
-        s.face([(-.186,y,z),(L+.136,y,z),(L+.136,Y,Z),(-.186,Y,Z)],'365dba',AWNING,
+        s.face([(-.217,y,z),(L+.208,y,z),(L+.208,Y,Z),(-.217,Y,Z)],'316cbb',AWNING,
                [(u,v) for u,v in ((0,j/14),(L,j/14),(L,(j+1)/14),(0,(j+1)/14))])
-        for x in (-.186,L+.136):
-            s.tube((x,y,z),(x,Y,Z),.034,'31538b',ALLOY,5)
-        if j%4==1:
-            strip(d,L*.5,y,z-.075,L+.255,.052,.051,'9baab9',FRAME)
-    strip(s,L/2,front+.017,3.165,L+.337,.086,.07,'31518a',ALLOY)
-    strip(s,L/2,back,peak-.058,L+.365,.098,.122,'667781',ALLOY)
-    sheet(s,d,-.197,L+.195,back,D+.237,peak,low,'9eb1b6',.723)
+        for x in (-.217,L+.208):
+            s.tube((x,y,z),(x,Y,Z),.034,'335788',ALLOY,5)
+        if j%4==1:strip(d,L*.5,y,z-.075,L+.302,.052,.051,'9baab9',FRAME)
+    strip(s,L/2,front+.019,eave-.059,L+.472,.069,.061,'325888',ALLOY)
+    strip(s,L/2,back,peak-.058,L+.473,.098,.122,'667781',ALLOY)
+    sheet(s,d,-.219,L+.209,back,D+.237,peak,low,'9eb1b6',.723)
     # Close the head of the wall below the workshop ridge.
     s.panel(L/2,back,wallh-.004,L,peak-wallh,'979f9e',SIDING)
     s.face([(0,0,wallh),(L,0,wallh),(L,back,wallh),(0,back,wallh)],'78837e',19)
-    # Offset white channel lettering on the right half of the awning.
-    sx=L*.585
-    strip(s,sx,front-.075,3.089,5.853,.764,.147,'d3392b',CASSETTE)
-    square_frame(d,sx,front-.152,3.094,5.847,.755,.025,.028,'b32822')
-    letters(s,'ШИНОМОНТАЖ',sx,front-.222,3.212,5.506,.498,'f7f4e8','8c443e',.08)
-    for x in (sx-2.549,sx+2.549):
-        d.tube((x,front+.025,3.75),(x,-1.52,3.852),.022,'606064',FRAME,5)
-        d.tube((x,front-.11,3.82),(x,front-.35,3.935),.021,'545857',FRAME,5)
-        strip(d,x,front-.35,3.882,.196,.104,.106,'5c6163')
+    # Offset white sign between the middle two supports, three downlights.
+    sx=(posts[2]+posts[3])*.5
+    strip(s,sx,front-.075,2.708,5.814,.766,.147,'c6413b',CASSETTE)
+    square_frame(d,sx,front-.152,2.716,5.804,.751,.026,.028,'9d302e')
+    letters(s,'ШИНОМОНТАЖ',sx,front-.206,2.832,5.451,.502,'edece3','8c443e',.058)
+    for x in (sx-2.437,sx+.375,sx+2.229):
+        d.tube((x,front-.113,3.458),(x+.126,front-.431,3.673),.018,'45494c',FRAME,6)
+        strip(d,x+.127,front-.439,3.615,.139,.072,.113,'4f5659')
+        d.box(x+.127,front-.439,3.599,.121,.092,.021,'d6d8cd',LIGHT)
+    # Short runs of unlit pendant lights hang below the printed fascia.
+    for j in range(20):
+        x=sx-2.684+j*.281
+        a=2.513-.021*((j*7)%9)
+        u=x+.012*((j*11)%5-2)
+        d.tube((x,front-.047,2.716),(u,front-.041,a),.006,'939690',FRAME,4)
+        d.tube((u,front-.041,a),(u,front-.041,a-.033),.012,'ccc9b7',ALLOY,5,caps=True)
+    for x in (sx-2.235,sx+.037,sx+2.317):
+        d.tube((x,front+.12,header+.023),(x,front+.12,header-.053),.022,'656862',ALLOY,7)
+        d.tube((x,front+.12,header-.052),(x,front+.12,header-.127),.036,'e0dcc7',LIGHT,8,caps=True)
+    for j in range(14):
+        x=sx-2.724+j*.419
+        for z in (2.767,3.424):
+            d.tube((x,front-.141,z),(x,front-.168,z),.011,'b08275',ALLOY,6,caps=True)
     for i in range(3):
         W=frame(s,d,g,b,i)
         if i==1:
@@ -512,14 +582,47 @@ def workshop(s,d,g,b):
                 sill(s,d,x,.027,2.118,1.374)
                 for j in range(7):strip(d,x+(j-3)*.173,-.045,2.11,.016,.66,.023,'787c78')
         else:
-            x=W*.686
-            holes=[(x-1.473,x+1.473,.081,2.889)]
-            shutter(s,d,g,x,2.946,2.787,'727a7d',.084,.091,0)
-            lamp(s,d,x,3.049)
-        wall(s,W,low+.032,'c2c1b8',7,holes)
+            # Gable on the access lane. Small wicket, two hinged vehicle
+            # leaves, worn sign remnant, blue triangular end to the awning.
+            x=W*.586
+            holes=[(.529,1.526,.081,2.331),(x-1.703,x+1.703,.081,2.879)]
+            steel_door(s,d,1.027,.062,.081,.997,2.25,'aaada6')
+            steel_door(s,d,x,.061,.081,3.406,2.798,'828681',True)
+            strip(d,x,-.051,2.875,3.564,.085,.159,'52585a')
+            for u in (x-1.598,x-.099,x+.097,x+1.601):
+                strip(d,u,-.064,.144,.044,2.665,.043,'606764',ALLOY)
+            for u in (x-1.354,x+1.354):
+                strip(d,u,-.081,.189,.099,.074,.083,'514e46')
+                d.tube((u,-.125,.134),(u,-.125,.565),.019,'726052',FRAME,6,caps=True)
+            for j in range(14):
+                z=.097+j*.207
+                for a,t in ((0,.464),(1.59,x-1.77),(x+1.77,W)):
+                    if z>2.883:continue
+                    strip(d,(a+t)/2,-.007,z,t-a,.012,.016,'89989b',ALLOY)
+            strip(d,x-.491,-.038,3.002,1.779,.476,.054,'966965',SIDING)
+            for j in range(4):strip(d,x-.491,-.071,3.052+j*.109,1.778,.017,.015,'938683')
+            for j in range(1,14):
+                u,z=arch(j/14);v,Z=arch((j+1)/14)
+                if u>=0:break
+                if v>0:
+                    Z=z+(Z-z)*(-u)/(v-u);v=0
+                s.face([(u,-.105,eave-.01),(v,-.105,eave-.01),(v,-.105,Z-.041),(u,-.105,z-.041)],
+                       '397bbc',ENAMEL,[(u,eave),(v,eave),(v,Z),(u,z)])
+            s.face([(0,-.036,wallh-.011),(back,-.036,peak-.011),(0,-.036,peak-.087)],
+                   'b4c0c1',SIDING,[(0,wallh),(back,peak),(0,peak-.087)])
+            letters(s,'АРГОН',-1.308,-.145,3.167,1.988,.557,'d8c367','7a7255',.041)
+            for a in (-1.322,.492):
+                strip(d,a,.173,4.008,.056,.746,.056,'555758')
+            strip(s,-.39,.173,4.508,2.348,.595,.132,'383534',FRAME)
+            s.panel(-.39,.246,4.533,2.251,.546,'b8b09c',ENAMEL,reverse=True)
+            for x in (-1.512,-1.307,-.49,.729):
+                strip(d,x,.255,4.511,.047,.582,.043,'4c5152',ALLOY)
+            square_frame(d,-.39,.099,4.501,2.368,.602,.025,.034,'4f4944')
+        wall(s,W,low+.032,'b4c0c1' if i==0 else 'c2c1b8',SIDING if i==0 else 7,holes)
         peakAt=back if i==0 else W-back
         for a,b0,top0,top1 in ((0,peakAt,wallh if i==0 else low+.052,peak),(peakAt,W,peak,low+.052 if i==0 else wallh)):
-            s.face([(a,0,low+.032),(b0,0,low+.032),(b0,0,top1),(a,0,top0)],'bdc0b6',7)
+            s.face([(a,0,low+.032),(b0,0,low+.032),(b0,0,top1),(a,0,top0)],'b4c0c1' if i==0 else 'bdc0b6',
+                   SIDING if i==0 else 7,[(a,low+.032),(b0,low+.032),(b0,top1),(a,top0)])
         for u in (.061,W-.054):strip(s,u,-.025,.069,.114,low-.03,.065,'89928f',ALLOY)
 
 

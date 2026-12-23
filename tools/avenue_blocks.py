@@ -813,3 +813,28 @@ def av_roofing(f,outline,z):
   f.box(L*.5,.083,z+.192+overlap,L+.064,.259,.056,'94958f',19,31)
   f.box(L*.5,.219,z+.011,L,.088,.079,'525452',19,17)
  f.frame()
+
+
+def avenue_footprint(ident,face):
+ """Clip the walkable recesses at Frunze 45 from the collision volume only.
+
+ The roof, survey ring, terrain grading pad and map labels keep the full
+ footprint. Edges 9 and 0 face the avenue and the short return. Coordinates
+ share the Blender face frames. The four cuts end at the door or back wall.
+ """
+ if ident!=99779099:return face
+ from math import dist
+ from shapely.geometry import Polygon
+ points=list(face.exterior.coords)
+ assert len(points)==11 and 37.94<dist(points[9],points[0])<38.04
+ def recess(k,left,right,inside):
+  a,e=points[k:k+2]
+  length=dist(a,e)
+  dx,dy=(e[0]-a[0])/length,(e[1]-a[1])/length
+  return Polygon([(a[0]+x*dx-y*dy,a[1]+x*dy+y*dx)
+                  for x,y in ((left,-.5),(right,-.5),(right,inside),(left,inside))])
+ for limits in ((9,.476,2.681,2.928),(9,3.295,5.787,.762),
+                (9,35.938,37.614,6.204),(0,7.55,9.307,1.482)):
+  face=face.difference(recess(*limits))
+ assert face.geom_type=='Polygon' and face.is_valid
+ return face

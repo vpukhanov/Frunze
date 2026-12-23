@@ -18,7 +18,7 @@ namespace Frunze
         public readonly Rect area;
         static int Key(int x,int y) => x*4096+y;
 
-        public Roof(MeshCatalog.Part part,float baseHeight)
+        public Roof(MeshCatalog.Part part,float baseHeight,float walkDeck)
         {
             var mesh=part.mesh;
             var vertices=mesh.vertices;
@@ -29,7 +29,10 @@ namespace Frunze
             // A kiosk or covered stall can be shorter than the clearance
             // used for normal façades. Keep its real top and parapet faces.
             float top=bounds.max.y+part.anchor.y;
-            deck=Mathf.Min(baseHeight+2.2f,top-.38f);
+            // A raised entrance deck is already represented by tread solids.
+            // Exclude the nosings from the overhead query, including at
+            // Frunze 45 where the landing is above ordinary head height.
+            deck=Mathf.Min(baseHeight+Mathf.Max(2.2f,walkDeck+.055f),top-.38f);
             float largest=0,level=Mathf.Min(baseHeight+2.5f,top);
             for(int i=0;i<indices.Length;i+=3)
             {

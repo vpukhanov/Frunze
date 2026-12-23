@@ -34,7 +34,9 @@ The [Blender models](courtyard_blocks.py) follow the building outlines from [© 
 
 **21** · The [front view](https://yandex.com/maps/16/yaroslavl/house/ilyinskiy_pereulok_21/Z0AYfwZnTUYOQFttfXl5cH5iYg==/) and [project gallery](https://yandex.com/maps/org/ilyinskiy/229032109191/gallery/) show a compact seven-storey house, two dark glazed strips, a projecting roof edge, railings and a small pitched entrance canopy. The overhead view shows a low brown hipped roof. Its pitch and the positions of the paired chimney stacks are estimates.
 
-**Detached houses** · The [green house at 19](https://yandex.com/maps/16/yaroslavl/house/ilyinskiy_pereulok_19/Z0AYfwZnQEQCQFttfXl5cH1mbA==/) and [dark house on the corner at 17/22](https://yandex.com/maps/16/yaroslavl/house/lebedevskaya_ulitsa_22_17/Z0AYfwZoS0EPQFttfXl5cXRrZw==/) have weathered timber siding, decorative pale casings and sheet roofs. [No. 23](https://yandex.com/maps/16/yaroslavl/house/ilyinskiy_pereulok_23/Z0AYfwZnTE0EQFttfXl5cHhqZQ==/) is partly screened by branches and appears dilapidated. Its remaining roof and boarded openings are interpreted. [No. 25](https://yandex.com/maps/16/yaroslavl/house/ilyinskiy_pereulok_25/Z0AYfwZnS0AOQFttfXl5cHplZA==/) has a nearly flat roof, buff brick wall and a visible yellow utility pipe.
+**Detached houses** · The [green house at 19](https://yandex.com/maps/16/yaroslavl/house/ilyinskiy_pereulok_19/Z0AYfwZnQEQCQFttfXl5cH1mbA==/) and [dark house on the corner at 17/22](https://yandex.com/maps/16/yaroslavl/house/lebedevskaya_ulitsa_22_17/Z0AYfwZoS0EPQFttfXl5cXRrZw==/) have weathered timber siding, decorative pale casings and sheet roofs. [No. 23](https://yandex.com/maps/16/yaroslavl/house/ilyinskiy_pereulok_23/Z0AYfwZnTE0EQFttfXl5cHhqZQ==/) is partly screened by branches and appears dilapidated. Its remaining roof and boarded openings are interpreted.
+
+**25** · The [parcel centre and lane](ilyinsky_references.md) follow the November 2026 photographs and the stepped aerial outline. The [view across the lane](lane22_references.md) includes completed No. 22 and the unfinished structure at No. 20.
 
 ## Limits and future edits
 

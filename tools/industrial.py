@@ -2,56 +2,145 @@
 Mapped frame and east elevation triangulated from the two 2025 vistas in SOURCES.md.
 """
 def workshop(b):
+ """51 к4. Same shell, post centres and door axes as architecture/shops.py."""
  f=Form()
  pts=b['outline']
  p,q=pts[3],pts[0]
- a=atan2(q[1]-p[1],q[0]-p[0]);L=math.dist(p,q);d=math.dist(pts[2],p)
- steel='6c756c';silver='a7aaa1'
- # Long shop face east-northeast, short windowless end southeast.
- f.frame(*p,a)
- f.box(L*.5,d*.5,0,L,d,3.42,'a8a99f',19,15)
- f.box(L*.5,d*.5,.04,L+.04,d+.04,.47,'656760',5,15)
- for j in range(32):
-  u=.203+j*.612
-  f.box(u,d,.09,.031,.065,3.29,'94968e',19,15)
-  f.box(u,0,.528,.024,.061,2.93,'888e87',19,15)
- for x in [3.23,8.81,14.14]:
-  f.box(x,-.062,.09,3.83,.104,3.085,'5b6261',19,31)
-  f.panel(x,-.119,.114,3.61,2.961,'9fa1a0',19)
-  for j in range(12):f.box(x,-.126,.192+j*.24,3.6,.052,.027,'6a7171',0,27)
-  for u in [-1.311,-.439,.439,1.311]:
-   f.panel(x+u,-.154,2.03,.774,.391,'3e4a58',14)
-  f.box(x,-.155,.134,3.66,.048,.092,'3d4345')
- f.box(17.78,-.071,.094,1.24,.16,2.22,'434648',7)
- f.panel(17.78,-.157,.14,1.089,2.09,'3c5372',19)
- f.panel(17.78,-.17,1.07,.85,.916,'465e73',14)
- f.box(18.18,-.199,1,.168,.082,.046,silver)
- f.panel(17.744,-.04,2.402,1,.45,white,11,23)
- # Curved blue steel roof, short raised ridge, ribbed light grey end.
- for j in range(21):
-  v=j/21;u=(j+1)/21
-  y0=(d+.94)*v-.47;y1=(d+.94)*u-.47
-  z0=3.37+1.365*sin(v*pi)**.68;z1=3.37+1.365*sin(u*pi)**.68
-  f.face([(-.39,y0,z0),(L+.33,y0,z0),(L+.33,y1,z1),(-.39,y1,z1)],'375c9d',13)
-  for x in (0,L):
-   f.face([(x,y0,3.35),(x,y1,3.35),(x,y1,z1),(x,y0,z0)],'c2c1b7',19,[(y0,3.35),(y1,3.35),(y1,z1),(y0,z0)])
-  for x in [-.39,L+.33]:f.tube((x,y0,z0),(x,y1,z1),.059,'45597d',13,5)
-  for x in np.arange(.5,L,.87):
-   f.face([(x,y0,z0+.016),(x+.033,y0,z0+.016),(x+.033,y1,z1+.016),(x,y1,z1+.016)],'315083',13)
- f.box(L*.5,-.42,3.27,L+.76,.15,.163,'4f6393',13)
- f.box(L*.5,d+.42,3.27,L+.76,.15,.163,'4f6393',13)
- f.box(L*.501,-.539,2.92,7.68,.186,.931,'723130',19)
- f.panel(L*.501,-.65,2.968,7.59,.826,white,11,5)
- for x in (0,L):
-  f.tube((x,-.287,.196),(x,-.287,3.365),.084,silver,13,8)
- f.frame(*pts[2],atan2(p[1]-pts[2][1],p[0]-pts[2][0]))
- for x in (.66,3.06,4.36,6.15,6.58,6.99,7.4,7.81):
-  f.panel(x,-.036,2.54,.328,.48,'5e6770',14)
- for x in [3.41,4.53]:
-  f.panel(x,-.034,.1,1.059,2.223,'757c72',19)
- f.box(3.96,-.46,2.39,2.53,.965,.094,steel,7)
- f.panel(4.16,-.055,3.19,1.34,.347,'5b6061')
- for j in range(5):f.box(4.16,-.074,3.19+j*.069,1.34,.082,.03,'a29c8a')
+ L=math.dist(p,q);D=math.dist(pts[0],pts[1])
+ peak,low,wallh=4.385,2.996,3.197
+ front,back,eave,header=-3.405,.763,2.962,2.693
+ posts=(.064,5.963,9.409,15.174,L-.059)
+ def side(i):
+  u,v=pts[i],pts[(i+1)%4]
+  f.frame(*u,atan2(v[1]-u[1],v[0]-u[0]))
+  return math.dist(u,v)
+ def arch(t):
+  return front+(back-front)*(1-cos(t*pi*.5)),eave+(peak-eave)*sin(t*pi*.5)
+ def hatch(x,z,w,h):
+  f.box(x,-.037,z-.046,w+.103,.111,h+.093,'494e4c',19,27)
+  f.panel(x,-.097,z,w,h,'586774',14)
+  for t in (-1,1):f.panel(x+t*w/6,-.114,z,.041,h,'c5c5bc',19)
+  for j in range(1,10):f.panel(x+w*(j/10-.5),-.133,z,.018,h,'343b3d')
+  for v in (.19,.49,.82):f.panel(x,-.14,z+v*h,w,.017,'373c3d')
+  f.box(x,-.077,z-.046,w+.158,.207,.034,'949997',19,27)
+ def leaves(x,w,h,c1,c2=None):
+  f.box(x,-.025,.081,w+.059,.086,h+.035,'393d3e',19,27)
+  colours=[c1,c2] if c2 else [c1]
+  for j,c in enumerate(colours):
+   u=x+w*((j+.5)/len(colours)-.5)
+   f.panel(u,-.077,.117,w/len(colours)-.039,h-.067,c,19)
+   f.panel(u,-.089,.122,w/len(colours)-.057,.103,'666a69')
+   for z in (.31,1.036,h-.121):
+    f.box(u+(w*.5/len(colours)-.027)*(-1 if j==0 else 1),-.091,z,.045,.066,.104,'797b78',19,11)
+  f.box(x+(-.084 if c2 else w*.312),-.117,1.082,.165,.077,.039,'b3b6ac',19,27)
+ # Gables, longitudinal walls and the light roof sloping away from the street.
+ for i in range(4):
+  W=side(i)
+  f.panel(W*.5,0,.019,W,.064,'63635f',5)
+  if i==3:
+   f.panel(2.7125,0,.081,5.425,wallh-.081,'b9bbb9',19)
+   f.panel((W+5.425)*.5,0,.081,W-5.425,wallh-.081,'829eb0',19)
+   continue
+  f.panel(W*.5,0,.081,W,low-.056,'b4c0c1' if i==0 else 'a6aaa4',19)
+  if i==1:
+   for x in (1.418,6.61,14.25):
+    f.panel(x,-.036,2.11,1.003,.516,'53585a')
+    for j in range(5):f.panel(x,-.052,2.15+.099*j,1.003,.042,'858c8b')
+   for x in (.202,W-.185):f.tube((x,-.14,.079),(x,-.14,low),.067,'768083',19,6)
+   f.box(W*.5,-.159,low-.138,W+.335,.188,.148,'606e70',19,27)
+   continue
+  k=back if i==0 else W-back
+  z0,z1=(peak-.055,low+.029) if i==0 else (low+.029,peak-.055)
+  for a,t,z,Z in ((0,k,z0,peak),(k,W,peak,z1)):
+   f.face([(a,0,low+.025),(t,0,low+.025),(t,0,Z),(a,0,z)],'b4c0c1' if i==0 else 'a6aaa4',19,
+          [(a,low),(t,low),(t,Z),(a,z)])
+  if i==2:
+   for x in (1.608,4.832):hatch(x,2.118,1.374,.637)
+   continue
+  for i0 in range(1,16):f.panel(W/2,-.008,.094+.205*i0,W,.013,'97a3a5')
+  leaves(1.027,.997,2.25,'aaada6')
+  x=W*.586
+  leaves(x,3.406,2.798,'828681','898e8a')
+  f.panel(x-.491,-.052,3.002,1.779,.476,'966965',19)
+  for a in (x-1.597,x-.099,x+.097,x+1.597):f.panel(a,-.112,.144,.044,2.665,'606764')
+  # Blue arc end and the small faded АРГОН panel, drawn in the mesh.
+  for j in range(1,14):
+   u,z=arch(j/14);v,Z=arch((j+1)/14)
+   if u>=0:break
+   if v>0:Z=z+(Z-z)*(-u)/(v-u);v=0
+   f.face([(u,-.105,eave-.01),(v,-.105,eave-.01),(v,-.105,Z-.041),(u,-.105,z-.041)],'397bbc',13,
+          [(u,eave),(v,eave),(v,Z),(u,z)])
+  strokes=(((0,0,2,6,4,0),(1,2,3,2)),((0,0,0,6,3,6,4,5,4,4,3,3,0,3),),
+           ((0,0,0,6,4,6),),((0,1,0,5,1,6,3,6,4,5,4,1,3,0,1,0,0,1),),
+           ((0,0,0,6),(4,0,4,6),(0,3,4,3)))
+  for k,lines in enumerate(strokes):
+   for line in lines:
+    nodes=list(zip(line[::2],line[1::2]))
+    for (u,v),(t,h) in zip(nodes,nodes[1:]):
+     x=-2.238+.394*k+u*.071;z=3.192+v*.083
+     X=x+(t-u)*.071;Z=z+(h-v)*.083
+     scale=.029/math.hypot(Z-z,X-x)
+     dx,dz=(Z-z)*scale,(x-X)*scale
+     f.face([(x+dx,-.122,z+dz),(X+dx,-.122,Z+dz),(X-dx,-.122,Z-dz),(x-dx,-.122,z-dz)],'dbc373')
+  for x in (-1.322,.492):f.box(x,.173,4.008,.056,.056,.746,'555758',19,15)
+  f.box(-.39,.173,4.508,2.348,.132,.595,'383534',19)
+  f.panel(-.39,.246,4.533,2.251,.546,'b8b09c',19,reverse=True)
+ side(3)
+ # One roller shutter. Low paired grilles and contrasting leaves to the right.
+ for j in range(25):
+  x=.109+j*.218
+  z=3.024 if .785<x<4.544 else .089
+  f.panel(x,-.012,z,.043,wallh-z,'9ca0a0')
+ f.box(2.6635,-.031,.081,3.701,.104,2.944,'4a4847',19,27)
+ f.panel(2.6635,-.094,.091,3.537,2.846,'b8b7af',19)
+ for j in range(7):f.panel(2.6635,-.118,.091+j*.407,3.534,.024,'797d7a')
+ for j in range(21):f.panel((5.425+L)*.5,-.007,.093+j*.143,L-5.425,.011,'688497')
+ for x in (5.425,6.289,9.393,12.554,16.141,L-.065):f.box(x,-.022,.079,.067,.062,wallh-.079,'a7b8c2',19,11)
+ hatch(11.248,.997,1.679,.932)
+ hatch(17.233,1.013,1.516,.904)
+ leaves(15.218,1.705,2.181,'b8b8ac','766355')
+ f.panel(15.64,-.103,1.485,.277,.34,'dddacc')
+ for x,r in ((11.366,.313),(12.004,.307),(13.175,.291)):
+  def ring(i,R,y):return (x+R*cos(pi*i/8),y+.154*R*sin(pi*i/8),r+.011+R*sin(pi*i/8))
+  for j in range(16):
+   for R,y,Q,v,c in ((.59*r,-.257,r,-.257,'27292b'),(r,-.257,r,-.092,'2c3032'),
+                     (r,-.092,.59*r,-.092,'292b2c'),(.59*r,-.092,.59*r,-.257,'151719')):
+    f.face([ring(j,R,y),ring(j,Q,v),ring(j+1,Q,v),ring(j+1,R,y)],c)
+ # Exact post and roof positions are shared with the detailed Unity overlay.
+ for x in posts:
+  f.tube((x,front+.128,-.382),(x,front+.128,header+.065),.063,'c4c4bc',19,8)
+  f.tube((x,front+.128,-.087),(x,front+.128,.161),.067,'817462',19,8)
+ f.box(L*.5,front+.142,header,L+.433,.114,.075,'afb5b3',19)
+ f.box(L*.5,front+.019,eave-.059,L+.472,.061,.069,'325888',13)
+ for k in range(28):f.box(.071+k*(L-.142)/27,front+.136,header+.064,.045,.074,eave-header-.061,'8f989b',19,15)
+ for i in range(11):
+  x=.065+(L-.124)*i/10
+  f.box(x,(front+.14)*.5,header+.02,.065,.16-front,.082,'99a5a6',19)
+  for j in range(1,5):
+   a,z=arch(j/5);t,Z=arch((j+1)/5)
+   f.tube((x,a,header+.088),(x,t,Z-.036),.018,'98a6a6',19,4)
+ for j in range(14):
+  y,z=arch(j/14);Y,Z=arch((j+1)/14)
+  corners=[(-.217,y,z),(L+.208,y,z),(L+.208,Y,Z),(-.217,Y,Z)]
+  f.face(corners,'316cbb',13)
+  f.face([(x,u,v-.018) for x,u,v in corners[::-1]],'3b6795',13)
+  for x in (-.217,L+.208):f.tube((x,y,z),(x,Y,Z),.034,'335788',13,5)
+ f.panel(L*.5,back,wallh-.004,L,peak-wallh,'979f9e',19)
+ f.face([(0,0,wallh),(0,back,wallh),(L,back,wallh),(L,0,wallh)],'77827f',19)
+ roof=[(-.219,back,peak),(L+.209,back,peak),(L+.209,D+.237,low),(-.219,D+.237,low)]
+ f.face(roof,'9eb1b6',7)
+ for j,p in enumerate(roof):
+  q=roof[j-1]
+  f.face([(*q[:2],q[2]-.062),(*p[:2],p[2]-.062),p,q],'79888b',19)
+ for j in range(28):
+  x=-.114+j*(L+.228)/27
+  f.face([(x,back,peak+.009),(x+.026,back,peak+.009),(x+.026,D+.237,low+.009),(x,D+.237,low+.009)],'bcc6c8',19)
+ sx=(posts[2]+posts[3])*.5
+ f.box(sx,front-.075,2.708,5.814,.147,.766,'a63433',19)
+ f.panel(sx,front-.157,2.723,5.773,.743,white,11,5)
+ for x in (sx-2.437,sx+.375,sx+2.229):
+  f.tube((x,front-.113,3.458),(x+.126,front-.431,3.673),.018,'45494c',19,5)
+  f.box(x+.127,front-.439,3.615,.139,.113,.072,'4f5659',19)
  return f
 
 def recycle():

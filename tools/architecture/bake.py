@@ -25,6 +25,8 @@ import avenue_north
 import leskova_detail
 import schools
 import services
+import pickup
+import packets
 from survey import buildings, ROOT
 
 # Reuse the project's pure face construction methods, with no rebake of the city.
@@ -33,30 +35,16 @@ exec(compile((HERE.parent/'avenue_blocks.py').read_text(),'avenue_blocks.py','ex
 Form=kit['Form']
 FOCUS={94511642,95867619,95867635,95867646,95867660,95867668,938592047,938592048,938592049}
 BORDER={94511646,103101946}
-MODULES=(avenue_north,leskova_detail,schools,services)
+MODULES=(avenue_north,leskova_detail,schools,services,pickup)
 HANDLERS={k:module.retrofit for module in MODULES for k in module.IDS}
 assert len(HANDLERS)==sum(len(m.IDS) for m in MODULES)
 FOCUS.update(HANDLERS)
 TARGETS=FOCUS|BORDER|shops.WAYS
-GLASS=shops.WAYS|{services.TYRE}
+GLASS=shops.WAYS|{services.TYRE,avenue_north.ROZA,avenue_north.COURT}|pickup.IDS
 
 
 def mesh_loops(path):
-    with gzip.open(path) as f:
-        while header:=f.read(12):
-            size,n,indices=struct.unpack('<III',header)
-            key=int(f.read(size))
-            def data(t,dim,count=n):
-                return np.frombuffer(f.read(count*dim*np.dtype(t).itemsize),dtype=t).reshape(-1,dim)
-            p,uv,col,no,tri=data('<f',3),data('<f',2),data('B',4),data('b',3),data('<I',3,indices//3)
-            if key not in TARGETS:continue
-            # Blender exports face loops, then tessellates each face in order.
-            end=np.maximum.accumulate(tri.max(1))
-            starts=np.r_[0,np.flatnonzero(tri[1:].min(1)>end[:-1])+1,len(tri)]
-            offsets=np.r_[0,end[starts[1:]-1]+1]
-            assert np.all(offsets[1:]-offsets[:-1]>=3)
-            assert offsets[-1]==n and np.array_equal(np.diff(starts),np.diff(offsets)-2)
-            yield key,p,uv,col,no,offsets,starts,tri
+    yield from packets.mesh_loops(path, TARGETS)
 
 
 def face(f,v,c,k,uv):
