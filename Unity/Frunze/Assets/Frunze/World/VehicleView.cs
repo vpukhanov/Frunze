@@ -85,14 +85,14 @@ namespace Frunze
             ground.Add(s,new Vector4(x,z,spec.axle,z-.121f));
         }
 
-        public bool Add(VehicleSpec spec,in Matrix4x4 transform,Vector4 tint,Vector4 motor,float d,bool driver=false)
+        public bool Add(VehicleSpec spec,in Matrix4x4 transform,Vector4 tint,Vector4 motor,float d,bool driver=false,float opening=0)
         {
             Contact(spec,transform,d);
             if(spec.Bus)
             {
                 if((d>105*105 && !driver) || !bus.isReadable)return false;
                 coach??=new BusBody(bus);
-                coach.Pose(transform.GetColumn(3),transform.rotation,motor.x,motor.y,0,motor.w>.875f,0);
+                coach.Add(transform.GetColumn(3),transform.rotation,-motor.x*.493f,motor.w>.875f,opened:opening);
                 return true;
             }
             if((!driver && d>=near2) || !models.TryGetValue(spec.key,out var model))return false;

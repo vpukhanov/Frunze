@@ -63,6 +63,71 @@ namespace Frunze
             return deck;
         }
 
+        // Fit the support plane to the two actual footprints. A fixed ramp
+        // under the hips makes the trailing foot rise before it leaves the kerb.
+        void Threshold(TransitStop stop,Residents.Walker w,Vector2 local,out float floor,out Vector2 slope)
+        {
+            var p=w.position;
+            float edge=stop.kerb;
+            var bus=stop.vehicle;
+            if(bus==null){floor=ground.Feet(p);slope=Vector2.zero;return;}
+            // The chassis is a rigid plane. Use its actual grade, which can
+            // differ from the terrain under the nose of a long bus.
+            var up=ground.Grade(bus.point,bus.yaw)*Vector3.up;
+            slope=-(new Vector2(up.x,up.z))/up.y;
+            float deck=ground.Ground(bus.point)+.004f+Vector2.Dot(p-bus.point,slope)
+                +(BusBody.Floor-BusBody.Kneel*stop.opening)/up.y;
+            if(local.y<edge-.72f){floor=deck;return;}
+            deck+=.006f;
+            var landing=stop.World(new Vector2(local.x,edge+.27f));
+            float curb=stop.platform?ground.Ground(landing)+BusPlatform.Height(edge+.27f):ground.Feet(landing);
+            float Surface(float u)=>SmoothStep(deck,curb,InverseLerp(edge-.204f,edge+.015f,u));
+            var feet=w.footing;
+            float direction=Vector2.Dot(Survey.Direction(w.yaw),stop.right);
+            // The toe leaves the bus last on the way out. The heel is last
+            // in the opposite direction. Allow the other end of the shoe to
+            // roll up while this end still supports the weight.
+            Step Contact(float phase,ResidentRig.Anchor foot)
+            {
+                float slide=.25f-phase+SmoothStep(0,1,(phase-.60f)/.40f);
+                float u=local.y+direction*(.06f+slide*1.3f)*w.scale;
+                if(feet.sampled && w.clock-feet.time<.16f && phase>.03f && phase<.59f)
+                    u=stop.Local(foot.last).y;
+                float angle=12*SmoothStep(1,0,phase/.11f)-46*SmoothStep(0,1,(phase-.396f)/.236f)
+                           +58*SmoothStep(0,1,(phase-.636f)/.318f);
+                angle*=Deg2Rad*w.motion;
+                float sign=angle<0?1:-1;
+                float pivot=u+direction*sign*.131f*w.scale;
+                float other=pivot-direction*sign*.262f*w.scale*Cos(angle);
+                float rise=.262f*w.scale*Abs(Sin(angle));
+                var height=Max(Surface(pivot),Surface(other)-rise);
+                return new Step(pivot-local.y,other-local.y,rise,height);
+            }
+            var a=Contact(w.cycle,feet.right);
+            var b=Contact(Repeat(w.cycle+.5f,1),feet.left);
+            if(a.height<b.height)(a,b)=(b,a);
+            float lo=0,hi=1.06f;
+            if(Abs(a.height-b.height)>.001f)
+                for(int i=0;i<8;i++)
+                {
+                    float probe=(lo+hi)*.5f;
+                    if(a.Level(probe)>b.Level(probe))lo=probe;else hi=probe;
+                }
+            floor=Max(a.Level(lo),b.Level(lo));
+            slope=-stop.right*lo;
+        }
+
+        readonly struct Step
+        {
+            readonly float pivot,other,rise;
+            public readonly float height;
+            public Step(float pivot,float other,float rise,float height)
+            {
+                this.pivot=pivot;this.other=other;this.rise=rise;this.height=height;
+            }
+            public float Level(float tilt)=>height+Min(pivot*tilt,other*tilt+rise);
+        }
+
         public void Draw(List<TransitStop> stops,Vector2 eye,float agl,Material material)
         {
             bool fine=world && world.fine;
@@ -84,15 +149,7 @@ namespace Frunze
                     bool crossing=local.y<stop.kerb+.71f;
                     bool apron=BusPlatform.Supports(stop,local);
                     var slope=Vector2.zero;
-                    if(crossing)
-                    {
-                        float bus=ground.Ground(w.position)+BusBody.Floor-BusBody.Kneel*stop.opening+.004f;
-                        var landing=stop.World(new Vector2(r.local.x,stop.kerb+.6f));
-                        float curb=stop.platform?ground.Ground(landing)+BusPlatform.Height(stop.kerb+.6f):ground.Feet(landing);
-                        float u=InverseLerp(stop.kerb-.47f,stop.kerb+.64f,r.local.y);
-                        floor=SmoothStep(bus,curb,u);
-                        slope=stop.right*((curb-bus)*6*u*(1-u)/1.11f);
-                    }
+                    if(crossing)Threshold(stop,w,local,out floor,out slope);
                     else if(apron)
                     {
                         floor=ground.Ground(w.position)+BusPlatform.Height(local.y);

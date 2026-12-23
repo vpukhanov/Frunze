@@ -7,7 +7,7 @@ namespace Frunze
     public sealed class PocketMap : MonoBehaviour
     {
         public Journey journey;
-        public RectTransform circle, dial, north, destination;
+        public RectTransform circle, dial, north, destination, busStop;
         public RawImage paper;
         public PathInk route;
         public TMP_Text scale;
@@ -38,6 +38,17 @@ namespace Frunze
             {
                 destination.anchoredPosition=(guide.Rim(zoom*.87f)-p)*units;
                 destination.localRotation=Quaternion.Euler(0,0,-a);
+            }
+            if(busStop)
+            {
+                bool show=journey.Drive!=null && journey.Drive.HasStop && !journey.Drive.Serving;
+                if(busStop.gameObject.activeSelf!=show)busStop.gameObject.SetActive(show);
+                if(show)
+                {
+                    var to=journey.Drive.NextStop-p;
+                    busStop.anchoredPosition=Vector2.ClampMagnitude(to*units,radius*.806f);
+                    busStop.localRotation=Quaternion.Euler(0,0,-a);
+                }
             }
             if(scale)scale.SetText("{0:0} m",Mathf.Round(zoom));
         }

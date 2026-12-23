@@ -4,7 +4,7 @@
 
 ![The avenue from the opening camera](Images/Avenue.jpg)
 
-Use **Start exploring** for the avenue or **Drive** to appear beside a parked vehicle. Walk up to a vehicle, face it and use **E**. Parked cars retain their location until a new session. A slow or stopped traffic vehicle can be taken over too. Wait for a bus to finish exchanging passengers. Use the normal movement controls to drive it away. Leaving a vehicle at speed starts a controlled stop. Press E again while stopping to cancel the exit. The player looks for a free place beside the vehicle and stays in the seat when both exits are blocked.
+Use **Start exploring** for the avenue or **Drive** to appear beside a parked vehicle. Walk up to a vehicle, face it and use **E**. Parked cars retain their location until a new session. When a moving vehicle is in view, use E to signal it. Wait for a safe stop and use E beside the vehicle to get in. You can request the seat during boarding. Stay close to the door to take over when the doors close. Use the normal movement controls to drive it away. Leaving a vehicle at speed starts a controlled stop. Press E again while stopping to cancel the exit. The player looks for a free place beside the vehicle and stays in the seat when both exits are blocked.
 
 ## Controls
 
@@ -16,7 +16,7 @@ Use **Start exploring** for the avenue or **Drive** to appear beside a parked ve
 | Jump or rise | Space, or E while flying | A or right bumper in flight |
 | Descend | Q or C | Left bumper |
 | Toggle jetpack or land | J | Y |
-| Get in or out | E | Right bumper |
+| Flag down, get in or out | E | Right bumper |
 | Brake and then reverse | Hold S | Stick down |
 | Hard stop | Space | A |
 | Switch chase and bonnet views | C | Y |
@@ -34,7 +34,7 @@ Touch devices use the left stick to move, the right side to look and contextual 
 The world streams from local assets. The Unity project has no linked Unity Cloud project, no player accounts and no game telemetry. The browser downloads the player from the host. Opening a map provider or street panorama is a separate user action. The project does not load the local review database when you play.
 
 * **Vehicles.** Nine original Blender bodies have a near model with glass, cabin, lamps, stamped panels and wheels, a street model and a distant silhouette. The active car uses a steering and wheelbase model, surface grade, traction, forward gears, reverse, braking, collision probes and camera clearance. Vehicle positions change the walking obstacles and routes. The service brake, horn, doors, engine, road and impact sounds are synthesised locally.
-* **Buses.** Four scheduled stops use a walkable platform, door movements, a transfer interval and returning vehicles. The simulated people and timetable illustrate street activity. They do not represent a live transit feed.
+* **Buses.** [Four scheduled stops](Transit.md) use walkable platforms, opening doors, boarding queues and returning vehicles. Follow the bus symbol on the minimap, pull up in the correct direction and hold the brake for parking assistance. The doors remain open until the passengers clear the steps. The simulated people and timetable illustrate street activity. They do not represent a live transit feed.
 * **Residents.** The [resident system](Frunze/Assets/Frunze/Residents/README.md) combines articulated near pedestrians with cheaper distant models. They are fictional adults.
 * **Buildings.** [Thirty-five fitted buildings](../tools/architecture/README.md) have separate close detail. The shopfronts let you see into furnished rooms. Building footprints are solid. The walk focuses on streets, courtyards, bridge approaches and accessible roofs.
 * **Scale.** The playable district covers 465,604 m². The [source ledger](../SOURCES.md) covers map attribution, terrain processing, photographs and estimates.
@@ -54,6 +54,13 @@ python3 -B Unity/WebLauncher/serve.py --root WebPlayer --open
 ```
 
 For Pages, use [the static player staging tool](../tools/pages.py). It creates a temporary project copy, enables decompression fallback and hashed file names, builds with the Web profile, then stages only the public files. A hosted build lives on the `gh-pages` branch. The local review service and its annotations are separate.
+
+To generate a self-contained offline copy, package the staged site using the following commands. Open the resulting HTML file in a WebGL 2 browser. Save it to disk first on systems that display a file preview.
+
+```sh
+python3 tools/pages.py --out ../FrunzePages
+python3 tools/offline.py --site ../FrunzePages --out "../Play Frunze.html"
+```
 
 ## Rebuilding the scene
 

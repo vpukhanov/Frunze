@@ -42,7 +42,9 @@ namespace Frunze
         public Image speedIcon,touchDescend;
         public Sprite car,bus,cameraIcon,brake,horn,downIcon;
         string lastVehicle;
-        bool wasDriving,wasWaiting;
+        bool wasDriving;
+        Pickup lastOffer;
+        bool serving,waitingSeat;
 
         [Header("Destination selection")]
         public RawImage map,sourcePlan;
@@ -359,15 +361,22 @@ namespace Frunze
             var drive=game.Drive;
             string model=drive.Model;
             bool driving=drive.Active;
-            if(!force && model==lastVehicle && driving==wasDriving && wasWaiting==drive.Waiting)return;
-            wasDriving=driving;lastVehicle=model;wasWaiting=drive.Waiting;
+            if(!force && model==lastVehicle && driving==wasDriving && lastOffer==drive.Offer && serving==drive.Serving && waitingSeat==drive.Reserved)return;
+            wasDriving=driving;lastVehicle=model;lastOffer=drive.Offer;serving=drive.Serving;waitingSeat=drive.Reserved;
             door.gameObject.SetActive(model!=null);
             if(model==null)return;
-            doorKey.SetActive(!game.touch);
-            door.icon.sprite=driving?land:model=="Bus"?bus:car;
-            door.label.text=driving?"Get out":drive.Waiting?"Wait for stop":"Drive "+model.ToLowerInvariant();
+            doorKey.SetActive(!game.touch && !serving);
+            door.icon.sprite=serving?bus:driving?land:model=="Bus"?bus:car;
+            door.label.text=serving?"At the stop":driving?"Get out":waitingSeat?"Cancel seat":drive.Offer switch
+            {
+                Pickup.FlagDown=>model=="Bus"?"Stop bus":"Flag down",
+                Pickup.Stopping=>"Stopping…",
+                Pickup.GetCloser=>"Move closer",
+                Pickup.Passengers=>"Request seat",
+                _=>"Drive "+model.ToLowerInvariant()
+            };
             var rect=door.label.rectTransform;
-            rect.anchoredPosition=new Vector2(game.touch?139:120,rect.anchoredPosition.y);
+            rect.anchoredPosition=new Vector2(game.touch||serving?139:120,rect.anchoredPosition.y);
         }
 
         void LateUpdate()
@@ -393,11 +402,15 @@ namespace Frunze
             if(game.Driving)
             {
                 var drive=game.Drive;
-                flightState.text=drive.Leaving?"PARKING":drive.Braking?"BRAKING":drive.Gear<0?"REVERSE":"DRIVE";
+                flightState.text=drive.Serving?drive.Aligning?"DOCKING":drive.Closing?"CLOSING":"BOARDING":
+                    drive.AtStop?"BUS STOP":drive.Leaving?"PARKING":drive.Braking?"BRAKING":drive.Gear<0?"REVERSE":"DRIVE";
                 altitude.SetText("{0:0} km/h",Mathf.Round(Mathf.Abs(drive.Speed)*3.6f));
-                if(drive.Gear<0)velocity.text="R";
+                if(drive.Serving)velocity.SetText("{0:0} on  {1:0} off",drive.On,drive.Off);
+                else if(drive.AtStop)velocity.text="Hold brake";
+                else if(drive.HasStop)velocity.SetText("Stop  {0:0} m",Mathf.Round(drive.StopDistance));
+                else if(drive.Gear<0)velocity.text="R";
                 else velocity.SetText("D{0:0}  {1:1} km",drive.Gear,drive.Odometer*.001f);
-                altitudeBar.anchorMax=new Vector2(.06f+.94f*drive.Revs,1);
+                altitudeBar.anchorMax=new Vector2(.06f+.94f*(drive.Serving?drive.Doors:drive.Revs),1);
             }
             else if(aircraft)
             {

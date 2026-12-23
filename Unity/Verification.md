@@ -8,13 +8,15 @@ Use the `run_scene_tool` helper in the [Unity guide](README.md#rebuilding-the-sc
 
 | Check | Observed result |
 | --- | --- |
-| ArchitectureTest.Run, Entries, Shops and Shaders | 35 fitted shells and 35 detail sets, six glass meshes. 119 other envelopes retained. Checked material variants on Metal and GLES3. |
+| ArchitectureTest.Run, Entries, Shops and Shaders | 35 fitted shells and 35 detail sets, six glass meshes. 41 roof points matched the model colliders. All 51 residential and 19 commercial approaches were clear. 119 other envelopes retained. Checked material variants on Metal and GLES3. |
 | DrivingTest.Parking | Checked all 483 parked vehicles from an on-foot approach. Each can move at least a metre in one direction and offers an exit. |
 | DrivingTest.Run | A liftback travelled 29.72 m, steered, stopped, reversed, switched view, let the driver out and accepted the driver again. |
+| DrivingTest.Hail | Signalled a moving liftback from the kerb. It stopped in 3.1 s, with a 2.49 m gap to the following vehicle. Drove away, then dismounted. |
+| DrivingTest.Route | Served two stops using the brake. The test held the vehicle during the 10 s first exchange and drove the remaining 260.44 m to the second stop. |
 | DrivingTest.Bus | Two people got off and two boarded the first bus. The test waited for the door to clear, took over the bus, drove 12.84 m, exited and re-entered. |
 | TransitTest.Run | A six-minute simulation served four stops with 42 arrivals, 65 boardings and 66 alightings. The result depends on when the simulation starts. |
 | RoutesTest.Run | 90 walking routes with 2,117 links over 38.4 km and 90 flights were exercised on the extended perimeter. |
-| Browser | Tested the compressed Web player under a project subdirectory. Confirmed rendered vehicle bodies in Chromium and touch-mode WebKit, as well as movement, view changes and exit. |
+| Browser | Tested the compressed Web player under a project subdirectory. Confirmed rendered vehicle bodies in Chromium and touch-mode WebKit, as well as movement, view changes and exit. The single-file edition also ran offline in both engines. |
 
 The [building comparison](../tools/architecture/review/index.html) uses 70 pairs of views from matching positions. It checks the visual change against the earlier game. The [source ledger](../SOURCES.md) distinguishes observed details from inferred sides, interiors and heights.
 

@@ -33,12 +33,15 @@ public static class ArchitectureTest
         var fittings=Catalog("Architecture/Joinery.frmesh").entries.ToDictionary(m=>m.key);
         var fronts=Catalog("Architecture/Storefronts.frmesh").entries.ToDictionary(m=>m.key);
         // Additional architecture batches may add ways and optional details.
-        // Retain both original releases, without freezing the survey totals.
+        // Protect reviewed buildings while leaving room for the next survey.
         foreach(var key in new[]{94511642,94511646,95867619,95867635,95867646,95867660,
                 95867668,103101946,938592047,938592048,938592049,118481774,
-                364446968,481261831,894952980,1495438872})
+                364446968,481261831,894952980,1495438872,94511643,95867575,95867592,
+                95867595,95867597,95867607,95867617,95867625,95867627,95867655,
+                95867666,95867670,95867673,99779099,109830384,109972592,169317900,
+                432077750,920041902})
             Check(envelopes.ContainsKey(key.ToString()) && fittings.ContainsKey(key.ToString()),key+" remodel");
-        foreach(var key in new[]{118481774,364446968,481261831,894952980,1495438872})
+        foreach(var key in new[]{118481774,364446968,481261831,894952980,1495438872,95867607})
             Check(fronts.ContainsKey(key.ToString()),key+" missing storefront");
         var addresses=d.GetComponentsInChildren<Address>(true).ToDictionary(a=>a.wayId.ToString());
         var catalog=d.architecture.entries.ToDictionary(m=>m.key);
@@ -125,7 +128,7 @@ public static class ArchitectureTest
             var p=new Vector2(x,z);
             float top=map.RoofTop(key,p);
             Check(collider.Raycast(new Ray(new Vector3(x,90,z),Vector3.down),out var hit,120),key+" deck ray");
-            Check(Mathf.Abs(hit.point.y-top)<.012f,key+" game and collider heights");
+            Check(Mathf.Abs(hit.point.y-top)<.012f,key+" game "+top+" and collider height "+hit.point.y);
             landings++;
             return top;
         }
@@ -146,6 +149,31 @@ public static class ArchitectureTest
         Roof(1495438872,134.52f,-112.4f);
         Roof(481261831,0,-277);
         Roof(481261831,37.44f,-249.01f);
+        // Interior points of each additional footprint, away from boundary walls.
+        Roof(94511643,37.08f,261.34f);
+        Roof(94511646,205.15f,20.05f);
+        Roof(95867575,91.09f,325.86f);
+        Roof(95867592,86.16f,281.11f);
+        Roof(95867595,165.67f,229.76f);
+        Roof(95867597,65.95f,324.30f);
+        Roof(95867607,452.95f,-223.76f);
+        Roof(95867617,114.49f,292.41f);
+        Roof(95867625,393.77f,-187.53f);
+        Roof(95867627,260.13f,411.96f);
+        Roof(95867655,237.80f,155.77f);
+        Roof(95867666,132.30f,211.63f);
+        Roof(95867670,108.67f,171.83f);
+        Roof(95867673,248.74f,285.19f);
+        Roof(99779099,4.14f,288.80f);
+        Roof(103101946,421.57f,47.41f);
+        Roof(109830384,235.95f,368.81f);
+        Roof(109972592,266.93f,357.08f);
+        Roof(169317900,221.31f,392.89f);
+        Roof(432077750,138.72f,311.27f);
+        Roof(920041902,-137.45f,163.00f);
+        Roof(938592047,243.95f,-109.23f);
+        Roof(938592048,240.76f,-103.19f);
+        Roof(938592049,237.41f,-97.74f);
         var canopy=new Vector2(51.86f,-3.4f)+Survey.Plan(source["118481774"].anchor-anchors["118481774"]);
         float feet=d.Terrain.Feet(canopy);
         var clear=map.Clearance(canopy,feet);
@@ -208,6 +236,7 @@ public static class ArchitectureTest
             result.Add(new{way,east=mm(p.x),north=mm(p.y),tread=mm(tread),rise=mm(tread-ground),
                 clear});
         }
+        Door(95867607,2,6.095f,1.31f,.081f);
         Door(118481774,3,14.796f,.108f,.081f);
         Door(118481774,3,2.664f,.196f,.087f);
         foreach(var x in new[]{2.994f,7.845f,12.708f,17.598f})Door(364446968,0,x,.25f,.098f);

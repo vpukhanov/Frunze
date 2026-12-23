@@ -6,7 +6,7 @@ namespace Frunze
 {
     /// <summary>Stable vehicle slots on the surveyed carriageways. Only the active
     /// members of a lane participate in its circular car-following chain.</summary>
-    internal sealed class Traffic : System.IDisposable
+    internal sealed partial class Traffic : System.IDisposable
     {
         static readonly string[] Types={"Estate","Liftback","SUV","Bus","City","Courier","Saloon","Wagon","Distant car","Distant wagon"};
         static readonly int[] Tones={0xb3baca,0x262d38,0x3b4041,0xbebeb8,0xf1f0e8,0x873c2f,0xeceae2,0x49627a};
@@ -19,6 +19,7 @@ namespace Frunze
             readonly Vector2[] points;
             readonly float[] lengths;
             public readonly List<TransitStop> stops=new();
+            public readonly List<TransitLane.Block> blocks=new(8);
             public float Length=>lengths[lengths.Length-1];
 
             public Path(Vector2[] p)
@@ -61,10 +62,10 @@ namespace Frunze
         {
             public int lane,type,target,serial;
             public Path path;
-            public float s,initial,cruise,speed,half,width,yaw,advance,planned;
+            public float s,initial,cruise,speed,reverse,half,width,yaw,advance,planned;
             public Vector2 point,axis;
             public Vector4 color;
-            public Car next;
+            public Car next,previous;
             public bool taken,braking;
             public float remaining;
             public int signal;
@@ -83,7 +84,8 @@ namespace Frunze
             }
         }
 
-        readonly List<Car> cars=new();
+        readonly List<Car> cars=new(60);
+        readonly List<Path> routes=new();
         readonly List<TransitStop> stops=new();
         readonly StreetBatch[] batches=new StreetBatch[Types.Length];
         readonly Pavement road;
@@ -95,7 +97,7 @@ namespace Frunze
         internal VehicleView nearVehicles;
         float elapsed;
         bool disposed,hidden,show=true,firstWalk;
-        readonly List<Car> passing=new();
+        readonly List<Car> passing=new(12),requests=new(8);
         Vector2? driver;
         Vector2 driverAxis;
         float driverLength,driverWidth;
@@ -103,6 +105,16 @@ namespace Frunze
 
         public bool OnPlatform(Vector2 point)=>platforms.Contains(point);
         public int VehicleCount=>cars.Count;
+        public IReadOnlyList<TransitStop> Stops=>stops;
+
+        // Keep only the two passenger slots with a borrowed bus. The original
+        // lane and its neighbours can be discarded if the survey is refreshed.
+        public Car DetachedBus(int index)
+        {
+            var service=new Car{type=Bus,target=-1,taken=true};
+            for(int i=0;i<2;i++)service.onboard[i]=cars[index].onboard[i];
+            return service;
+        }
         public int PassengersVisible=>riders.Visible;
         public bool ShowPassengers
         {
@@ -127,7 +139,6 @@ namespace Frunze
                 sizes[i]=new Vector2(b.extents.x+Abs(b.center.x),b.extents.z+Abs(b.center.z));
             }
             var data=district.Data;
-            var routes=new List<Path>();
             foreach(var line in data.routes)
             {
                 if(line.p.Length<2)continue;
@@ -175,7 +186,12 @@ namespace Frunze
                         };
                         cars.Add(v);
                     }
-                    for(int j=0;j<count;j++)cars[first+j].next=cars[first+(j+1)%count];
+                    for(int j=0;j<count;j++)
+                    {
+                        var car=cars[first+j];
+                        car.next=cars[first+(j+1)%count];
+                        car.next.previous=car;
+                    }
                 }
             }
             StartService();
@@ -183,6 +199,7 @@ namespace Frunze
 
         void StartService()
         {
+            requested=null;
             foreach(var stop in stops)stop.Reset();
             foreach(var v in cars)
             {
@@ -190,6 +207,7 @@ namespace Frunze
                 v.pass=default;
                 v.pass.room=float.PositiveInfinity;
                 v.speed=v.cruise;
+                v.reverse=0;
                 v.braking=false;
                 v.target=-1;
                 if(v.IsBus)
@@ -204,7 +222,15 @@ namespace Frunze
                         best=d;v.target=i;
                     }
                     v.remaining=best;
-                    if(v.target>=0)v.speed=Min(v.speed,Sqrt(3.1f*best));
+                    if(v.target>=0)
+                    {
+                        v.speed=Min(v.speed,Sqrt(3.1f*best));
+                        if(best<v.path.Length/5)
+                        {
+                            v.onboard[0]=v.Berth.LocalStyle(5);
+                            v.onboard[1]=v.Berth.LocalStyle(2);
+                        }
+                    }
                 }
                 Place(v);
             }
@@ -215,7 +241,7 @@ namespace Frunze
             key=null;point=default;yaw=speed=0;color=default;
             if(disposed || (uint)index>=(uint)cars.Count || cars[index].taken)return false;
             var v=cars[index];
-            key=Types[v.type];point=v.point;yaw=v.yaw;color=v.color;speed=v.speed;
+            key=Types[v.type];point=v.point;yaw=v.yaw;color=v.color;speed=v.speed-v.reverse;
             return true;
         }
 
@@ -226,9 +252,11 @@ namespace Frunze
             firstWalk=false;
             if(v.Servicing && v.Berth.Busy)return false;
             if(v.Servicing)v.Berth.Release(true);
-            foreach(var other in cars)if(other.next==v)other.next=v.next;
-            v.next=v;
+            v.previous.next=v.next;
+            v.next.previous=v.previous;
+            v.next=v.previous=v;
             v.taken=true;
+            requested=null;
             return true;
         }
 
@@ -294,27 +322,47 @@ namespace Frunze
             v.yaw=Survey.Yaw(v.axis);
         }
 
-        static void Avoid(Car v,Vector2 point,Vector2 axis,float halfLength,float halfWidth,
-                          ref float room,ref float goal)
+        // Clearance in the direction of travel to an oriented obstacle.
+        static float Ahead(Car v,Vector2 point,Vector2 axis,float halfLength,float halfWidth)
         {
             var delta=point-v.point;
-            if(delta.sqrMagnitude>88*88)return;
+            if(delta.sqrMagnitude>88*88)return float.PositiveInfinity;
             float ahead=Vector2.Dot(delta,v.axis);
-            if(ahead<=0)return;
+            if(ahead<=0)return float.PositiveInfinity;
             float side=Abs(delta.x*v.axis.y-delta.y*v.axis.x);
             float c=Abs(Vector2.Dot(v.axis,axis));
             float s=Abs(v.axis.x*axis.y-v.axis.y*axis.x);
             float width=s*halfLength+c*halfWidth;
-            if(side>=v.width+width+.19f)return;
-            float safe=Max(0,ahead-v.half-c*halfLength-s*halfWidth-1.14f);
-            room=Min(room,safe);
-            goal=Min(goal,Sqrt(6.8f*safe));
+            if(side>=v.width+width+.19f)return float.PositiveInfinity;
+            return ahead-v.half-c*halfLength-s*halfWidth;
         }
 
-        static void Follow(Car v,Car front,ref float room,ref float goal)
+        static bool OnFootway(Car v,Vector2 eye)
+        {
+            // A bus turns toward the kerb. Extending that transient heading
+            // would stop it for people already clear on the pavement.
+            if(!v.IsBus || v.pass.active)return false;
+            foreach(var stop in v.path.stops)
+            {
+                if(Abs(v.s-stop.s)>45)continue;
+                var p=stop.Local(eye);
+                if(Abs(p.x)<16 && p.y>=stop.kerb+.52f)return true;
+            }
+            return false;
+        }
+
+        void Follow(Car v,Car front,ref float room,ref float goal)
         {
             float gap=Repeat(front.s-v.s,v.path.Length)-front.half-v.half;
-            float available=Max(0,gap-1.95f);
+            float reserve=front.pass.backup;
+            // Leave the first driver room to turn if the player gets out.
+            // Cars further back can maintain an ordinary following distance.
+            if(driver.HasValue)
+            {
+                float reach=Ahead(front,driver.Value,driverAxis,driverLength,driverWidth);
+                reserve=Max(reserve,TransitLane.TurningRoom(front)-reach);
+            }
+            float available=Max(0,gap-1.95f-reserve);
             room=Min(room,available);
             // Account for reaction time and the leader's own stopping distance.
             float moving=Max(0,available-.83f*v.speed);
@@ -329,31 +377,49 @@ namespace Frunze
             float room=v.pass.room,goal=Min(v.cruise,Sqrt(6.4f*room));
             if(v.pass.active && v.pass.tight)goal=Min(goal,4.2f);
             if(v.next!=v)Follow(v,v.next,ref room,ref goal);
-            if(v.pass.active)
+            if(passing.Count>0)
+                foreach(var other in v.pass.active?cars:passing)
+                {
+                    if(other==v || other.taken || other.path!=v.path || other.lane==v.lane)continue;
+                    if(v.pass.active?v.pass.Shares(other):other.pass.Shares(v))Follow(v,other,ref room,ref goal);
+                }
+            // If a stationary vehicle has been waiting for a gap, hold
+            // approaching traffic back. Cars already alongside finish first.
+            foreach(var waiting in requests)
             {
-                foreach(var other in cars)
-                    if(!other.taken && other!=v && other.path==v.path &&
-                       (other.pass.Occupies(v.pass.extra,other) ||
-                        v.pass.buffer>=0 && other.pass.Occupies(v.pass.buffer,other)))
-                        Follow(v,other,ref room,ref goal);
+                if(waiting.path!=v.path || waiting.lane==v.lane ||
+                   (waiting.pass.request & (1<<v.lane))==0)continue;
+                float gap=waiting.s-v.s-waiting.half-v.half;
+                if(gap<4.7f || gap>68)continue;
+                float line=Max(0,gap-5.15f);
+                room=Min(room,line);
+                goal=Min(goal,Sqrt(5.9f*line));
             }
-            foreach(var other in passing)
-                if(other!=v && other.path==v.path && other.lane!=v.lane && other.pass.Occupies(v.lane,other))
-                    Follow(v,other,ref room,ref goal);
             if(v.Berth!=null)
             {
                 float to=v.remaining;
                 room=Min(room,to);
-                goal=Min(goal,Sqrt(3.1f*Max(0,to-.5f*v.speed*dt)));
+                // Target the speed at the *end* of the trapezoidal step.
+                // This keeps the last centimetres at the same deceleration.
+                goal=Min(goal,Max(0,Sqrt(3.1f*to)-1.55f*dt));
             }
-            if(driver.HasValue)
-                Avoid(v,driver.Value,driverAxis,driverLength,driverWidth,ref room,ref goal);
-            else if(agl<3.5f)Avoid(v,eye,v.axis,.40f,.38f,ref room,ref goal);
-            if(parked!=null)
-                foreach(var p in parked)
-                    if((p.point-v.point).sqrMagnitude<88*88)
-                        Avoid(v,p.point,Survey.Direction(p.yaw),p.halfLength,p.halfWidth,ref room,ref goal);
-            float rate=goal<v.speed?4.1f:v.IsBus?1.48f:2.22f;
+            if(driver.HasValue || agl<3.5f && !OnFootway(v,eye))
+            {
+                float gap=driver.HasValue?
+                    Ahead(v,driver.Value,driverAxis,driverLength,driverWidth)-(v.IsBus?4.1f:2.56f):
+                    Ahead(v,eye,v.axis,.40f,.38f)-1.14f;
+                float safe=Max(0,gap);
+                room=Min(room,safe);
+                goal=Min(goal,Sqrt(6.8f*safe));
+            }
+            // Keep following-distance, berth and pedestrian constraints when
+            // the player signals from the pavement.
+            if(v==requested)
+            {
+                room=Min(room,stoppingDistance);
+                goal=Min(goal,Max(0,Sqrt(2*StopRate*stoppingDistance)-StopRate*dt));
+            }
+            float rate=goal<v.speed?v==requested?StopRate:4.1f:v.IsBus?1.48f:2.22f;
             v.planned=MoveTowards(v.speed,goal,dt*rate);
             v.advance=(v.speed+v.planned)*.5f*dt;
             if(v.advance>=room){v.advance=room;v.planned=0;}
@@ -362,7 +428,8 @@ namespace Frunze
                 Vector2 tail=v.point-v.axis*(v.half+1.4f);
                 bool clear=driver.HasValue?(driver.Value-tail).sqrMagnitude>(driverLength+2)*(driverLength+2):
                     agl>3.5f || (eye-tail).sqrMagnitude>9;
-                if(clear)v.advance=-Min(v.pass.backup,.98f*dt);
+                v.planned=0;
+                v.advance=clear?-v.pass.Reverse(v,cars,.98f*dt):0;
             }
         }
 
@@ -371,19 +438,39 @@ namespace Frunze
             if(disposed || dt<=0)return;
             int steps=Max(1,CeilToInt(dt/.05f));
             float step=dt/steps;
+            foreach(var path in routes)
+            {
+                path.blocks.Clear();
+                if(parked==null)continue;
+                foreach(var item in parked)
+                {
+                    var block=new TransitLane.Block(path,item);
+                    if(Abs(block.lateral)<12)path.blocks.Add(block);
+                }
+            }
             var space=new TransitSpace(eye,agl,driver,driverAxis,driverLength,driverWidth,parked,
                 journey?journey.Player?.Obstacles:null);
+            // People at a manually served stop must be able to walk through
+            // the bus doors. At every other stop the driver remains solid.
+            var aboard=new TransitSpace(eye,10,null,driverAxis,0,0,parked,journey?journey.Player?.Obstacles:null);
             for(int i=0;i<steps;i++)
             {
                 elapsed+=step;
-                foreach(var stop in stops)stop.Advance(step,space);
+                if(requested!=null && (elapsed>=releaseAt || requested.taken || requested.Servicing || driver.HasValue))
+                    requested=null;
+                foreach(var stop in stops)stop.Advance(step,stop.DriverService?aboard:space);
                 passing.Clear();
+                requests.Clear();
                 foreach(var car in cars)
                 {
                     if(car.taken)continue;
-                    car.pass.Consider(car,cars,parked);
+                    car.pass.Consider(car,cars,step);
                     if(car.pass.active)passing.Add(car);
+                    else if(car.pass.request!=0 && car.pass.delay>.52f)requests.Add(car);
                 }
+                if(parked!=null && parked.Count!=0)
+                    foreach(var car in cars)
+                        if(!car.taken && car.pass.Backing)car.pass.MakeRoom(car);
                 // Evaluate all accelerations before any vehicle moves.
                 foreach(var car in cars)if(!car.taken)Plan(car,eye,agl,step);
                 foreach(var car in cars)
@@ -391,11 +478,13 @@ namespace Frunze
                     if(car.taken)continue;
                     var stop=car.Berth;
                     car.braking=car.Servicing || car.planned<car.speed-.15f*step || car.planned<.3f;
+                    if(car==requested)stoppingDistance=Max(0,stoppingDistance-car.advance);
                     car.speed=car.planned;
+                    car.reverse=Max(0,-car.advance/step);
                     car.s=Repeat(car.s+car.advance,car.path.Length);
                     if(stop==null){Place(car);continue;}
                     car.remaining=Max(0,car.remaining-car.advance);
-                    if(stop.vehicle==null && car.remaining<.004f)
+                    if(stop.vehicle==null && car.remaining<=.78f*step*step && car.speed==0)
                     {
                         car.s=stop.s;car.speed=car.remaining=0;
                         stop.Arrive(car);

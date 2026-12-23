@@ -6,7 +6,7 @@ namespace Frunze
 {
     /// <summary>Near variant of the district bus. The four leaves and the
     /// light clusters use shared instanced meshes, with no per-bus GameObjects.</summary>
-    internal sealed class BusBody : System.IDisposable
+    internal sealed partial class BusBody : System.IDisposable
     {
         public const float Entry=4.415f,Exit=-.35f,Floor=.355f,Kneel=.057f;
         const float Jamb=.70f;
@@ -19,10 +19,14 @@ namespace Frunze
             var body=new Builder();
             var wheels=new Builder();
             body.CopyShell(bus,wheels);
+            Wheels(wheels);
+            Fittings(body);
             Side(body,-5.37f,Exit-Jamb);
             Side(body,Exit+Jamb,Entry-Jamb);
             Side(body,Entry+Jamb,5.37f);
             body.Box(0,.327f,0,10.72f,.056f,2.45f,0x585b5a);
+            body.Box(0,.251f,0,10.02f,.116f,1.98f,0x2d3033);
+            body.Box(0,2.329f,.17f,10.57f,.046f,.046f,Rail);
             body.Box(0,1.605f,.87f,10.69f,2.54f,.067f,0x353e40);
             body.Box(0,2.735f,0,10.63f,.105f,2.22f,0xaea99a);
             for(int i=0;i<2;i++)
@@ -31,12 +35,18 @@ namespace Frunze
                 body.Box(x,2.824f,-1.194f,2*Jamb,.332f,.062f,Paint,13);
                 body.Box(x,2.632f,-1.227f,2*Jamb,.064f,.138f,Seal);
                 body.Box(x,.345f,-1.207f,2*Jamb,.033f,.154f,Rail);
+                body.Box(x,.35f,-.942f,2*Jamb,.014f,.353f,0x363d3f);
+                for(int j=0;j<4;j++)body.Box(x,.357f,-1.076f+j*.08f,1.307f,.006f,.022f,0x6b7272);
+                body.Box(x,.337f,-1.284f,1.324f,.026f,.012f,0xfbe291);
+                body.Box(x,2.509f,-.418f,1.32f,.044f,.052f,Rail);
+                body.Box(x+.65f,1.614f,-.435f,.148f,.213f,.104f,0x4c5557);
+                body.Box(x+.65f,1.65f,-.489f,.116f,.074f,.01f,0x91bb8b,16);
                 body.Box(x,2.573f,-.59f,.75f,.035f,.13f,0xffe9b4,16);
                 for(int s=-1;s<=1;s+=2)
                 {
                     body.Box(x+Jamb*s,1.50f,-1.207f,.045f,2.31f,.15f,Seal);
-                    body.Box(x+.79f*s,1.49f,-.52f,.041f,2.34f,.04f,Rail);
-                    body.Box(x+.79f*s,1.20f,-.805f,.042f,.044f,.61f,Rail);
+                    body.Box(x+.65f*s,1.43f,-.418f,.044f,2.17f,.044f,Rail);
+                    body.Box(x+.669f*s,1.22f,-.755f,.044f,.044f,.702f,Rail);
                 }
             }
             // Recessed, upholstered seats across the aisle.
@@ -53,14 +63,19 @@ namespace Frunze
             leaf.Box(0,1.49f,-.053f,.557f,2.054f,.036f,0x435662,14);
             leaf.Box(0,1.46f,.05f,.57f,.061f,.031f,Rail);
             leaf.Box(0,1.48f,-.078f,.54f,.016f,.023f,Seal);
+            leaf.Box(0,1.18f,-.077f,.614f,.061f,.017f,0xdfbc5c);
+            leaf.Box(0,.453f,-.077f,.53f,.096f,.021f,0x676e6e);
+            leaf.Arc(new Vector3(0,1.214f,-.091f),Vector3.left,0,.076f,0,2*PI,16,0xf2c145);
+            leaf.Arc(new Vector3(0,1.214f,-.096f),Vector3.left,0,.052f,0,2*PI,16,Rubber);
+            leaf.Arc(new Vector3(0,1.214f,-.10f),Vector3.left,0,.029f,0,2*PI,16,0x6eb085,16);
             var brakes=new Builder();
             for(int s=-1;s<=1;s+=2)
-                brakes.Box(-5.447f,.664f,.91f*s,.036f,.229f,.173f,0xff3623,16);
+                brakes.Box(-5.442f,.738f,.996f*s,.019f,.168f,.173f,0xff3623,16);
             brakes.Box(-5.402f,2.786f,0,.07f,.086f,1.05f,0xef361e,16);
             var indicator=new Builder();
-            indicator.Box(-5.453f,.9f,-.91f,.044f,.14f,.187f,0xffab19,16);
-            indicator.Box(5.412f,.637f,-1.097f,.067f,.133f,.117f,0xffab19,16);
-            indicator.Box(3.16f,.893f,-1.286f,.28f,.104f,.035f,0xffab19,16);
+            indicator.Box(-5.448f,.942f,-.996f,.015f,.13f,.171f,0xffab19,16);
+            indicator.Box(5.429f,.668f,-1.106f,.012f,.144f,.073f,0xffab19,16);
+            indicator.Box(3.16f,1.147f,-1.286f,.181f,.057f,.011f,0xffab19,16);
             parts[0]=body.Make("Low floor bus");
             parts[1]=leaf.Make("Inward door");
             parts[2]=brakes.Make("Brake lamps");
@@ -93,23 +108,32 @@ namespace Frunze
 
         public void Clear(){foreach(var batch in batches)batch.Clear();}
         public void Submit(Material material){foreach(var batch in batches)batch.Submit(material);}
-        public void Dispose(){foreach(var mesh in parts)if(mesh)Object.Destroy(mesh);}
-
-        public void Add(Traffic.Car v,Vector3 p,Quaternion rot,float clock)
+        public void Dispose()
         {
-            Pose(p,rot,-Repeat(v.s/.493f,2*PI),0,v.Servicing?v.Berth.opening:0,
-                 v.braking,Repeat(clock+v.serial*.15f,.71f)<.36f?v.signal:0);
+            for(int i=0;i<parts.Length;i++)
+            {
+                var mesh=parts[i];
+                parts[i]=null;
+                if(!mesh)continue;
+                if(Application.isPlaying)Object.Destroy(mesh);
+                else Object.DestroyImmediate(mesh);
+            }
         }
 
-        public void Pose(Vector3 p,Quaternion rot,float spin,float steer,float opened,bool brakes,int signal)
+        public void Add(Traffic.Car v,Vector3 p,Quaternion rot,float clock)=>
+            Add(p,rot,v.s,v.braking,v.signal,clock+v.serial*.15f,v.Servicing?v.Berth.opening:0);
+
+        // Parked and player-operated buses may use the same closed model.
+        public void Add(Vector3 p,Quaternion rot,float metres,bool braking=false,
+                        int signal=0,float clock=0,float opened=0)
         {
             // Roll about the hubs using actual road distance. The chassis
             // kneels on the suspension while both axles stay on the road.
-            var roll=Quaternion.Euler(0,0,spin*Rad2Deg);
+            var roll=rot*Quaternion.Euler(0,0,-Repeat(metres/.493f,2*PI)*Rad2Deg);
             for(int i=0;i<2;i++)
             {
-                var axle=p+rot*new Vector3(i==0?-3.19f:3.16f,.505f,0);
-                batches[4].Add(Matrix4x4.TRS(axle,rot*roll,Vector3.one),Vector4.one);
+                var axle=p+rot*new Vector3(i==0?-3.19f:3.16f,.487f,0);
+                batches[4].Add(Matrix4x4.TRS(axle,roll,Vector3.one),Vector4.one);
             }
             p-=rot*Vector3.up*(Kneel*opened);
             var matrix=Matrix4x4.TRS(p,rot,Vector3.one);
@@ -125,12 +149,12 @@ namespace Frunze
                     batches[1].Add(Matrix4x4.TRS(p+rot*local,rot*swing,Vector3.one),Vector4.one);
                 }
             }
-            if(brakes)batches[2].Add(matrix,Vector4.one);
-            if(signal!=0)
+            if(braking)batches[2].Add(matrix,Vector4.one);
+            if(signal!=0 && Repeat(clock,.71f)<.36f)
                 batches[3].Add(Matrix4x4.TRS(p,rot,new Vector3(1,1,signal)),Vector4.one);
         }
 
-        sealed class Builder
+        sealed partial class Builder
         {
             readonly List<Vector3> p=new(),n=new();
             readonly List<Vector2> uv=new();
@@ -139,46 +163,53 @@ namespace Frunze
 
             public void CopyShell(Mesh original,Builder wheels)
             {
-                // Reuse the Blender wheels as a separate axle and retain the
-                // mirrors, roof, route boards and lights. Replace the closed flank,
-                // glazing, trim and static doors with the openable version.
-                original.GetVertices(p);
-                original.GetNormals(n);
-                original.GetUVs(0,uv);
-                original.GetColors(colors);
+                // Use the Blender tyre positions and retain its front display,
+                // roof, glazing and plate. Cut away the closed kerbside flank
+                // and substitute openable doors and the moving lamp clusters.
+                var points=original.vertices;
+                var normals=original.normals;
+                var tex=original.uv;
+                var ink=original.colors32;
                 var t=original.triangles;
-                int[] axle=new int[p.Count];
-                for(int i=0;i<p.Count;i++)
+                // Many vertices of the source belong only to the old doors
+                // and static wheels. Copy a vertex only when a face uses it.
+                var used=new int[points.Length];
+                int Vertex(int id,Builder target)
                 {
-                    if(p[i].x>=-2.6f || p[i].y>=1.01f)continue;
-                    var color=colors[i];
-                    if(!Tyre((color.r<<16)|(color.g<<8)|color.b))continue;
-                    axle[i]=wheels.p.Count;
-                    wheels.p.Add(p[i]+new Vector3(3.19f,-.505f,0));
-                    wheels.uv.Add(uv[i]);wheels.n.Add(n[i]);wheels.colors.Add(color);
+                    if(used[id]!=0)return used[id]-1;
+                    var q=points[id];
+                    if(target==wheels)q+=new Vector3(3.19f,-.505f,0);
+                    if(ink[id].a==11)
+                    {
+                        bool sign=q.y>2;
+                        int side=q.z>0?1:0;
+                        int corner=q.y>(sign?2.67f:.52f)?3-side:side;
+                        (sign?board:plate)[corner]=tex[id];
+                    }
+                    var v=target.p.Count;
+                    target.p.Add(q);target.n.Add(normals[id]);target.uv.Add(tex[id]);target.colors.Add(ink[id]);
+                    used[id]=v+1;
+                    return v;
                 }
                 for(int i=0;i<t.Length;i+=3)
                 {
                     int a=t[i],b=t[i+1],c=t[i+2];
-                    var ink=colors[a];
-                    int rgb=(ink.r<<16)|(ink.g<<8)|ink.b;
+                    var color=ink[a];
+                    int rgb=(color.r<<16)|(color.g<<8)|color.b;
+                    Builder target=this;
                     if(Tyre(rgb))
                     {
-                        if(p[a].x<0)
-                        {
-                            wheels.triangles.Add(axle[a]);wheels.triangles.Add(axle[b]);wheels.triangles.Add(axle[c]);
-                        }
-                        continue;
+                        if(points[a].x>=0 || (rgb!=0x222427 && rgb!=0x2b2c2e))continue;
+                        target=wheels;
                     }
-                    if(p[a].z<-1.15f && p[b].z<-1.15f && p[c].z<-1.15f)
-                    {
-                        if(ink.a==13 || ink.a==14 || rgb==0x242523 || rgb==0x1c1c1b ||
-                           rgb==0x4a5051 || rgb==0x393e3f)continue;
-                        if((rgb==0x303537 || rgb==0x25292a) &&
-                            Max(p[a].z,Max(p[b].z,p[c].z))< -1.21f &&
-                            Min(p[a].z,Min(p[b].z,p[c].z))> -1.35f)continue;
-                    }
-                    triangles.Add(a);triangles.Add(b);triangles.Add(c);
+                    if(color.a==16 || rgb==0x303537 || rgb==0x25292a ||
+                       rgb==0xec9b39 || rgb==0xb8782c || rgb==0xb33221 ||
+                       rgb==0x8b2719 || rgb==0x4a5051 || rgb==0x393e3f)continue;
+                    if(points[a].z<-1.15f && points[b].z<-1.15f && points[c].z<-1.15f &&
+                       (color.a==13 || color.a==14 || rgb==0x242523 || rgb==0x1c1c1b))continue;
+                    target.triangles.Add(Vertex(a,target));
+                    target.triangles.Add(Vertex(b,target));
+                    target.triangles.Add(Vertex(c,target));
                 }
             }
 
@@ -202,7 +233,7 @@ namespace Frunze
                 var a=new Vector3(w*.5f,0,0);
                 var b=new Vector3(0,h*.5f,0);
                 var c=new Vector3(0,0,d*.5f);
-                var color=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,finish);
+                var color=Color(rgb,finish);
                 Quad(o+a,b,c,color);Quad(o-a,c,b,color);
                 Quad(o+b,c,a,color);Quad(o-b,a,c,color);
                 Quad(o+c,a,b,color);Quad(o-c,b,a,color);

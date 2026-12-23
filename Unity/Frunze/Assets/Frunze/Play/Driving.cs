@@ -5,7 +5,7 @@ namespace Frunze
 {
     /// <summary>One player, many vehicles. The motor uses metres, seconds,
     /// steering angle and the actual distance between each model's axles.</summary>
-    public sealed class Driving
+    public sealed partial class Driving
     {
         internal readonly VehicleFleet fleet;
         readonly Explorer player;
@@ -16,7 +16,8 @@ namespace Frunze
         public bool Bus=>Car!=null && Car.spec.Bus;
         public string Model=>Active?Car.spec.key:fleet.Candidate;
         public bool Available=>!Active && fleet.Candidate!=null;
-        public bool Waiting=>fleet.Wait;
+        public bool Waiting=>!Active && fleet.Wait;
+        public Pickup Offer=>Active?Pickup.Ready:fleet.Offer;
         public bool Hood {get;private set;}
         public bool Braking {get;private set;}
         public bool Leaving {get;private set;}
@@ -36,6 +37,8 @@ namespace Frunze
         internal Vector4 Motion=>Active?new Vector4(spin,Steering,Car.spec.radius,Braking?1:Speed<-.15f?-1:.5f):Vector4.zero;
         float spin,lean,pitch,pan,tilt,idle,arm,shiftDelay,blockedTime,noticeTime,hornDelay;
         bool reverse;
+        int reserved=-1;
+        public bool Reserved=>reserved>=0;
         Vector2 spawn;
         float spawnYaw;
         readonly ObstacleMap map;
@@ -51,11 +54,30 @@ namespace Frunze
 
         public void Search()=>fleet.Probe(player);
 
+        // A passenger exchange may outlast the brief safe handoff window.
+        // A request remains valid only beside that particular vehicle.
+        internal void OnFoot()
+        {
+            Search();
+            if(reserved<0)return;
+            if(reserved!=fleet.Slot || Offer==Pickup.GetCloser || player.Flight!=Pack.Off)
+            {
+                reserved=-1;
+                game.Notify("Seat request cancelled");
+            }
+            else if(Offer==Pickup.Ready && !fleet.ActiveFlow.DoorClosing(reserved))
+            {
+                reserved=-1;
+                Interact();
+            }
+        }
+
         public bool Interact()
         {
             if(!game.Exploring)return false;
             if(Active)
             {
+                if(Serving){game.Notify("Wait for the doors to close");return false;}
                 if(Abs(Speed)>1.1f)
                 {
                     Leaving=!Leaving;
@@ -66,14 +88,40 @@ namespace Frunze
             }
             if(player.Flight!=Pack.Off)return false;
             Search();
+            if(reserved>=0 && reserved==fleet.Slot && fleet.ActiveFlow.DoorClosing(reserved))
+            {
+                reserved=-1;
+                game.Notify("Seat request cancelled");
+                return false;
+            }
             if(!Available){game.Notify("Stand beside a parked or stopped vehicle");return false;}
-            if(Waiting){game.Notify("Wait for it to stop");return false;}
+            if(Waiting)
+            {
+                if(Offer==Pickup.Passengers)
+                {
+                    reserved=reserved==fleet.Slot?-1:fleet.Slot;
+                    game.Notify(reserved<0?"Seat request cancelled":"Taking over when the doors clear");
+                    return false;
+                }
+                if(Offer==Pickup.FlagDown)
+                {
+                    bool signalled=fleet.FlagDown(player.Point);
+                    game.Notify(signalled?"Signalled  ·  Walk up when it stops":"Wait for a safe place to stop");
+                    return signalled;
+                }
+                game.Notify(Offer switch{
+                    Pickup.Stopping=>"Slowing down  ·  Wait by the road",
+                    _=>"Walk closer to the door"});
+                return false;
+            }
             if(!fleet.Enter()){game.Notify("Let the passengers finish first");return false;}
+            reserved=-1;
             spawn=Car.point;
             spawnYaw=Car.yaw;
             Hood=false;
             PanHome();
             ResetMotor();
+            BeginRoute();
             player.Ride(Car.point,Heading,0,0,false);
             game.VehicleChanged();
             game.Play(Cue.Door);
@@ -90,7 +138,9 @@ namespace Frunze
 
         public void LeaveForTravel()
         {
+            reserved=-1;
             if(!Active)return;
+            EndRoute();
             fleet.Park();
             ResetMotor();
             player.Dismount();
@@ -138,7 +188,7 @@ namespace Frunze
 
         public void Recover()
         {
-            if(!Active)return;
+            if(!Active || Serving)return;
             fleet.TrafficSnapshot(spawn);
             var box=Car.spec.Bounds(spawn,spawnYaw,Car.scale);
             if(!map.Drivable(box,out _) || !fleet.ClearOfTraffic(box))
@@ -186,6 +236,7 @@ namespace Frunze
         public void Camera(float dt,bool cut)
         {
             idle+=dt;
+            if(Serving && !Hood && ServiceCamera(dt))return;
             if(idle>1.25f && Abs(Speed)>.45f)
             {
                 float recenter=1-Exp(-dt*3.8f);
@@ -231,6 +282,7 @@ namespace Frunze
             noticeTime-=dt;
             if(Leaving){brake=true;input=Vector2.zero;}
             fleet.TrafficSnapshot(start);
+            if(Bus && BusStep(dt,brake && !Leaving))return;
             float before=Speed;
             int steps=Clamp(CeilToInt(dt*Max(80,Abs(Speed)/.102f)),1,48);
             float h=dt/steps;

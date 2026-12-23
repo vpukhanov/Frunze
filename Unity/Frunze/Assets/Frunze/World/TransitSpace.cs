@@ -47,14 +47,33 @@ namespace Frunze
             return false;
         }
 
-        public Vector2 Separate(TransitStop stop,TransitStop.Rider r,Vector2 point,Vector2 previous)
+        public bool DoorBlocked(TransitStop stop,float entry,float exit)
+        {
+            if(driver.HasValue || agl>=1.7f)return false;
+            var p=stop.Local(eye);
+            return p.y<stop.kerb+.81f && p.y>stop.offset &&
+                   Min(Abs(p.x-entry),Abs(p.x-exit))<.74f;
+        }
+
+        public Vector2 Separate(TransitStop stop,TransitStop.Rider r,Vector2 point,Vector2 previous,Vector2 heading)
         {
             Vector2 wish=Vector2.zero;
-            if(!driver.HasValue && agl<1.7f)
+            if(!driver.HasValue && agl<1.7f && (point-eye).sqrMagnitude<4)
             {
-                Vector2 away=point-eye;
+                // Start the side step before reaching the observer. Keep the
+                // chosen side until the shoulders have cleared, even on a bend.
+                var tangent=heading.normalized;
+                var across=new Vector2(tangent.y,-tangent.x);
+                float along=Vector2.Dot(point-eye,tangent);
+                float side=Vector2.Dot(point-eye,across);
+                float prior=Vector2.Dot(previous,across);
+                float sign=Abs(prior)>.14f?Sign(prior):Abs(side)>.11f?Sign(side):
+                           Sign(Vector2.Dot(across,stop.forward+stop.right));
+                float reach=SmoothStep(0,.94f,InverseLerp(1.74f,.34f,Abs(along)));
+                wish=across*sign*Clamp(reach-side*sign,0,1.16f);
+                Vector2 away=point+wish-eye;
                 float d=away.magnitude;
-                if(d<1.06f)wish=(d>.01f?away/d:stop.forward)*(1.06f-d);
+                if(d<.82f)wish+=(d>.01f?away/d:stop.forward)*(.82f-d);
             }
             // A shorter line may have one passenger already waiting as the
             // next person arrives. Make room without pushing them into traffic.
@@ -70,7 +89,7 @@ namespace Frunze
             if(Abs(local.x)<4.7f)
             {
                 float lateral=local.y+Vector2.Dot(wish,stop.right);
-                float cap=local.y<10?Clamp(lateral,stop.kerb+.47f,9.17f):Max(12.5f,lateral);
+                float cap=local.y<10?Clamp(lateral,Min(local.y,stop.kerb+.47f),9.17f):Max(12.5f,lateral);
                 wish+=stop.right*(cap-lateral);
             }
             if(!Vehicles || !Blocked(point+wish,.68f))return wish;

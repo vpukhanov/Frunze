@@ -45,6 +45,8 @@ namespace Frunze
         public Vector4 tint;
         public Vector2[] obstacle;
         public bool used;
+        public Traffic.Car service;
+        public TransitStop previousStop;
         public Matrix4x4 matrix,distant;
         public VehicleHull Hull=>spec.Bounds(point,yaw,scale);
         // The walk survey reserves a full parking space, including clearance
@@ -78,12 +80,16 @@ namespace Frunze
         readonly List<VehicleHull> trafficBodies=new();
         public RoadVehicle seat {get;private set;}
         public string Candidate {get;private set;}
-        public bool Wait {get;private set;}
+        public Pickup Offer {get;private set;}
+        public bool Wait=>Offer!=Pickup.Ready;
+        public bool FlagDown(Vector2 p)=>Offer==Pickup.FlagDown && flowIndex>=0 && traffic.FlagDown(flowIndex,p);
         public int Count=>stalls.Count;
         public RoadVehicle Parked(int i)=>stalls[i];
         int chosen,flowIndex;
+        public int Slot=>flowIndex;
         RoadVehicle passing=new();
         Traffic traffic;
+        public Traffic ActiveFlow=>street.traffic?traffic:null;
 
         public VehicleFleet(District district,StreetLife street,ObstacleMap map)
         {
@@ -209,7 +215,7 @@ namespace Frunze
         {
             Candidate=null;
             chosen=flowIndex=-1;
-            Wait=false;
+            Offer=Pickup.Ready;
             if(seat!=null || !player.OnGround || player.Altitude>.39f)return;
             var p=player.Point;
             var heading=Survey.Direction(player.Yaw-90);
@@ -222,14 +228,37 @@ namespace Frunze
                 Candidate=car.spec.key;
             }
             if(!street.traffic || traffic==null)return;
+            float aim=32;
             for(int i=0;i<traffic.VehicleCount;i++)
             {
                 if(!traffic.TryGetVehicle(i,out var key,out var q,out float yaw,out var tint,out float speed))continue;
-                if((q-p).sqrMagnitude>9*9)continue;
+                var delta=q-p;
+                float d2=delta.sqrMagnitude;
+                if(d2>32*32)continue;
                 var spec=VehicleSpec.Of(key);
-                if(spec.key==null || !Accessible(spec.Bounds(q,yaw,Vector3.one),p,heading,ref best))continue;
+                if(spec.key==null)continue;
+                var box=spec.Bounds(q,yaw,Vector3.one);
+                bool called=traffic.IsRequested(i);
+                bool close=d2<=9*9 && Accessible(box,p,heading,ref best);
+                if(!close)
+                {
+                    // Look straight at a vehicle from the pavement to signal it.
+                    // Prefer nearby usable doors and the first body on the ray.
+                    if(chosen>=0 || (flowIndex>=0 && best<6) || Abs(player.Pitch)>25 || !map.Inside(q))continue;
+                    float along=Vector2.Dot(heading,delta);
+                    if(along<0 || along>=aim || !box.HitsEdge(p,p+heading*33,.14f))continue;
+                    bool hidden=false;
+                    var closest=box.Closest(p);
+                    float distance=(closest-p).magnitude;
+                    for(float step=.24f;step<distance-.15f;step+=.35f)
+                        if(!map.Clear(Vector2.MoveTowards(p,closest,step),-.26f)){hidden=true;break;}
+                    if(hidden)continue;
+                    aim=along;
+                }
                 flowIndex=i;
-                Wait=Abs(speed)>2.15f;
+                Offer=traffic.Exchanging(i)?close?Pickup.Passengers:Pickup.GetCloser:
+                    Abs(speed)>2.15f?called?Pickup.Stopping:Pickup.FlagDown:
+                    close?Pickup.Ready:Pickup.GetCloser;
                 Candidate=key;
                 passing.spec=spec;
                 passing.point=q;
@@ -258,6 +287,7 @@ namespace Frunze
             {
                 if(!traffic.TakeVehicle(flowIndex))return false;
                 seat=passing;
+                if(seat.spec.Bus)seat.service=traffic.DetachedBus(flowIndex);
                 passing=new RoadVehicle();
             }
             else
@@ -302,7 +332,7 @@ namespace Frunze
                 else (car.spec.Tall?farVan:farCar).Add(car.distant,car.tint);
                 count++;
             }
-            if(seat!=null && (view==null || !view.Add(seat.spec,seat.matrix,seat.tint,motion,0,true)))
+            if(seat!=null && (view==null || !view.Add(seat.spec,seat.matrix,seat.tint,motion,0,true,street.driver.Doors)))
                 near[seat.spec.key].Add(seat.matrix,seat.tint);
             foreach(var pair in near)pair.Value.Submit(material);
             farCar.Submit(material);

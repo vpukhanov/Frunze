@@ -20,6 +20,8 @@ TYPES = {
     ".wasm": "application/wasm",
     ".data": "application/octet-stream",
     ".png": "image/png",
+    ".unityweb": "application/octet-stream",
+    ".txt": "text/plain; charset=utf-8",
 }
 ENC = {".gz": "gzip", ".br": "br"}
 
@@ -29,10 +31,12 @@ def files_in(root):
     index = {}
     if not root.is_dir():
         raise SystemExit("No Web build found at " + str(root))
-    candidates = [root / "index.html", root / "frunze.png"]
+    candidates = [root / "index.html", root / "frunze.png", root / "credits.html"]
+    if not (root / "licenses").is_symlink():
+        candidates.extend(root / "licenses" / name for name in ("manrope.txt", "plex.txt", "liberation.txt"))
     build = root / "Build"
     if build.is_dir() and not build.is_symlink():
-        candidates.extend(build.iterdir())
+        candidates.extend(p for p in build.iterdir() if p.suffix != ".txt")
     for p in candidates:
         if not p.is_file() or p.is_symlink() or p.name.startswith("."):
             continue

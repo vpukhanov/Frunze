@@ -17,7 +17,12 @@ namespace Frunze
         readonly Vector2 center;
         readonly int number;
         public Traffic.Car vehicle;
+        // Keep the first exchange visually distinct from the bystander
+        // already placed by Residents at this particular shelter.
+        public int LocalStyle(int slot)=>(6-number%6+slot)%6;
         public float opening;
+        public Vector2 Parking=>World(new Vector2(-Setback,offset));
+        public bool DriverService=>vehicle!=null && vehicle.taken;
         public bool platform;
         public bool Departing=>closing>=0;
         public int arrivals,departures,boarded,alighted;
@@ -121,11 +126,11 @@ namespace Frunze
             {
                 active[i]=false;
                 var a=passengers[i];
-                a.Set(this,(i*3+number+1)%6,boarding[i].At(0),i*.82f+number);
+                a.Set(this,LocalStyle(i*3+1),boarding[i].At(0),i*.82f+number);
                 a.waiting=true;
                 spare[i].visible=false;
                 var c=approaching[i];
-                c.Set(this,(i*3+number+3)%6,incoming[i].At(0),3.2f+.46f*i+number);
+                c.Set(this,LocalStyle(i*3+3),incoming[i].At(0),3.2f+.46f*i+number);
                 c.Follow(incoming[i],1.24f-.04f*i);
                 c.walker.facing=c.walker.yaw=Survey.Yaw(-forward);
             }
@@ -163,7 +168,7 @@ namespace Frunze
             }
             if(!taken)
             {
-                vehicle.NextStop();
+                if(!vehicle.taken)vehicle.NextStop();
                 departures++;
             }
             vehicle=null;
@@ -173,6 +178,7 @@ namespace Frunze
 
         bool Clear(int slot,in TransitSpace space)
         {
+            if(space.DoorBlocked(this,Entry,Exit))return false;
             if(!space.Vehicles)return true;
             // Clear the landing and both streams of people before dispatch.
             for(float d=0;d<5;d+=.45f)
@@ -206,8 +212,8 @@ namespace Frunze
                         var alighter=spare[i];
                         alighter.Set(this,vehicle.onboard[i],leaving[i].At(0),1.41f*arrivals+i);
                         alighter.walker.facing=alighter.walker.yaw=Survey.Yaw(forward);
-                        alighter.Follow(leaving[i],1.39f-.055f*i);
-                        outgoing.Follow(boarding[i],1.27f);
+                        alighter.Transfer(leaving[i],1.39f-.055f*i,kerb);
+                        outgoing.Transfer(boarding[i],1.27f,kerb);
                         vehicle.onboard[i]=outgoing.walker.model;
                     }
                     if(elapsed>=7.4f && !Busy)closing=0;
@@ -268,6 +274,14 @@ namespace Frunze
                 for(int j=1;j<d.Length;j++)d[j]=d[j-1]+Vector2.Distance(p[j-1],p[j]);
             }
 
+            public float DistanceAt(float lateral)
+            {
+                for(int j=1;j<p.Length;j++)
+                    if((p[j].y-lateral)*(p[j-1].y-lateral)<=0)
+                        return Lerp(d[j-1],d[j],InverseLerp(p[j-1].y,p[j].y,lateral));
+                return 0;
+            }
+
             public Vector2 At(float u)
             {
                 int a=0,b=d.Length-1;
@@ -286,7 +300,7 @@ namespace Frunze
             public readonly Walker walker=new();
             public Vector2 local;
             public bool visible,waiting;
-            float distance,speed,pace;
+            float distance,speed,pace,sill;
             Vector2 dodge;
             Track track,next;
 
@@ -296,6 +310,7 @@ namespace Frunze
                 waiting=false;
                 track=next=null;
                 pace=speed=distance=0;
+                sill=-1;
                 local=point;
                 dodge=Vector2.zero;
                 walker.position=stop.World(point);
@@ -314,7 +329,17 @@ namespace Frunze
                 next=null;
                 distance=0;
                 pace=rate;
+                sill=-1;
                 waiting=false;
+            }
+
+            public void Transfer(Track line,float rate,float kerb)
+            {
+                Follow(line,rate);
+                // Centre the double-support phase over the 25 cm gap. The
+                // first footprint is on the kerb, the next on the low floor
+                // or vice versa. The shoe centre is 60 mm ahead of the ankle.
+                sill=line.DistanceAt(kerb-.123f);
             }
 
             public void Join(Track line)
@@ -342,20 +367,26 @@ namespace Frunze
                     }
                 }
                 var p=stop.World(local);
-                var goal=local.y>stop.kerb+.5f?space.Separate(stop,this,p,dodge):Vector2.zero;
+                Vector2 heading=waiting?-stop.right-stop.forward*.36f:
+                    stop.World(track.At(distance+.24f))-stop.World(track.At(distance-.08f));
+                float margin=Vector2.Dot(heading,stop.right)>0?.09f:.50f;
+                var goal=local.y>stop.kerb+margin?space.Separate(stop,this,p,dodge,heading):Vector2.zero;
                 dodge=Vector2.MoveTowards(dodge,goal,dt*1.68f);
                 w.position=p+dodge;
                 var change=w.position-last;
                 float step=change.magnitude;
-                Vector2 heading=waiting?-stop.right-stop.forward*.36f:
-                    stop.World(track.At(distance+.24f))-stop.World(track.At(distance-.08f));
                 w.facing=Survey.Yaw(heading);
                 float old=w.yaw;
                 w.yaw=MoveTowardsAngle(w.yaw,w.facing,dt*210);
                 w.motion=MoveTowards(w.motion,Clamp01(step/(dt*1.24f)),dt*6);
                 w.turn=Clamp01(Abs(DeltaAngle(old,w.yaw))/(dt*210))*(1-w.motion);
                 w.direction=step>.001f?Clamp(DeltaAngle(w.yaw,Survey.Yaw(change)),-84,84):0;
-                w.cycle=Repeat(w.cycle+Max(step/(ResidentRig.StrideLength(w.direction)*w.scale),w.turn*dt),1);
+                if(sill>=0 && distance<sill+1)
+                {
+                    float phase=(distance-sill+.06f*w.scale)/(ResidentRig.StrideLength(0)*w.scale);
+                    w.cycle=Repeat(phase+.5f*(w.model%2),1);
+                }
+                else w.cycle=Repeat(w.cycle+Max(step/(ResidentRig.StrideLength(w.direction)*w.scale),w.turn*dt),1);
                 float glance=waiting?-26+9*Sin(1.18f*w.clock):4*Sin(w.clock);
                 if((space.eye-w.position).sqrMagnitude<7 && space.agl<1.7f)
                     glance=Clamp(DeltaAngle(w.yaw,Survey.Yaw(space.eye-w.position)),-37,37);

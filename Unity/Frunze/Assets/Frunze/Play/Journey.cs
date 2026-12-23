@@ -299,7 +299,11 @@ namespace Frunze
         {
             if(string.IsNullOrEmpty(address) || address.Length>96)return;
             if(address=="drive"){Drive.FindCar();return;}
-            if(address=="bus"){Restart();return;}
+            if(address=="bus")
+            {
+                Travel(new Survey.Stop{x=156.35f,y=-11.65f,heading=294,pitch=-2,name="Dyadkovo  ·  Bus stop"});
+                return;
+            }
             if(address=="frunze53")
             {
                 int view=Array.FindIndex(district.Data.views,item=>item.name=="Frunze 53");
@@ -392,7 +396,7 @@ namespace Frunze
             {
                 Player.Bob=headMotion;
                 Player.Advance(dt,Move,Sprint,(Up||JumpHeld?1:0)-(Down?1:0));
-                Drive.Search();
+                Drive.OnFoot();
             }
             if(Guide.Active)
             {

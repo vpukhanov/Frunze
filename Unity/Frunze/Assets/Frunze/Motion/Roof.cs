@@ -14,20 +14,23 @@ namespace Frunze
         }
         const float Grid=4;
         readonly Dictionary<int,List<Face>> cells=new Dictionary<int,List<Face>>();
-        readonly float floor, fallback;
+        readonly float deck, fallback;
         public readonly Rect area;
         static int Key(int x,int y) => x*4096+y;
 
         public Roof(MeshCatalog.Part part,float baseHeight)
         {
-            floor=baseHeight;
             var mesh=part.mesh;
             var vertices=mesh.vertices;
             var indices=mesh.triangles;
             var bounds=mesh.bounds;
             area=Rect.MinMaxRect(bounds.min.x+part.anchor.x,bounds.min.z+part.anchor.z,
                                  bounds.max.x+part.anchor.x,bounds.max.z+part.anchor.z);
-            float largest=0,level=baseHeight+2.5f;
+            // A kiosk or covered stall can be shorter than the clearance
+            // used for normal façades. Keep its real top and parapet faces.
+            float top=bounds.max.y+part.anchor.y;
+            deck=Mathf.Min(baseHeight+2.2f,top-.38f);
+            float largest=0,level=Mathf.Min(baseHeight+2.5f,top);
             for(int i=0;i<indices.Length;i+=3)
             {
                 var a=vertices[indices[i]]+part.anchor;
@@ -36,7 +39,7 @@ namespace Frunze
                 var u=b-a;
                 var v=c-a;
                 float det=u.x*v.z-u.z*v.x;
-                if(Mathf.Abs(det)<.007f || Mathf.Max(a.y,Mathf.Max(b.y,c.y))<floor+2.2f) continue;
+                if(Mathf.Abs(det)<.007f || Mathf.Max(a.y,Mathf.Max(b.y,c.y))<deck) continue;
                 if(Mathf.Abs(det)>largest)
                 {
                     largest=Mathf.Abs(det);
@@ -52,7 +55,7 @@ namespace Frunze
                     bin.Add(face);
                 }
             }
-            fallback=Mathf.Max(floor+2.5f,level);
+            fallback=Mathf.Min(top,Mathf.Max(baseHeight+2.5f,level));
         }
 
         public bool Query(Vector2 point,out float low,out float high)
@@ -73,6 +76,6 @@ namespace Frunze
             return low<=high;
         }
 
-        public float Top(Vector2 p) => Query(p,out _,out var h) && h>floor+2.22f?h:fallback;
+        public float Top(Vector2 p) => Query(p,out _,out var h) && h>=deck?h:fallback;
     }
 }

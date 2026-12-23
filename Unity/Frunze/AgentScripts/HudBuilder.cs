@@ -346,7 +346,7 @@ public static class HudBuilder
             "Jump / rise|Space  /  E in flight|A  /  right bumper",
             "Descend|Q  /  C|Left bumper",
             "Jetpack / land|J|Y",
-            "Enter / exit vehicle|E on foot or in a vehicle|Right bumper",
+            "Stop, enter or exit|E facing a vehicle|Right bumper",
             "Brake / reverse|Space  /  hold S|A  /  stick down",
             "Car camera / horn|C  /  Q|Y  /  left bumper",
             "District map|M|X  /  View",
@@ -362,7 +362,7 @@ public static class HudBuilder
             if(i%2==0)Panel(panel,"Row "+i,32,y,1028,31,Hex("FFFFFF",.038f));
             for(int j=0;j<3;j++)Text(panel,fields[j],fields[j],x[j],y, j==1?361:311,31,18,j==0?white:pale,j==0?bold:body);
         }
-        Text(panel,"Touch help","Stop beside any vehicle to drive it. Hold reverse to back out of a space.",44,592,791,60,19,muted);
+        Text(panel,"Touch help","Face a vehicle to flag it down. In a bus, hold the brake at a marked stop to let passengers on and off.",44,592,791,60,19,muted);
         Focus(Control(panel,"Return",Cmd.Back,872,596,185,58,"Got it",null,true),Page.Controls);
     }
 
@@ -563,6 +563,10 @@ public static class HudBuilder
         mini.dial=Fill(clip,"Pivot");
         mini.paper=Plan(mini.dial,"Street plan",-10,-10,210,210,.158f);
         mini.route=Ink(mini.dial,gold);
+        mini.busStop=Anchor(mini.dial,"Next stop",C,C,0,0,30,30);
+        Art(mini.busStop,gold,"disc");
+        Art(Anchor(mini.busStop,"Bus",C,C,0,0,20,20),ink,"bus");
+        mini.busStop.gameObject.SetActive(false);
         mini.destination=Anchor(mini.dial,"Destination",C,C,0,0,17,17);
         Art(mini.destination,gold,"disc");
         mini.north=Anchor(mini.dial,"North",C,C,0,76,31,31);

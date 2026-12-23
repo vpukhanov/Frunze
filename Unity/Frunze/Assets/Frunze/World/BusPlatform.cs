@@ -9,7 +9,7 @@ namespace Frunze
     /// shelter. Keep the original paved apron at the starting stop intact.</summary>
     internal sealed class BusPlatform : System.IDisposable
     {
-        const float First=-7.55f,Last=5.18f,Edge=8.17f;
+        const float First=-8.55f,Last=5.18f,Edge=8.17f;
         readonly List<TransitStop> sites=new();
         readonly Pavement ground;
         Mesh deck;
