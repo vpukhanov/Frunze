@@ -54,7 +54,7 @@ Use [SOURCES.md](SOURCES.md) for the evidence behind the relief, map data and bu
 
 ### Toolchain
 
-Use Python 3.9 with `tools/requirements.txt` for data preparation and Blender 5.3 for geometry. The Blender scripts use its bundled NumPy. Run these commands from the project folder using the appropriate Blender executable on your system.
+Use Python 3.12 in a virtual environment for data preparation and Blender 5.3 for geometry. Install the pinned tools with `python -m pip install -r tools/requirements.txt`. They operate on the bundled local sources. Playing the game and opening the Unity scene require no Python imaging packages. The Blender scripts use its bundled NumPy. Run these commands from the project folder using the appropriate Blender executable on your system.
 
 ```sh
 # Manual model edits only. --check is read-only and fails if any catalog has changed.
