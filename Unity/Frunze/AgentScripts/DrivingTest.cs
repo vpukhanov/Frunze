@@ -116,8 +116,12 @@ public static class DrivingTest
         Check(j.Guide.Mode=="Bearing" && j.Exploring,"Wrong map preview");
         d.ToggleCamera();
         d.Camera(.016f,true);
-        Check(d.Hood && Vector3.Distance(d.CameraPoint,p.Eye)<3,"Camera switch");
+        Check(d.Cabin && Vector3.Distance(d.CameraPoint,p.Eye)<3,"Driver camera");
         d.ToggleCamera();
+        d.Camera(.016f,true);
+        Check(d.Hood && !d.Cabin && Vector3.Distance(d.CameraPoint,p.Eye)<3,"Bonnet camera");
+        d.ToggleCamera();
+        Check(!d.Hood,"Follow camera");
         RunFor(18,new Vector2(.72f,.6f));
         float turned=DeltaAngle(start,p.Yaw);
         Check(turned>1,"Steering direction "+turned);

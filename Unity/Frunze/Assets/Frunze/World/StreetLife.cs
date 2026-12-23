@@ -185,7 +185,7 @@ namespace Frunze
             foreach(var band in scenery) band.batch.Submit(mat);
             float dt=playing && !Frozen?Mathf.Min(.15f,Time.deltaTime):0;
             if(playing && driver!=null)vehicleView??=new VehicleView(district);
-            vehicleView?.Begin(clearance,fine);
+            vehicleView?.Begin(clearance,fine,people,driver);
             ParkedVisible=driver==null?0:driver.fleet.Draw(p,air,fine,mat,driver.Motion,vehicleView);
             flow.nearVehicles=vehicleView;
             flow.ShowPassengers=people && playing;

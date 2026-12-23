@@ -18,7 +18,9 @@ namespace Frunze
         public bool Available=>!Active && fleet.Candidate!=null;
         public bool Waiting=>!Active && fleet.Wait;
         public Pickup Offer=>Active?Pickup.Ready:fleet.Offer;
-        public bool Hood {get;private set;}
+        int viewMode;
+        public bool Hood=>viewMode!=0;
+        public bool Cabin=>viewMode==1;
         public bool Braking {get;private set;}
         public bool Leaving {get;private set;}
         public bool Blocked {get;private set;}
@@ -33,7 +35,26 @@ namespace Frunze
         public float Odometer {get;private set;}
         public Vector3 CameraPoint {get;private set;}
         public Quaternion CameraAim {get;private set;}
-        public float Fov=>game.fieldOfView+(Hood?5:0)+Min(6,Abs(Speed)*.29f);
+        public float Fov=>game.fieldOfView+(Cabin?9:Hood?5:0)+Min(6,Abs(Speed)*.29f);
+        // The in-dash display uses the same destination and scale as
+        // the rotating paper map. Its centre is shifted to show more ahead.
+        internal Vector4 Instruments
+        {
+            get
+            {
+                if(!Active)return new Vector4(0,0,-2,-2);
+                Vector2 pin=new(-2,-2);
+                if(game.Guide.Active || HasStop)
+                {
+                    Vector2 target=(game.Guide.Active?game.Guide.Goal:NextStop)-Position;
+                    Vector2 front=Survey.Direction(Car.yaw);
+                    pin=new Vector2((front.y*target.x-front.x*target.y)/224,
+                                    Vector2.Dot(front,target)/120-.12f);
+                    pin=pin/Max(1,Max(Abs(pin.x)/.456f,Abs(pin.y)/.413f))+Vector2.one*.5f;
+                }
+                return new Vector4(.098f+.79f*Revs,Gear,pin.x,pin.y);
+            }
+        }
         internal Vector4 Motion=>Active?new Vector4(spin,Steering,Car.spec.radius,Braking?1:Speed<-.15f?-1:.5f):Vector4.zero;
         float spin,lean,pitch,pan,tilt,idle,arm,shiftDelay,blockedTime,noticeTime,hornDelay;
         bool reverse;
@@ -118,7 +139,7 @@ namespace Frunze
             reserved=-1;
             spawn=Car.point;
             spawnYaw=Car.yaw;
-            Hood=false;
+            viewMode=0;
             PanHome();
             ResetMotor();
             BeginRoute();
@@ -210,10 +231,10 @@ namespace Frunze
         public void ToggleCamera()
         {
             if(!Active)return;
-            Hood=!Hood;
+            viewMode=(viewMode+1)%3;
             PanHome();
             game.Play();
-            game.Notify(Hood?"Bonnet camera":"Follow camera");
+            game.Notify(Cabin?"Driver’s view":Hood?"Bonnet camera":"Follow camera");
         }
 
         public void Horn()
@@ -229,7 +250,7 @@ namespace Frunze
             if(delta.sqrMagnitude<.0001f)return;
             idle=0;
             pan=Mathf.DeltaAngle(0,pan+delta.x);
-            if(Hood)pan=Clamp(pan,-75,75);
+            if(Hood)pan=Clamp(pan,Cabin?-111:-75,Cabin?111:75);
             tilt=Clamp(tilt+delta.y,Hood?-21:-41,Hood?43:10);
         }
 
@@ -248,6 +269,17 @@ namespace Frunze
             var pivot=Survey.World(c.point,ground.Feet(c.point));
             var f=Survey.Direction(c.yaw);
             float road=Atan((ground.Ground(c.point+f*distance)-ground.Ground(c.point-f*distance))/(2*distance))*Rad2Deg;
+            if(Cabin)
+            {
+                // Use the chassis transform (including its lean and kneel)
+                // to keep the instrument panel steady while crossing a kerb.
+                Vector3 eye=Bus
+                    ?new Vector3(4.062f,1.753f-Doors*BusBody.Kneel,.636f)
+                    :new Vector3(c.spec.key=="Courier"?.166f:.078f,c.spec.Belt+.331f,.394f);
+                CameraPoint=c.matrix.MultiplyPoint3x4(eye);
+                CameraAim=c.matrix.rotation*Quaternion.Euler((Bus?8:5.4f)-tilt,90+pan,0);
+                return;
+            }
             if(Hood)
             {
                 var view=ground.Grade(c.point,c.yaw);

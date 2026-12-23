@@ -1,12 +1,16 @@
 # Bus service on Frunze Avenue
 
-Choose **Start exploring**, look left towards the carriageway and walk towards the yellow Дядьковская shelter. The first bus reaches the kerb about six seconds into the walk. The best view of both doors is just before the shelter, a few steps back from the kerb. People leave through the middle door and board through the front. The bus closes its doors and pulls away at about 15 seconds. To drive a bus, wait until the last passenger clears the steps.
+Choose **Start exploring**, look left towards the carriageway and walk towards the yellow Дядьковская shelter. The first bus reaches the kerb about six seconds into the walk. The best view of both doors is just before the shelter, a few steps back from the kerb. People leave through the middle door and board through the front. The bus closes its doors and pulls away at about 15 seconds. To drive that bus, request the seat with **E** and stay near the front door.
 
 ## Driving a bus
 
+![A bus in follow view with the next stop marked on the minimap](Images/DriveBus.jpg)
+
 Visit [the first stop](https://vpukhanov.github.io/Frunze/#bus). When a bus arrives, press **E** beside it. If a transfer is underway, the seat request waits until the door closes. Press **E** again or step away to cancel. The controller uses the right bumper and touch uses the vehicle action at the bottom of the screen.
 
-The yellow bus on the rotating map points to a stop on your carriageway. You can pass it or stop alongside the kerb. Aim parallel to the platform and hold **Space**, the controller's **A** button or **Brake** on touch when the speed display reads **Hold brake**. The bus aligns with the stop if the remaining distance is clear. The chase camera shows the doors, and the instrument panel counts passengers. Accelerate when the doors have closed. There is no score or required route.
+The yellow bus on the rotating map points to a stop on your carriageway. You can pass it or stop alongside the kerb. Aim parallel to the platform and hold **Space**, the controller's **A** button or **Brake** on touch when the speed display reads **Hold brake**. The bus aligns with the stop if the remaining distance is clear. The chase camera shows the doors, and the instrument panel counts passengers. Use **C** to switch between chase, driver and bonnet views. Accelerate when the doors have closed. There is no score or required route.
+
+![The bus cabin looking along Frunze Avenue](Images/BusCabin.jpg)
 
 ## Service and traffic
 
@@ -19,7 +23,9 @@ The simulation projects the two Дядьковская and two Улица Лес
 
 ## Rendering
 
-[BusBody](Frunze/Assets/Frunze/World/BusBody.cs) and [BusTrim](Frunze/Assets/Frunze/World/BusTrim.cs) adapt the project's [original bus](../tools/props.py) in memory. The near variant keeps the original roof, tyres, glazing, Cyrillic sign and plate artwork. It adds open doorways, moving leaves, tread strips, seats, rails, mirrors, wipers, wheel hubs, indicators and brake lights. The five mesh types are shared across buses. At 105 m the original closed bus takes over. The source bus must remain readable for the detailed variant. These parts use the existing district surface shader and instancing batches.
+[BusBody](Frunze/Assets/Frunze/World/BusBody.cs) and [BusTrim](Frunze/Assets/Frunze/World/BusTrim.cs) adapt the project's [original bus](../tools/props.py) in memory. The near variant keeps the original roof, tyres, Cyrillic sign and plate artwork. [BusSaloon](Frunze/Assets/Frunze/World/BusSaloon.cs) adds a hollow passenger compartment, blue seats, rails and the driver's station. The seven shared meshes separate the body, door leaves, brake lights, indicators, axles and two sets of glazing. At 105 m the original closed bus takes over. The source mesh must remain readable.
+
+[VehiclePassengers](Frunze/Assets/Frunze/World/VehiclePassengers.cs) seats nearby drivers and uses the bus's two passenger slots. Boarding and alighting update the visible seats as riders cross the steps. The simulation tracks a small sample of passengers. [RearView](Frunze/Assets/Frunze/World/RearView.cs) renders a single rear view into alternating 480 × 160 buffers while the cabin camera is active. The mirrors show sections of that shared view. The reversing display shows parking guides. At normal detail the view updates about ten times a second and more frequently in reverse.
 
 [TransitRiders](Frunze/Assets/Frunze/World/TransitRiders.cs) reuses the [resident wardrobe and rig](Frunze/Assets/Frunze/Residents/README.md). Stride follows distance along rounded paths. Footfalls straddle the gap at the sill. A temporary plane fits the deck and pavement under the heel and toe as each shoe rolls. The same foot solver handles the rest of the path. Six pavement rigs and six step rigs are pooled on demand. Fine detail uses the closest mesh inside 14 m and articulated bodies to 34 m. Reduced detail uses 8 m and 21 m. The outer range uses the six instanced walkers up to 95 m. A one-metre margin reduces repeated detail changes.
 
@@ -40,7 +46,7 @@ The owner creates one `Traffic` per prepared `District`. Keep the observer camer
 | `Hide()`, `Dispose()` | Hide active rigs when traffic is off. Dispose before replacing traffic on a survey reload and on street teardown. Disposal is safe to repeat. |
 | `OnPlatform(point)` | Exclude these positions when generating meadow blades, alongside the pavement mask check. |
 
-The driving renderer can reuse `BusBody` for a claimed or parked vehicle. Call `Clear()`, then `Add(position, rotation, metres, braking, signal, clock)` for each body, followed by `Submit(material)`. The signed travel distance rotates the axles. Signal values are −1 for left, 0 for off and 1 for right. Dispose the shared model on teardown.
+The driving renderer can reuse `BusBody` for a claimed or parked vehicle. Call `Clear()`, then `Add(position, rotation, metres, braking, signal, clock)` for each body, followed by `Submit(material, glazing)`. The signed travel distance rotates the axles. Signal values are −1 for left, 0 for off and 1 for right. Dispose the shared model on teardown.
 
 ## Checking the service
 
@@ -83,4 +89,4 @@ After 800 warm-up steps, the traffic simulation alone averaged 0.039 ms per step
 
 A separate 1,085-frame Play Mode check started in the welcome view and entered the street. The first arrival was 348 frames after starting the walk. The timetable, door angle, rider clock and rider position stayed unchanged through 60 paused frames. The test exercised both visibility controls through the public traffic API, switched detail levels and completed a two-person transfer in each direction. Double disposal released all 23 tracked meshes, scene objects and temporary textures. Recreating the service worked without console warnings or errors.
 
-These are isolated Editor measurements with the expanded 96-walk survey. Profiles include no player build timings. The [project verification notes](Verification.md) cover integration with the driving controls and packaged game.
+These historical Editor measurements cover the original five-part bus on the expanded 96-walk survey, before adding the cabin and mirrors. Profiles include no player build timings. The [project verification notes](Verification.md) cover integration with the driving controls and packaged game.

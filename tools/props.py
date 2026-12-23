@@ -49,11 +49,59 @@ def bench(f,y=0):
   f.box(i,y+.226,.49,.066,.064,.5,coal)
  for a in range(5):f.box(0,y+a*.115-.23,.474,2,.103,.068,'9e6332',19)
  for a in range(3):f.box(0,y+.23,.614+a*.14,2,.06,.119,'a86936',19)
+def zinc_hoarding():
+ """Bent galvanized sheets and exposed clips at the Leskova works."""
+ f=Form()
+ # The horizontal courses are pressed into the sheet. Altering the
+ # normal at each fold keeps the shallow shadows at oblique angles.
+ for x in [-1.508,1.508]:f.box(x,-.041,-.09,.051,.071,2.115,'818583',19,31)
+ for z in [.344,1.217,1.855]:f.box(0,-.037,z,3.04,.047,.063,'595756',19,31)
+ start=.052; pitch=.1035
+ for i in range(19):
+  hue='aeb7bd' if i>1 else '888f8d'
+  for a,b,c,d,key in ((0,0,.38,0,hue),(.38,0,.52,.02,'d0d7da'),
+                      (.52,.02,.866,.02,hue),(.866,.02,1,0,'909697')):
+   z=start+pitch*(i+a);Z=start+pitch*(i+c)
+   f.face([(1.527,b,z),(-1.527,b,z),(-1.527,d,Z),(1.527,d,Z)],key,7,
+          [(3.054,z),(0,z),(0,Z),(3.054,Z)])
+ for z in (.052,2.015):f.box(0,.006,z,3.056,.041,.023,'a0a69f',19)
+ # Slightly overlapping lap joint and washer heads at the sheet ends.
+ for x in [-1.49,0,1.49]:
+  f.box(x,.024,.048,.017,.01,1.985,'969da0')
+  for z in [.319,.912,1.849]:
+   f.tube((x,.022,z),(x,.039,z),.015,'515558',19,5,caps=True)
+ return f
+
+
+def permit_panel():
+ """Two supplementary plates on the observed parking sign."""
+ f=Form()
+ for z in (1.602,2.003):
+  f.box(0,0,z,.739,.077,.377,'c3c6c2',19)
+  f.panel(0,-.041,z+.011,.716,.35,'30373b')
+  f.panel(0,-.044,z+.028,.684,.315,'e9e9e2')
+ def stroke(points,r=.013):
+  for a,b in zip(points,points[1:]):
+   f.tube((a[0],-.058,a[1]),(b[0],-.058,b[1]),r,'273037',0,6,caps=True)
+ stroke([(-.21,1.713),(-.21,1.782),(-.134,1.803),(-.096,1.859),(.058,1.859),
+         (.119,1.806),(.217,1.782),(.217,1.713),(-.21,1.713)])
+ for x in [-.128,.128]:
+  f.tube((x,-.053,1.699),(x,-.069,1.699),.043,'273037',0,12,caps=True)
+  f.tube((x,-.068,1.699),(x,-.074,1.699),.02,'d7d7d5',0,10,caps=True)
+ f.tube((-.046,-.047,2.288),(-.046,-.074,2.288),.03,'273037',0,12,caps=True)
+ stroke([(-.046,2.251),(-.029,2.147),(.076,2.147),(.113,2.079),(.151,2.098)])
+ stroke([(-.038,2.213),(.031,2.213)])
+ stroke([(-.041+.093*cos(.75*pi+i*.126*pi),2.149+.093*sin(.75*pi+i*.126*pi)) for i in range(10)],.012)
+ return f
+
+
 def street(k):
  if k=='Dunayka footbridge':return river_bridge()
  if k=='River culvert':return river_culvert()
  if k.startswith('Dunayka plants '):return river_plants(int(k.split()[-1]))
  if k=='Park fence':return park_fence()
+ if k=='Hoard':return zinc_hoarding()
+ if k=='Permit panel':return permit_panel()
  f=Form()
  if k.startswith('Garage'):
   depth,_,variant=k[6:].partition('_')
@@ -63,22 +111,18 @@ def street(k):
  elif k=='Collection point':return recycle()
  elif k=='Mast':return mast()
  elif k.startswith('Billboard'):return board(int(k[-1]))
- elif k in ('Cross rail','Rail','Fence','Hoard'):
-  h={'Fence':1.93,'Rail':1.02,'Cross rail':.95,'Hoard':2.24}[k]
-  c={'Fence':'41584e','Rail':'41474b','Cross rail':'d6d9d3','Hoard':'a2a6a3'}[k]
+ elif k in ('Cross rail','Rail','Fence'):
+  h={'Fence':1.93,'Rail':1.02,'Cross rail':.95}[k]
+  c={'Fence':'41584e','Rail':'41474b','Cross rail':'d6d9d3'}[k]
   for x in [-1.511,1.511]:f.box(x,0,0,.039,.072,h+.155,c,0,31)
-  if k=='Hoard':
-   f.box(0,0,.085,3.054,.054,h,c,19,31)
-   for i in range(12):f.box(0,0,.13+i*.185,3.054,.108,.045,'8f9696',0,59)
+  for z in [.23,h+.048]:f.box(0,0,z,3.066,.041,.056,c,0,51)
+  if k=='Cross rail':
+   for x in [-1,0,1]:
+    for s in [-1,1]:f.tube((x-s*.488,0,.28),(x+s*.488,0,1.006),.022,c,0,4)
   else:
-   for z in [.23,h+.048]:f.box(0,0,z,3.066,.041,.056,c,0,51)
-   if k=='Cross rail':
-    for x in [-1,0,1]:
-     for s in [-1,1]:f.tube((x-s*.488,0,.28),(x+s*.488,0,1.006),.022,c,0,4)
-   else:
-    for j in range(1,16):
-     x=-1.526+j*3.05/16
-     f.box(x,0,.182,.019,.027,h-.039,c,0,15)
+   for j in range(1,16):
+    x=-1.526+j*3.05/16
+    f.box(x,0,.182,.019,.027,h-.039,c,0,15)
  elif k in ['Twin light','Lamp','Lot light']:
   h=10.3 if k!='Lamp' else 6.7
   f.tube((0,0,.05),(0,0,h),.143,'888984',5,9,.081)

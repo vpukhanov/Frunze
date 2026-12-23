@@ -695,6 +695,10 @@ verge=LineString([(214,-93),(227,-112)]).buffer(4.1)
 trees[:]=[t for t in trees if not contains_xy(verge,t[0],t[1])]
 # Surfaces are triangulated once. The web runtime never has to run the GIS pipeline.
 playmat=multi(play).difference(road.union(B))
+from frontages import access, clear_landings
+C=clear_landings(props,carboxes,solids)
+road=road.union(C.buffer(.46,join_style=2))
+road,side,dirt=access(road,side,dirt,B,playmat,trees,unsafe,roadmap,props)
 side=side.difference(playmat).buffer(0)
 dirt=dirt.difference(side.union(playmat))
 paved=multi([side,road,dirt,playmat,water,channel])

@@ -526,13 +526,14 @@ namespace Frunze
                 {
                     var spec=VehicleSpec.Of(Types[v.type]);
                     var pose=Matrix4x4.TRS(p,rot,Vector3.one);
+                    nearVehicles.Cabin(spec,pose,v.serial,dist,true,v,v.Servicing?v.Berth:null);
                     if(v.IsBus)nearVehicles.Contact(spec,pose,dist);
                     else if(spec.radius>.1f)
                     {
                         var tint=v.color;
                         tint.w=(v.serial+67)%128;
                         var motor=new Vector4(-Repeat(v.s/spec.radius,2*PI),0,spec.radius,v.braking?1:.5f);
-                        if(nearVehicles.Add(spec,pose,tint,motor,dist)){count++;continue;}
+                        if(nearVehicles.Add(spec,pose,tint,motor,dist,speed:v.speed)){count++;continue;}
                     }
                 }
                 if(live && v.IsBus && dist<105*105 && originalBus.isReadable)
@@ -549,7 +550,7 @@ namespace Frunze
                 count++;
             }
             foreach(var batch in batches)batch.Submit(material);
-            coach?.Submit(material);
+            coach?.Submit(nearVehicles?.CoachPaint??material,nearVehicles?.CoachGlass);
             if(show && live)riders.Draw(stops,eye,agl,material);
             else riders.Hide();
             return count;

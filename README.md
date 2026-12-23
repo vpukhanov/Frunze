@@ -1,26 +1,30 @@
 # Frunze · Yaroslavl
 
-[**Play Frunze in your browser**](https://vpukhanov.github.io/Frunze/) · [Start beside a car](https://vpukhanov.github.io/Frunze/#drive) · [Visit the bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Cross the Dunayka](https://vpukhanov.github.io/Frunze/#bridge)
+[**Play Frunze in your browser**](https://vpukhanov.github.io/Frunze/) · [Offline download](https://github.com/vpukhanov/Frunze/releases/latest) · [Start beside a car](https://vpukhanov.github.io/Frunze/#drive) · [Visit the bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Cross the Dunayka](https://vpukhanov.github.io/Frunze/#bridge)
 
 Explore **0.4656 km²** of Yaroslavl around Prospekt Frunze. Walk along the avenue, take a car out of the service yard or fly over the rooftops. The seven-sided boundary includes the footbridge and an extra 37,121 m² east of the original walk. One game unit is one metre.
 
 ![Driving in the service yard](Unity/Images/Driving.jpg)
 
-**First visit** · The Unity Web player downloads about 109 MB. Use a recent WebGL 2 browser and give the game focus. On a phone, turn the screen sideways.
+**First visit** · The Unity Web player downloads about 113 MB. Use a recent WebGL 2 browser and give the game focus. On a phone, turn the screen sideways. To play without a connection, extract the offline ZIP and open **Play Frunze.html** in a desktop browser.
 
 * **Walk and fly.** Use WASD or the arrow keys to move. Hold Shift to move faster. Press J to switch on the jetpack, rise with Space or E and descend with Q or C. Press J again to land.
-* **Drive.** Face moving traffic and press E to flag down a vehicle. Stand beside a slow or stopped vehicle and press E to take the wheel. Use W to accelerate, A and D to turn, S to brake and then reverse, Space for a hard stop, C to switch the camera and Q for the horn. Press E again to pull up and get out. If passengers are boarding, press E to request the seat. Stay beside that bus until the doors clear, or press E again to cancel.
+* **Drive.** Face moving traffic and press E to flag down a vehicle. Stand beside a slow or stopped vehicle and press E to take the wheel. Use W to accelerate, A and D to turn, S to brake and then reverse, Space for a hard stop, Q for the horn and C to cycle through chase, driver and bonnet views. Look in the mirrors or select reverse to bring up the rear camera. Press E again to pull up and get out. If passengers are boarding, press E to request the seat. Stay beside that bus until the doors clear, or press E again to cancel.
 * **Serve a stop.** In a bus, follow the yellow stop marker on the minimap. Pull up parallel to the kerb and hold the brake at the stop. When both doors close you can continue along the avenue. See the [transit guide](Unity/Transit.md).
 * **Explore.** M opens the map. V opens the street comparisons. H hides the interface, R resets the walk or returns a vehicle to its pickup position, and Esc opens the menu. See the [Unity guide](Unity/README.md) for gamepad and touch controls.
 * **Inspect the buildings.** Open the [70-view comparison](tools/architecture/review/index.html) from a local clone. Drag the handle to see the old and new geometry under the same light. See [references and reconstruction limits](SOURCES.md).
 * **Leave local notes.** Run [the review tool](review/README.md), then open [the map](http://127.0.0.1:48377/). Use a pin for a location, an area for a group of buildings or an extension to propose more walkable land. Saved notes stay on your computer and are excluded from Git and Pages.
+
+| [Take the wheel](https://vpukhanov.github.io/Frunze/#drive) | [Catch the next bus](https://vpukhanov.github.io/Frunze/#bus) |
+| --- | --- |
+| ![Liftback in driver view](Unity/Images/Cabin.jpg) | ![Passengers at the stop](Unity/Images/Boarding.jpg) |
 
 ## Inside the project
 
 | Work | Location |
 | --- | --- |
 | Unity game | `Unity/` |
-| Blender files | [District](models/Frunze.blend), [35 building overlays](tools/architecture/Buildings.blend), [Vehicle models](models/Coachwork.blend) |
+| Blender files | [District](models/Frunze.blend), [35 building overlays](tools/architecture/Buildings.blend), [Nine vehicle interiors and bodies](models/Coachwork.blend) |
 | Local map comments and playable extensions | `review/` |
 | Shared geographic data, meshes, imagery and audio | `assets/` |
 | Survey, projection, terrain, OSM, Blender builders and photo references | `tools/` |
@@ -58,11 +62,13 @@ blender --background models/Frunze.blend --python-exit-code 1 --python tools/exp
 
 # OR a full regeneration from the geographic inputs and procedural model sources.
 python tools/layout.py
+python tools/check_entrances.py
 blender --background --factory-startup --python-exit-code 1 --python tools/bake.py
 blender --background --factory-startup ../Frunze.blend --python-exit-code 1 --python tools/finish_scene.py
 
 # Near-distance vehicles for Unity
 blender --background --factory-startup --python-exit-code 1 --python tools/coachwork.py
+node tools/instruments.mjs
 
 # After a layout or mesh update
 npm run navigation
@@ -70,6 +76,8 @@ npm test
 npm run build
 python tools/unity_sync.py
 ```
+
+`tools/frontages.py` joins entrance treads to paths and vehicle aprons. Remeasure them with `ArchitectureTest.Entries` when changing the location of a building or stair. To export another editable copy of the cars, add `-- --library ../Fleet.blend` to the coachwork command and choose an unused filename.
 
 After syncing the survey, follow [the Unity rebuild order](Unity/README.md#rebuilding-the-scene) to regenerate the base scene, reinstall the fitted buildings, rebuild the controls and verify the playable edge.
 

@@ -4,7 +4,13 @@ Shader "Frunze/Bodywork"
     {
         [NoScaleOffset] _Horizon ("Sky", 2D) = "white" {}
         [NoScaleOffset] _Views ("Street panorama strips", 2DArray) = "" {}
+        [NoScaleOffset] _Signs ("Destination boards", 2D) = "white" {}
         [NoScaleOffset] _Plates ("Plate designs", 2D) = "white" {}
+        [NoScaleOffset] _Dials ("Instrument panel", 2D) = "black" {}
+        [NoScaleOffset] _Chart ("District map", 2D) = "black" {}
+        [NoScaleOffset] _Rear ("Mirror camera", 2D) = "black" {}
+        _RearOn ("Live mirror", Float) = 0
+        _Readings ("Engine, gear and destination", Vector) = (0,0,-2,-2)
         _Solar ("Sun vector", Vector) = (-.71,.855,-.49,0)
         _Warmth ("Warmth", Float) = .84
         _Haze ("Aerial perspective", Float) = .00256

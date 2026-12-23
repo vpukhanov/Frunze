@@ -7,7 +7,7 @@ namespace Frunze
     /// <summary>Close-up instancing for both traffic and parked cars. Wheels
     /// articulate in the shader. Only the very nearest vehicles need a cabin.
     /// Everything here belongs to StreetLife and is released on survey reload.</summary>
-    internal sealed class VehicleView : System.IDisposable
+    internal sealed partial class VehicleView : System.IDisposable
     {
         sealed class Model
         {
@@ -18,14 +18,16 @@ namespace Frunze
         readonly StreetBatch ground;
         readonly Material paint,glazing,shadeMaterial;
         BusBody coach;
+        public Material CoachPaint=>paint;
+        public Material CoachGlass=>glazing;
         float near2;
-        static readonly int Solar=Shader.PropertyToID("_Solar"),Warmth=Shader.PropertyToID("_Warmth"),
+        static readonly int Readings=Shader.PropertyToID("_Readings"),Solar=Shader.PropertyToID("_Solar"),Warmth=Shader.PropertyToID("_Warmth"),
             Detail=Shader.PropertyToID("_Detail"),Haze=Shader.PropertyToID("_Haze");
 
         public VehicleView(District district)
         {
-            var building=district.GetComponent<Architecture.BuildingLight>();
-            var views=building && building.storefront?building.storefront.GetTexture("_Views"):null;
+            var views=Resources.Load<Texture2DArray>("Frunze/Lanes");
+            if(!views || views.depth!=12)throw new System.InvalidOperationException("Missing district vehicle reflections");
             var plates=Resources.Load<Texture2D>("Frunze/Plates");
             var horizon=district.surfaces.GetTexture("_Horizon");
             Material Create(string name)
@@ -36,12 +38,15 @@ namespace Frunze
                 if(name!="Contact")
                 {
                     m.SetTexture("_Horizon",horizon);
-                    if(views)m.SetTexture("_Views",views);
+                    m.SetTexture("_Views",views);
                     m.SetTexture("_Plates",plates);
+                    if(m.HasProperty("_Signs"))m.SetTexture("_Signs",district.surfaces.GetTexture("_Signs"));
                 }
                 return m;
             }
             paint=Create("Bodywork");
+            paint.SetTexture("_Dials",Resources.Load<Texture2D>("Frunze/Dials"));
+            paint.SetTexture("_Chart",district.map);
             glazing=Create("Cabin");
             shadeMaterial=Create("Contact");
             shade=new Mesh{name="Tyre contact",hideFlags=HideFlags.DontSave};
@@ -61,8 +66,12 @@ namespace Frunze
             }
         }
 
-        public void Begin(float altitude,bool fine)
+        public void Begin(float altitude,bool fine,bool showPeople,Driving drive)
         {
+            paint.SetVector(Readings,drive?.Instruments??default);
+            Mirrors(drive,fine);
+            occupied=showPeople;
+            foreach(var batch in seated)batch?.Clear();
             float reach=altitude>24?0:fine?22.5f:13.5f;
             near2=reach*reach;
             foreach(var model in models.Values)
@@ -85,18 +94,22 @@ namespace Frunze
             ground.Add(s,new Vector4(x,z,spec.axle,z-.121f));
         }
 
-        public bool Add(VehicleSpec spec,in Matrix4x4 transform,Vector4 tint,Vector4 motor,float d,bool driver=false,float opening=0)
+        public bool Add(VehicleSpec spec,in Matrix4x4 transform,Vector4 tint,Vector4 motor,float d,bool driver=false,float opening=0,bool inside=false,float speed=0)
         {
             Contact(spec,transform,d);
             if(spec.Bus)
             {
                 if((d>105*105 && !driver) || !bus.isReadable)return false;
                 coach??=new BusBody(bus);
-                coach.Add(transform.GetColumn(3),transform.rotation,-motor.x*.493f,motor.w>.875f,opened:opening);
+                coach.Add(transform.GetColumn(3),transform.rotation,-motor.x*.493f,motor.w>.875f,opened:opening,steering:motor.y,inside:inside,speed:speed);
                 return true;
             }
             if((!driver && d>=near2) || !models.TryGetValue(spec.key,out var model))return false;
+            // The integer is the registration index. The fraction is
+            // the speedometer in thousands of kilometres per hour.
+            tint.w+=Abs(speed)*.0036f+(inside?128:0);
             model.opaque.Add(transform,tint,motor);
+            if(inside)tint.w=-1;
             model.clear.Add(transform,tint);
             return true;
         }
@@ -118,12 +131,15 @@ namespace Frunze
                 model.opaque.Submit(paint);
                 model.clear.Submit(glazing);
             }
-            coach?.Submit(source);
+            coach?.Submit(paint,glazing);
+            foreach(var batch in seated)batch?.Submit(source);
         }
 
         public void Dispose()
         {
+            ReleaseMirrors();
             coach?.Dispose();
+            foreach(var model in people)if(model)Object.Destroy(model);
             if(shade)Object.Destroy(shade);
             if(paint)Object.Destroy(paint);
             if(glazing)Object.Destroy(glazing);

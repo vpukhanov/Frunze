@@ -37,14 +37,14 @@ namespace Frunze
         static void Fittings(Builder body)
         {
             // Charcoal surround, washer pivots, wipers, bumper and lower intake.
-            body.Box(5.376f,1.94f,0,.009f,1.975f,2.406f,0x22292e);
+            body.Box(5.376f,2.715f,0,.012f,.468f,2.405f,0x22292e);
             body.Box(5.389f,.909f,0,.032f,.083f,2.381f,Seal);
             body.Box(5.395f,.333f,0,.058f,.106f,2.416f,Seal);
             body.Box(5.391f,.719f,0,.034f,.152f,1.171f,Rubber);
             body.Box(5.379f,.524f,0,.01f,.153f,.555f,Seal);
             for(int j=0;j<3;j++)body.Box(5.412f,.668f+j*.05f,0,.012f,.009f,1.102f,0x596061);
 
-            body.Box(-5.376f,1.993f,0,.009f,1.494f,2.276f,0x22292e);
+            body.Box(-5.376f,2.505f,0,.012f,.286f,1.534f,0x22292e);
             body.Box(-5.392f,.344f,0,.042f,.108f,2.42f,Rubber);
             body.Box(-5.392f,.859f,0,.054f,.59f,1.697f,0x957a30);
             body.Box(-5.413f,.859f,0,.022f,.556f,1.664f,Paint,13);
@@ -83,8 +83,8 @@ namespace Frunze
                 // Narrow upright mirrors on swept cantilever arms.
                 body.Box(5.228f,2.513f,1.39f*s,.054f,.058f,.33f,Seal);
                 body.Box(5.237f,2.22f,1.466f*s,.112f,.588f,.167f,Seal);
-                body.Box(5.173f,2.249f,1.466f*s,.023f,.432f,.138f,0x7e9294,14);
-                body.Box(5.173f,1.996f,1.466f*s,.023f,.057f,.138f,0x6e797b,14);
+                body.Mirror(2.249f,1.466f*s,.216f);
+                body.Mirror(1.996f,1.466f*s,.029f);
                 body.Box(5.296f,2.196f,1.466f*s,.015f,.33f,.113f,0x50534e);
 
                 float baseZ=s*.557f;
@@ -119,6 +119,11 @@ namespace Frunze
                 int start=p.Count;
                 Quad(center,-right*(width*.5f),Vector3.up*(height*.5f),new Color32(255,255,255,11));
                 for(int i=0;i<4;i++)uv[start+i]=(destination?board:plate)[i^1];
+            }
+
+            public void Mirror(float y,float z,float height)
+            {
+                Quad(new Vector3(5.164f,y,z),Vector3.back*.069f,Vector3.up*height,Color(0x809094,84));
             }
 
             public void FrontBar(float x,float z,float y,float endZ,float endY,float width,int ink)

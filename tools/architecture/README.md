@@ -4,7 +4,7 @@
 
 Open `review/index.html` locally. Drag across each frame or tab to the image and use the arrow keys. The pairs use the same camera and sun on the expanded survey. They isolate the architecture changes, so other work on the streets, trees and people may differ in the final game.
 
-The first 13 comparisons cover the [avenue, courtyards and residential blocks](EVIDENCE.md). The following 18 isolate [five commercial buildings](shops_evidence.md). These views keep the existing residential work and district finish on both sides. They predate the wider combined bake.
+The first 13 comparisons cover the [avenue, courtyards and residential blocks](EVIDENCE.md). The following 18 isolate [five commercial buildings](shops_evidence.md). These views keep the existing residential work and district finish on both sides. All comparisons have been regenerated on the same ground.
 
 | Commercial site | Way | Street and roof comparisons |
 | --- | --- | --- |
@@ -147,6 +147,7 @@ Use a scratch project with the installed scene saved and open in Edit mode. Set 
 cp tools/architecture/CaptureReflections.cs tools/architecture/ArchitectureReview.cs "$P/AgentScripts/"
 frunze_command script run --file AgentScripts/CaptureReflections.cs --entry CaptureReflections.Bake
 frunze_command script run --file AgentScripts/CaptureReflections.cs --entry CaptureReflections.Shops
+frunze_command script run --file AgentScripts/CaptureReflections.cs --entry CaptureReflections.Vehicles
 frunze_command asset refresh
 frunze_command script run --file AgentScripts/ArchitectureReview.cs --entry ArchitectureReview.Pairs
 frunze_command script run --file AgentScripts/ArchitectureReview.cs --entry ArchitectureReview.Shops
@@ -155,7 +156,7 @@ frunze_command script run --file AgentScripts/ArchitectureReview.cs --entry Arch
 frunze_command script run --file AgentScripts/ArchitectureReview.cs --entry ArchitectureReview.ShopTimings
 ```
 
-`CaptureReflections.Bake` replaces the scratch copy of `Assets/Frunze/Architecture/Reflections.frlayers`. `CaptureReflections.Shops` writes `Shopfront.frlayers` separately. Rerun the affected capture after a major neighbourhood change. `ArchitectureReview.Pairs` alternates the source and fitted architecture with a 62° camera and writes 17 pairs of 1440 × 900 game renders into `$P/ArchitectureReview/`. The [offline viewer](review/index.html) uses 13 of those pairs and all 18 from `ArchitectureReview.Shops`. The latter switches only these five buildings and their child layers. Refresh the corresponding filenames under `review/` to update it.
+`CaptureReflections.Bake` replaces the scratch copy of `Assets/Frunze/Architecture/Reflections.frlayers`. `CaptureReflections.Shops` writes `Shopfront.frlayers` separately. `CaptureReflections.Vehicles` takes four views at each of 12 stations and writes the vehicle reflections to `Assets/Frunze/Rendering/Resources/Frunze/Lanes.frlayers`. Rerun the affected capture after a major neighbourhood change. `ArchitectureReview.Pairs` alternates the source and fitted architecture with a 62° camera and writes 17 pairs of 1440 × 900 game renders into `$P/ArchitectureReview/`. The [offline viewer](review/index.html) uses 13 of those pairs and all 18 from `ArchitectureReview.Shops`. The latter switches only these five buildings and their child layers. `ArchitectureReview.Areas` adds the other 39 pairs. Refresh the corresponding filenames under `review/` to update it.
 
 `ArchitectureReview.Timings` compares five of the same viewpoints with the dynamic street preview disabled. It alternates render order, warms both states, synchronises with a single-pixel readback and reports medians of 24 samples per state and view. On an M3 Ultra in the Metal Editor at 1440 × 900, three consecutive passes produced a median change of +0.053 ms across the 15 paired comparisons. The individual changes ranged from −0.503 ms to +0.750 ms. `ArchitectureReview.ShopTimings` uses the same method on six commercial views. Across three passes on the same device, the median change over 18 comparisons was +0.009 ms, ranging from −0.881 to +0.240 ms. The variation between samples exceeded that median change. These diagnostics include driver overhead and readback. Use a player build to measure actual frame rates.
 
@@ -166,6 +167,10 @@ For an optional Play mode rendering check, copy [TrimProof.cs](TrimProof.cs) int
 ## Combined installation
 
 The common Blender pass checked 3,282 window openings and 451 transparent panes at five points each. The 18,665 rays test depth, containment and the expected material. Additional local probes are described in the site notes. The current mesh library reopened with zero changed packets. Running the installer twice produced the same 35 shells, 35 sets of joinery and six glass objects, with 119 other envelopes unchanged. The 154 installed main meshes contain 699,612 triangles. Joinery has 481,632 triangles and separate culling. The six transparent objects add 902 triangles.
+
+### Ground and entrances
+
+The integrated survey uses [frontages.py](../frontages.py) to build courtyard paths, driveways and the Leskova parking bay. The positions and directions of 51 bottom steps come from the imported models. The path lengths, kerbs and asphalt widths are estimates. The [connectivity test](../check_entrances.py) checks the finished paving against each approach and parked car in the two editions. The Editor measured the first visible treads 29–177 mm above the surface and the 19 commercial approaches 3–77 mm above it.
 
 To list fitted OpenStreetMap ways on a clean clone, run `python tools/architecture/survey.py`. Supply a saved local polygon ID and `--margin 0` to check just that area, including buildings it partly intersects. No private review file is needed to run the game or regenerate the meshes.
 

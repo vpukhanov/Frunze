@@ -19,7 +19,7 @@ Use **Start exploring** for the avenue or **Drive** to appear beside a parked ve
 | Flag down, get in or out | E | Right bumper |
 | Brake and then reverse | Hold S | Stick down |
 | Hard stop | Space | A |
-| Switch chase and bonnet views | C | Y |
+| Cycle through follow, driver and bonnet views | C | Y |
 | Horn | Q | Left bumper |
 | Map and route | M | X or View |
 | Street comparisons | V | D-pad up |
@@ -29,6 +29,12 @@ Use **Start exploring** for the avenue or **Drive** to appear beside a parked ve
 
 Touch devices use the left stick to move, the right side to look and contextual buttons for the current activity. On a small screen, use landscape orientation. Press the map to set a pin. On foot the guide follows streets and paths. A bearing guides flight and driving. The district has a hard playable edge. The jetpack can cross the river and land on the banks, bridge or a suitable roof.
 
+### From the driver's seat
+
+Press **C** once after entering a car or bus. Steer to see the wheel turn. The instrument cluster shows road speed and gear. The screen shows your local map until reverse engages, when it shows the [space behind the rear bumper](Images/Reverse.jpg). You can turn your head with the mouse, the right stick or the right side of the screen. Press **C** again to move to the bonnet and once more to follow the vehicle from behind.
+
+![A view from the driver's seat with the district reflected in the mirror](Images/Cabin.jpg)
+
 ### The street
 
 The world streams from local assets. The Unity project has no linked Unity Cloud project, no player accounts and no game telemetry. The browser downloads the player from the host. Opening a map provider or street panorama is a separate user action. The project does not load the local review database when you play.
@@ -36,7 +42,7 @@ The world streams from local assets. The Unity project has no linked Unity Cloud
 * **Vehicles.** Nine original Blender bodies have a near model with glass, cabin, lamps, stamped panels and wheels, a street model and a distant silhouette. The active car uses a steering and wheelbase model, surface grade, traction, forward gears, reverse, braking, collision probes and camera clearance. Vehicle positions change the walking obstacles and routes. The service brake, horn, doors, engine, road and impact sounds are synthesised locally.
 * **Buses.** [Four scheduled stops](Transit.md) use walkable platforms, opening doors, boarding queues and returning vehicles. Follow the bus symbol on the minimap, pull up in the correct direction and hold the brake for parking assistance. The doors remain open until the passengers clear the steps. The simulated people and timetable illustrate street activity. They do not represent a live transit feed.
 * **Residents.** The [resident system](Frunze/Assets/Frunze/Residents/README.md) combines articulated near pedestrians with cheaper distant models. They are fictional adults.
-* **Buildings.** [Thirty-five fitted buildings](../tools/architecture/README.md) have separate close detail. The shopfronts let you see into furnished rooms. Building footprints are solid. The walk focuses on streets, courtyards, bridge approaches and accessible roofs.
+* **Buildings.** [Thirty-five fitted buildings](../tools/architecture/README.md) have separate close detail. The shopfronts let you see into furnished rooms. Courtyard paths and asphalt aprons connect 51 residential approaches to the street network. Building footprints are solid. The walk focuses on streets, courtyards, bridge approaches and accessible roofs.
 * **Scale.** The playable district covers 465,604 m². The [source ledger](../SOURCES.md) covers map attribution, terrain processing, photographs and estimates.
 
 ![A liftback beside the service workshop](Images/Vehicle.jpg)
@@ -85,4 +91,4 @@ run_scene_tool HudBuilder Apply
 unity command --project-path "$PWD" scene save
 ```
 
-`BuildWorld` resets the base building renderers, so reinstall the overlays afterwards. `VehicleMaterials` keeps instanced shader variants in Web builds. `HudBuilder` rebuilds the interface and audio bindings. The [verification log](Verification.md) describes the checks used for this version.
+`BuildWorld` resets the base building renderers, so reinstall the overlays afterwards. `VehicleMaterials` keeps instanced shader variants in Web builds. `HudBuilder` rebuilds the interface and audio bindings. Refresh local reflections with the [capture scripts](../tools/architecture/README.md#regenerate-local-reflections-or-comparisons) after changing a neighbourhood. The [verification log](Verification.md) describes the checks used for this version.

@@ -22,6 +22,7 @@ namespace Frunze
         public int LocalStyle(int slot)=>(6-number%6+slot)%6;
         public float opening;
         public Vector2 Parking=>World(new Vector2(-Setback,offset));
+        public bool Seated(int i)=>!active[i] || !passengers[i].visible;
         public bool DriverService=>vehicle!=null && vehicle.taken;
         public bool platform;
         public bool Departing=>closing>=0;

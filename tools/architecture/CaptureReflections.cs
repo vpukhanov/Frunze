@@ -24,9 +24,27 @@ public static class CaptureReflections
     // devotes more pixels to the facing street and the horizon, while still
     // wrapping through 360 degrees. See Glazing.hlsl for the inverse.
     static readonly float[] Bearing = {60,143.4f,90,0,180,90,54.9f,57.5f};
-    const int Width=1024,Height=176;
+    // The first eight positions sample the avenue every 80 m of northing.
+    // The last four are local views from service yards and courtyards.
+    static Vector3[] StreetStations(District district)
+    {
+        district.ReadSurvey();
+        var p=new Vector3[12];
+        for(int i=0;i<p.Length;i++)
+        {
+            float y=-240+i*80;
+            var q=i switch {
+                8=>new Vector2(55,-221),
+                9=>new Vector2(61,12),
+                10=>new Vector2(281,-103),
+                11=>new Vector2(178,168),
+                _=>new Vector2(128.1f-.641f*y,y)};
+            p[i]=Survey.World(q,district.Terrain.Feet(q)+2.02f);
+        }
+        return p;
+    }
 
-    static Color32[] Panorama(Color32[][] cube,int side,int station)
+    static Color32[] Panorama(Color32[][] cube,int side,float bearing,int Width,int Height)
     {
         const int samples=3;
         var map=new Color32[Width*Height];
@@ -45,7 +63,7 @@ public static class CaptureReflections
                 float t=target;
                 for(int j=0;j<6;j++)
                     t-=(t+.6f*Mathf.Sin(t)-target)/(1+.6f*Mathf.Cos(t));
-                t+=Bearing[station]*Mathf.Deg2Rad;
+                t+=bearing*Mathf.Deg2Rad;
                 float east=Mathf.Sin(t), north=Mathf.Cos(t);
                 bool ew=Mathf.Abs(east)>Mathf.Abs(north);
                 face[i]=ew?(east>0?1:3):(north>0?0:2);
@@ -73,7 +91,9 @@ public static class CaptureReflections
     public static Task<object> Bake()=>Capture(false);
     public static Task<object> Shops()=>Capture(true);
 
-    static async Task<object> Capture(bool shops)
+    public static Task<object> Vehicles()=>Capture(true,true);
+
+    static async Task<object> Capture(bool shops,bool trafficGlass=false)
     {
         var scene = SceneManager.GetActiveScene();
         if (scene.path!="Assets/Scenes/Frunze.unity" || scene.isDirty ||
@@ -94,8 +114,9 @@ public static class CaptureReflections
         var traffic = city.traffic;
         var ground = city.groundCover;
         var active = RenderTexture.active;
-        int side=shops?768:192;
-        int width=shops?Width:side,height=shops?Height:side;
+        var stations=trafficGlass?StreetStations(city.GetComponent<District>()):Stations.Skip(shops?8:0).Take(8).ToArray();
+        int side=trafficGlass?576:shops?768:192;
+        int width=trafficGlass?768:shops?1024:side,height=trafficGlass?132:shops?176:side;
         var cube=new Color32[4][];
         var strip=shops?new Texture2D(width,height,TextureFormat.RGBA32,false):null;
         var target = new RenderTexture(side,side,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
@@ -125,9 +146,9 @@ public static class CaptureReflections
             file.Write(1);
             // A frlayers asset contains at most 32 surfaces. The materials
             // use separate arrays so each collection can be recaptured alone.
-            file.Write(shops?8:32);
+            file.Write(shops?stations.Length:32);
             int station=0;
-            foreach (var origin in Stations.Skip(shops?8:0).Take(8))
+            foreach (var origin in stations)
             for(int face=0;face<4;face++)
             {
                 camera.transform.SetPositionAndRotation(origin, Quaternion.Euler(0,90*face,0));
@@ -149,7 +170,8 @@ public static class CaptureReflections
                 if(shops){
                     cube[face]=pixels;
                     if(face<3)continue;
-                    strip.SetPixels32(Panorama(cube,side,station++));
+                    strip.SetPixels32(Panorama(cube,side,trafficGlass?57.3f:Bearing[station],width,height));
+                    station++;
                 }else{
                     texture.SetPixels32(pixels);
                 }
@@ -179,8 +201,9 @@ public static class CaptureReflections
             Object.DestroyImmediate(material);
         }
         file.Flush();
-        string path="Assets/Frunze/Architecture/"+(shops?"Shopfront":"Reflections")+".frlayers";
+        string path=trafficGlass?"Assets/Frunze/Rendering/Resources/Frunze/Lanes.frlayers":
+            "Assets/Frunze/Architecture/"+(shops?"Shopfront":"Reflections")+".frlayers";
         File.WriteAllBytes(path,store.ToArray());
-        return new {views=32,layers=shops?8:32,path,width,height,bytes=store.Length};
+        return new {views=stations.Length*4,layers=shops?stations.Length:32,path,width,height,bytes=store.Length};
     }
 }

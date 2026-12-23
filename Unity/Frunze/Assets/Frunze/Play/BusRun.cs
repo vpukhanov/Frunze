@@ -13,6 +13,7 @@ namespace Frunze
         float startAngle,parkTime,parkDuration,heldBrake,serviceView;
         int boardedBefore,alightedBefore;
         bool loading;
+        internal TransitStop Platform=>loading?docking:null;
         public bool Serving=>docking!=null;
         public bool Aligning=>Serving && !loading;
         public bool Closing=>Serving && loading && docking.Departing;

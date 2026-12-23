@@ -20,6 +20,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parent.parent
 kit=runpy.run_path(str(ROOT/'tools/model.py'))
 PAINT, TRIM, ALLOY, TYRE, RIM, ROTOR, BRAKE, REVERSE, DRL, PLATE, LENS, WINDOW, MIRROR, TAIL, WHEEL = range(72,87)
+STEER, GAUGE, CONSOLE = 88,89,92
 WHITE, SEAL, DARK, ICE, BRIGHT='ffffff','1c1e20','2a2c31','b5bdc3','e0e0dc'
 # Half-length, half-width, crown, axle, tyre, waist, sill. Axle dimensions
 # match VehicleSpec. The last four values define the canopy's corner stations.
@@ -336,7 +337,9 @@ def canopy(f,g,kind,width,belt,deck):
         f.tube((x+.053,sign*(W-.077),z-.067),(x-.031,y,z),.032,'2f3338',TRIM,8)
         f.round(x-.048,y,z+.024,.083,.13,.062,WHITE,PAINT,14,7,.766)
         f.round(x-.098,y,z+.021,.059,.119,.059,'23262b',TRIM,14,7,.66)
+        first=len(f.verts)
         f.round(x-.148,y,z+.022,.012,.11,.049,'95a2ab',MIRROR,14,6,.616)
+        f.uv[first:]=[(.5-(b-y)/.22,.5+(c-z-.022)/.098) for a,b,c in f.verts[first:]]
         f.line([(x+.022,y+.015*sign,z+.013),(x+.001,y+.091*sign,z+.017),
                 (x-.042,y+.127*sign,z+.023)],.007,'bab99e',LENS)
     # Shark fin aerial, brake strip and tailgate overhang.
@@ -368,19 +371,77 @@ def cabin(f,kind):
                 f.tube((x-.051,y+.074*side,mid+.166),(x-.16,y+.074*side,high),.012,ICE,ALLOY,6)
             f.round(x-.145,y,high-.036,.079,.152,.126,hue,0,10,7,.551,lean=-.011)
         f.tube((-.155,sign*(W-.257),H-.172),(-.107,sign*(W-.197),B-.037),.018,'16181a',0,5)
-    f.round(front-.187,0,B-.073,.272,W-.051,.089,'292b2e',0,18,7,.55)
-    f.round(front-.376,.394,B-.012,.148,.239,.119,'323538',0,10,6,.683)
-    f.box(front-.44,0,B-.054,.032,.257,.154,'23272b',TRIM)
-    f.box(front-.457,0,B-.04,.008,.231,.126,'3c444b',LENS)
-    x=.566 if not van else .649
+    # Curved cowl over a recessed twin-dial binnacle. The rim has its own
+    # pivot in the UV layer so it can turn independently of the steering column.
+    x=.649 if van else .566
     z=B-.051
-    def steering(t):
-        return (x+.048*sin(t),.394+.179*cos(t),z+.171*sin(t))
-    f.line([steering(u*2*pi) for u in series(18)],.019,'18191b',TRIM,5)
-    for a in (0,pi,1.5*pi):f.line([(x,.394,z),steering(a)],.025,'292a2c',TRIM)
-    f.round(x,.394,z,.035,.086,.068,'1d2022',TRIM,10,5,.6)
-    f.tube((crown+.085,0,H-.11),(crown+.072,0,H-.243),.012,'222326',0,6)
-    f.box(crown+.071,0,H-.273,.043,.241,.084,'26282c',TRIM)
+    cluster=x+.204
+    shell='34373b' if kind not in ('Estate','Crossover','Wagon') else '3a3939'
+    f.round(.5*(front+cluster),0,B-.084,.5*(front-cluster)+.041,W-.058,.111,shell,0,22,7,.485)
+    f.box(cluster+.056,0,B-.223,.16,2*W-.149,.189,'25272b',0)
+    for s in (-1,1):
+        f.box(.289,(W-.07)*s,B-.202,1.157,.063,.218,'35363b',0)
+        f.round(.244,(W-.079)*s,B-.015,.567,.05,.048,shell,0,12,5,.5)
+        f.line([(.032,(W-.135)*s,B-.048),(.622,(W-.135)*s,B-.042)],.005,'95969a',TRIM)
+    f.round(cluster+.08,.394,B+.019,.13,.222,.109,'28292d',0,16,7,.538,lean=.03)
+    f.round(cluster-.04,.394,B+.017,.051,.19,.088,'11151a',0,16,7,.421,lean=.022)
+    def display(center,span,w,h,tag):
+        xx,yy,zz=center
+        f.face([(xx+span*dy,yy-w*dx,zz+h*dy) for dx,dy in [(-1,-1),(1,-1),(1,1),(-1,1)]],
+               '272932',tag,[(0,0),(1,0),(1,1),(0,1)])
+    display((cluster-.098,.394,B+.029),.018,.165,.068,GAUGE)
+    f.tube((x+.002,.394,z),(cluster+.018,.394,z-.052),.044,'21252a',TRIM,12,r2=.059)
+    for s in (-1,1):
+        f.line([(x+.068,.394,z-.019),(x+.076,.394+s*.107,z+.022),
+                (x+.05,.394+s*.203,z+.025)],.009,'262c30',TRIM)
+        f.tube((x+.05,.394+s*.182,z+.025),(x+.044,.394+s*.247,z+.022),.018,'33363d',TRIM,7,caps=True)
+    # Vents, brushed accent strip, floating centre display and rotary dials.
+    f.box(cluster-.021,-.294,B-.081,.025,.924,.018,'949799',TRIM)
+    for vent in (-W+.215,-.079,.079,W-.183):
+        f.box(cluster-.025,vent,B-.068,.024,.138,.084,'14161b',0)
+        for j in range(4):f.box(cluster-.041,vent,B-.058+j*.018,.015,.128,.006,'45474b',0)
+        f.box(cluster-.052,vent,B-.032,.012,.026,.009,'84878a',TRIM)
+    f.round(cluster+.042,0,B+.071,.041,.152,.092,'202125',TRIM,12,6,.285,lean=.018)
+    display((cluster-.003,0,B+.071),.015,.134,.072,CONSOLE)
+    for s in (-1,1):
+        for j,(radius,hue) in enumerate(((.038,'151617'),(.034,'94989b'),(.03,'292b2a'))):
+            a=cluster-.018-.008*j
+            f.tube((a,s*.095,B-.144),(a-.008,s*.095,B-.144),radius,hue,TRIM,16,caps=True)
+    f.box(cluster-.024,0,B-.172,.011,.095,.042,'141719',TRIM)
+    f.box(cluster-.032,0,B-.155,.012,.017,.01,'bd3d2d',TRIM)
+    first=len(f.verts)
+    def steering(t,r=.187,h=0):
+        return (x+.271*r*sin(t)+.963*h,.394+r*cos(t),z+.963*r*sin(t)-.271*h)
+    # Ring, raised grips and stitch line. Sweep continuous sections to avoid
+    # mitre gaps in silhouette when viewed from the driver's seat.
+    def ring(u,v):
+        t=2*pi*u
+        width=.0185+.004*abs(cos(t))**8
+        return steering(t,.187+width*cos(2*pi*v),width*sin(2*pi*v))
+    f.soften()
+    f.lathe(ring,series(40),series(9),'424246',STEER)
+    f.finish()
+    f.line([steering(u*2*pi,.174,-.0135) for u in series(40)],.0014,'8f8881',STEER,4)
+    for t in (0,pi,1.5*pi):
+        f.tube(steering(t,.04),steering(t,.183),.041,'363637',STEER,8,r2=.024)
+        f.tube(steering(t,.078,-.032),steering(t,.154,-.022),.009,'a6aaad',STEER,6,r2=.004)
+    for s in (-1,1):
+        f.box(x-.041,.394+.105*s,z-.022,.014,.06,.058,'17181b',STEER)
+        for j in range(3):
+            f.box(x-.05,.394+.105*s,z-.003+j*.012,.004,.017,.003,'aeb1b7',STEER)
+    f.round(x-.008,.394,z,.044,.09,.058,'454546',STEER,16,8,.622,lean=.017)
+    f.round(x-.055,.394,z+.015,.005,.026,.012,'b3b7ba',STEER,12,5,.893)
+    f.round(x-.059,.394,z+.016,.003,.021,.008,'454546',STEER,12,5,.893)
+    f.uv[first:]=[(x,z)]*(len(f.verts)-first)
+    mirror=max(.462,crown+.163) if not van else crown+.236
+    y=.073
+    high=B+min(.488,H-B-.142)
+    f.tube((crown-.029,y,H-.029),(mirror+.008,y,high+.036),.012,'222326',0,7)
+    f.round(mirror+.013,y,high+.038,.026,.025,.024,'26282c',TRIM,9,5,.72)
+    f.round(mirror,y,high,.019,.125,.045,'26282c',TRIM,12,6,.424)
+    first=len(f.verts)
+    f.round(mirror-.018,y,high,.006,.116,.038,'8b989c',MIRROR,12,6,.425)
+    f.uv[first:]=[(.5-(b-y)/.232,.5+(c-high)/.076) for a,b,c in f.verts[first:]]
     if van:f.box(-.539,0,B-.031,.057,1.472,H-B-.097,'5d615d',0)
 
 def fascia(f,kind,width,belt):
@@ -575,8 +636,8 @@ def normals(f):
 
 def materials():
     palette={}
-    for k in (0,*range(72,87)):
-        name='Solid' if not k else ('Pearl paint','Window seals','Aluminium','Tyre','Wheel alloy','Brake rotor',
+    for k in (0,*range(72,87),STEER,GAUGE,CONSOLE):
+        name={STEER:'Steering',GAUGE:'Dials',CONSOLE:'Radio'}[k] if k>=STEER else 'Solid' if not k else ('Pearl paint','Window seals','Aluminium','Tyre','Wheel alloy','Brake rotor',
             'Stop lamp','Reversing light','Running lamp','Number plate','Lens','Glass','Mirror','Tail lens','Wheel')[k-72]
         m=bpy.data.materials.new(name)
         m['layer']=k

@@ -11,6 +11,13 @@ namespace Frunze
         public readonly string key;
         public readonly float halfLength,halfWidth,height,axle,radius;
         public bool Bus=>key=="Bus";
+        // Waist of the door and cowl in the Blender kit. Eye positions
+        // and seat pads share these measurements, before per-car scale.
+        public float Belt=>key switch
+        {
+            "Liftback"=>.91f,"Estate"=>.931f,"SUV"=>1.054f,"City"=>.876f,"Compact"=>.862f,
+            "Courier"=>1.061f,"Wagon"=>.887f,"Saloon"=>.862f,"Crossover"=>1.018f,_=>.91f
+        };
         public bool Tall=>height>1.59f || key=="Estate" || key=="Wagon";
 
         VehicleSpec(string key,float x,float z,float h,float axle,float radius)
@@ -332,7 +339,9 @@ namespace Frunze
                 else (car.spec.Tall?farVan:farCar).Add(car.distant,car.tint);
                 count++;
             }
-            if(seat!=null && (view==null || !view.Add(seat.spec,seat.matrix,seat.tint,motion,0,true,street.driver.Doors)))
+            if(seat!=null && view!=null)
+                view.Cabin(seat.spec,seat.matrix,4,0,!street.driver.Hood,seat.service,street.driver.Platform);
+            if(seat!=null && (view==null || !view.Add(seat.spec,seat.matrix,seat.tint,motion,0,true,street.driver.Doors,street.driver.Cabin,street.driver.Speed)))
                 near[seat.spec.key].Add(seat.matrix,seat.tint);
             foreach(var pair in near)pair.Value.Submit(material);
             farCar.Submit(material);

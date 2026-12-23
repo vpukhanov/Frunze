@@ -11,23 +11,27 @@ namespace Frunze
         public const float Entry=4.415f,Exit=-.35f,Floor=.355f,Kneel=.057f;
         const float Jamb=.70f;
         const int Paint=0xecc52f,Seal=0x262a2b,Rail=0xf1bb43;
-        readonly Mesh[] parts=new Mesh[5];
-        readonly StreetBatch[] batches=new StreetBatch[5];
+        readonly Mesh[] parts=new Mesh[7];
+        readonly StreetBatch[] batches=new StreetBatch[7];
 
         public BusBody(Mesh bus)
         {
             var body=new Builder();
+            var glass=new Builder();
+            var doorGlass=new Builder();
             var wheels=new Builder();
             body.CopyShell(bus,wheels);
             Wheels(wheels);
             Fittings(body);
-            Side(body,-5.37f,Exit-Jamb);
-            Side(body,Exit+Jamb,Entry-Jamb);
-            Side(body,Entry+Jamb,5.37f);
+            Coach(body,glass);
+            Side(body,glass,-5.37f,5.37f,1);
+            Side(body,glass,-5.37f,Exit-Jamb,-1);
+            Side(body,glass,Exit+Jamb,Entry-Jamb,-1);
+            Side(body,glass,Entry+Jamb,5.37f,-1);
             body.Box(0,.327f,0,10.72f,.056f,2.45f,0x585b5a);
             body.Box(0,.251f,0,10.02f,.116f,1.98f,0x2d3033);
             body.Box(0,2.329f,.17f,10.57f,.046f,.046f,Rail);
-            body.Box(0,1.605f,.87f,10.69f,2.54f,.067f,0x353e40);
+            body.Box(0,.748f,1.125f,10.69f,.784f,.067f,0x6d7172);
             body.Box(0,2.735f,0,10.63f,.105f,2.22f,0xaea99a);
             for(int i=0;i<2;i++)
             {
@@ -49,18 +53,13 @@ namespace Frunze
                     body.Box(x+.669f*s,1.22f,-.755f,.044f,.044f,.702f,Rail);
                 }
             }
-            // Recessed, upholstered seats across the aisle.
-            for(int i=0;i<12;i++)
-            {
-                float x=i*.844f-4.85f;
-                body.Box(x,1.947f,.827f,.8f,1.11f,.052f,0x283844,14);
-                body.Box(x-.26f,1.08f,.59f,.091f,.69f,.444f,0x3d6779);
-                body.Box(x,.771f,.59f,.49f,.093f,.444f,0x4c7b8a);
-                body.Box(x-.26f,1.446f,.59f,.059f,.041f,.4f,0x96a3a5);
-            }
             var leaf=new Builder();
-            leaf.Box(0,1.49f,0,.686f,2.26f,.08f,0x303537);
-            leaf.Box(0,1.49f,-.053f,.557f,2.054f,.036f,0x435662,14);
+            foreach(float side in new[]{-1f,1f})
+            {
+                leaf.Box(.312f*side,1.49f,0,.063f,2.26f,.08f,0x303537);
+                leaf.Box(0,1.49f+1.08f*side,0,.61f,.104f,.08f,0x303537);
+            }
+            doorGlass.Pane(new Vector3(0,1.49f,-.032f),Vector3.right*.286f,Vector3.up*1.029f,0x395669);
             leaf.Box(0,1.46f,.05f,.57f,.061f,.031f,Rail);
             leaf.Box(0,1.48f,-.078f,.54f,.016f,.023f,Seal);
             leaf.Box(0,1.18f,-.077f,.614f,.061f,.017f,0xdfbc5c);
@@ -80,34 +79,19 @@ namespace Frunze
             parts[1]=leaf.Make("Inward door");
             parts[2]=brakes.Make("Brake lamps");
             parts[3]=indicator.Make("Direction indicators");
+            wheels.WheelSurfaces();
             parts[4]=wheels.Make("Bus axle");
+            parts[5]=glass.Make("Bus windows");
+            parts[6]=doorGlass.Make("Door glazing");
             for(int i=0;i<parts.Length;i++)
-                batches[i]=new StreetBatch(parts[i],i<=1 || i==4,false,i==1?40:20);
-        }
-
-        static void Side(Builder body,float a,float b)
-        {
-            body.Box((a+b)*.5f,1.65f,-1.195f,b-a,2.68f,.06f,Paint,13);
-            float trimA=Max(-5.225f,a),trimB=Min(5.225f,b);
-            // The lower trim ends at the wheel wells.
-            for(int section=0;section<3;section++)
-            {
-                float left=Max(trimA,section==0?-5.225f:section==1?-2.675f:3.675f);
-                float right=Min(trimB,section==0?-3.705f:section==1?2.645f:5.225f);
-                if(right>left)body.Box((left+right)*.5f,.496f,-1.235f,right-left,.12f,.06f,0x4a5051);
-            }
-            for(int i=0;i<10;i++)
-            {
-                float x=-4.73f+1.055f*i;
-                float lo=Max(a+.036f,x-.5075f),hi=Min(b-.036f,x+.5075f);
-                if(hi-lo<.115f)continue;
-                body.Box((lo+hi)*.5f,1.98f,-1.235f,hi-lo,1.44f,.06f,0x25323e,14);
-                body.Box((lo+hi)*.5f,2.405f,-1.276f,hi-lo,.049f,.04f,0x242523);
-            }
+                batches[i]=new StreetBatch(parts[i],i<=1 || i==4,i==4 || i==0,i==1||i==6?40:20);
         }
 
         public void Clear(){foreach(var batch in batches)batch.Clear();}
-        public void Submit(Material material){foreach(var batch in batches)batch.Submit(material);}
+        public void Submit(Material material,Material glazing=null)
+        {
+            for(int i=0;i<batches.Length;i++)batches[i].Submit(i>=5 && glazing?glazing:material);
+        }
         public void Dispose()
         {
             for(int i=0;i<parts.Length;i++)
@@ -121,11 +105,11 @@ namespace Frunze
         }
 
         public void Add(Traffic.Car v,Vector3 p,Quaternion rot,float clock)=>
-            Add(p,rot,v.s,v.braking,v.signal,clock+v.serial*.15f,v.Servicing?v.Berth.opening:0);
+            Add(p,rot,v.s,v.braking,v.signal,clock+v.serial*.15f,v.Servicing?v.Berth.opening:0,speed:v.speed);
 
         // Parked and player-operated buses may use the same closed model.
         public void Add(Vector3 p,Quaternion rot,float metres,bool braking=false,
-                        int signal=0,float clock=0,float opened=0)
+                        int signal=0,float clock=0,float opened=0,float steering=0,bool inside=false,float speed=0)
         {
             // Roll about the hubs using actual road distance. The chassis
             // kneels on the suspension while both axles stay on the road.
@@ -133,11 +117,14 @@ namespace Frunze
             for(int i=0;i<2;i++)
             {
                 var axle=p+rot*new Vector3(i==0?-3.19f:3.16f,.487f,0);
-                batches[4].Add(Matrix4x4.TRS(axle,roll,Vector3.one),Vector4.one);
+                batches[4].Add(Matrix4x4.TRS(axle,roll,Vector3.one),Vector4.one,
+                    new Vector4(0,i==1?steering:0,0,0));
             }
             p-=rot*Vector3.up*(Kneel*opened);
             var matrix=Matrix4x4.TRS(p,rot,Vector3.one);
-            batches[0].Add(matrix,Vector4.one);
+            var windows=inside?new Vector4(1,1,1,-1):Vector4.one;
+            batches[0].Add(matrix,new Vector4(1,1,1,Abs(speed)*.0036f+(inside?128:0)),new Vector4(0,steering,0,0));
+            batches[5].Add(matrix,windows);
             float angle=opened*85;
             for(int s=-1;s<=1;s+=2)
             {
@@ -146,7 +133,9 @@ namespace Frunze
                 for(int i=0;i<2;i++)
                 {
                     var local=offset+new Vector3(i==0?Entry:Exit,0,0);
-                    batches[1].Add(Matrix4x4.TRS(p+rot*local,rot*swing,Vector3.one),Vector4.one);
+                    var door=Matrix4x4.TRS(p+rot*local,rot*swing,Vector3.one);
+                    batches[1].Add(door,Vector4.one);
+                    batches[6].Add(door,windows);
                 }
             }
             if(braking)batches[2].Add(matrix,Vector4.one);
@@ -202,6 +191,9 @@ namespace Frunze
                         if(points[a].x>=0 || (rgb!=0x222427 && rgb!=0x2b2c2e))continue;
                         target=wheels;
                     }
+                    // The old solid block and its glass overlays become a hollow
+                    // shell. Retain the source roof equipment, displays and tyres.
+                    if(color.a==13 || color.a==14 || rgb==0x242523)continue;
                     if(color.a==16 || rgb==0x303537 || rgb==0x25292a ||
                        rgb==0xec9b39 || rgb==0xb8782c || rgb==0xb33221 ||
                        rgb==0x8b2719 || rgb==0x4a5051 || rgb==0x393e3f)continue;
