@@ -58,7 +58,11 @@ namespace Frunze
                         if(!press)game.Up=false;
                         return;
                     case "Descend":
-                        if(game.Driving)
+                        if(game.Riding)
+                        {
+                            if(press && ctx.control.name=="c")game.Trip.SwitchSeat();
+                        }
+                        else if(game.Driving)
                         {
                             if(press) {
                                 if(ctx.control.name=="c")game.Drive.ToggleCamera();
@@ -81,10 +85,12 @@ namespace Frunze
                 case "Restart":
                     if(game.Exploring)
                     {
-                        if(game.Driving)game.Drive.Recover();
+                        if(game.Riding)game.Trip.Return();
+                        else if(game.Driving)game.Drive.Recover();
                         else game.Restart();
                     }
                     break;
+                case "Transit":game.Trip.Select();break;
                 case "Jetpack":
                     if(game.Exploring && game.Driving)game.Drive.ToggleCamera();
                     else game.TogglePack();

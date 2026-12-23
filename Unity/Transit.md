@@ -2,6 +2,14 @@
 
 Choose **Start exploring**, look left towards the carriageway and walk towards the yellow Дядьковская shelter. The first bus reaches the kerb about six seconds into the walk. The best view of both doors is just before the shelter, a few steps back from the kerb. People leave through the middle door and board through the front. The bus closes its doors and pulls away at about 15 seconds. To drive that bus, request the seat with **E** and stay near the front door.
 
+## Riding a bus
+
+Choose [Dyadkovo to Leskova](https://vpukhanov.github.io/Frunze/#ride) or [Leskova to Dyadkovo](https://vpukhanov.github.io/Frunze/#ride-back) to join the queue. In the street, look for **Ride to Leskova** or **Ride to Dyadkovo** beside a departure shelter. Press **T**, use the left trigger or tap that button. You can leave the queue with the same control or by walking away. Choose **E** instead if you want to drive.
+
+When the doors open, the view changes to a window seat. Use the mouse, right stick or a swipe to look around. Press **C**, use **Y** or tap the seat control to switch sides. Press **E** to step off again before the doors close. The minimap and distance display show where you will get off. At the next stop the doors open and you step onto the pavement automatically. The driver continues the route.
+
+Each carriageway has two mapped stops. These single-stop trips cover 267 m and 433 m. Only the departure side offers a ride within the mapped area. The two links above lead to different shelters. If you see **Stop blocked**, a vehicle you left near a platform prevents access. Move it clear of the approach and departure lanes to restore the service. You can return to the departure point with **R** or the D-pad down button while travelling. If you turn off traffic in the settings, the trip ends at that point too.
+
 ## Driving a bus
 
 ![A bus in follow view with the next stop marked on the minimap](Images/DriveBus.jpg)

@@ -245,6 +245,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Transit",
+                    "type": "Button",
+                    "id": "191d983f-3408-4adc-a0b7-009a2d93af7f",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -960,6 +970,28 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "Buildings",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "71d1cef5-2e81-43e6-8eb2-4cb03dc29e7f",
+                    "path": "<Keyboard>/t",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Transit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "169c3f95-b515-4eb3-b78b-ca31678df6b1",
+                    "path": "<Gamepad>/leftTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Transit",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -41,11 +41,11 @@ namespace Frunze
             }
             if(busStop)
             {
-                bool show=journey.Drive!=null && journey.Drive.HasStop && !journey.Drive.Serving;
+                bool show=journey.Riding || journey.Drive!=null && journey.Drive.HasStop && !journey.Drive.Serving;
                 if(busStop.gameObject.activeSelf!=show)busStop.gameObject.SetActive(show);
                 if(show)
                 {
-                    var to=journey.Drive.NextStop-p;
+                    var to=(journey.Riding?journey.Trip.NextStop:journey.Drive.NextStop)-p;
                     busStop.anchoredPosition=Vector2.ClampMagnitude(to*units,radius*.806f);
                     busStop.localRotation=Quaternion.Euler(0,0,-a);
                 }

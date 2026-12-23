@@ -150,7 +150,9 @@ namespace Frunze
                     foreach(var shelter in group.items)
                     {
                         var stop=TransitStop.Locate(data,routes,shelter,stops.Count);
-                        if(stop!=null)stops.Add(stop);
+                        if(stop==null)continue;
+                        stop.Name=group.key=="Leskova stop"?"Leskova":"Dyadkovo";
+                        stops.Add(stop);
                     }
 
             platforms=new BusPlatform(stops,road);
@@ -494,6 +496,50 @@ namespace Frunze
             }
         }
 
+        int passengerFrame=-1;
+        internal float NearestArrival(TransitStop origin)
+        {
+            float best=origin.path.Length;
+            foreach(var c in cars)
+            {
+                if(c.path!=origin.path || c.taken || !c.IsBus)continue;
+                if(c.Servicing && c.Berth==origin && origin.Departing)continue;
+                if(c.Berth==origin)best=Min(best,c.remaining);
+                else best=Min(best,Repeat(origin.s-c.s,c.path.Length));
+            }
+            return best;
+        }
+
+        internal bool HasService(TransitStop start,TransitStop end,out TransitStop blocked)
+        {
+            blocked=null;
+            foreach(var c in cars)
+            {
+                if(c.path!=start.path || c.taken || !c.IsBus)continue;
+                if(parked==null || parked.Count==0)return true;
+                // Screen only the two platforms, using the current parked
+                // footprints even on the frame the player hands back a car.
+                foreach(var car in parked)
+                {
+                    if((car.point-start.Parking).sqrMagnitude>52*52 &&
+                       (car.point-end.Parking).sqrMagnitude>52*52)continue;
+                    var b=new TransitLane.Block(c.path,car);
+                    if(TransitLane.Bypasses(c,start,b))blocked=start;
+                    else if(TransitLane.Bypasses(c,end,b))blocked=end;
+                    if(blocked!=null)break;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        internal void StepWithPassenger(Car bus,float dt)
+        {
+            passengerFrame=Time.frameCount;
+            // An observer aboard a bus is not a pedestrian in its path.
+            Advance(bus.point,10,dt);
+        }
+
         public int Draw(Vector2 eye,float agl,float dt,Material material)
         {
             if(disposed)return 0;
@@ -507,18 +553,19 @@ namespace Frunze
                 StartService();
             }
             if(live)platforms.Show(material);
-            Advance(eye,agl,dt);
+            if(passengerFrame!=Time.frameCount)Advance(eye,agl,dt);
             foreach(var batch in batches)batch.Clear();
             coach?.Clear();
             int count=0;
             float radius=agl>26?520:330;
+            Car riding=journey?journey.Trip?.Coach:null;
             foreach(var v in cars)
             {
                 if(v.taken)continue;
                 var delta=eye-v.point;
                 float dist=delta.sqrMagnitude;
                 if(dist>radius*radius)continue;
-                if(!driver.HasValue && agl<3.25f && Abs(Vector2.Dot(delta,v.axis))<v.half-.13f &&
+                if(v!=riding && !driver.HasValue && agl<3.25f && Abs(Vector2.Dot(delta,v.axis))<v.half-.13f &&
                    Abs(delta.x*v.axis.y-delta.y*v.axis.x)<v.width-.24f)continue;
                 var p=Survey.World(v.point,road.Ground(v.point)+.004f);
                 var rot=road.Grade(v.point,v.yaw);
@@ -539,7 +586,7 @@ namespace Frunze
                 if(live && v.IsBus && dist<105*105 && originalBus.isReadable)
                 {
                     coach??=new BusBody(originalBus);
-                    coach.Add(v,p,rot,elapsed);
+                    coach.Add(v,p,rot,elapsed,v==riding);
                 }
                 else
                 {

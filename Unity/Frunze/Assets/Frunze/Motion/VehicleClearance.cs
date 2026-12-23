@@ -67,13 +67,14 @@ namespace Frunze
         internal event System.Action<Vector2[],int> BayChanged;
         internal VehicleHull? Driver { get; set; }
 
-        // The source survey has a solid at each parked vehicle. Remove exactly
-        // that polygon from every tile sharing it. Never delete a nearby fence.
+        // The survey first supplies a standard parking rectangle. After
+        // fitting the cars, later lookups find the actual footprint.
         internal Vector2[] Bay(Vector2 p)
         {
             foreach(var b in Near(p))
             {
                 if(b.open || b.absolute || b.river || b.p.Length!=4 || (b.area.center-p).sqrMagnitude>.0001f)continue;
+                if(ParkedBodies.Contains(b.p))return b.p;
                 float a=(b.p[1]-b.p[0]).magnitude,c=(b.p[2]-b.p[1]).magnitude;
                 if(Abs(Max(a,c)-4.55f)<.014f && Abs(Min(a,c)-1.83f)<.014f)return b.p;
             }

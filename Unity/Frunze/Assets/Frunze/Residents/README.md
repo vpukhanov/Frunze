@@ -28,7 +28,7 @@ unity command script run -- --file AgentScripts/ResidentFootworkTest.cs --entry 
 
 The 149-building district has 70 residents including six at rest. The population check exercised 38 walking paths and 28 encounters. The nearest walker pair was 0.69 m apart, with 0.76 m clearance from the standing player and 0.64 m in passing. None stalled in 13,200 samples.
 
-The `Rates` check repeats four walks at 24, 30, 45, 60, 90 and 120 Hz. Across 21,931 flat-foot samples the lowest shoe vertex stayed within 0.01 mm of the planned 1 mm gap above the pavement. Maximum horizontal movement during stance was 13.2 mm. At 60 Hz, 3,567 samples showed no measurable drift. The straight stride test peaked at 63 mm of toe clearance. These figures cover the measured routes and frame rates.
+The `Rates` check repeats four walks at 24, 30, 45, 60, 90 and 120 Hz. Across 21,930 flat-foot samples the lowest shoe vertex stayed within 0.01 mm of the planned 1 mm gap above the pavement. Maximum horizontal movement during stance was 13.2 mm. At 60 Hz, 3,576 samples showed no measurable drift. The straight stride test peaked at 63 mm of toe clearance. These figures cover the measured routes and frame rates.
 
 ### Earlier survey benchmarks
 

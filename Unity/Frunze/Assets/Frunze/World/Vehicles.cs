@@ -56,10 +56,6 @@ namespace Frunze
         public TransitStop previousStop;
         public Matrix4x4 matrix,distant;
         public VehicleHull Hull=>spec.Bounds(point,yaw,scale);
-        // The walk survey reserves a full parking space, including clearance
-        // beyond the smaller city car's nose. Its first pickup releases it.
-        public VehicleHull AccessBox=>obstacle!=null && !used?new VehicleHull(point,yaw,2.275f,.915f):Hull;
-
         public void SetPose(Pavement ground,float lean=0,float pitch=0)
         {
             var pos=Survey.World(point,ground.Ground(point)+Max(.004f,ground.Kerb(point)-.055f));
@@ -170,7 +166,7 @@ namespace Frunze
             return true;
         }
 
-        bool ExitClear(Vector2 p)
+        internal bool ExitClear(Vector2 p)
         {
             if(!map.Clear(p,.205f))return false;
             if(street.people && street.ResidentNear(p,.82f))return false;
@@ -181,7 +177,7 @@ namespace Frunze
         public bool StepOut(RoadVehicle car,out Vector2 q,out float yaw,float distance=1.02f)
         {
             var spec=car.spec;
-            var box=car.AccessBox;
+            var box=car.Hull;
             for(int attempt=0;attempt<26;attempt++)
             {
                 int side=(attempt%2==0?1:-1)*(spec.Bus?-1:1);
@@ -230,7 +226,7 @@ namespace Frunze
             for(int i=0;i<stalls.Count;i++)
             {
                 var car=stalls[i];
-                if((car.point-p).sqrMagnitude>9*9 || !Accessible(car.AccessBox,p,heading,ref best))continue;
+                if((car.point-p).sqrMagnitude>9*9 || !Accessible(car.Hull,p,heading,ref best))continue;
                 chosen=i;
                 Candidate=car.spec.key;
             }

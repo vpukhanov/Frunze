@@ -95,7 +95,8 @@ namespace Frunze
 
         public bool Interact()
         {
-            if(!game.Exploring)return false;
+            if(!game.Exploring || game.Riding)return false;
+            if(game.Trip.Waiting)game.Trip.Clear();
             if(Active)
             {
                 if(Serving){game.Notify("Wait for the doors to close");return false;}

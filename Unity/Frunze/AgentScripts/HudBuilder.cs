@@ -347,8 +347,9 @@ public static class HudBuilder
             "Descend|Q  /  C|Left bumper",
             "Jetpack / land|J|Y",
             "Stop, enter or exit|E facing a vehicle|Right bumper",
+            "Ride bus / leave queue|T at a shelter|Left trigger",
             "Brake / reverse|Space  /  hold S|A  /  stick down",
-            "Car camera / horn|C  /  Q|Y  /  left bumper",
+            "Camera, seat / horn|C  /  Q|Y  /  left bumper",
             "District map|M|X  /  View",
             "Street references|V|D-pad up",
             "Reset walk / vehicle|R|D-pad down",
@@ -358,9 +359,9 @@ public static class HudBuilder
         for(int i=0;i<rows.Length;i++)
         {
             var fields=rows[i].Split('|');
-            float y=144+i*31;
-            if(i%2==0)Panel(panel,"Row "+i,32,y,1028,31,Hex("FFFFFF",.038f));
-            for(int j=0;j<3;j++)Text(panel,fields[j],fields[j],x[j],y, j==1?361:311,31,18,j==0?white:pale,j==0?bold:body);
+            float y=144+i*29;
+            if(i%2==0)Panel(panel,"Row "+i,32,y,1028,29,Hex("FFFFFF",.038f));
+            for(int j=0;j<3;j++)Text(panel,fields[j],fields[j],x[j],y, j==1?361:311,29,18,j==0?white:pale,j==0?bold:body);
         }
         Text(panel,"Travel help","Hold the brake at a marked bus stop to board passengers.\nB   Building tour     [  ]   Previous or next view",44,592,798,60,18,muted);
         Focus(Control(panel,"Return",Cmd.Back,872,596,185,58,"Got it",null,true),Page.Controls);
@@ -540,7 +541,9 @@ public static class HudBuilder
         input.controlPath="<Gamepad>/leftStick";
         input.behaviour=OnScreenStick.Behaviour.RelativePositionWithStaticOrigin;
         var buttons=Anchor(panel,"Action pad",BR,BR,-46,40,352,252);
-        TouchControl(buttons,"Boost","run",17,141,100,"rightTrigger",out _);
+        ui.touchMove=move.gameObject;
+        TouchControl(buttons,"Boost","run",17,141,100,"rightTrigger",out var run);
+        ui.touchRun=run.transform.parent.gameObject;
         TouchControl(buttons,"Jump or ascend","jump",222,117,121,"buttonSouth",out var jump,true);
         ui.touchJump=jump;
         ui.upHint=Text(buttons,"Action","Jump",209,205,146,25,16,ink,bold,M);
@@ -684,6 +687,12 @@ public static class HudBuilder
         Text(key.transform,"Key","E",0,0,31,31,17,ink,mono,M);
         ui.doorKey=key.gameObject;
         door.label.rectTransform.sizeDelta=new Vector2(155,61);
+        var trip=ui.transit=Control(use,"Ride",Cmd.Transit,0,-71,256,61,"Ride to Leskova","bus",false,0,18,false,glass);
+        ui.transitKey=Panel(trip.transform,"Binding",209,15,31,31,Hex("FFFFFF",.16f),"chip").gameObject;
+        Text(ui.transitKey.transform,"Key","T",0,0,31,31,17,white,mono,M);
+        trip.label.rectTransform.sizeDelta=new Vector2(155,61);
+        trip.label.rectTransform.anchoredPosition=new Vector2(129,trip.label.rectTransform.anchoredPosition.y);
+        trip.icon.color=gold;
         Tall(use,0,204,1.6f);
         var meter=Anchor(p,"Altitude and speed",CR,CR,-34,0,184,148);
         ui.flight=meter.gameObject;

@@ -1,6 +1,6 @@
 # Frunze in Unity
 
-[Play on GitHub Pages](https://vpukhanov.github.io/Frunze/) · [Driving](https://vpukhanov.github.io/Frunze/#drive) · [Bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Bridge](https://vpukhanov.github.io/Frunze/#bridge) · [Residents](https://vpukhanov.github.io/Frunze/#residents) · [Building tour](https://vpukhanov.github.io/Frunze/#view=packages)
+[Play on GitHub Pages](https://vpukhanov.github.io/Frunze/) · [Driving](https://vpukhanov.github.io/Frunze/#drive) · [Bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Passenger ride](https://vpukhanov.github.io/Frunze/#ride) · [Bridge](https://vpukhanov.github.io/Frunze/#bridge) · [Residents](https://vpukhanov.github.io/Frunze/#residents) · [Building tour](https://vpukhanov.github.io/Frunze/#view=packages)
 
 ![The avenue from the opening camera](Images/Avenue.jpg)
 
@@ -17,6 +17,9 @@ Use **Start exploring** for the avenue or **Drive** to appear beside a parked ve
 | Descend | Q or C | Left bumper |
 | Toggle jetpack or land | J | Y |
 | Flag down, get in or out | E | Right bumper |
+| Wait for a bus or leave the queue at a departure stop | T | Left trigger |
+| Change window seats on a bus | C | Y |
+| Get off before departure with doors open | E | Right bumper |
 | Brake and then reverse | Hold S | Stick down |
 | Hard stop | Space | A |
 | Cycle through follow, driver and bonnet views | C | Y |
@@ -25,7 +28,7 @@ Use **Start exploring** for the avenue or **Drive** to appear beside a parked ve
 | Street comparisons | V | D-pad up |
 | Building tour on foot | B | Street comparisons → Building tour |
 | Previous or next tour view | [ or ] | D-pad left or right |
-| Reset walk or recover vehicle | R | D-pad down |
+| Reset walk, recover vehicle or return to departure stop | R | D-pad down |
 | Hide interface | H | Right stick press |
 | Menu, release pointer | Esc, Tab | Start, B |
 
@@ -47,7 +50,8 @@ At parking speeds, watch below the speedometer for **Front** or **Rear**. This i
 
 The world streams from local assets. The Unity project has no linked Unity Cloud project, no player accounts and no game telemetry. The browser downloads the player from the host. Opening a map provider or street panorama is a separate user action. The project does not load the local review database when you play.
 
-* **Vehicles.** Nine original Blender bodies have a near model with glass, cabin, lamps, stamped panels and wheels, a street model and a distant silhouette. The active car uses a steering and wheelbase model, surface grade, traction, forward gears, reverse, braking, collision probes and camera clearance. Vehicle positions change the walking obstacles and routes. The service brake, horn, doors, engine, road and impact sounds are synthesised locally.
+* **Vehicles.** Nine original Blender bodies have a near model with glass, cabin, lamps, stamped panels and wheels, a street model and a distant silhouette. The active car uses a steering and wheelbase model, surface grade, traction, forward gears, reverse, braking, collision probes and camera clearance. Before the walk starts, the collision map replaces each generic parking space with the scaled footprint of the car there. Moving it updates walking obstacles and routes. The service brake, horn, doors, engine, road and impact sounds are synthesised locally.
+* **Passengers.** The [passenger trip](Transit.md#riding-a-bus) follows a scheduled bus from one real platform to the other. Each direction has a separate departure stop. A yellow symbol on the minimap marks the arrival platform. The route ends before the edge of the district.
 * **Buses.** [Four scheduled stops](Transit.md) use walkable platforms, opening doors, boarding queues and returning vehicles. Follow the bus symbol on the minimap, pull up in the correct direction and hold the brake for parking assistance. The doors remain open until the passengers clear the steps. The simulated people and timetable illustrate street activity. They do not represent a live transit feed.
 * **Residents.** The [resident system](Frunze/Assets/Frunze/Residents/README.md) combines articulated near pedestrians with cheaper distant models. They are fictional adults.
 * **Buildings.** [Thirty-five fitted buildings](../tools/architecture/README.md) have separate close detail. The shopfronts let you see into furnished rooms. Courtyard paths and asphalt aprons connect 51 residential approaches to the street network. Building footprints are solid. The walk focuses on streets, courtyards, bridge approaches and accessible roofs.

@@ -104,8 +104,8 @@ namespace Frunze
             }
         }
 
-        public void Add(Traffic.Car v,Vector3 p,Quaternion rot,float clock)=>
-            Add(p,rot,v.s,v.braking,v.signal,clock+v.serial*.15f,v.Servicing?v.Berth.opening:0,speed:v.speed);
+        public void Add(Traffic.Car v,Vector3 p,Quaternion rot,float clock,bool inside=false)=>
+            Add(p,rot,v.s,v.braking,v.signal,clock+v.serial*.15f,v.Servicing?v.Berth.opening:0,inside:inside,speed:v.speed);
 
         // Parked and player-operated buses may use the same closed model.
         public void Add(Vector3 p,Quaternion rot,float metres,bool braking=false,

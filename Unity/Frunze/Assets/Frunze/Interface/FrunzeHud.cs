@@ -39,7 +39,9 @@ namespace Frunze
         public CanvasGroup toast;
 
         [Header("Vehicle controls")]
-        public HudButton door;
+        public HudButton door,transit;
+        public GameObject transitKey,touchMove,touchRun;
+        bool offerTrip,queue,earlyExit,stopBlocked;
         public GameObject drivingHints,doorKey;
         public Image speedIcon,touchDescend;
         public Sprite car,bus,cameraIcon,brake,horn,downIcon;
@@ -169,17 +171,21 @@ namespace Frunze
             bool landingNow=flightMode==Pack.Landing;
             bool clean=game.Clean;
             hud.SetActive(!clean);
-            bool driving=game.Driving;
-            sight.SetActive(!clean && !game.touch && !driving);
+            bool driving=game.Driving,ride=game.Riding;
+            sight.SetActive(!clean && !game.touch && !driving && !ride);
+            touchMove.SetActive(!ride);
+            touchRun.SetActive(!ride);
+            touchJump.transform.parent.gameObject.SetActive(!ride);
+            upHint.gameObject.SetActive(!ride);
             touchPad.SetActive(!clean && game.touch);
             inputZone.SetActive(true);
             quickKeys.SetActive(!game.touch);
             mini.gameObject.SetActive(game.minimap);
             PositionMini();
-            flight.SetActive(aerial || driving);
+            flight.SetActive(aerial || driving || ride || game.Trip.Waiting);
             velocity.color=velocityInk;
-            speedIcon.sprite=driving?game.Drive.Bus?bus:car:fly;
-            walkHints.SetActive(!aerial && !driving);
+            speedIcon.sprite=ride||game.Trip.Waiting?bus:driving?game.Drive.Bus?bus:car:fly;
+            walkHints.SetActive(!aerial && !driving && !ride);
             drivingHints.SetActive(driving);
             DoorPrompt(true);
             airHints.SetActive(aerial);
@@ -187,9 +193,9 @@ namespace Frunze
             touchDescend.sprite=driving?horn:downIcon;
             touchJump.sprite=driving?brake:aerial?climb:jump;
             upHint.text=driving?"Brake":aerial?"Up":"Jump";
-            jetSymbol.sprite=touchJet.sprite=driving?cameraIcon:!aerial?fly:landingNow?stopLanding:land;
-            packLabel.text=driving?"View":!aerial?"Jetpack":landingNow?"Hover":"Land";
-            packHint.text=driving?"C":"J";
+            jetSymbol.sprite=touchJet.sprite=driving||ride?cameraIcon:!aerial?fly:landingNow?stopLanding:land;
+            packLabel.text=ride?"Seat":driving?"View":!aerial?"Jetpack":landingNow?"Hover":"Land";
+            packHint.text=ride||driving?"C":"J";
             routePanel.SetActive(game.Guide.Active);
             referenceBar.SetActive(game.Comparison>=0 || game.Building>=0);
             comparisonIcon.sprite=game.Building>=0?cameraIcon:openPhoto;
@@ -250,6 +256,7 @@ namespace Frunze
                     if(game.Driving)game.Drive.ToggleCamera();else game.TogglePack();
                     return;
                 case Command.UseVehicle:game.Interact();return;
+                case Command.Transit:game.Trip.Select();return;
                 case Command.FindCar:game.Drive.FindCar();return;
                 case Command.Horn:game.Drive.Horn();return;
                 case Command.Place:SelectStop(index);break;
@@ -272,7 +279,10 @@ namespace Frunze
                 case Command.CloseView:game.LeaveComparison();return;
                 case Command.Light:game.district.SetSun(index);break;
                 case Command.Quality:game.SetDetail(index==1);break;
-                case Command.Traffic:game.street.traffic=!game.street.traffic;break;
+                case Command.Traffic:
+                    if(game.street.traffic && (game.Riding || game.Trip.Waiting))game.Trip.Return();
+                    game.street.traffic=!game.street.traffic;
+                    break;
                 case Command.People:game.street.people=!game.street.people;break;
                 case Command.Motion:game.headMotion=!game.headMotion;break;
                 case Command.Touch:game.touch=!game.touch;break;
@@ -375,20 +385,41 @@ namespace Frunze
         void DoorPrompt(bool force=false)
         {
             var drive=game.Drive;
-            string model=drive.Model;
+            var trip=game.Trip;
+            bool stepOut=trip.CanStepOut;
+            string model=game.Riding?(stepOut?"Bus":null):drive.Model;
             bool driving=drive.Active;
+            bool offer=trip.Available && game.Building<0 && game.Comparison<0 && !driving;
+            if(force || queue!=trip.Waiting || offerTrip!=offer || stopBlocked!=trip.Blocked || earlyExit!=stepOut || model!=lastVehicle)
+            {
+                force=true;
+                earlyExit=stepOut;
+                stopBlocked=trip.Blocked;
+                queue=trip.Waiting;
+                offerTrip=offer;
+                transit.gameObject.SetActive(offer);
+                if(offer)
+                {
+                    transit.label.text=stopBlocked?"Stop blocked":queue?"Leave queue":"Ride to "+trip.Name;
+                    transitKey.SetActive(!game.touch);
+                    var p=(RectTransform)transit.transform;
+                    p.anchoredPosition=new Vector2(p.anchoredPosition.x,30.5f+(model==null?0:71)-61);
+                }
+                flight.SetActive(Actor.Flight!=Pack.Off || driving || game.Riding || queue);
+                speedIcon.sprite=queue||game.Riding?bus:driving?drive.Bus?bus:car:fly;
+            }
             if(!force && model==lastVehicle && driving==wasDriving && lastOffer==drive.Offer && serving==drive.Serving && waitingSeat==drive.Reserved)return;
             wasDriving=driving;lastVehicle=model;lastOffer=drive.Offer;serving=drive.Serving;waitingSeat=drive.Reserved;
             door.gameObject.SetActive(model!=null);
             if(model==null)return;
             doorKey.SetActive(!game.touch && !serving);
             door.icon.sprite=serving?bus:driving?land:model=="Bus"?bus:car;
-            door.label.text=serving?"At the stop":driving?"Get out":waitingSeat?"Cancel seat":drive.Offer switch
+            door.label.text=stepOut?"Get off":serving?"At the stop":driving?"Get out":waitingSeat?"Cancel drive":drive.Offer switch
             {
                 Pickup.FlagDown=>model=="Bus"?"Stop bus":"Flag down",
                 Pickup.Stopping=>"Stopping…",
                 Pickup.GetCloser=>"Move closer",
-                Pickup.Passengers=>"Request seat",
+                Pickup.Passengers=>"Take wheel",
                 _=>"Drive "+model.ToLowerInvariant()
             };
             var rect=door.label.rectTransform;
@@ -413,9 +444,20 @@ namespace Frunze
             DoorPrompt();
             bool aircraft=Actor.Flight!=Pack.Off;
             bool route=game.Guide.Active;
-            mouseGuide.SetActive(!game.touch && !game.Driving && !game.Drive.Available && !route && game.Comparison<0 && game.Building<0 && !aircraft && time-started<8 && Actor.Distance<8);
+            mouseGuide.SetActive(!offerTrip && !game.Riding && !game.touch && !game.Driving && !game.Drive.Available && !route && game.Comparison<0 && game.Building<0 && !aircraft && time-started<8 && Actor.Distance<8);
             compass.Turn(Actor.Yaw);
-            if(game.Driving)
+            if(game.Riding || queue)
+            {
+                var trip=game.Trip;
+                flightState.text=queue?"WAITING":trip.Boarding?"BOARDING":trip.Arriving?"ARRIVING":"NEXT STOP";
+                altitude.text=trip.Name;
+                velocity.color=velocityInk;
+                if(queue)velocity.SetText("Bus  {0:0} m",Mathf.Round(trip.Approach));
+                else velocity.SetText("{0:0} m left",Mathf.Round(trip.Remaining));
+                float amount=queue?1-Mathf.Clamp01(trip.Approach/420):1-trip.Remaining/Mathf.Max(.1f,trip.Length);
+                altitudeBar.anchorMax=new Vector2(.06f+.94f*amount,1);
+            }
+            else if(game.Driving)
             {
                 var drive=game.Drive;
                 flightState.text=drive.Serving?drive.Aligning?"DOCKING":drive.Closing?"CLOSING":"BOARDING":
@@ -426,7 +468,7 @@ namespace Frunze
                 else if(drive.AtStop)velocity.text="Hold brake";
                 else if(drive.NearObstacle)
                 {
-                    if(drive.ParkingClearance<.1f)velocity.text=drive.Gear<0?"Stop  ·  Rear":"Stop  ·  Front";
+                    if(drive.ParkingClearance<.1f)velocity.text=drive.Gear<0?"Rear · Stop":"Front · Stop";
                     else velocity.SetText(drive.Gear<0?"Rear {0:1} m":"Front {0:1} m",Mathf.Floor(drive.ParkingClearance*10)*.1f);
                 }
                 else if(drive.HasStop)velocity.SetText("Stop  {0:0} m",Mathf.Round(drive.StopDistance));

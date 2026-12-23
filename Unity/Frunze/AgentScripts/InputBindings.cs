@@ -35,6 +35,7 @@ public static class InputBindings
             Buttons("Descend","<Keyboard>/q","<Keyboard>/c","<Gamepad>/leftShoulder");
             Buttons("Sprint","<Keyboard>/rightShift","<Gamepad>/rightTrigger");
             Buttons("Map","<Keyboard>/m","<Gamepad>/buttonWest","<Gamepad>/select");
+            Buttons("Transit","<Keyboard>/t","<Gamepad>/leftTrigger");
             Buttons("Buildings","<Keyboard>/b");
             Buttons("Compare","<Keyboard>/v","<Gamepad>/dpad/up");
             Buttons("Restart","<Keyboard>/r","<Gamepad>/dpad/down");

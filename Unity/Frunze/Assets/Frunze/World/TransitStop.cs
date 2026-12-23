@@ -12,6 +12,7 @@ namespace Frunze
         const float Setback=1.9f;
         const float Entry=BusBody.Entry-Setback,Exit=BusBody.Exit-Setback;
         public readonly Traffic.Path path;
+        public string Name { get; internal set; }
         public readonly float s,offset,kerb;
         public readonly Vector2 shelter,forward,right;
         readonly Vector2 center;

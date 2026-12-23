@@ -37,6 +37,19 @@ namespace Frunze
         const float Width=Traffic.LaneWidth,Margin=.21f;
         static readonly float[] Adjust={0,.38f,-.38f,.66f,-.66f,.92f,-.92f,1.19f,-1.19f,1.46f,-1.46f};
 
+        const float CoachSpan=25;
+
+        // A parked vehicle can make a driver skip the platform even when
+        // the doors themselves are clear. Match the margin and the distance
+        // needed either to turn out after the stop or to merge back in.
+        internal static bool Bypasses(Car coach,TransitStop stop,in Block b)
+        {
+            if(b.s-b.length-coach.half>=stop.s+CoachSpan*.78f+1 ||
+               b.s+b.length+coach.half+CoachSpan+4<stop.s)return false;
+            Traffic.Lane(coach,b.s,out float lateral,out float slope,out _);
+            return Abs(lateral-b.lateral)<b.width+Envelope(coach,slope)+Margin;
+        }
+
         public bool Shares(Car other)=>(lanes & (other.pass.active?other.pass.lanes:1<<other.lane))!=0;
 
         public void Offset(float s,ref float lateral,ref float slope,ref int signal)
@@ -167,7 +180,7 @@ namespace Frunze
             if(active && v.s>=full)tight=false;
             if(v.Servicing || v.path.blocks.Count==0)return;
             float first=float.PositiveInfinity,last=0;
-            float span=v.IsBus?25:19;
+            float span=v.IsBus?CoachSpan:19;
             // Treat close obstructions as one continuous detour. Otherwise
             // there may be no space left after merging back for a second turn.
             for(int k=0;k<v.path.blocks.Count;k++)

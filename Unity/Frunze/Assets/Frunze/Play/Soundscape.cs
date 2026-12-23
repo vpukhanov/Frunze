@@ -103,13 +103,23 @@ namespace Frunze
                 if(speed<.48f || !drive.Braking)braking=false;
                 else if(speed>1.75f)braking=true;
             }
+            else if(active && game.Riding)
+            {
+                speed=game.Trip.Speed;
+                engine.pitch=Mathf.Lerp(engine.pitch,.61f+Mathf.Min(.43f,speed*.035f),1-Mathf.Exp(-9*dt));
+                road.pitch=.76f+Mathf.Min(.59f,speed*.03f);
+                engineLevel=.195f+Mathf.Min(.23f,speed*.016f);
+                if(braking && speed<.5f)PlayCue(Cue.AirBrake);
+                if(speed<.5f)braking=false;
+                else if(speed>2)braking=true;
+            }
             else braking=false;
             motor=Mathf.Lerp(motor,engineLevel,1-Mathf.Exp(-dt*14));
             rolling=Mathf.Lerp(rolling,Mathf.Clamp01(speed*.049f),1-Mathf.Exp(-dt*9));
             float acceleration=active && p.Flight!=Pack.Off
                 ? Mathf.Clamp01(.4f+Mathf.Abs(p.Vertical)*.02f+p.Speed*.013f) : 0;
             thrust=Mathf.Lerp(thrust,acceleration,1-Mathf.Exp(-dt*10));
-            float rushing=active && !driving?Mathf.Clamp01((p.Speed-4)*.032f+Mathf.Abs(p.Vertical)*.023f+p.Altitude*.0021f):0;
+            float rushing=active && !driving && !game.Riding?Mathf.Clamp01((p.Speed-4)*.032f+Mathf.Abs(p.Vertical)*.023f+p.Altitude*.0021f):0;
             air=Mathf.Lerp(air,rushing,1-Mathf.Exp(-dt*6));
             jet.pitch=.91f+.53f*thrust;
             wind.pitch=.84f+.36f*air;

@@ -36,6 +36,8 @@ namespace Frunze
         public bool MouseCaptured=>Cursor.lockState==CursorLockMode.Locked;
         public Explorer Player {get;private set;}
         public Driving Drive {get;private set;}
+        public BusTrip Trip {get;private set;}
+        public bool Riding=>Trip!=null && Trip.Active;
         public bool Driving=>Drive!=null && Drive.Active;
         public Itinerary Guide {get;private set;}
         public int Comparison {get;private set;}=-1;
@@ -49,7 +51,7 @@ namespace Frunze
 
         Page back=Page.Welcome;
         float titleTime,lastEdge=-10;
-        bool reached;
+        bool reached,queueOnArrival;
         int changedFrame=-1;
         public bool JustChanged=>Time.frameCount==changedFrame;
         public Vector2 Move {get;set;}
@@ -66,6 +68,7 @@ namespace Frunze
             district.ReadSurvey();
             Player=new Explorer(district);
             Drive=new Driving(this);
+            Trip=new BusTrip(this);
             street.driver=Drive;
             Guide=new Itinerary(new FootpathAtlas(district.footpaths,Player.Obstacles));
             Player.Boundary+=Edge;
@@ -124,6 +127,8 @@ namespace Frunze
         }
         public void Restart()
         {
+            queueOnArrival=false;
+            Trip.Clear();
             Drive.LeaveForTravel();
             Player.Reset(district.Data.landmarks[0]);
             Guide.Clear();
@@ -135,6 +140,8 @@ namespace Frunze
         }
         public void Welcome()
         {
+            queueOnArrival=false;
+            Trip.Clear();
             Drive.LeaveForTravel();
             Started=false;
             titleTime=0;
@@ -213,15 +220,22 @@ namespace Frunze
             Refresh?.Invoke();
         }
 
-        public void Interact(){if(Exploring && !JustChanged)Drive.Interact();}
+        public void Interact()
+        {
+            if(!Exploring || JustChanged)return;
+            if(Riding)Trip.Exit();
+            else Drive.Interact();
+        }
 
         public void TogglePack()
         {
-            if(Exploring && !Driving)Player.TogglePack();
+            if(!Exploring || Driving)return;
+            if(Riding)Trip.SwitchSeat();
+            else Player.TogglePack();
         }
         public void Jump()
         {
-            if(Exploring && !JustChanged && !Driving)Player.Jump();
+            if(Exploring && !JustChanged && !Driving && !Riding)Player.Jump();
         }
         [UnityEngine.Scripting.Preserve]
         public void EnableTouch()
@@ -288,6 +302,8 @@ namespace Frunze
                 Drive.LeaveForTravel();
             }
             if(!Player.Travel(stop)){Message?.Invoke("Choose a nearby street");return;}
+            queueOnArrival=false;
+            Trip.Clear();
             Guide.Clear();
             Comparison=reference;
             Building=building;
@@ -310,9 +326,14 @@ namespace Frunze
                 return;
             }
             if(address=="drive"){Drive.FindCar();return;}
-            if(address=="bus")
+            if(address=="bus" || address=="ride" || address=="ride-back")
             {
-                Travel(new Survey.Stop{x=156.35f,y=-11.65f,heading=294,pitch=-2,name="Dyadkovo  ·  Bus stop"});
+                Travel(address=="ride-back"
+                    ?new Survey.Stop{x=-47.144f,y=231.064f,heading=114,pitch=-2,name="Leskova  ·  Bus stop"}
+                    :new Survey.Stop{x=156.35f,y=-11.65f,heading=294,pitch=-2,name="Dyadkovo  ·  Bus stop"});
+                // The Web launcher can select a stop before the first
+                // street draw. Wait for its traffic to be connected.
+                queueOnArrival=address!="bus";
                 return;
             }
             if(address=="frunze53")
@@ -346,7 +367,7 @@ namespace Frunze
         public void BuildingTour()
         {
             if(Exploring && Building>=0)LeaveComparison();
-            else if(State==Page.Compare || State==Page.Welcome || (Exploring && !Driving))
+            else if(State==Page.Compare || State==Page.Welcome || (Exploring && !Driving && !Riding))
                 GoToBuilding(lastBuilding);
         }
         public void GoToBuilding(int index)
@@ -382,7 +403,9 @@ namespace Frunze
         }
         void Turn(Vector2 delta)
         {
-            if(Driving)Drive.Look(delta);else Player.Look(delta);
+            if(Riding)Trip.Look(delta);
+            else if(Driving)Drive.Look(delta);
+            else Player.Look(delta);
         }
 
         void TitlePose(float dt)
@@ -399,8 +422,9 @@ namespace Frunze
                 Drive.Camera(dt,cut);
                 eyes.SetPositionAndRotation(Drive.CameraPoint,Drive.CameraAim);
             }
+            else if(Riding)eyes.SetPositionAndRotation(Trip.CameraPoint,Trip.CameraAim);
             else eyes.SetPositionAndRotation(Player.Eye,Player.Aim);
-            float fov=Driving?Drive.Fov:(Building>=0?62:fieldOfView)+(Player.Boosting?Player.Flight!=Pack.Off?5:2:0);
+            float fov=Driving?Drive.Fov:Riding?fieldOfView+8:(Building>=0?62:fieldOfView)+(Player.Boosting?Player.Flight!=Pack.Off?5:2:0);
             lens.Lens.FieldOfView=cut?fov:Mathf.Lerp(lens.Lens.FieldOfView,fov,1-Mathf.Exp(-dt*6.8f));
             if(cut)lens.PreviousStateIsValid=false;
         }
@@ -415,12 +439,20 @@ namespace Frunze
             if(MouseCaptured)turn+=Vector2.ClampMagnitude(MouseDelta,680)*.122f;
             MouseDelta=Vector2.zero;
             Turn(turn*sensitivity);
-            if(Driving)Drive.Advance(dt,Move,Sprint,JumpHeld);
+            if(Riding)Trip.Advance(dt);
+            else if(Driving)Drive.Advance(dt,Move,Sprint,JumpHeld);
             else
             {
                 Player.Bob=headMotion;
                 Player.Advance(dt,Move,Sprint,(Up||JumpHeld?1:0)-(Down?1:0));
                 Drive.OnFoot();
+                Trip.OnFoot();
+                if(queueOnArrival && (!street.traffic || Drive.fleet.ActiveFlow!=null))
+                {
+                    queueOnArrival=false;
+                    if(!street.traffic)Notify("Turn on traffic to ride a bus");
+                    else if(Trip.Available && !Trip.Waiting)Trip.Select();
+                }
             }
             if(Guide.Active)
             {

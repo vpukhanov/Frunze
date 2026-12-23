@@ -84,12 +84,16 @@ namespace Frunze
             foreach(var line in data.walls) Add(line.p,true,.06f);
             foreach(var g in data.groups)
             {
-                if(VehicleSpec.Of(g.key).key!=null)
+                var spec=VehicleSpec.Of(g.key);
+                if(spec.key!=null)
                 {
+                    // Replace the generic 4.55 m survey stall with the car's
+                    // scaled body before computing walk routes or approaches.
+                    // A first pickup now has the same clearance as a repark.
                     foreach(var car in g.items)
                     {
-                        var bay=Bay(car.Point);
-                        if(bay!=null)ParkedBodies.Add(bay);
+                        Vacate(car.Point,Bay(car.Point));
+                        Park(spec.Bounds(car.Point,car.yaw,car.scale),spec.height*car.scale.y);
                     }
                     continue;
                 }
