@@ -1,0 +1,23 @@
+# Frunze Avenue apartment buildings
+
+The four street elevations in `avenue_blocks.py` combine [OpenStreetMap footprints](https://www.openstreetmap.org/#map=17/57.57800/39.91300) with **2025 Yandex panoramas** and separate undated gallery photos. I used the photographs as visual references. The mesh, openings, frames, relief, signs and material assignments are reconstructed. No street photograph is needed by the game.
+
+## No. 47
+
+The [street panorama](https://yandex.com/maps/16/yaroslavl/house/prospekt_frunze_47/Z0AYfwZjT00DQFttfXl5cX9gbA==/) and [gallery photograph](https://yandex.com/maps/16/yaroslavl/house/prospekt_frunze_47/Z0AYfwZjT00DQFttfXl5cX9gbA==/gallery/) show a compact brick tower. Its lowest three residential storeys and upper two are red. The middle band is pale. Two red faceted loggias frame the broad grey bay above a pair of ordinary ground-floor windows. The taller rooftop enclosure has vertical dark vents. A second red stack wraps the southeast side. The model uses twelve residential window rows plus the raised lift enclosure. [Cian lists thirteen floors](https://yaroslavl.cian.ru/dom/yaroslavskaya-oblast-yaroslavl-prospekt-frunze-dom-47-1754120/), while [OSM way 94511643](https://www.openstreetmap.org/way/94511643) lists twelve. The rear entrance is inferred.
+
+## No. 49
+
+The [panorama](https://yandex.com/maps/16/yaroslavl/house/prospekt_frunze_49/Z0AYfwZkQEMOQFttfXl2eHhhZQ==/) and [gallery](https://yandex.com/maps/16/yaroslavl/house/prospekt_frunze_49/Z0AYfwZkQEMOQFttfXl2eHhhZQ==/gallery/) show wide paired balcony stacks, three stacks of ordinary windows between them, narrow beige infill below the central window, a high beige roof band and dark base. The northern pair of sections stands closer to the avenue, exposing a broad windowless return between wings. The [PhotoBuildings record](https://photobuildings.com/object/317416/) identifies this as a six-entrance, twelve-storey P-44 building completed in 1990. The section offsets follow [OSM way 95867670](https://www.openstreetmap.org/way/95867670).
+
+## No. 51
+
+The [2025 view from the avenue](https://yandex.ru/maps/16/yaroslavl/house/prospekt_frunze_51/Z0AYfwZmTEAHQFttfXl2eXxkZA==/panorama/?panorama%5Bdirection%5D=64.4%2C10&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=39.915550%2C57.577813&panorama%5Bspan%5D=111.412415%2C60) and [gallery](https://yandex.com/maps/16/yaroslavl/house/prospekt_frunze_51/Z0AYfwZmTEAHQFttfXl2eXxkZA==/gallery/) show the change in alignment near the Dyadkovskaya stop. Four sections lead to two stepped southern sections and an exposed precast end wall. The balcony runs include open, enclosed, cream, brown and grey examples. [PhotoBuildings](https://photobuildings.com/object/317417/?lang=en) identifies six entrances, twelve storeys, P-44 construction and a 1993 completion date. The ground floor follows [OSM way 94511646](https://www.openstreetmap.org/way/94511646).
+
+## No. 53
+
+The [avenue view](https://yandex.com/maps/16/yaroslavl/house/prospekt_frunze_53/Z0AYfwZnT0YAQFttfXl2d3VkYA==/), [northwest gallery view](https://yandex.com/maps/16/yaroslavl/house/prospekt_frunze_53/Z0AYfwZnT0YAQFttfXl2d3VkYA==/gallery/) and [southern view](https://yandex.com/maps/16/yaroslavl/?ll=39.917479%2C57.576191&panorama%5Bdirection%5D=18.65%2C13.52&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=39.917479%2C57.576191&panorama%5Bspan%5D=111.4%2C60) show **two heights**. The avenue wing has ten residential levels and the turning southern wing has twelve. This resolves a discrepancy between [Cian](https://yaroslavl.cian.ru/dom/yaroslavskaya-oblast-yaroslavl-prospekt-frunze-dom-53-1753929/) and [Pravdom](https://prawdom.ru/dom.php?hm=frunze-60013985_53/) and follows the stepped-height note on [OSM way 95867660](https://www.openstreetmap.org/way/95867660). Ochre glazed bays, shallow arches and a triangular opening on the taller curved crown distinguish this corner. The side wall has a painted lower panel and vertical stripe. The entrances use [Yarzhilservis](https://yandex.com/maps/org/yarzhilservis/1061308757/gallery/) and [Wildberries](https://yandex.com/maps/org/wildberries/225920804795/gallery/) storefront images as references. Their exact positions are estimated.
+
+## Limits
+
+Window spacing, projecting depths, service structures, the layout of less-visible courtyard elevations, air conditioners and apartment-specific glazing are approximations. P-44 stair spacing follows each mapped wing. The model uses an estimated 2.815 m residential floor pitch for these panel blocks and about 2.9 m for the brick buildings. Photo dates refer to panorama years shown by the imagery provider. Dates in housing records concern construction.

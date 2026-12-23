@@ -1,0 +1,69 @@
+# Frunze · Evidence and limits
+
+The original survey covers about 428,483 m² in Yaroslavl. The first extension adds 37,121 m² for a seven-sided playable district of 465,604 m². Walking, jet flight, routes and the review map share this outline. Surrounding blocks provide a skyline. Buildings are exterior reconstructions. No street imagery or commercial map tiles are bundled with the game.
+
+## Position and relief
+
+* Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The [site](https://www.openstreetmap.org/#map=17/57.57800/39.91300) was extracted on 23 December 2026. The source extract is in `tools/map.osm.json.gz`. The adapted geographic database and the map-derived layout in `assets/world.json.gz` are available here under the ODbL. Buildings retain way IDs. The extract includes roads beyond the movement boundary. The game infers many curb lines, planted areas, signs, parking spaces and minor paths.
+* Elevation adapted from Yufeng Ho and Tom Hengl, OpenGeoHub, [GEDTM30 v1.2.0](https://doi.org/10.5281/zenodo.18887460), 6 March 2026, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Methods](https://doi.org/10.7717/peerj.19673) and [source raster](https://opentopography.s3.sdsc.edu/raster/GEDTM30/GEDTM30_be/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif). The cropped 144 × 79 window is `tools/GEDTM30-frunze.tif`. The original observations span 2006–2015. A 2026 update of a global model cannot locate individual kerbs or resolve recent excavations. [Copernicus GLO-30](https://registry.opendata.aws/copernicus-dem/) was a cross-check only.
+* One arc-second here covers roughly 16.6 m east–west and 30.9 m north–south. `tools/heightfield.py` limits local spikes against a 3 × 5 median, smooths at a 28 m scale, grades Frunze Avenue and blends horizontal foundation pads into the slope. A metric 8 m interpolation grid drives both rendering and movement. Road and marking triangles are cut on the same diagonals. Millimetres are the storage precision. Physical accuracy depends on source resolution and modelling choices. The footbridge grade, channel bed, playground, residential landings and river banks use local geometric adjustments.
+* The origin is 57.578° N, 39.913° E, 99 m above EGM2008. East = (longitude − 39.913) × 59826.91, north = (latitude − 57.578) × 111370.19. Blender uses east, north, up. Unity uses east, up, north. GeoJSON always uses longitude, latitude.
+
+| Corner in boundary order | Latitude | Longitude | Processed ground near corner |
+| --- | ---: | ---: | ---: |
+| 1 | 57.57835 | 39.90546 | 100.54 m |
+| 2 | 57.57398 | 39.91082 | 95.67 m |
+| Extension tie-in | 57.57637875 | 39.91741488 | 94.77 m |
+| Extension south | 57.57491068 | 39.91912498 | 90.76 m |
+| Extension east | 57.57641328 | 39.92162520 | 93.73 m |
+| 3 | 57.57757 | 39.92069 | 89.54 m |
+| 4 | 57.58211 | 39.91697 | 98.16 m |
+
+## Street and aerial checks
+
+The 16 comparison cameras in [reference.js](src/reference.js) include links to the original panoramas. Most are Yandex views from 2025, including the [front of No. 53](https://yandex.ru/maps/16/yaroslavl/?ll=39.916921%2C57.576658&panorama%5Bdirection%5D=67.88%2C16.99&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=39.916921%2C57.576658&z=17). The PizzaFabrika view is from 2024. [Google Street View at No. 49](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=57.5790605,39.9140154&heading=56&pitch=7&fov=90) supplied a second perspective from 2019. Panorama services may replace the imagery at those coordinates. Two eastern views use closer game cameras to keep them inside the polygon.
+
+The [Esri World Imagery reference](https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=39.91035,57.577014&level=18) is a 22 May 2025 Vantor GE01 scene here. Its reported positional accuracy is about 8.47 m. The [25 October 2026 Sentinel-2 scene](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_37VED_20261025_0_L2A) was checked for district-scale changes. It lacks façade detail. [Late-2026 construction updates](https://realty.yandex.ru/yaroslavl/kupit/novostrojka/volga-park-538910/hod-stroytelstva/) were useful on the western skyline.
+
+Detailed visual evidence is grouped by area. Each ledger explains what was seen, which dates were available and where estimation was necessary.
+
+* [Dunayka extension, bridge, workshop, park and slope](tools/dunayka_references.md)
+* [Focused building survey and source photographs](tools/architecture/EVIDENCE.md)
+* [Frunze 45–51](tools/architecture/avenue_north_evidence.md)
+* [Lebedevskaya and the school](tools/architecture/schools_evidence.md)
+* [Leskova and Ilyinsky Lane](tools/architecture/leskova_evidence.md)
+* [Frunze 51 к4, 56В, 56Г, 56Д and 56И](tools/architecture/shops_evidence.md)
+* [Yaroslavskaya workshop and the round utility building](tools/architecture/services_evidence.md)
+* [Frunze Avenue blocks](tools/avenue_references.md)
+* [Residential courtyards and Ilyinskaya](tools/courtyard_references.md)
+* [Shops and service buildings](tools/retail_references.md)
+* [Bus stop, spruces and parking frontage](tools/frontage_references.md)
+* [Sudostroitel cooperative](tools/garage_references.md)
+* [North](tools/north_references.md), [west](tools/west_references.md) and [east](tools/east_references.md) skyline
+
+Rear elevations, window contents, building heights without surveyed dimensions, roof equipment, individual garage bays and tree species are estimates. Vehicles and pedestrians are simulated. Store names identify existing places. No affiliation is implied.
+
+## Materials, type and sound
+
+[Poly Haven](https://polyhaven.com/license) provided CC0 surfaces and sky. The game uses resized, recompressed diffuse textures and the first eight corresponding OpenGL normal maps.
+
+* [asphalt 02](https://polyhaven.com/a/asphalt_02)
+* [concrete pavement](https://polyhaven.com/a/concrete_pavement)
+* [leafy grass](https://polyhaven.com/a/leafy_grass)
+* [gravelly sand](https://polyhaven.com/a/gravelly_sand)
+* [grey plaster 02](https://polyhaven.com/a/grey_plaster_02)
+* [concrete floor 02](https://polyhaven.com/a/concrete_floor_02)
+* [rusty painted metal](https://polyhaven.com/a/rusty_painted_metal)
+* [bark willow](https://polyhaven.com/a/bark_willow)
+* [sparse grass](https://polyhaven.com/a/sparse_grass)
+* [worn asphalt](https://polyhaven.com/a/worn_asphalt)
+* [grass ground](https://polyhaven.com/a/grass_ground)
+* [brown mud leaves 01](https://polyhaven.com/a/brown_mud_leaves_01)
+* [kloofendal 48d partly cloudy puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)
+
+The window and foliage atlases, signage, material variation and geometry are generated for this project. Ambient traffic and footsteps were synthesized for the game and edited into loops and one-shots. Jet audio responds to movement. The engine, tyre noise, door, horn, air brake and impact sounds are generated in [unity_sync.py](tools/unity_sync.py). Plates are fictional, and the unbranded vehicle shapes are original Blender models. Local reflections come from rendered views of this district. No location audio was recorded.
+
+* [Manrope](licenses/manrope.txt) and [IBM Plex Mono](licenses/plex.txt) use the SIL Open Font License.
+* The browser edition uses [Three.js](licenses/three.txt) under its MIT license. Its offline HTML contains these notices.
+* Unity projects and Players use Unity's own [Editor Software Terms](https://unity.com/legal/editor-terms-of-service/software).
+

@@ -1,0 +1,77 @@
+# Frunze · Yaroslavl
+
+[**Play Frunze in your browser**](https://vpukhanov.github.io/Frunze/) · [Start beside a car](https://vpukhanov.github.io/Frunze/#drive) · [Visit the bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Cross the Dunayka](https://vpukhanov.github.io/Frunze/#bridge)
+
+Explore **0.4656 km²** of Yaroslavl around Prospekt Frunze. Walk along the avenue, take a car out of the service yard or fly over the rooftops. The seven-sided boundary includes the footbridge and an extra 37,121 m² east of the original walk. One game unit is one metre.
+
+![Driving in the service yard](Unity/Images/Driving.jpg)
+
+**First visit** · The Unity Web player downloads about 109 MB. Use a recent WebGL 2 browser and give the game focus. On a phone, turn the screen sideways.
+
+* **Walk and fly.** Use WASD or the arrow keys to move. Hold Shift to move faster. Press J to switch on the jetpack, rise with Space or E and descend with Q or C. Press J again to land.
+* **Drive.** Stand beside a vehicle and press E. Use W to accelerate, A and D to turn, S to brake and then reverse, Space for a hard stop, C to switch the camera and Q for the horn. Press E again to pull up and get out. At a bus stop, let passengers finish boarding first.
+* **Explore.** M opens the map. V opens the street comparisons. H hides the interface, R resets the walk or returns a vehicle to its pickup position, and Esc opens the menu. See the [Unity guide](Unity/README.md) for gamepad and touch controls.
+* **Inspect the buildings.** Open the [70-view comparison](tools/architecture/review/index.html) from a local clone. Drag the handle to see the old and new geometry under the same light. See [references and reconstruction limits](SOURCES.md).
+* **Leave local notes.** Run [the review tool](review/README.md), then open [the map](http://127.0.0.1:48377/). Use a pin for a location, an area for a group of buildings or an extension to propose more walkable land. Saved notes stay on your computer and are excluded from Git and Pages.
+
+## Inside the project
+
+| Work | Location |
+| --- | --- |
+| Unity game | `Unity/` |
+| Blender files | [District](models/Frunze.blend), [35 building overlays](tools/architecture/Buildings.blend), [Vehicle models](models/Coachwork.blend) |
+| Local map comments and playable extensions | `review/` |
+| Shared geographic data, meshes, imagery and audio | `assets/` |
+| Survey, projection, terrain, OSM, Blender builders and photo references | `tools/` |
+| Standalone browser game | `src/`, `tools/build.mjs` |
+
+## Parallel chats
+
+Start new local chats in this Frunze project. Use distinct areas for concurrent edits. Changes on disk are shared, chat messages are separate. Tell another chat to read `review/data/feedback.geojson` for the saved requests. Read high-priority active notes first. An **extension** requests new playable territory, including when its comment is empty. Merge it with the existing coverage and rebuild terrain, buildings, visuals, movement, navigation and review geometry together. Walk and fly across the former edge. Keep the user's feedback file and statuses separate from the compiled coverage.
+
+The coordinates in the review file are GeoJSON pairs in longitude, latitude order. The Blender and browser plane uses X east and Y north relative to 57.578° N, 39.913° E. Unity uses X east, Y up and Z north. See `tools/geo.py` and `src/elevation.js` for the shared conversion and height interpolation.
+
+## Standalone browser edition
+
+The Unity Web player includes the latest architectural detail and articulated pedestrians. The separate Three.js edition shares the terrain, new boundary, bridge, navigation and base Blender models. It retains simpler building and character rendering.
+
+For the original walking edition, use Node 22.13+ and run `npm ci`, `npm test`, then `npm run dev` from this folder. `npm run build` packs the entire world for offline use. The editable base scene is [models/Frunze.blend](models/Frunze.blend).
+
+## Editing the shared reconstruction
+
+Use [SOURCES.md](SOURCES.md) for the evidence behind the relief, map data and building designs. [Unity/Design.md](Unity/Design.md) records the visual and movement direction.
+
+* **Shape or material change in Blender.** Edit the object in collection 01, 02 or 03 of a copy of the provided file. Keep its `asset` property, active UV layer, point colour attribute named `Finish` and material `layer` property. Apply modifiers before export. Run the command below with `--check` to compare the saved mesh bytes, then `--write` when the changes are intentional. The exporter preserves the key order and rejects missing or duplicate keys. Do not run a full procedural rebake over hand edits.
+* **Footprints or terrain.** Use `tools/playable.py` for the perimeter, `tools/geo.py` for projection and the map extract, `tools/layout.py` for placement, `tools/heightfield.py` for the surface and `tools/ground.py` for the geometry. All coordinates are metric. The 8 m triangulation shares the same diagonal with the height sampler. Make any collision changes in the layout too.
+* **Architectural details.** The Blender dispatcher in `tools/bake.py` selects the file for each OSM ID, with separate builders for the avenue, courtyards, retail sites, industrial areas, garages, construction and skyline. `tools/model.py` holds the mesh and binary export routines. `tools/graphics.py` can rebuild the sign, foliage and window atlases with a bold Cyrillic TrueType font supplied in `SIGN_FONT`. All source assets required to run and build the game are included.
+* **Detailed Unity façades.** Use the [building library](tools/architecture/Buildings.blend) and [fitting instructions](tools/architecture/README.md). The extra detail is installed on top of the matching base meshes.
+* **Another district.** Extend the OSM and elevation sources if existing data does not cover the new perimeter. Check the 970 m land margin, 1,120 m detail mask, 1,280 m minimap and 2 km elevation span in the generators. Revisit the site-specific placements, viewpoints and points of interest for the new extent.
+
+### Toolchain
+
+Use Python 3.9 with `tools/requirements.txt` for data preparation and Blender 5.3 for geometry. The Blender scripts use its bundled NumPy. Run these commands from the project folder using the appropriate Blender executable on your system.
+
+```sh
+# Manual model edits only. --check is read-only and fails if any catalog has changed.
+blender --background models/Frunze.blend --python-exit-code 1 --python tools/export_edits.py -- --check
+
+# OR a full regeneration from the geographic inputs and procedural model sources.
+python tools/layout.py
+blender --background --factory-startup --python-exit-code 1 --python tools/bake.py
+blender --background --factory-startup ../Frunze.blend --python-exit-code 1 --python tools/finish_scene.py
+
+# Near-distance vehicles for Unity
+blender --background --factory-startup --python-exit-code 1 --python tools/coachwork.py
+
+# After a layout or mesh update
+npm run navigation
+npm test
+npm run build
+python tools/unity_sync.py
+```
+
+After syncing the survey, follow [the Unity rebuild order](Unity/README.md#rebuilding-the-scene) to regenerate the base scene, reinstall the fitted buildings, rebuild the controls and verify the playable edge.
+
+For live Blender MCP use, run `runpy.run_path("/absolute/path/to/tools/bake.py")["bake"]("all", True)` after importing `runpy`. This builds an isolated scene and writes the adjacent Blender library. Use the background finish step once to add the workspace and initial view. The current Blender session keeps its own scene.
+
+The geographic source and all compiled meshes are already in the repository. Normal browser development needs Node only. To regenerate the Poly Haven layers, `node tools/materials.mjs <dir>` takes the 1K JPEG files named `<asset>_Diffuse.jpg`, `<asset>_nor_gl.jpg` for the first eight and the tonemapped sky named `kloofendal_48d_partly_cloudy_puresky.jpg`. [See the asset links](SOURCES.md).

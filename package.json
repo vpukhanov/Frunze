@@ -1,0 +1,23 @@
+{
+  "name": "frunze-walk",
+  "version": "1.0.0",
+  "description": "A first-person walk in the Frunze district of Yaroslavl",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "test": "node tools/test.mjs",
+    "navigation": "node tools/grid.mjs"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "sharp": "0.35.6"
+  }
+}

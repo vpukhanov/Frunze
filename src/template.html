@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#182023">
+<title>Yaroslavl · Frunze Walk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%23FFBD54' width='32' height='32' rx='8'/%3E%3Cpath d='M16 5 6 26l10-5 10 5Z' fill='%23151A1C'/%3E%3C/svg%3E">
+<style>/*CSS*/</style></head>
+<body>
+<canvas id="view" aria-label="First-person walk through Yaroslavl. Click to capture the mouse or drag to look around." tabindex="0"></canvas>
+<div id="vignette"></div>
+<div id="hud">
+ <header>
+  <div id="brand"><div class="crest" data-icon="skyline"></div><div><div class="city">Yaroslavl</div><div class="subtitle">Frunze District</div></div></div>
+  <div id="heading"><canvas id="compass"></canvas><i></i></div>
+  <nav>
+   <button class="glass wide" id="openMap" data-action="map" title="Open district map (M)"><b data-icon="map"></b><span>Map</span><kbd>M</kbd></button>
+   <button class="glass round" id="sound" title="Enable sound" aria-label="Enable sound" data-icon="mute"></button>
+   <button class="glass round" id="settings" data-action="settings" title="Settings" aria-label="Settings" data-icon="sliders"></button>
+   <button class="glass round" id="full" title="Enter fullscreen (F)" aria-label="Enter fullscreen" data-icon="full"></button>
+  </nav>
+ </header>
+ <div id="crosshair"></div>
+ <div id="comparison" class="glass" hidden>
+  <button id="refBack" title="Previous view ([)" aria-label="Previous view" data-icon="previous"></button>
+  <button id="refCaption" data-action="references" title="All street views (V)"><small id="refIndex"></small><strong id="refName"></strong></button>
+  <a id="refLink" target="_blank" rel="noopener noreferrer"></a>
+  <button id="refNext" title="Next view (])" aria-label="Next view" data-icon="next"></button>
+  <button id="refExit" title="Leave street views" aria-label="Leave street views" data-icon="close"></button>
+ </div>
+ <div id="goal" hidden></div>
+ <div id="flight" class="glass" hidden>
+  <div class="mode"><i></i><span id="flightMode">Jetpack</span></div>
+  <div class="metrics"><div><strong id="height">0</strong><span>m AGL</span></div><div><strong id="speed">0</strong><span>km/h</span></div></div>
+ </div>
+ <footer>
+   <div class="where">
+    <button id="mini" aria-label="Open district map" title="Map (M)" data-action="map"><canvas id="radar" width="388" height="388"></canvas></button>
+    <div class="location"><div class="street"><b data-icon="pin"></b><span id="street">Frunze Avenue</span></div><div id="position"><span id="coords"></span><span id="grade" title="Modelled ground elevation above sea level"></span></div></div>
+   </div>
+   <div id="hints"><div class="hintline" id="walkHelp">
+    <span class="combo"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Walk</span>
+    <span class="combo"><kbd>Shift</kbd>Run</span>
+    <span class="combo"><b data-icon="mouse"></b>Look around</span>
+   </div><div id="flyHelp" class="hintline" hidden>
+    <span class="combo"><kbd>Space</kbd>Up</span><span class="combo"><kbd>Q</kbd>Down</span><span class="combo"><kbd>Shift</kbd>Boost</span>
+   </div><button id="jet" class="glass wide" aria-label="Activate jetpack" title="Jetpack (J)" aria-pressed="false"><b data-icon="fly"></b><span>Fly</span><kbd>J</kbd></button><button id="help" data-action="help" title="Controls (?)" aria-label="Controls" data-icon="keyboard"></button></div>
+ </footer>
+</div>
+<div id="touchPad"><div id="liftControl" hidden><button id="rise" class="glass round" data-icon="rise" aria-label="Ascend"></button><button id="sink" class="glass round" data-icon="sink" aria-label="Descend"></button></div><div id="stick"><i></i></div><div id="touchHint">Drag to look</div><button id="sprint" class="glass round" title="Run" aria-label="Run" data-icon="run"></button></div>
+<div id="toast" role="status"></div>
+<dialog id="panel"><div class="panelHead"><div><div class="eyebrow" id="kicker"></div><h1 id="panelTitle"></h1></div><button data-action="references" id="openRefs" title="Street views (V)"><b data-icon="camera"></b>Street views</button><button class="round" id="close" title="Close (Esc)" data-icon="close" aria-label="Close"></button></div>
+ <section id="mapPane" hidden>
+  <div id="mapWrap"><canvas id="district" aria-label="Map of the walkable area. Select a location to set a destination."></canvas>
+   <button id="terrainToggle" aria-label="Show two-metre elevation contours" aria-pressed="false" title="Contours every 2 metres"><svg viewBox="0 0 24 24"><path d="m2 19 8-14 8 14zm12-7 3-4 5 11h-4M7 11l3 1 2-2"/></svg>Elevation</button>
+   <div id="lookUp" hidden></div>
+   <div class="scale">100 m</div><div class="north">N<b data-icon="nav"></b></div>
+   <div class="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+  </div>
+  <aside><div class="select" id="mapAction" role="group" aria-label="Choose what a place does"><button aria-pressed="true" class="active">Jump to</button><button aria-pressed="false">Route to</button></div><div id="places"></div>
+   <div id="route"><div id="routeText"></div><button id="clear" hidden>Clear pin</button></div>
+  </aside>
+ </section>
+ <section id="referencesPane" hidden>
+  <p>Choose a building to visit it in the game. Select the year to open the original panorama online. Cameras near the edge use the closest accessible verge or a closer viewpoint.</p>
+  <div id="viewList"></div>
+  <div class="actions"><button data-action="map">District map</button><button data-action="info">About the map</button></div>
+ </section>
+ <section id="settingsPane" hidden>
+  <div class="row">Graphics<div class="select" id="quality"><button>Light</button><button>Balanced</button><button>High</button></div></div>
+  <div class="row">Sunlight<div class="select" id="sky"><button>Morning</button><button>Noon</button><button>Evening</button></div></div>
+  <label class="row">Field of view<input id="fov" type="range" min="48" max="90"><output id="angle"></output></label>
+  <label class="row">Look sensitivity<input id="sensitivity" type="range" min="30" max="200"><output id="sval"></output></label>
+  <label class="row">Camera bob<input type="checkbox" id="bob"></label>
+  <label class="row">Moving traffic<input type="checkbox" id="traffic"></label>
+  <label class="row">Pedestrians<input type="checkbox" id="people"></label>
+  <label class="row">Mini-map<input type="checkbox" id="showMini"></label>
+  <label class="row">Touch controls<input type="checkbox" id="touch"></label>
+  <div class="actions"><button data-action="help">Controls</button><button id="reset">Reset settings</button></div>
+ </section>
+ <section id="helpPane" hidden>
+  <div id="shortcuts"></div>
+  <p>On a touch screen, use the left stick to walk and drag the right side to look around. Tap the runner for speed. In flight, hold an arrow to change height.</p>
+  <div class="actions"><button id="home">Return to start</button><button data-action="info">About the map</button></div>
+ </section>
+ <section id="infoPane" hidden>
+  <p>Explore 0.466 km² of Yaroslavl, including the wooded Dunayka crossing and Yaroslavskaya Street. The amber outline marks the edge of the playable area.</p>
+  <p>Building footprints, street alignments and paths come from <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> under ODbL. Geometry was prepared in Blender. Materials and sky include CC0 assets from <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a>.</p>
+  <p>This summer reconstruction uses street photos from 2010–2025, plus satellite imagery and construction photos from 2026. Heights without map tags, façades, plantings, small structures, vehicles and ambient sounds are interpretations. The game models exteriors only.</p>
+  <p>Ground elevations use the 1 arc-second <a href="https://doi.org/10.5281/zenodo.18887460" target="_blank" rel="noopener">GEDTM30 v1.2</a> by Ho and Hengl (CC BY 4.0). The game smooths the terrain and levels building pads. AGL means height above the local ground. On the map, Elevation draws a contour every two metres. Route to traces a path to a numbered place, or you can select any open point to set a pin.</p>
+  <div class="actions"><button data-action="help">Controls</button><button data-action="map">Open map</button></div>
+ </section>
+</dialog>
+<div id="loading"><div class="crest" data-icon="skyline"></div><strong>Yaroslavl</strong><span class="subtitle">Frunze District</span><div class="progress"><i></i></div><p id="loadingText">Preparing the streets</p></div>
+<script>/*CODE*/</script></body></html>

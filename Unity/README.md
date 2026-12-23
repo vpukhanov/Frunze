@@ -1,0 +1,81 @@
+# Frunze in Unity
+
+[Play on GitHub Pages](https://vpukhanov.github.io/Frunze/) · [Driving](https://vpukhanov.github.io/Frunze/#drive) · [Bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Bridge](https://vpukhanov.github.io/Frunze/#bridge) · [Residents](https://vpukhanov.github.io/Frunze/#residents)
+
+![The avenue from the opening camera](Images/Avenue.jpg)
+
+Use **Start exploring** for the avenue or **Drive** to appear beside a parked vehicle. Walk up to a vehicle, face it and use **E**. Parked cars retain their location until a new session. A slow or stopped traffic vehicle can be taken over too. Wait for a bus to finish exchanging passengers. Use the normal movement controls to drive it away. Leaving a vehicle at speed starts a controlled stop. Press E again while stopping to cancel the exit. The player looks for a free place beside the vehicle and stays in the seat when both exits are blocked.
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Walk or drive | WASD or arrows | Left stick |
+| Look | Click to capture the mouse, or drag | Right stick |
+| Run, accelerate faster or boost in flight | Hold Shift | Right trigger |
+| Jump or rise | Space, or E while flying | A or right bumper in flight |
+| Descend | Q or C | Left bumper |
+| Toggle jetpack or land | J | Y |
+| Get in or out | E | Right bumper |
+| Brake and then reverse | Hold S | Stick down |
+| Hard stop | Space | A |
+| Switch chase and bonnet views | C | Y |
+| Horn | Q | Left bumper |
+| Map and route | M | X or View |
+| Street comparisons | V | D-pad up |
+| Reset walk or recover vehicle | R | D-pad down |
+| Hide interface | H | Right stick press |
+| Menu, release pointer | Esc, Tab | Start, B |
+
+Touch devices use the left stick to move, the right side to look and contextual buttons for the current activity. On a small screen, use landscape orientation. Press the map to set a pin. On foot the guide follows streets and paths. A bearing guides flight and driving. The district has a hard playable edge. The jetpack can cross the river and land on the banks, bridge or a suitable roof.
+
+### The street
+
+The world streams from local assets. The Unity project has no linked Unity Cloud project, no player accounts and no game telemetry. The browser downloads the player from the host. Opening a map provider or street panorama is a separate user action. The project does not load the local review database when you play.
+
+* **Vehicles.** Nine original Blender bodies have a near model with glass, cabin, lamps, stamped panels and wheels, a street model and a distant silhouette. The active car uses a steering and wheelbase model, surface grade, traction, forward gears, reverse, braking, collision probes and camera clearance. Vehicle positions change the walking obstacles and routes. The service brake, horn, doors, engine, road and impact sounds are synthesised locally.
+* **Buses.** Four scheduled stops use a walkable platform, door movements, a transfer interval and returning vehicles. The simulated people and timetable illustrate street activity. They do not represent a live transit feed.
+* **Residents.** The [resident system](Frunze/Assets/Frunze/Residents/README.md) combines articulated near pedestrians with cheaper distant models. They are fictional adults.
+* **Buildings.** [Thirty-five fitted buildings](../tools/architecture/README.md) have separate close detail. The shopfronts let you see into furnished rooms. Building footprints are solid. The walk focuses on streets, courtyards, bridge approaches and accessible roofs.
+* **Scale.** The playable district covers 465,604 m². The [source ledger](../SOURCES.md) covers map attribution, terrain processing, photographs and estimates.
+
+![A liftback beside the service workshop](Images/Vehicle.jpg)
+
+## Open the project
+
+Open `Unity/Frunze` in Unity 6000.7.1f1 with Web Build Support. The URP scene is `Assets/Scenes/Frunze.unity`. Press Play. The saved scene, imported geometry and interface are already in the repository. Blender, Node and the GIS toolchain are needed only to regenerate their respective assets. Menu and touch layouts use uGUI with TextMesh Pro. Unity Input System bindings are shared across walking, flight and driving.
+
+The local Web build uses gzip with matching HTTP headers. From the repository root, build and serve it with the installed Unity CLI.
+
+```sh
+unity build Unity/Frunze --profile "Assets/Settings/Build Profiles/WebGL.asset" \
+  --output ../../WebPlayer --non-interactive --timeout 2400
+python3 -B Unity/WebLauncher/serve.py --root WebPlayer --open
+```
+
+For Pages, use [the static player staging tool](../tools/pages.py). It creates a temporary project copy, enables decompression fallback and hashed file names, builds with the Web profile, then stages only the public files. A hosted build lives on the `gh-pages` branch. The local review service and its annotations are separate.
+
+## Rebuilding the scene
+
+Use the Editor in **Edit mode** with the saved Frunze scene open. Save intentional manual edits before running the generators. Run only the steps needed for the change. Terrain, vehicle packet or source mesh changes start at the [shared rebuild instructions](../README.md#toolchain). The base scene generator runs before the architectural installer.
+
+```sh
+cd Unity/Frunze
+run_scene_tool() {
+  unity command --project-path "$PWD" script run --file "AgentScripts/$1.cs" \
+    --entry "$1.$2" --timeout 150 --format json
+}
+unity command --project-path "$PWD" asset refresh
+unity command --project-path "$PWD" script recompile --wait --timeout 140
+run_scene_tool LocalPlayerSettings Apply
+run_scene_tool BuildWorld Apply
+run_scene_tool InstallArchitecture Apply
+run_scene_tool VehicleMaterials Apply
+run_scene_tool ArchitectureTest Run
+run_scene_tool ArchitectureTest Entries
+run_scene_tool ArchitectureTest Shops
+run_scene_tool HudBuilder Apply
+unity command --project-path "$PWD" scene save
+```
+
+`BuildWorld` resets the base building renderers, so reinstall the overlays afterwards. `VehicleMaterials` keeps instanced shader variants in Web builds. `HudBuilder` rebuilds the interface and audio bindings. The [verification log](Verification.md) describes the checks used for this version.

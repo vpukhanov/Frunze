@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Frunze · Architecture review</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--ink:#16201f;--paper:#f0f1eb;--line:#c4ccc3;--accent:#185a49;--handle:#c6fb99}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{width:min(96vw,max(880px,calc((100svh - 189px) * 1.6)),1440px);margin:1rem auto 2rem}
+  header,nav,footer,.switch{display:flex;align-items:center}
+  header,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header{padding-bottom:12px}
+  h1{font-size:clamp(20px,3vw,29px);font-weight:650;margin:0;letter-spacing:-.04em}
+  small{font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#39544d}
+  button,select{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:6px;color:inherit;background:transparent;min-height:37px;padding:6px 12px}
+  button:hover,select:hover{background:#e0e5db}
+  button:focus-visible,select:focus-visible{outline:3px solid var(--accent)}
+  select{max-width:calc(96vw - 100px)}
+  nav{gap:5px;font-size:14px}
+  nav button{font-size:17px;width:40px}
+  figure{margin:0}
+  .frame{--cut:42%;position:relative;isolation:isolate;aspect-ratio:1.6;overflow:hidden;background:var(--ink);border-radius:7px}
+  img,#slider,.divider,.tag{position:absolute}
+  img,#slider{inset:0;width:100%;height:100%;margin:0;padding:0}
+  #old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  .divider{top:0;bottom:0;left:var(--cut);width:2px;background:var(--handle);margin-left:-1px}
+  .divider:after{content:"‹  ›";font-weight:bold;white-space:pre;position:absolute;top:50%;transform:translate(-50%,-50%);color:#122c25;background:var(--handle);font-size:23px;line-height:38px;width:38px;border-radius:50%;text-align:center;box-shadow:0 2px 20px #17241844}
+  #slider{appearance:none;background:transparent;color:transparent;display:block;opacity:0;cursor:ew-resize;touch-action:pan-y}
+  #slider::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+  #slider::-moz-range-thumb{width:1px;height:100%}
+  .frame:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+  .tag{top:14px;left:14px;color:white;background:#111916d9;border-radius:4px;padding:6px 11px;font-size:13px;font-weight:600;pointer-events:none}
+  #right{right:14px;left:auto}
+  footer{margin-top:13px;font-size:14px}
+  figcaption{max-width:69ch}
+  .switch{gap:0}
+  .switch button{border-radius:0;margin-left:-1px}
+  .switch button:first-child{border-radius:6px 0 0 6px}
+  .switch button:last-child{border-radius:0 6px 6px 0}
+  .switch button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+  p{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:#536461}
+  a{color:inherit}
+  @media(min-width:771px) and (max-height:820px){
+    main{width:min(96vw,max(736px,calc((100svh - 196px) * 1.6)));margin:9px auto 6px}
+    h1{font-size:24px}header{padding-bottom:9px}
+    footer{margin-top:9px}figcaption{flex:1;min-width:0}
+    p{margin-top:9px;padding-top:7px}
+  }
+  @media(max-width:770px){main{width:94vw}footer{flex-direction:column;align-items:start}.tag{top:8px;left:8px;font-size:11px}#right{right:8px}nav{width:100%}select{flex:auto}}
+</style>
+<main>
+  <header>
+    <div><small>FRUNZE &nbsp; / &nbsp; YAROSLAVL &nbsp; · &nbsp; <span id="index"></span></small>
+    <h1>Building details</h1></div>
+    <nav aria-label="Viewpoints">
+      <button type="button" id="prev" aria-label="Previous view">←</button>
+      <select id="view" aria-label="Select a building and view"></select>
+      <button type="button" id="next" aria-label="Next view">→</button>
+    </nav>
+  </header>
+  <figure>
+    <div class="frame">
+      <img id="current" src="avenue-after.jpg" alt="Upgraded street façade of Frunze 53">
+      <img id="old" src="avenue-before.jpg" alt="Original street façade of Frunze 53">
+      <span class="tag" id="left">Before</span>
+      <span class="tag" id="right">After</span>
+      <i class="divider" aria-hidden="true"></i>
+      <input id="slider" type="range" min="0" max="100" value="42" aria-label="Share of original image" aria-describedby="help">
+    </div>
+    <footer>
+      <figcaption aria-live="polite"></figcaption>
+      <div class="switch" role="group" aria-label="Comparison mode">
+        <button type="button" data-pos="100">Before</button>
+        <button type="button" data-pos="50">Compare</button>
+        <button type="button" data-pos="0">After</button>
+      </div>
+    </footer>
+  </figure>
+  <p id="help">Drag the divider or focus the image and use the arrow keys. Both views use the same Unity camera and sun on the 154-building survey. Street and planting work continued separately. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+</main>
+<script>
+const scenes = [
+ ['avenue','Frunze 53 · Avenue','The outer panes turn back toward the wall. The glass reflects the game’s sky, trees and nearby buildings.'],
+ ['entry','Frunze 53 · Entrance','Look under the canopy for the transom, closer, kick plate, handle and steel stair edges.'],
+ ['pickup','Frunze 53 · Pickup point','The lettering and grey fascia follow the narrow balcony stack above the shop. The stairs retain their surveyed footprint.'],
+ ['tiles','Frunze 51 · Panel block','Ceramic facing, recessed grilles, corrugated metal and patches of rust break up the concrete panels.'],
+ ['masonry','Frunze 51 к2 · Window returns','The glass sits inside the wall. The sill, frame and jambs project at different depths.'],
+ ['court','Frunze 51 к3 · Courtyard','The white frames and metal sills pick up the sun along the projecting loggias and red brick bands.'],
+ ['utilities','Frunze 51 · Service buildings','The transformer station has three sets of steel doors. The service shed on its left uses an estimated gate layout.'],
+ ['kiosks','Frunze 53 · Kiosks','The forecourt gains shutter guides, glazing, metal flashing and framed signage.'],
+ ['gable','Ilyinskaya 30 · West wall','The green skyline and lettering are a simplified drawing based on the visible wall marking.'],
+ ['balconies','Ilyinskaya 30 · Courtyard','Burgundy caps follow the four faceted loggias. Beyond the roof, the two arched fronts now have supported service housings.'],
+ ['deck','Frunze 53 · Lower roof','Rolled membrane, cowl, vents, flashing and contact shadows distinguish the two levels.'],
+ ['lift','Frunze 53 · Stepped roof','The taller service enclosure extends toward the stair on the courtyard side. The two decks are 5.81 metres apart in height.'],
+ ['parapet','Ilyinskaya 19 · Street','The address plate moves to the east end. A utility line follows the plinth beneath the recessed windows.'],
+ ['restaurant','Frunze 56В · ПиццаФабрика','A projecting portal frames the recessed doors. The two timber panels carry separate raised signs for the playroom.'],
+ ['seating','Frunze 56В · Inside the window','Look through the transom and lower panes for ring pendants, folded menu cards, chairs and two short radiators.'],
+ ['dining','Frunze 56В · Playground side','The street panorama shows the dark service wall, small kitchen openings and a second glazed exit on this side.'],
+ ['kitchen','Frunze 56В · Kitchen roof','The pale membrane, flues, condenser units and individual service doors are visible from the jetpack. Equipment positions are estimated.'],
+ ['clinicview','Frunze 56Г · Dental offices','Five panes face the street on the left of the clinic. Two groups of three flank the stairs beside the angled flower shop.'],
+ ['label','Frunze 56Г · Stair tower','The address plate and directory flank a glazed entrance. The stairs and handrail are visible through the doors.'],
+ ['petals','Frunze 56Г · Миллион роз','The flower displays sit behind the angled storefront. The window frames, handles, shelves and vases stand at different depths.'],
+ ['brickwork','Frunze 56Г · Rear wall','This elevation is inferred. Recessed windows, brickwork, sills, condensers and drainage carry the façade materials around the back.'],
+ ['cooling','Frunze 56Г · Roof equipment','The rail follows the stepped perimeter. The tower and the main roof use separate landing surfaces.'],
+ ['tyres','Frunze 51 к4 · Tyre workshop','The shutter sits on the left of the red sign. A bench and service window fit beneath the curved blue awning.'],
+ ['tyres6','Frunze 51 к4 · Beneath the awning','Cross-braces, ribs and posts support the deep overhang. The existing parking approach remains clear.'],
+ ['four','Frunze 56И · Service bays','Only the footprint, orientation and pale roof are well supported. The four bays and service details are estimates.'],
+ ['reception','Frunze 56И · Service door','The inferred end wall has a small canopy, barred window and work supplies behind the glass.'],
+ ['tram','Frunze 56Д · Hypermarket','Two clocks and a braced roof sign flank the blue central band. The advertising panels are original drawings.'],
+ ['doors','Frunze 56Д · Лента entrance','The main opening sits left of centre beneath eight lights. The two side exits and safety bands follow the close-up photograph.'],
+ ['merchandise','Frunze 56Д · Sliding doors','The reflective outer panes frame the racks, lights, register and recessed entrance mat. The interior layout is illustrative.'],
+ ['sign','Frunze 56Д · Roof sign','The individual letters and flower have metal returns, roof anchors and rear braces visible from above.'],
+ ['racks','Frunze 56Д · Loading yard','Three service runs and a grouped bank of cooling equipment cross the light roof. The individual docks are estimated.'],
+ ["roza","Frunze 45 · Arcade","The two-storey shopping centre faces the intersection. A recessed colonnade shelters the entrance."],
+ ["vestibule","Frunze 45 · Doors","The entrance gains metal returns around the glass, an accessible threshold and handrails."],
+ ["pharmacy","Frunze 45 · Pharmacy","Recessed shop windows and individual sunlit frames sit behind the projecting signs."],
+ ["rooftop45","Frunze 45 · Roof","The roof retains its original outline and height. Caps, seams, supports and utilities catch light at a shallow angle."],
+ ["tower47","Frunze 47 · Avenue","The narrow tower has a pale central bay and red balcony stacks wrapping its sides. Individual panels sit behind the glazing."],
+ ["loggias","Frunze 47 · Loggias","The red and pale walls wrap around the lower balcony stack. The sill and returns give the windows depth."],
+ ["entry47","Frunze 47 · Entrance","Compare the lighting in the recess and the layers of metalwork around the door."],
+ ["block49","Frunze 49 · Avenue","The avenue elevation follows the stepped panel layout. Balcony panels now face outwards."],
+ ["balcony49","Frunze 49 · Balcony detail","Visible edges, drip rails, weathered seams and recesses separate successive balcony stacks."],
+ ["door49","Frunze 49 · Entrance","The outside steps and doorframe sit against the same terrain used by the player."],
+ ["ozon","Frunze 49 к2 · Shop corner","The corner keeps its street-facing signs and adds a fitted entrance, sill and shallow canopy."],
+ ["wing49","Frunze 49 к2 · Courtyard","Look across the sill, window reveals and offset metal balcony edges."],
+ ["long49","Frunze 49 к2 · Long wing","The long courtyard wing has ochre loggias and contrasting stair and lift bays."],
+ ["entry51","Frunze 51 · Courtyard entry","The renewed northern approach joins the original work on No. 51. Check the faces of the risers and the door recess."],
+ ["south51","Frunze 51 · Street corner","The long elevation retains the earlier roof and panel layout, now with corrected outward balcony faces."],
+ ["garden99","Lebedevskaya 26 · Kindergarten 99","The blue exterior escape stair follows the current school photograph. The flight and landing have independent collision volumes."],
+ ["class99","Kindergarten 99 · Classroom wing","The two levels have different details around the classroom windows and service openings."],
+ ["wing99","Kindergarten 99 · Service wing","The photo shows a low red-brick service wing. The garage bays, gutters and other courtyard details are estimates."],
+ ["flat24","Lebedevskaya 24 · Apartments","Recesses and shadowed sills replace windows painted onto the surface. Look for changes in the balcony closures."],
+ ["entry24","Lebedevskaya 24 · Door","The door, steel railing, slab and glazing follow the height of the courtyard entrance."],
+ ["utility68","Lebedevskaya 24 · ГРП-68","Map data and the aerial roof constrain the utility building. Details of the gas service enclosure are inferred."],
+ ["tp849","Leskova · ТП-849","The transformer building follows the service lane. Door dimensions, vents and fittings are estimates."],
+ ["longroom","Leskova · Service building","A brown roof and single-storey plan are visible from overhead. Wall details are reconstructed."],
+ ["services","Leskova · Two-storey outbuilding","The small service block has two storeys. The available view establishes its footprint and pale roof."],
+ ["east23","Leskova 23 · Eastern wing","Look between the panel stacks for inset windows, shadowed balcony returns and the lift structures above the roof."],
+ ["entry23","Leskova 23 · Eastern stairs","A closer look at the address plate, framed entrance and the first tread in relation to the pavement."],
+ ["west23","Leskova 23 · Western wing","The shorter wing has different end and balcony treatments. The model retains the joint between the two buildings."],
+ ["street23","Leskova 23 · Street","Compare the massing, vertical recesses and banding of the paired wings from the street."],
+ ["tall21","Leskova 21 · Tower","The 17-storey block has a different treatment on the tall central stack and the warmer end panels. Glazing and depth vary between stacks."],
+ ["base21","Leskova 21 · Entrance","The façade continues down to the walkway, with an address plate, canopy and stepped entrance."],
+ ["lane21","Ilyinsky Lane 21 · Elevation","The seven-storey wing gains recessed openings and separate panels under the balconies."],
+ ["lane25","Ilyinsky Lane 25 · Small building","The edge of the marked area crossed this building. The model covers its complete footprint. Several fittings are inferred."],
+ ["building","Leskova · Construction site","Five panorama positions guided the U-shaped building, two brick colours, dark seams in the upper cladding and large end glazing."],
+ ["skeleton","Leskova · Structure","The entrance has four concrete columns, ten stair treads and a blue glazed screen above the landing. Hidden construction details are estimates."],
+ ["hut","Leskova · Upper level","The roof and upper structure retain the surveyed heights. Hidden equipment is estimated."],
+ ["yard","Yaroslavskaya 33А · Workshop","The March 2026 photos show an orange banner, an LED sign and tyres to the left of the door. The earlier street view shows a different arrangement."],
+ ["bay","Yaroslavskaya 33А · Bay","The diagonal brace, grated ramp, cable and floodlights follow the yard photograph. Machinery is visible through the open doorway."],
+ ["shinko","Yaroslavskaya 33А · Street","The street face keeps the faded three-part sign and barred window from the 2025 panorama."],
+ ["pump","Dunayka · Round utility building","The map shows a round plan and the overhead view shows a dark roof. The concrete wall sections and service fittings are inferred."]
+]
+const q = selector=>document.querySelector(selector)
+const view=q('#view'), slider=q('#slider')
+let group
+for(const [id,label] of scenes){
+ const section={avenue:'Avenue, apartments and courtyards',restaurant:'Five commercial sites',
+  roza:'Northern Frunze Avenue',garden99:'Lebedevskaya',tp849:'Leskova and Ilyinsky Lane',
+  building:'Leskova construction site',yard:'Dunayka and Yaroslavskaya'}[id]
+ if(section){
+  group=document.createElement('optgroup')
+  group.label=section
+  view.append(group)
+ }
+ group.append(new Option(label,id))
+}
+function update(){
+ const percent=Number(slider.value)
+ q('.frame').style.setProperty('--cut',percent+'%')
+ q('.divider').hidden=percent===0||percent===100
+ q('#left').hidden=percent<18
+ q('#right').hidden=percent>82
+ slider.setAttribute('aria-valuetext',percent+'% before, '+(100-percent)+'% after')
+ document.querySelectorAll('[data-pos]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.pos)===(percent===0||percent===100?percent:50)))
+}
+function load(index){
+ view.selectedIndex=(index+scenes.length)%scenes.length
+ const [id,name,caption]=scenes[view.selectedIndex]
+ q('#index').textContent=String(view.selectedIndex+1).padStart(2,'0')+' / '+scenes.length
+ q('#current').src=id+'-after.jpg'
+ q('#current').alt='Upgraded '+name
+ q('#old').src=id+'-before.jpg'
+ q('#old').alt='Original '+name
+ q('figcaption').textContent=caption
+ if(location.hash!=='#'+id && (location.hash||index!==0)) location.hash=id
+}
+function fromLink(){
+ const index=scenes.findIndex(row=>row[0]===location.hash.slice(1))
+ load(index<0?0:index)
+}
+q('#prev').onclick=()=>load(view.selectedIndex-1)
+q('#next').onclick=()=>load(view.selectedIndex+1)
+view.onchange=()=>load(view.selectedIndex)
+slider.oninput=update
+document.querySelectorAll('[data-pos]').forEach(el=>el.onclick=()=>{slider.value=el.dataset.pos;update()})
+window.addEventListener('hashchange',fromLink)
+fromLink()
+update()
+</script>
+</html>

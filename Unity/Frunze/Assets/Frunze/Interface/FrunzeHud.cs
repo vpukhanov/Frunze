@@ -1,0 +1,424 @@
+using System;
+using System.Globalization;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Frunze
+{
+    [DefaultExecutionOrder(90)]
+    public sealed class FrunzeHud : MonoBehaviour
+    {
+        public Journey game;
+        public Soundscape audioRig;
+        public RectTransform safe;
+        public PortraitLayout layout=new PortraitLayout();
+        public EventSystem events;
+        public GameObject[] pages;
+        public Button[] focus;
+        public CanvasGroup fade;
+        public GameObject curtain, sight, hud, inputZone, touchPad, mouseGuide, quickKeys;
+        public Image fadeImage;
+        public Image[] speakers;
+        public Sprite on,off,fly,land,stopLanding;
+        public Color ink,gold,white,inset;
+
+        [Header("Live navigation")]
+        public PocketMap mini;
+        public Compass compass;
+        public TMP_Text place,coordinates,travelMode,routeName,range,velocity,altitude,flightState;
+        public TMP_Text packLabel, packHint, pointerHint,notice,upHint;
+        public Image jetSymbol,touchJet,touchJump;
+        public Sprite jump,climb;
+        public RectTransform altitudeBar;
+        public GameObject flight,walkHints,airHints,routePanel,touchDown,referenceBar;
+        public TMP_Text compareTitle,compareSource;
+        public CanvasGroup toast;
+
+        [Header("Vehicle controls")]
+        public HudButton door;
+        public GameObject drivingHints,doorKey;
+        public Image speedIcon,touchDescend;
+        public Sprite car,bus,cameraIcon,brake,horn,downIcon;
+        string lastVehicle;
+        bool wasDriving,wasWaiting;
+
+        [Header("Destination selection")]
+        public RawImage map,sourcePlan;
+        public RectTransform playerArrow,selection,sourceArrow;
+        public PathInk line;
+        public TMP_Text destination,subline,routeLabel;
+        public TMP_Text sourceTitle,sourceInfo,sourceCredit,sourceNumber;
+        public HudButton[] stops,shots,pins;
+        public HudButton routeAction,travelAction;
+        public GameObject clearRoute;
+
+        [Header("Settings")]
+        public Slider worldGain,effectGain,angleGain,lookGain;
+        public TMP_Text worldValue,effectValue,angleValue,lookValue;
+        public TMP_Text performance,skyName;
+        public GameObject exitButton;
+        HudButton[] buttons;
+        Rect lastSafe;
+        int lastWidth,lastHeight;
+        float lastChange=-3,started=-1;
+        float noticeStart=-10, lastPosition=-1;
+        int chosen,source;
+        Vector2 pin;
+        bool wasCaptured;
+        Survey Data=>game.district.Data;
+        Explorer Actor=>game.Player;
+        public int SelectedView=>source;
+        public int SelectedStop=>chosen;
+        public Vector2 PinPoint=>pin;
+
+        void Awake()
+        {
+            buttons=GetComponentsInChildren<HudButton>(true);
+            game.Changed+=Present;
+            game.Refresh+=Refresh;
+            game.Message+=Notify;
+            game.Pick+=Next;
+            worldGain.onValueChanged.AddListener(v=>{audioRig.ambience=v;Gains();});
+            effectGain.onValueChanged.AddListener(v=>{audioRig.effects=v;Gains();});
+            angleGain.onValueChanged.AddListener(v=>{game.fieldOfView=v;Gains();});
+            lookGain.onValueChanged.AddListener(v=>{game.sensitivity=v;Gains();});
+            SafeArea();
+        }
+        void OnDestroy()
+        {
+            if(!game)return;
+            game.Changed-=Present;
+            game.Refresh-=Refresh;
+            game.Message-=Notify;
+            game.Pick-=Next;
+        }
+        void Start()
+        {
+            Present(game.State);
+            fade.alpha=1;
+            toast.alpha=0;
+        }
+        bool ExitVisible=>Application.platform!=RuntimePlatform.WebGLPlayer && !Application.isEditor;
+        void PositionMini()
+        {
+            var rect=(RectTransform)mini.transform;
+            rect.localScale=Vector3.one*(game.touch?.77f:layout.tall?1.48f:1);
+            rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,game.touch?1:0);
+            rect.anchoredPosition=game.touch?new Vector2(30,layout.tall?-297:-122):new Vector2(34,32);
+        }
+        void SafeArea()
+        {
+            Rect r=Screen.safeArea;
+            int w=Screen.width,h=Screen.height;
+            if(w<1 || h<1 || r.width<1 || r.height<1 || lastWidth==w && lastHeight==h && r==lastSafe)return;
+            safe.anchorMin=new Vector2(r.xMin/w,r.yMin/h);
+            safe.anchorMax=new Vector2(r.xMax/w,r.yMax/h);
+            safe.offsetMin=safe.offsetMax=Vector2.zero;
+            lastSafe=r;lastWidth=w;lastHeight=h;
+        }
+        public void Present(Page state)
+        {
+            lastChange=Time.unscaledTime;
+            if(state==Page.Street)started=lastChange;
+            noticeStart=-10;
+            curtain.SetActive(state!=Page.Street && state!=Page.Welcome);
+            for(int i=0;i<pages.Length;i++)pages[i].SetActive((int)state==i);
+            events.sendNavigationEvents=state!=Page.Street;
+            events.SetSelectedGameObject(null);
+            if(state==Page.Map)
+            {
+                if(game.Guide.Active)
+                {
+                    int landmark=Array.FindIndex(Data.landmarks,l=>
+                        l.name==game.Guide.Name && (l.Point-game.Guide.Goal).sqrMagnitude<2);
+                    if(landmark>=0)SelectStop(landmark);else ChoosePin(game.Guide.Goal);
+                }
+                else SelectStop(chosen<0?0:chosen);
+                playerArrow.anchoredPosition=MapPosition(map,Actor.Point);
+                playerArrow.localRotation=Quaternion.Euler(0,0,-Actor.Yaw);
+                // Keep the player's bearing visible even at a landmark.
+                playerArrow.SetAsLastSibling();
+                clearRoute.SetActive(game.Guide.Active);
+            }
+            if(state==Page.Compare)SelectSource(game.Comparison>=0?game.Comparison:source);
+            if(state==Page.Settings)Gains();
+            if(state==Page.Pause && exitButton)exitButton.SetActive(ExitVisible);
+            Refresh();
+            var button=focus[(int)state];
+            if(button && button.isActiveAndEnabled)events.SetSelectedGameObject(button.gameObject);
+        }
+
+        void Active(HudButton b,bool value)
+        {
+            b.Selected(value);
+        }
+
+        public void Refresh()
+        {
+            foreach(var s in speakers)s.sprite=game.sound?on:off;
+            var flightMode=Actor.Flight;
+            bool aerial=flightMode!=Pack.Off;
+            bool landingNow=flightMode==Pack.Landing;
+            bool clean=game.Clean;
+            hud.SetActive(!clean);
+            bool driving=game.Driving;
+            sight.SetActive(!clean && !game.touch && !driving);
+            touchPad.SetActive(!clean && game.touch);
+            inputZone.SetActive(true);
+            quickKeys.SetActive(!game.touch);
+            mini.gameObject.SetActive(game.minimap);
+            PositionMini();
+            flight.SetActive(aerial || driving);
+            speedIcon.sprite=driving?game.Drive.Bus?bus:car:fly;
+            walkHints.SetActive(!aerial && !driving);
+            drivingHints.SetActive(driving);
+            DoorPrompt(true);
+            airHints.SetActive(aerial);
+            touchDown.SetActive(aerial || driving);
+            touchDescend.sprite=driving?horn:downIcon;
+            touchJump.sprite=driving?brake:aerial?climb:jump;
+            upHint.text=driving?"Brake":aerial?"Up":"Jump";
+            jetSymbol.sprite=touchJet.sprite=driving?cameraIcon:!aerial?fly:landingNow?stopLanding:land;
+            packLabel.text=driving?"View":!aerial?"Jetpack":landingNow?"Hover":"Land";
+            packHint.text=driving?"C":"J";
+            routePanel.SetActive(game.Guide.Active);
+            referenceBar.SetActive(game.Comparison>=0);
+            if(game.Comparison>=0)
+            {
+                var shot=Data.views[game.Comparison];
+                compareTitle.text=shot.name;
+                compareSource.text=shot.provider+"  ·  "+shot.year;
+            }
+            pointerHint.text=game.MouseCaptured?"Tab   Release mouse":"Click street to look";
+            if(game.State==Page.Settings)
+            {
+                foreach(var b in buttons)
+                    switch(b.command)
+                    {
+                        case Command.Mini:Active(b,game.minimap);break;
+                        case Command.Touch:Active(b,game.touch);break;
+                        case Command.Traffic:Active(b,game.street.traffic);break;
+                        case Command.People:Active(b,game.street.people);break;
+                        case Command.Motion:Active(b,game.headMotion);break;
+                        case Command.Light:Active(b,b.value==game.district.afternoon);break;
+                        case Command.Quality:Active(b,b.value==(game.street.fine?1:0));break;
+                    }
+                if(performance)performance.text=game.street.fine?"Detailed":"Balanced";
+                if(skyName)skyName.text=new[]{"Morning","Afternoon","Evening"}[game.district.afternoon];
+            }
+            lastPosition=-1;
+        }
+        public void Notify(string text)
+        {
+            notice.text=text;
+            noticeStart=Time.unscaledTime;
+        }
+
+        public void Dispatch(Command command,int index=0)
+        {
+            switch(command)
+            {
+                case Command.Begin: game.Begin();return;
+                case Command.Menu:game.Show(Page.Pause);return;
+                case Command.Welcome:game.Welcome();return;
+                case Command.Back:game.Back();return;
+                case Command.Restart:game.Restart();return;
+                case Command.Map:game.Show(Page.Map);return;
+                case Command.Compare:game.Show(Page.Compare);return;
+                case Command.Controls:game.Show(Page.Controls);return;
+                case Command.Settings:game.Show(Page.Settings);return;
+                case Command.Clean:game.ToggleClean();return;
+                case Command.Audio:game.ToggleSound();audioRig.SetGains();return;
+                case Command.FullScreen:game.FullScreen();return;
+                case Command.Jetpack:
+                    if(game.Driving)game.Drive.ToggleCamera();else game.TogglePack();
+                    return;
+                case Command.UseVehicle:game.Interact();return;
+                case Command.FindCar:game.Drive.FindCar();return;
+                case Command.Horn:game.Drive.Horn();return;
+                case Command.Place:SelectStop(index);break;
+                case Command.SelectView:SelectSource(index);break;
+                case Command.Route:game.Pin(pin,chosen>=0?Data.landmarks[chosen].name:"Map pin");return;
+                case Command.Travel:
+                    if(chosen>=0)game.Travel(Data.landmarks[chosen]);
+                    else game.Travel(new Survey.Stop{name=Places.At(Data,pin),x=pin.x,y=pin.y,heading=Actor.Yaw});
+                    return;
+                case Command.Clear:game.ClearPin();clearRoute.SetActive(false);line.Set(null,1);return;
+                case Command.Panorama:game.Link(source);return;
+                case Command.OpenCurrent:game.Link(game.Comparison);return;
+                case Command.View:game.Compare(source);return;
+                case Command.Previous:game.Index(-1);return;
+                case Command.Next:game.Index(1);return;
+                case Command.CloseView:game.LeaveComparison();return;
+                case Command.Light:game.district.SetSun(index);break;
+                case Command.Quality:game.SetDetail(index==1);break;
+                case Command.Traffic:game.street.traffic=!game.street.traffic;break;
+                case Command.People:game.street.people=!game.street.people;break;
+                case Command.Motion:game.headMotion=!game.headMotion;break;
+                case Command.Touch:game.touch=!game.touch;break;
+                case Command.Mini:game.minimap=!game.minimap;break;
+                case Command.Quit:if(!Application.isEditor)Application.Quit();return;
+                default:return;
+            }
+            game.Play();
+            Refresh();
+        }
+
+
+        public static Vector2 MapPosition(RawImage image,Vector2 p)
+        {
+            var uv=new Vector2(.5f,.5f)+p/1280;
+            var norm=Rect.PointToNormalized(image.uvRect,uv);
+            return Vector2.Scale(image.rectTransform.rect.size,norm-new Vector2(.5f,.5f));
+        }
+        string Coordinate(Vector2 p)
+        {
+            return Data.Latitude(p).ToString("F5",CultureInfo.InvariantCulture)+"° N   "+
+                   Data.Longitude(p).ToString("F5",CultureInfo.InvariantCulture)+"° E";
+        }
+
+        public void SelectStop(int index)
+        {
+            chosen=index;
+            var stop=Data.landmarks[index];
+            // Match Guide.Set on the 1 m footpath grid. Go here keeps the
+            // original, more precise camera location from the survey.
+            if(!game.Guide.TryPin(stop.Point,out pin))pin=stop.Point;
+            destination.text=stop.name;
+            subline.text=stop.label;
+            SelectPoint();
+        }
+        public void ChoosePin(Vector2 p)
+        {
+            if(!Actor.Obstacles.Inside(p)){Notify("Choose a point inside the amber boundary");return;}
+            if(!game.Guide.TryPin(p,out var snapped)){Notify("No footpath nearby");return;}
+            pin=snapped;
+            chosen=-1;
+            destination.text=Places.At(Data,pin);
+            subline.text=Coordinate(pin);
+            SelectPoint();
+        }
+        readonly System.Collections.Generic.List<Vector2> preview=new System.Collections.Generic.List<Vector2>();
+        void SelectPoint()
+        {
+            for(int j=0;j<stops.Length;j++)
+            {
+                stops[j].Selected(j==chosen);
+                pins[j].Selected(j==chosen);
+                pins[j].transform.localScale=Vector3.one*(j==chosen?1.16f:1);
+            }
+            selection.anchoredPosition=MapPosition(map,pin);
+            selection.gameObject.SetActive(chosen<0);
+            preview.Clear();
+            bool air=!game.Driving && (Actor.Flight!=Pack.Off || Actor.Altitude>2.5f || !game.Guide.Preview(Actor.Point,pin,preview));
+            if(air)game.Guide.PreviewFlight(Actor.Point,pin,preview);
+            if(game.Driving){preview.Add(Actor.Point);preview.Add(pin);}
+            float length=0;
+            for(int i=1;i<preview.Count;i++)length+=Vector2.Distance(preview[i-1],preview[i]);
+            routeLabel.text=preview.Count==0?"No route":Mathf.RoundToInt(length)+" m"+(game.Driving?"  ·  Bearing":air?"  ·  Fly":"  ·  On foot");
+            line.Set(preview,map.rectTransform.rect.width/(1280*map.uvRect.width));
+        }
+
+        public void SelectSource(int index)
+        {
+            source=index;
+            var item=Data.views[source];
+            sourceTitle.text=item.name;
+            sourceInfo.text=item.detail;
+            sourceCredit.text=item.provider.ToUpperInvariant()+"   /   "+item.year;
+            sourceNumber.text=(index+1).ToString("00")+"   /   "+shots.Length;
+            for(int j=0;j<shots.Length;j++)shots[j].Selected(j==source);
+            float span=.314f;
+            Vector2 center=new Vector2(.5f,.5f)+item.Point/1280;
+            sourcePlan.uvRect=new Rect(center.x-span*.5f,center.y-span*.346f,span,span*.692f);
+            sourceArrow.localRotation=Quaternion.Euler(0,0,-item.heading);
+        }
+        void Next(int delta)
+        {
+            if(game.State==Page.Map)SelectStop((chosen+delta+stops.Length)%stops.Length);
+            else if(game.State==Page.Compare)SelectSource((source+delta+shots.Length)%shots.Length);
+        }
+
+        void Gains()
+        {
+            audioRig.SetGains();
+            worldGain.SetValueWithoutNotify(audioRig.ambience);
+            effectGain.SetValueWithoutNotify(audioRig.effects);
+            lookGain.SetValueWithoutNotify(game.sensitivity);
+            angleGain.SetValueWithoutNotify(game.fieldOfView);
+            worldValue.text=Mathf.RoundToInt(audioRig.ambience*100)+"%";
+            effectValue.text=Mathf.RoundToInt(audioRig.effects*100)+"%";
+            angleValue.text=Mathf.RoundToInt(game.fieldOfView)+"°";
+            lookValue.text=Mathf.RoundToInt(game.sensitivity*100)+"%";
+        }
+
+        void DoorPrompt(bool force=false)
+        {
+            var drive=game.Drive;
+            string model=drive.Model;
+            bool driving=drive.Active;
+            if(!force && model==lastVehicle && driving==wasDriving && wasWaiting==drive.Waiting)return;
+            wasDriving=driving;lastVehicle=model;wasWaiting=drive.Waiting;
+            door.gameObject.SetActive(model!=null);
+            if(model==null)return;
+            doorKey.SetActive(!game.touch);
+            door.icon.sprite=driving?land:model=="Bus"?bus:car;
+            door.label.text=driving?"Get out":drive.Waiting?"Wait for stop":"Drive "+model.ToLowerInvariant();
+            var rect=door.label.rectTransform;
+            rect.anchoredPosition=new Vector2(game.touch?139:120,rect.anchoredPosition.y);
+        }
+
+        void LateUpdate()
+        {
+            SafeArea();
+            if(layout.Fit(safe.rect.size,ExitVisible))PositionMini();
+            float time=Time.unscaledTime;
+            float fadeT=Mathf.Clamp01((time-lastChange)/.29f);
+            fade.alpha=(1-fadeT)*(1-fadeT)*(game.Exploring?1:.7f);
+            float t=time-noticeStart;
+            toast.alpha=game.Clean?0:Mathf.Min(Mathf.Clamp01(t*11),Mathf.Clamp01((2.1f-t)*3.8f));
+            if(!game.Exploring || game.Clean)return;
+            if(wasCaptured!=game.MouseCaptured)
+            {
+                wasCaptured=game.MouseCaptured;
+                pointerHint.text=wasCaptured?"Tab   Release mouse":"Click street to look";
+            }
+            DoorPrompt();
+            bool aircraft=Actor.Flight!=Pack.Off;
+            bool route=game.Guide.Active;
+            mouseGuide.SetActive(!game.touch && !game.Driving && !game.Drive.Available && !route && game.Comparison<0 && !aircraft && time-started<8 && Actor.Distance<8);
+            compass.Turn(Actor.Yaw);
+            if(game.Driving)
+            {
+                var drive=game.Drive;
+                flightState.text=drive.Leaving?"PARKING":drive.Braking?"BRAKING":drive.Gear<0?"REVERSE":"DRIVE";
+                altitude.SetText("{0:0} km/h",Mathf.Round(Mathf.Abs(drive.Speed)*3.6f));
+                if(drive.Gear<0)velocity.text="R";
+                else velocity.SetText("D{0:0}  {1:1} km",drive.Gear,drive.Odometer*.001f);
+                altitudeBar.anchorMax=new Vector2(.06f+.94f*drive.Revs,1);
+            }
+            else if(aircraft)
+            {
+                flightState.text=Actor.Flight==Pack.Landing?"LANDING":Actor.Boosting?"BOOST":Actor.Vertical>1?"RISING":Actor.Vertical< -1?"DESCENT":"HOVER";
+                float airspeed=Mathf.Sqrt(Actor.Speed*Actor.Speed+Actor.Vertical*Actor.Vertical);
+                velocity.SetText("{0:1} m/s",airspeed);
+                altitude.SetText("{0:1} m",Actor.Altitude);
+                altitudeBar.anchorMax=new Vector2(Mathf.Clamp01(Actor.Altitude/Explorer.MaxAltitude),1);
+            }
+            if(time-lastPosition>.15f || lastPosition<0)
+            {
+                lastPosition=time;
+                place.text=Places.At(Data,Actor.Point);
+                coordinates.text=Coordinate(Actor.Point);
+                if(route)
+                {
+                    routeName.text=game.Guide.Name;
+                    range.text=game.Guide.Arrived?"Arrived":Mathf.RoundToInt(game.Guide.Length)+" m";
+                    travelMode.text=game.Guide.Mode.ToUpperInvariant();
+                }
+            }
+        }
+    }
+}
