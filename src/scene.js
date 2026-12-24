@@ -45,7 +45,7 @@ function nearObjects(scene,material,data) {
  for(const [name,items] of Object.entries(p)){
   const isCar=cars.includes(name)
   const max=(name==='Rosebay'||name==='Bent grass')?84:name.startsWith('Dunayka plants ')?104:isCar?carRange:name.startsWith('Garage')?159:name.includes('light')?465:265
-  const follows=isCar||['Manhole','Drain','Fence','Rail','Hoard','Cross rail','Park fence','Yard railing','Lane sheet','Blue works fence','Works store','Stacked slabs','Stacked shutters'].includes(name)||name.startsWith('Garage')
+  const follows=isCar||['Manhole','Drain','Fence','Bondarny gate','Rail','Hoard','Cross rail','Park fence','Yard railing','Lane sheet','Blue works fence','Works store','Stacked slabs','Stacked shutters'].includes(name)||name.startsWith('Garage')
   const rows=items.map(([x,y,a,s,tint])=>[x,y,a,s,tint,data.ground(x,y)+(name.startsWith('Garage')?0:Math.max(0,data.surface(x,y)-.06)),follows?data.slope(x,y,a):null])
   group(name,rows,max)
   if(name.startsWith('Garage')){

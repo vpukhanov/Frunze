@@ -17,6 +17,14 @@ namespace Frunze
         public Building[] buildings;
         public Group[] groups;
         public Stop[] landmarks, views;
+        public Departure[] departures;
+
+        [Serializable] public class Departure
+        {
+            public Vector2 origin,target;
+            public float angle,axle,step,end;
+            public string model,orders;
+        }
 
         [Serializable] public class Grid
         {

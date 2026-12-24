@@ -2,7 +2,7 @@
 
 [**Play in your browser**](https://vpukhanov.github.io/Frunze/) · [Compare buildings](https://vpukhanov.github.io/Frunze/buildings/) · [Download for offline play](https://github.com/vpukhanov/Frunze/releases/latest)
 
-Walk, fly or drive through **0.4656 km² of Yaroslavl** around Prospekt Frunze. The seven-sided district includes the Dunayka footbridge and 37,121 m² of land beyond the original four corners. One game unit equals one metre.
+Walk, fly or drive through **0.4714 km² of Yaroslavl** around Prospekt Frunze. The district now includes the Dunayka footbridge and a continuous road from the tyre workshop on Yaroslavskaya Street to the avenue. One game unit equals one metre.
 
 [![Line 49 arriving at the stop](Unity/Images/Boarding.jpg)](https://vpukhanov.github.io/Frunze/#ride)
 
@@ -14,6 +14,7 @@ The Unity Web player downloads about 114 MB on first launch. Use a browser with 
 | --- | --- |
 | [Walk across the Dunayka](https://vpukhanov.github.io/Frunze/#bridge) | Move with **WASD** or the arrow keys. Hold **Shift** to run. **J** toggles the jetpack. Rise with **Space** or **E**, descend with **Q** or **C** and hold **Shift** to boost. |
 | [Drive a car](https://vpukhanov.github.io/Frunze/#drive) | Press **E** beside a stopped vehicle. To flag down moving traffic, face the vehicle and press **E**, then use **E** beside it once it stops. Use **W** to accelerate, **A** and **D** to steer, **S** to brake and reverse, **Space** to stop hard and **Q** for the horn. Press **C** to switch cameras and **E** to get out. |
+| [Leave the car park](https://vpukhanov.github.io/Frunze/#lot) or [start by the workshop](https://vpukhanov.github.io/Frunze/#shinko) | Press **E** to get in and **T** for **Find exit**. Follow the gold line on the minimap towards Frunze Avenue. Coral sections mean reverse. Check for people and traffic as you merge. |
 | [Ride to Leskova](https://vpukhanov.github.io/Frunze/#ride) or [ride back](https://vpukhanov.github.io/Frunze/#ride-back) | Press **T** at a departure shelter to join or leave the queue. Two southbound displays count down to the next bus. **C** changes seats. **E** lets you off before departure. After one stop you step onto the pavement automatically. |
 | [Drive line 49](https://vpukhanov.github.io/Frunze/#bus) | Press **E** beside the bus. During boarding, stay beside the door to take over once it closes, or press **E** to cancel. Follow the yellow stop marker on the minimap. Pull up parallel to the kerb and hold **Space**. Watch passengers get off at the middle door and board at the front. |
 | [Explore the buildings](https://vpukhanov.github.io/Frunze/#view=packages) | Press **B** on foot and use **[** or **]** to switch views. **V** opens street references. **M** opens the map. **H** hides the interface. **R** recovers a vehicle or resets the walk. **Esc** opens the menu. |
@@ -21,6 +22,8 @@ The Unity Web player downloads about 114 MB on first launch. Use a browser with 
 | [Service yard](https://vpukhanov.github.io/Frunze/#drive) | [Bus cabin](https://vpukhanov.github.io/Frunze/#bus) |
 | --- | --- |
 | ![Driving past the tyre workshop](Unity/Images/Driving.jpg) | ![Frunze Avenue from the driving seat](Unity/Images/BusCabin.jpg) |
+
+All 500 parked cars have a [tested route to the avenue](tools/drive/README.md). Try the [Bondarny entrance](https://vpukhanov.github.io/Frunze/#lot) for a straight first run. Drive 40 m through the gate, then turn left onto the lane.
 
 See the [Unity controls and gamepad guide](Unity/README.md#controls) and [bus service notes](Unity/Transit.md). The headways are simulated. One Leskova platform is shifted 152 m to keep both directions playable inside the district.
 

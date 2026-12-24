@@ -22,6 +22,8 @@ namespace Frunze
             var guide=journey.Guide;
             float a=actor.Yaw;
             float r=footRadius+Mathf.Min(180,actor.Altitude*1.5f);
+            var departure=journey.Drive.Departure;
+            if(departure.Active)r=48+Mathf.Min(45,Mathf.Abs(journey.Drive.Speed)*3.5f);
             if(zoom<1)zoom=r;
             zoom=Mathf.Lerp(zoom,r,1-Mathf.Exp(-Time.unscaledDeltaTime*4));
             float radius=circle.rect.width*.5f;
@@ -32,7 +34,8 @@ namespace Frunze
             dial.localRotation=Quaternion.Euler(0,0,a);
             north.localRotation=Quaternion.Euler(0,0,-a);
             route.rectTransform.anchoredPosition=-p*units;
-            route.Set(guide.Active?guide.Points:null,units);
+            if(departure.Active)route.Set(departure.Points,units,departure);
+            else route.Set(guide.Active?guide.Points:null,units);
             destination.gameObject.SetActive(guide.Active);
             if(guide.Active)
             {

@@ -90,7 +90,7 @@ namespace Frunze
                         else game.Restart();
                     }
                     break;
-                case "Transit":game.Trip.Select();break;
+                case "Transit":game.ContextAction();break;
                 case "Jetpack":
                     if(game.Exploring && game.Driving)game.Drive.ToggleCamera();
                     else game.TogglePack();

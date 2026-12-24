@@ -33,7 +33,7 @@ namespace Frunze
         }
         readonly HashSet<string> vehicles=new HashSet<string>
             { "Wagon","Saloon","Crossover","Courier","Compact","City","SUV","Estate","Liftback" };
-        readonly HashSet<string> graded=new HashSet<string> { "Manhole","Drain","Fence","Park fence","Rail","Hoard","Cross rail","Yard railing","Lane sheet","Blue works fence","Works store","Stacked slabs","Stacked shutters" };
+        readonly HashSet<string> graded=new HashSet<string> { "Manhole","Drain","Fence","Bondarny gate","Park fence","Rail","Hoard","Cross rail","Yard railing","Lane sheet","Blue works fence","Works store","Stacked slabs","Stacked shutters" };
         readonly List<Band> scenery=new List<Band>();
         District district;
         Pavement preparedTerrain;

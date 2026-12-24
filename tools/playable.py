@@ -16,7 +16,18 @@ EXTENSIONS = {
     ]
 }
 
-def compile_outline(xy):
+# A short connection from the workshop to the northbound lanes. The
+# reviewed Dunayka polygon ends on the verge and misses both road centres.
+# Keep this road fit separate so consumers can reproduce the marked area.
+ROAD_LINKS = {
+    'yaroslavskaya': [
+        (39.91717987,57.57629327),(39.91896387,57.57475586),
+        (39.91937539,57.57490393),(39.92171899,57.57634588),
+        *reversed(EXTENSIONS['dunayka'][:3])
+    ]
+}
+
+def compile_outline(xy, *, road_links=True):
     # Review snaps are stored to eight decimal places. Restore coincident
     # vertices along old edges before union to avoid a sub-mm internal seam.
     def project(coords):
@@ -24,7 +35,8 @@ def compile_outline(xy):
     source = project(SURVEY)
     merged = source
     known = {xy(a,b):(a,b) for b,a in SURVEY}
-    for key,ring in EXTENSIONS.items():
+    rings = {**EXTENSIONS, **ROAD_LINKS} if road_links else EXTENSIONS
+    for key,ring in rings.items():
         extension = project(ring)
         if not extension.is_valid:
             raise ValueError(f'Invalid extension {key}')

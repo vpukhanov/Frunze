@@ -108,6 +108,7 @@ export function paint(ctx,view,state,features) {
       ctx.closePath()
       ctx.fillStyle='#00927a65'
       ctx.fill('evenodd')
+      for(const link of state.growth.links)stroke(ctx,link.points.map(project),'#a0580c',1.6,'#febe5fe0')
       ctx.restore()
       stroke(ctx,old,'#fffffff0',4.5)
       stroke(ctx,old,'#414860',2.4,null,[7,6])

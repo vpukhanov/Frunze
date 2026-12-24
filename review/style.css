@@ -107,6 +107,11 @@ input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;margin:0;
 #formerKey{font-weight:600;color:#394255}
 #legend #backReviews{margin-left:auto;padding:0 4px;color:var(--accent);font-size:12px}
 .key.growth{--swatch:#008975;background:#9edccc}
+.key.roadLink{--swatch:#a0580c;background:#fec670}
+#expansionKeys{padding:5px 0}
+#expansionKeys>div{display:flex;align-items:center;gap:9px;padding:0 14px;min-height:28px;font-weight:600}
+#expansionKeys strong{margin-left:auto}
+#legend:has(#expansionKeys:not([hidden])) #compareArea .growth{background:linear-gradient(125deg,#9edccc 53%,#fec670 54%)}
 .key.former{height:0;border:none;border-top:2px dashed #414860;background:none;border-radius:0}
 #readout,#attribution{position:absolute;bottom:0;display:flex;background:#ffffffd9;align-items:center;gap:14px;min-height:24px;padding:3px 10px;color:#434951;font-size:11px;font-weight:650}
 #readout{left:0;border-radius:0 7px 0 0}
@@ -273,6 +278,7 @@ dialog::backdrop{background:#2424394d}
  #layers{right:60px;top:68px;max-height:calc(100% - 98px)}
  #position{display:none}
  #readout,#attribution{font-size:10px;gap:8px;min-height:22px;padding:3px 7px}
+ #expansionKeys>div{gap:7px;padding:0 11px;min-height:24px}
  #legend{left:12px;bottom:33px;font-size:11.5px}
  #legend button,#proposalKey,#formerKey{min-height:36px;gap:7px;padding:0 11px}
  #drawing{bottom:32px;padding:8px;gap:5px;font-size:12px;text-align:center}

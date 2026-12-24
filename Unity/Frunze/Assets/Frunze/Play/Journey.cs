@@ -281,9 +281,21 @@ namespace Frunze
             else Screen.fullScreen=!Screen.fullScreen;
         }
 
+        public void ContextAction()
+        {
+            if(!Exploring)return;
+            if(!Driving){Trip.Select();return;}
+            if(Drive.Departure.Active){Drive.Departure.Hide();Refresh?.Invoke();return;}
+            if(!Drive.CanGuide || !Drive.Departure.Start(Drive.Position))return;
+            Notify("Route to Frunze Avenue  ·  Watch for traffic");
+            Refresh?.Invoke();
+            Play(Cue.Pin);
+        }
+
         public void Pin(Vector2 goal,string caption)
         {
             if(!Guide.Set(goal,caption)) {Message?.Invoke("Choose a point closer to a path");return;}
+            Drive.Departure.Hide();
             reached=false;
             Building=Comparison=-1;
             Guide.Follow(Player);
@@ -292,6 +304,7 @@ namespace Frunze
         }
         public void ClearPin()
         {
+            Drive.Departure.Hide();
             Guide.Clear();Refresh?.Invoke();Play();
         }
         public void Travel(Survey.Stop stop,int reference=-1,int building=-1)
@@ -326,6 +339,8 @@ namespace Frunze
                 return;
             }
             if(address=="drive"){Drive.FindCar();return;}
+            if(address=="lot"){Drive.FindInLot();return;}
+            if(address=="shinko"){Drive.FindAtWorkshop();return;}
             if(address=="bus" || address=="ride" || address=="ride-back")
             {
                 Travel(address=="ride-back"

@@ -17,8 +17,8 @@ public static class ExpansionTest
         var c=p.Obstacles;
         var s=d.Data;
         var hull=s.bounds.p;
-        Require(hull.Length==7 && s.landmarks.Length==10 && s.views.Length==16,"Wrong survey in scene");
-        var original=new[]{hull[0],hull[1],hull[5],hull[6]};
+        Require(hull.Length==9 && s.landmarks.Length==10 && s.views.Length==16,"Wrong survey in scene");
+        var original=new[]{hull[0],hull[1],hull[hull.Length-2],hull[hull.Length-1]};
         double Area(Vector2[] ring)
         {
             double twice=0;
@@ -27,7 +27,23 @@ public static class ExpansionTest
             return Math.Abs(twice)*.5;
         }
         double area=Area(hull),gain=area-Area(original);
-        Require(Math.Abs(area-465604)<1 && Math.Abs(gain-37121)<1,"Check coverage "+area+" / "+gain);
+        Require(Math.Abs(area-471405)<1 && Math.Abs(gain-42922)<1,"Check coverage "+area+" / "+gain);
+        // The workshop must have a paved connection across the former edge.
+        var road=new[]{new Vector2(480,-223.64f),new Vector2(377.771f,-341.183f),
+            new Vector2(360.924f,-352.353f),new Vector2(351.525f,-335.514f),
+            new Vector2(280.839f,-225.836f),new Vector2(244.004f,-167.184f)};
+        int roadway=0;
+        for(int i=1;i<road.Length;i++)
+        {
+            var count=Mathf.CeilToInt((road[i]-road[i-1]).magnitude/.5f);
+            for(int k=0;k<=count;k++)
+            {
+                var midLane=Vector2.Lerp(road[i-1],road[i],k/(float)count);
+                Require(c.Inside(midLane) && c.Clear(midLane),"Obstructed lane "+midLane);
+                Require(d.Terrain.Sample(midLane).g<=1,"Missing road "+midLane);
+                roadway++;
+            }
+        }
         var a=new Vector2(385.315f,-155.696f);
         var b=new Vector2(394.182f,-160.150f);
         var mid=(a+b)/2;
@@ -103,6 +119,6 @@ public static class ExpansionTest
             }
         }
         Require(turns>=2,"Detours missing");
-        return new {area,gain,crossing,flights,turns,maxDrift,views=s.views.Length,stops=s.landmarks.Length,channel=s.channels.Length};
+        return new {area,gain,roadway,crossing,flights,turns,maxDrift,views=s.views.Length,stops=s.landmarks.Length,channel=s.channels.Length};
     }
 }

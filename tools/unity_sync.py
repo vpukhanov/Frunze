@@ -137,6 +137,22 @@ def v2(p):
 def line(p):
     return {"p":[v2(v) for v in p]}
 
+def departures():
+    # Stored separately from feedback. The player only draws these routes.
+    source = root / "tools/drive/exits.txt"
+    if not source.exists():
+        return []
+    directions = []
+    for line in source.read_text(encoding='ascii').splitlines():
+        idx, model, x, y, angle, axle, step, tx, ty, end, orders = line.split()
+        if int(idx) != len(directions) or not orders.isdigit() or len(orders) > 1024:
+            raise ValueError('Invalid parking plan ' + idx)
+        directions.append(dict(model=model, origin=v2([float(x),float(y)]),
+                               target=v2([float(tx),float(ty)]), angle=float(angle),
+                               end=float(end), axle=float(axle), step=float(step), orders=orders))
+    return directions
+
+
 def survey():
     # Shared definitions keep landmarks and street camera comparisons in sync.
     data = json.loads(subprocess.check_output(["node","--input-type=module","-e",
@@ -169,6 +185,7 @@ def survey():
         rows = [instance(x,y,a,h*.1,foliage[math.floor(a*213+.5)%len(foliage)]) for x,y,h,kind,a in w["trees"] if kind==k]
         groups.append(dict(key="Tree"+str(k),items=rows))
     data['groups'] = groups
+    data['departures'] = departures()
     emit("District.bytes",pack(json.dumps(data,ensure_ascii=False,separators=(',',':')).encode('utf8')))
 
 def sounds():

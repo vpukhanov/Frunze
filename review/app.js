@@ -122,6 +122,12 @@ function compareCoverage(on) {
   b.setAttribute('aria-pressed',String(active))
   b.title=active?'Restore saved reviews':'Compare the current map with the original four corners'
   el('formerKey').hidden=!active
+  const split=active && state.growth.roads>0
+  el('expansionKeys').hidden=!split
+  if(split) {
+    el('addedReview').textContent=areaText(state.growth.added-state.growth.roads)
+    el('addedRoad').textContent=areaText(state.growth.roads)
+  }
   if(active || location.hash==='#coverage')
     history.replaceState(history.state,'',location.pathname+location.search+(active?'#coverage':''))
   hover(null)
@@ -709,6 +715,7 @@ el('position').onclick=()=>copy(el('position').textContent,'Coordinates copied')
 el('areaInfo').onclick=()=>modal('Mapped area',
   '<p>The current playable area in Yaroslavl covers '+(Math.abs(signedArea(boundary.map(xy)))/1e6).toFixed(5)+' km². The purple line follows the game build.</p>'+
   (state.growth?'<p>Expanded from '+areaText(state.growth.start)+' by <b>'+areaText(state.growth.added)+'</b> (+'+state.growth.percent.toFixed(2)+'%). Use <b>Added land</b> on the map to compare the two outlines.</p>':'')+
+  (state.growth?.roads?'<p>The Dunayka extension adds <b>'+areaText(state.growth.added-state.growth.roads)+'</b>. The extra <b>'+areaText(state.growth.roads)+'</b> in amber connects Yaroslavskaya Street to Frunze Avenue so cars can leave the workshop on paved roads.</p>':'')+
   '<p>Latitude, longitude · WGS84</p>'+boundary.map(p=>'<code>'+format(p)+'</code>').join(''),'Fit area',()=>view.fit())
 el('help').onclick=()=>modal('Reviewing Frunze',`
   <p>Pan by dragging. Zoom with the wheel, pinch or + and −. Select a building to inspect its model, add a pin or trace its footprint.</p>

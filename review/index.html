@@ -84,10 +84,14 @@
        </div>
      </div>
      <div id="legend" class="floating">
-       <button id="areaInfo" title="Mapped area details"><i class="key boundary"></i>Mapped area <strong>0.466 km²</strong></button>
+       <button id="areaInfo" title="Mapped area details"><i class="key boundary"></i>Mapped area <strong>0.471 km²</strong></button>
        <button id="compareArea" hidden title="Compare the current map with the original four corners" aria-pressed="false">
          <i class="key growth"></i><span>Added land</span><strong></strong><span class="compareArrow" aria-hidden="true">›</span>
        </button>
+       <div id="expansionKeys" hidden>
+         <div><i class="key growth"></i>Marked area<strong id="addedReview"></strong></div>
+         <div><i class="key roadLink"></i>Road access<strong id="addedRoad"></strong></div>
+       </div>
        <div id="formerKey" hidden><i class="key former"></i>Original edge<button id="backReviews">Done</button></div>
        <div id="proposalKey" hidden><i class="key extension"></i>Extension</div>
      </div>

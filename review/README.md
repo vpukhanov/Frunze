@@ -12,7 +12,7 @@ The Python standard library is enough. The server binds only to 127.0.0.1 on thi
 
 ## Compare the expansion
 
-Choose [**Added land**](http://127.0.0.1:48377/#coverage) at the lower left. Teal shows land added to the original four-corner survey. The dashed line marks the old edge and the solid purple outline is the playable perimeter. This view temporarily hides reviews. Choose **Done** or press **Esc** to restore them. Select **Mapped area** for the current coordinates and area change. The comparison uses the compiled survey, so deleting or moving a comment never removes playable land.
+Choose [**Added land**](http://127.0.0.1:48377/#coverage) at the lower left. Teal shows the marked Dunayka extension (37,121 m²). Amber marks another 5,801 m² for the paved connection from Yaroslavskaya Street to Frunze Avenue. The dashed line marks the old edge and the solid purple outline is the playable perimeter. This view temporarily hides reviews. Choose **Done** or press **Esc** to restore them. Select **Mapped area** for the current coordinates and area change. The comparison uses the compiled survey, so deleting or moving a comment never removes playable land.
 
 ## Verify a group of reviews
 
@@ -40,7 +40,7 @@ Choose **Buildings** or press **B** to browse [all 35 fitted buildings](http://1
 4. Write a comment, choose priority and status, then **Save review**. The editor shows the amount of new land and recognizes extensions already present in the game. Use **Copy reference** to request the terrain, structures and route update in Codex. Reload this map after the build. The label **Included in this map** and copied instructions then reflect the current coverage, even for older reviews.
 5. Select a saved mark or open **Reviews**. Drag its pin or corners, use **+** on an edge to insert a corner, or enter precise values under **Pin coordinates** or **Edit corners**. Save changes when finished. On smaller screens, scroll within the lower panel to reach extra controls.
 
-The purple line follows the current game survey in `assets/world.json.gz`. The first extension brings the playable area to 0.46560 km². The coordinate display uses latitude first. The saved GeoJSON uses longitude first. Local distances and areas use the project’s metre grid, most accurate near the district.
+The purple line follows the current game survey in `assets/world.json.gz`. The two additions bring the playable area to 0.47140 km². The coordinate display uses latitude first. The saved GeoJSON uses longitude first. Local distances and areas use the project’s metre grid, most accurate near the district.
 
 | Key | Action |
 | --- | --- |

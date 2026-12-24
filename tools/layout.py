@@ -1,5 +1,11 @@
 """Generate a local east/north site plan. Run from the Frunze directory."""
 from geo import *
+from playable import ROAD_LINKS
+# The road connection is inside the existing 70 m placement margin.
+# Preserve the seeded garages, parking and vegetation around the old limits.
+playable_bounds,playable_area=bounds,area
+_,area,_=compile_outline(xy,road_links=False)
+assert area.buffer(70).contains(playable_area)
 import ilyinsky
 from lane22 import replace_lane_blocks, lane_yard
 from avenue_blocks import avenue_colliders,avenue_footprint,av_contacts
@@ -9,6 +15,7 @@ from west_skyline import west_additions
 from motors import car_model
 from lenta import Market
 from washer import WASHER_POSE,WASHER_HULL,WASHER_TOP
+from bondarny import LOT,Forecourt
 from shapely.geometry.polygon import orient
 from shapely.affinity import rotate,translate
 from shapely import contains_xy,prepare
@@ -459,10 +466,12 @@ def fence(l,kind='Rail',gap=3.05):
     x,y=a[0]*(1-p)+b[0]*p,a[1]*(1-p)+b[1]*p
     props[kind].append([round(x,3),round(y,3),round(atan2(b[1]-a[1],b[0]-a[0]),5),[round(dist/count/gap,5),1,1],'ffffff'])
    wall(LineString([a,b]))
-for i in [967909080,114076042,46769505,95867628,118481772,118481775]:
+bondarny=Forecourt(ways[LOT][0])
+for i in [967909080,114076042,46769505,95867628,118481772,LOT]:
  g=ways[i][0]
  q=g.exterior if g.area else g
- fence(q.intersection(apron).difference(multi(walks+roads).buffer(.3)) if not g.area else q.intersection(apron).difference(multi(walks+roads).buffer(.3)), 'Rail' if not g.area else 'Fence')
+ if i==LOT:q=bondarny.fence(q)
+ fence(q.intersection(apron).difference(multi(walks+roads).buffer(.3)), 'Rail' if not g.area else 'Fence')
 # OSM 95867616, keep openings onto both pedestrian routes.
 fence(court.exterior.difference(multi([Point(445,-197).buffer(3.47),Point(486,-150).buffer(3.7)])),'Park fence')
 # Cross-braced guard rails at the Dyadkovskaya crossing
@@ -734,6 +743,7 @@ ilyinsky.parking(car)
 import forecourt
 road,side,dirt=forecourt.restaurant(road,side,dirt,B,carboxes,prop,solid,stripe,orientbox)
 C=clear_landings(props,carboxes,solids)
+C=bondarny.fit(props,carboxes,solids,prop,solid,orientbox)
 # Small washer-fluid dispenser between the workshop and the timber pole.
 # The front moulding projects into the narrow gap by the parked liftback.
 wx,wy,wa=WASHER_POSE
@@ -779,6 +789,11 @@ def service_yard():
  grit=dirt.union(rear.difference(B)).difference(newroad.union(walk))
  return newroad,walk,grit
 road,side,dirt=service_yard()
+# Link the paid lot to the real lane with a continuous paved apron.
+driveway=bondarny.pad(36.08,-2.6,7.75,8.52)
+road=road.union(driveway)
+side=side.difference(driveway)
+dirt=dirt.difference(driveway)
 # The truck apron reaches the returned wall and the service road across
 # the back. Preserve the traffic, parking and promenade survey above.
 truck_pad=Polygon([market.xy(x,y) for x,y in ((.18,81.2),(96.47,81.2),(96.47,101.84),
@@ -843,7 +858,7 @@ def audit():
  for x,y,a,*_ in props['Dyadkovo stop']+props['Leskova stop']:
   u,v0=xy(x,y);draw.ellipse([u-4,v0-4,u+4,v0+4],'blue')
  for k in barriers:draw.line([xy(*p) for p in k],'#9f2722',2)
- draw.line([xy(*p) for p in area.exterior.coords],'#f37b20',4)
+ draw.line([xy(*p) for p in playable_area.exterior.coords],'#f37b20',4)
  draw.rectangle([8,size-34,340,size-8],fill='#1f2527')
  draw.text((17,size-27),'© OpenStreetMap contributors    openstreetmap.org/copyright',fill='white')
  im.save('tools/plan.png')
@@ -882,7 +897,7 @@ for k in ['Twin light','Lamp']:
    if candidates:
     b=min(candidates,key=lambda q:math.dist(a,q))
     if LineString([a,b]).distance(B)>1.5:wires.append([a,b,6.06])
-out=dict(coop=coords(ways[77467155][0].exterior)[:-1],limits=limits,promenades=promenades,wires=wires,area=coords(area.exterior)[:-1],bounds=bounds,origin=[lat,lon],scale=[sx,sy],survey=[list(reversed(k)) for k in SURVEY],extensions=EXTENSIONS,bridge=coords(bridge),river=river,channels=channels,water=pack(water.union(river_surface)),surface=[surfaces(q) for q in [ground,road.difference(channel),side.difference(channel),dirt.difference(channel),playmat,water]],buildings=blocks,solids=solids,walls=barriers,trees=trees,props=props,roads=roadmap,paint=paint,routes=routes,forest=pack(F),parking=pack(multi(lots)),garagePlots=pack(G.buffer(.35).buffer(-.35)))
+out=dict(coop=coords(ways[77467155][0].exterior)[:-1],limits=limits,promenades=promenades,wires=wires,area=coords(playable_area.exterior)[:-1],bounds=playable_bounds,origin=[lat,lon],scale=[sx,sy],survey=[list(reversed(k)) for k in SURVEY],extensions=EXTENSIONS,connections=ROAD_LINKS,bridge=coords(bridge),river=river,channels=channels,water=pack(water.union(river_surface)),surface=[surfaces(q) for q in [ground,road.difference(channel),side.difference(channel),dirt.difference(channel),playmat,water]],buildings=blocks,solids=solids,walls=barriers,trees=trees,props=props,roads=roadmap,paint=paint,routes=routes,forest=pack(F),parking=pack(multi(lots)),garagePlots=pack(G.buffer(.35).buffer(-.35)))
 def save(d,p):
  with gzip.open(p,'wt',encoding='utf8',compresslevel=8) as f:json.dump(d,f,separators=(',',':'),ensure_ascii=False)
 from heightfield import create_relief,sampler

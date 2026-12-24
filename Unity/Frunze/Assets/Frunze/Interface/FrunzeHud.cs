@@ -41,7 +41,7 @@ namespace Frunze
         [Header("Vehicle controls")]
         public HudButton door,transit;
         public GameObject transitKey,touchMove,touchRun;
-        bool offerTrip,queue,earlyExit,stopBlocked;
+        bool offerTrip,queue,earlyExit,stopBlocked,showExit,following;
         public GameObject drivingHints,doorKey;
         public Image speedIcon,touchDescend;
         public Sprite car,bus,cameraIcon,brake,horn,downIcon;
@@ -196,7 +196,7 @@ namespace Frunze
             jetSymbol.sprite=touchJet.sprite=driving||ride?cameraIcon:!aerial?fly:landingNow?stopLanding:land;
             packLabel.text=ride?"Seat":driving?"View":!aerial?"Jetpack":landingNow?"Hover":"Land";
             packHint.text=ride||driving?"C":"J";
-            routePanel.SetActive(game.Guide.Active);
+            routePanel.SetActive(game.Guide.Active || game.Drive.Departure.Active);
             referenceBar.SetActive(game.Comparison>=0 || game.Building>=0);
             comparisonIcon.sprite=game.Building>=0?cameraIcon:openPhoto;
             if(game.Building>=0)
@@ -256,7 +256,7 @@ namespace Frunze
                     if(game.Driving)game.Drive.ToggleCamera();else game.TogglePack();
                     return;
                 case Command.UseVehicle:game.Interact();return;
-                case Command.Transit:game.Trip.Select();return;
+                case Command.Transit:game.ContextAction();return;
                 case Command.FindCar:game.Drive.FindCar();return;
                 case Command.Horn:game.Drive.Horn();return;
                 case Command.Place:SelectStop(index);break;
@@ -390,17 +390,23 @@ namespace Frunze
             string model=game.Riding?(stepOut?"Bus":null):drive.Model;
             bool driving=drive.Active;
             bool offer=trip.Available && game.Building<0 && game.Comparison<0 && !driving;
-            if(force || queue!=trip.Waiting || offerTrip!=offer || stopBlocked!=trip.Blocked || earlyExit!=stepOut || model!=lastVehicle)
+            bool exit=drive.CanGuide && !drive.Leaving && !drive.Departure.Active && Mathf.Abs(drive.Speed)<1.1f;
+            if(force || showExit!=exit || following!=drive.Departure.Active || queue!=trip.Waiting || offerTrip!=offer || stopBlocked!=trip.Blocked || earlyExit!=stepOut || model!=lastVehicle)
             {
                 force=true;
                 earlyExit=stepOut;
                 stopBlocked=trip.Blocked;
                 queue=trip.Waiting;
                 offerTrip=offer;
-                transit.gameObject.SetActive(offer);
-                if(offer)
+                showExit=exit;
+                following=drive.Departure.Active;
+                routePanel.SetActive(game.Guide.Active || following);
+                lastPosition=-1;
+                transit.gameObject.SetActive(offer || exit);
+                if(offer || exit)
                 {
-                    transit.label.text=stopBlocked?"Stop blocked":queue?"Leave queue":"Ride to "+trip.Name;
+                    transit.icon.sprite=exit?car:bus;
+                    transit.label.text=exit?"Find exit":stopBlocked?"Stop blocked":queue?"Leave queue":"Ride to "+trip.Name;
                     transitKey.SetActive(!game.touch);
                     var p=(RectTransform)transit.transform;
                     p.anchoredPosition=new Vector2(p.anchoredPosition.x,30.5f+(model==null?0:71)-61);
@@ -504,6 +510,16 @@ namespace Frunze
                     routeName.text=game.Guide.Name;
                     range.text=game.Guide.Arrived?"Arrived":Mathf.RoundToInt(game.Guide.Length)+" m";
                     travelMode.text=game.Guide.Mode.ToUpperInvariant();
+                }
+                else if(game.Drive.Departure.Active)
+                {
+                    var line=game.Drive.Departure;
+                    routeName.text="Frunze Avenue";
+                    range.SetText("{0:0} m",Mathf.Round(line.Remaining));
+                    if(line.Reverse)travelMode.SetText("REVERSE {0:0} m",Mathf.Ceil(line.Leg));
+                    else if(line.Leg+1<line.Remaining && line.Leg<18)
+                        travelMode.SetText("AHEAD {0:0} m",Mathf.Ceil(line.Leg));
+                    else travelMode.text="DRIVE";
                 }
             }
         }

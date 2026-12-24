@@ -27,10 +27,13 @@ const original=[[57.57835,39.90546],[57.57398,39.91082],[57.57757,39.92069],[57.
 assert.deepEqual(original,world.survey)
 const annex=world.extensions['dunayka']
 assert.deepEqual(annex,[[39.91741488,57.57637875],[39.91912498,57.57491068],[39.9216252,57.57641328],[39.92069,57.57757]])
-const wanted=[...original.slice(0,2),...annex.slice(0,3).map(([x,y])=>[y,x]),...original.slice(2)]
+const road=world.connections.yaroslavskaya
+assert.deepEqual(road.slice(4),annex.slice(0,3).reverse())
+assert.deepEqual(road.slice(0,4),[[39.91717987,57.57629327],[39.91896387,57.57475586],[39.91937539,57.57490393],[39.92171899,57.57634588]])
+const wanted=[...original.slice(0,2),...road.slice(0,5).map(([x,y])=>[y,x]),...original.slice(2)]
 assert.deepEqual(wanted,world.bounds)
 assert.equal(world.limits.length,world.solids.length)
-const elevations=[100.54,95.67,94.77,90.76,93.73,89.54,98.16]
+const elevations=[100.544,95.675,94.629,90.638,91.855,94.453,93.734,89.536,98.162]
 let area=0
 for(const [i,[x,y]] of world.area.entries()){
  const [X,Y]=world.area[(i+1)%world.area.length];area+=.5*(x*Y-y*X)
@@ -38,7 +41,7 @@ for(const [i,[x,y]] of world.area.entries()){
  close(world.origin[1]+x/world.scale[0],wanted[i][1],1e-8)
  close(datum+ground(x,y),elevations[i],.007)
 }
-close(area,465603.80,.01)
+close(area,471404.86,.01)
 assert.ok(world.stage.length===world.river.length && world.stage.length>300)
 for(const [i,z] of world.stage.entries()){
  const [a,,,b]=world.river[i]
@@ -128,7 +131,7 @@ const mid=first.map((v,i)=>(v+last[i])/2)
 const bridgeYaw=Math.atan2(last[0]-first[0],last[1]-first[1])*180/Math.PI
 assert.ok(c.test(...mid,.3))
 assert.ok(c.inside(...mid))
-assert.ok(!inside(...mid,[world.area[0],world.area[1],world.area[5],world.area[6]]))
+assert.ok(!inside(...mid,[world.area[0],world.area[1],...world.area.slice(-2)]))
 assert.ok(!c.inside(223,-240))
 for(let i=0;i<=40;i++){
  const p=first.map((v,j)=>v+(last[j]-v)*i/40)

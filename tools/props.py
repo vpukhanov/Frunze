@@ -377,6 +377,9 @@ def shelter_led(name):
  return f
 
 def street(k):
+ if k=='Bondarny gate':
+  import runpy
+  return runpy.run_path(str(ROOT/'tools/bondarny.py'))['slide_gate'](Form)
  if k in ('Blue entrance gate','Screened bin','Nursery rail'):
   from pathlib import Path
   from runpy import run_path
@@ -425,7 +428,10 @@ def street(k):
    f.box(d*s,0,h+.4,.73,.31,.052,'dfdfcb')
  elif k in ['Parking','Crossing','Stop sign','Signal','Flag']:
   h={'Signal':4.9,'Flag':8.7}.get(k,3.16)
-  f.tube((0,0,.04),(0,0,h),.062,steel,0,7)
+  # The face is thinner than the pole. End the pole at the lower bracket
+  # so its tip never crosses the parking, crossing or stop pictogram.
+  top=h if k in ('Signal','Flag') else h-(.925 if k=='Crossing' else .75)
+  f.tube((0,0,-.045),(0,0,top),.062,steel,0,7)
   if k=='Signal':
    f.box(0,0,2.83,.47,.367,1.414,'252829')
    for j,c in enumerate(['55312d','554333','43d396']):
@@ -712,7 +718,7 @@ def place(stage,coll,kit):
   if k=='Dunayka footbridge':z+=.068
   if k.startswith('Dunayka plants '):z+=.01028
   ob=bpy.data.objects.new(k,kit[k].data);ob.location=(x,y,z);ob.rotation_euler[2]=a
-  if k.startswith('Garage') or k in ('Wagon','Crossover','Compact','Saloon','Courier','SUV','City','Estate','Liftback','Fence','Park fence','Rail','Hoard','Cross rail','Manhole','Drain','Yard railing','Lane sheet','Blue works fence','Works store','Stacked slabs','Stacked shutters'):
+  if k.startswith('Garage') or k in ('Wagon','Crossover','Compact','Saloon','Courier','SUV','City','Estate','Liftback','Fence','Bondarny gate','Park fence','Rail','Hoard','Cross rail','Manhole','Drain','Yard railing','Lane sheet','Blue works fence','Works store','Stacked slabs','Stacked shutters'):
    ob.rotation_euler[1]=-math.atan((elevation(x+cos(a),y+sin(a))-elevation(x-cos(a),y-sin(a)))*.5)
    ob.rotation_euler[0]=math.atan((elevation(x-sin(a),y+cos(a))-elevation(x+sin(a),y-cos(a)))*.5)
   ob.scale=(s,s,s) if isinstance(s,(float,int)) else s

@@ -136,16 +136,21 @@ namespace Frunze
 
         // Camera collision is a ray through the district's wall, roof and
         // street-furniture layers. A camera may cross the survey rim or water.
-        internal bool CameraClear(Vector3 at)
+        internal float CameraFloor(Vector2 p)
         {
-            Vector2 p=Survey.Plan(at);
-            if(at.y<ground.Feet(p)+.3f)return false;
+            float floor=ground.Feet(p)+.3f;
             foreach(var b in Near(p))
             {
                 if(b.border || b.river || !b.area.Contains(p) || !Overlaps(p,b,-.14f))continue;
-                if(at.y<Ceiling(b,p)+.18f)return false;
+                floor=Max(floor,Ceiling(b,p)+.18f);
             }
-            return !Clearance(p,at.y-.12f).blocked;
+            return floor;
+        }
+
+        internal bool CameraClear(Vector3 at)
+        {
+            Vector2 p=Survey.Plan(at);
+            return at.y>=CameraFloor(p) && !Clearance(p,at.y-.12f).blocked;
         }
     }
 }

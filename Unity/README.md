@@ -17,6 +17,7 @@ Use **Start exploring** for the avenue or **Drive** to appear beside a parked ve
 | Descend | Q or C | Left bumper |
 | Toggle jetpack or land | J | Y |
 | Flag down, get in or out | E | Right bumper |
+| Find or hide a route to the avenue in a parked car | T | Left trigger |
 | Wait for a bus or leave the queue at a departure stop | T | Left trigger |
 | Change window seats on a bus | C | Y |
 | Get off before departure with doors open | E | Right bumper |
@@ -38,7 +39,17 @@ Touch devices use the left stick to move, the right side to look and contextual 
 
 Choose **Building tour** from Street references or press **B**. The arrows move through 91 viewpoints on 35 buildings. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://vpukhanov.github.io/Frunze/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
 
+### Finding the exit
+
+At the [Bondarny car park](https://vpukhanov.github.io/Frunze/#lot) press **E** beside the crossover. Use **T**, the left trigger or **Find exit** to show the route. Drive straight through the gate for about 40 m, then turn left. Try the [tyre workshop](https://vpukhanov.github.io/Frunze/#shinko) for a tighter start. Steer right out of the yard and follow Yaroslavskaya Street to the junction.
+
+Gold marks forward travel, coral marks reverse. The distance counts down to Frunze Avenue. The prompt changes when you need to change gear. **T** or the × next to the distance hides the guide. **R** returns an occupied car to its pickup spot when that spot is free.
+
+The route starts near the original bay of each of the 500 parked vehicles. It works with the minimap enabled and no destination pin selected. Setting a pin replaces it. A large detour or reaching the avenue ends guidance. Watch for traffic, pedestrians and vehicles parked during the session. The [baked directions](../tools/drive/README.md) describe the starting layout.
+
 ### From the driver's seat
+
+The follow camera lifts over parked cars, walls and fences at low speed. As you leave a bay, it settles back behind the vehicle. Use the mouse or right stick to look around.
 
 Press **C** once after entering a car or bus. Steer to see the wheel turn. The instrument cluster shows road speed and gear. The screen shows your local map until reverse engages, when it shows the [space behind the rear bumper](Images/Reverse.jpg). The curves mark the path of the rear corners as you turn the wheel. You can turn your head with the mouse, the right stick or the right side of the screen. Press **C** again to move to the bonnet and once more to follow the vehicle from behind.
 
@@ -55,7 +66,7 @@ The world streams from local assets. The Unity project has no linked Unity Cloud
 * **Buses.** [Four scheduled stops](Transit.md) use walkable platforms, opening doors, boarding queues and returning vehicles. Follow the bus symbol on the minimap, pull up in the correct direction and hold the brake for parking assistance. The doors remain open until the passengers clear the steps. The simulated people and timetable illustrate street activity. They do not represent a live transit feed.
 * **Residents.** The [resident system](Frunze/Assets/Frunze/Residents/README.md) combines articulated near pedestrians with cheaper distant models. They are fictional adults.
 * **Buildings.** [Thirty-five fitted buildings](../tools/architecture/README.md) have separate close detail. The shopfronts let you see into furnished rooms. Courtyard paths and asphalt aprons connect 50 residential approaches and the west path at Ilyinsky Lane 21 to the street network. Building footprints are solid. The walk focuses on streets, courtyards, bridge approaches and accessible roofs.
-* **Scale.** The playable district covers 465,604 m². The [source ledger](../SOURCES.md) covers map attribution, terrain processing, photographs and estimates.
+* **Scale.** The playable district covers 471,405 m². The [source ledger](../SOURCES.md) covers map attribution, terrain processing, photographs and estimates.
 
 ![A liftback beside the service workshop](Images/Vehicle.jpg)
 

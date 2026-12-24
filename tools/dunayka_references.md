@@ -2,7 +2,9 @@
 
 [Map at the footbridge](https://www.openstreetmap.org/#map=19/57.57658/39.91951) · [Visit the crossing](http://127.0.0.1:48375/#bridge) · [Visit the workshop](http://127.0.0.1:48375/#workshop)
 
-The first extension takes the walking area from about 428,483 to 465,604 m². The new perimeter follows the two outer vertices and the tie-in of the review polygon in [playable.py](playable.py). The first tie-in lies on the former 2–3 edge to within the rounding of the saved coordinates. Both games and the review overlay include the whole 26,373.59 m² detail area. Approximately 1,688 m² of that area used to lie outside the boundary.
+The first extension took the walking area from about 428,483 to 465,604 m². Its original perimeter follows the two outer vertices and the tie-in of the review polygon in [playable.py](playable.py). The first tie-in lies on the former 2–3 edge to within the rounding of the saved coordinates. Both games and the review overlay include the whole 26,373.59 m² detail area. Approximately 1,688 m² of that area used to lie outside the boundary.
+
+The [workshop connection](bondarny_references.md#workshop-connection) then added 5,801 m². All the land described above remains playable. The current nine corners are listed in the [source ledger](../SOURCES.md#position-and-relief).
 
 ## Crossing and relief
 

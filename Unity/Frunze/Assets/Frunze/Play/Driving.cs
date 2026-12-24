@@ -13,6 +13,8 @@ namespace Frunze
         readonly Journey game;
         RoadVehicle Car=>fleet.seat;
         public bool Active=>Car!=null;
+        public ExitGuide Departure {get;}=new();
+        public bool CanGuide=>Active && !Bus && game.minimap && !game.Guide.Active && Departure.Available(Position);
         public bool Bus=>Car!=null && Car.spec.Bus;
         public string Model=>Active?Car.spec.key:fleet.Candidate;
         public bool Available=>!Active && fleet.Candidate!=null;
@@ -56,7 +58,7 @@ namespace Frunze
             }
         }
         internal Vector4 Motion=>Active?new Vector4(spin,Steering,Car.spec.radius,Braking?1:Speed<-.15f?-1:.5f):Vector4.zero;
-        float spin,lean,pitch,pan,tilt,idle,arm,shiftDelay,blockedTime,noticeTime,hornDelay;
+        float spin,lean,pitch,pan,tilt,idle,arm,lift,shiftDelay,blockedTime,noticeTime,hornDelay;
         bool reverse;
         int reserved=-1;
         public bool Reserved=>reserved>=0;
@@ -140,6 +142,7 @@ namespace Frunze
             reserved=-1;
             spawn=Car.point;
             spawnYaw=Car.yaw;
+            Departure.Bind(game.district.Data.departures,Model,spawn,spawnYaw,Car.spec.axle*Car.scale.x);
             viewMode=0;
             PanHome();
             ResetMotor();
@@ -163,6 +166,7 @@ namespace Frunze
         {
             reserved=-1;
             if(!Active)return;
+            Departure.Hide();
             EndRoute();
             fleet.Park();
             ResetMotor();
@@ -188,10 +192,13 @@ namespace Frunze
 
         // Always lead the player to a real, available car, even after the
         // original one has been borrowed and left somewhere else.
-        public void FindCar()
+        public void FindCar()=>NearCar(new Vector2(52.167f,12.03f),"2nd Bondarny Lane");
+        public void FindInLot()=>NearCar(new Vector2(5.208f,46.835f),"Bondarny car park");
+        public void FindAtWorkshop()=>NearCar(new Vector2(452.70f,-235.30f),"Yaroslavskaya Street");
+
+        void NearCar(Vector2 preferred,string street)
         {
             LeaveForTravel();
-            Vector2 preferred=new(52.167f,12.03f);
             float best=float.PositiveInfinity;
             Survey.Stop stop=null;
             for(int i=0;i<fleet.Count;i++)
@@ -202,7 +209,7 @@ namespace Frunze
                 fleet.TrafficSnapshot(car.point);
                 if(!fleet.StepOut(car,out var p,out var yaw,2.31f))continue;
                 best=d;
-                stop=new Survey.Stop{x=p.x,y=p.y,heading=yaw,pitch=-14,name="2nd Bondarny Lane"};
+                stop=new Survey.Stop{x=p.x,y=p.y,heading=yaw,pitch=-14,name=street};
             }
             if(stop!=null)game.Travel(stop);
             else game.Restart();
@@ -224,6 +231,7 @@ namespace Frunze
             Car.SetPose(ground);
             fleet.Report();
             ResetMotor();
+            Departure.Recover();
             PanHome();
             player.Ride(Car.point,Heading,0,0,false);
             game.VehicleChanged();
@@ -246,7 +254,7 @@ namespace Frunze
             game.Play(Bus?Cue.BusHorn:Cue.Horn);
         }
 
-        void PanHome(){pan=tilt=arm=idle=0;}
+        void PanHome(){pan=tilt=arm=lift=idle=0;}
         public void Look(Vector2 delta)
         {
             if(delta.sqrMagnitude<.0001f)return;
@@ -254,6 +262,38 @@ namespace Frunze
             pan=Mathf.DeltaAngle(0,pan+delta.x);
             if(Hood)pan=Clamp(pan,Cabin?-111:-75,Cabin?111:75);
             tilt=Clamp(tilt+delta.y,Hood?-21:-41,Hood?43:10);
+        }
+
+        // A clear view of the roof can still put a neighbouring car or fence
+        // across the boot. Find the shallowest boom angle that also sees the
+        // lower bumper. For a required slope m from that bumper to the lens,
+        // L(sin(a) - m cos(a)) = bumperY - pivotY - m * reach.
+        float BumperLift(Vector3 pivot,float reach,float length,float angle)
+        {
+            float blend=1-SmoothStep(0,1,InverseLerp(3,10,Abs(Speed)));
+            if(blend<=0)return 0;
+            var radial=Survey.Plan(Quaternion.Euler(0,Heading+pan,0)*Vector3.back);
+            float rim=ground.Feet(Position+radial*reach)+.34f;
+            float rise=rim-pivot.y;
+            float start=Clamp(angle,0,72)*Deg2Rad;
+            float limit=length*Cos(start);
+            float slope=(length*Sin(start)-rise)/Max(.1f,limit-reach);
+            float target=start;
+            for(float d=reach+.03f;d<limit;d+=.15f)
+            {
+                float top=map.CameraFloor(Position+radial*d)-rim;
+                // Ignore the kerb immediately behind a wheel. A few centimetres
+                // at that distance would otherwise pitch the camera up sharply.
+                if(top<.16f)continue;
+                // Cover the full interval between samples, including thin rails.
+                float gap=Max(.02f,d-reach-.15f);
+                if(top+.025f<=slope*gap)continue;
+                slope=(top+.025f)/gap;
+                float offset=(rise-slope*reach)/(length*Sqrt(1+slope*slope));
+                target=Atan(slope)+Asin(Clamp(offset,-1,1));
+                limit=length*Cos(target);
+            }
+            return Max(0,Min(70,target*Rad2Deg)-angle)*blend;
         }
 
         public void Camera(float dt,bool cut)
@@ -290,9 +330,14 @@ namespace Frunze
                 return;
             }
             pivot.y+=height*.78f+.43f;
-            var axis=Quaternion.Euler((Bus?17.5f:16.2f)-tilt-road,Heading+pan,0);
-            Vector3 back=axis*Vector3.back;
+            float angle=(Bus?17.5f:16.2f)-tilt-road;
             float length=distance+(Bus?7.3f:4.8f)+Min(1.27f,Abs(Speed)*.061f);
+            float reach=distance*Abs(Cos(pan*Deg2Rad))+c.spec.halfWidth*c.scale.z*Abs(Sin(pan*Deg2Rad));
+            float needed=BumperLift(pivot,reach,length,angle);
+            float damped=Lerp(lift,needed,1-Exp(-dt*(needed>lift?11:4.1f)));
+            lift=arm<=0 || cut ? needed : MoveTowards(lift,damped,62*dt);
+            float rise=Min(lift,Max(0,72-angle));
+            Vector3 back=Quaternion.Euler(angle+rise,Heading+pan,0)*Vector3.back;
             float max=length;
             for(float d=.6f;d<length+.24f;d+=.24f)
             {
@@ -304,7 +349,14 @@ namespace Frunze
             // Keep the camera above the roof when a wall shortens its boom.
             CameraPoint=pivot+back*arm;
             CameraPoint= new Vector3(CameraPoint.x,Max(CameraPoint.y,pivot.y+height*.235f),CameraPoint.z);
-            CameraAim=Quaternion.Euler((Bus?15:13)-tilt-road+Clamp01(1-arm/length)*14,Heading+pan,0);
+            float down=(Bus?15:13)-tilt-road+rise+Clamp01(1-arm/length)*14;
+            // Leave room above the bottom controls, even at narrow field
+            // of view. A player's deliberate tilt takes priority.
+            Vector2 planar=Survey.Plan(CameraPoint)-c.point;
+            float h=ground.Feet(c.point+planar.normalized*reach)+.25f;
+            float rear=Atan2(CameraPoint.y-h,planar.magnitude-reach)*Rad2Deg;
+            down+=Max(0,rear-down-Fov*.345f)*Clamp01(1-Abs(tilt)*.1f);
+            CameraAim=Quaternion.Euler(Min(down,82),Heading+pan,0);
         }
 
         public void Advance(float dt,Vector2 input,bool boost,bool brake)
@@ -346,6 +398,15 @@ namespace Frunze
             fleet.Report();
             player.Ride(Car.point,Heading,Abs(Speed),travel,boost);
             ParkingRange(dt);
+            if(Departure.Active)
+            {
+                if(!CanGuide)Departure.Hide();
+                else
+                {
+                    Departure.Update(Position);
+                    if(Departure.Finished)game.Notify("Frunze Avenue");
+                }
+            }
             if(Leaving && Abs(Speed)<.12f)Exit();
         }
 

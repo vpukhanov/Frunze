@@ -4,8 +4,9 @@ const origin = [39.913, 57.578], scale = [59826.91, 111370.19]
 // The review and both clients share the compiled survey. Keep a fallback
 // for users who open the map with only the offline OSM extract available.
 export const boundary = [
-  [39.90546,57.57835], [39.91082,57.57398], [39.91741488,57.57637875],
-  [39.91912498,57.57491068], [39.9216252,57.57641328],
+  [39.90546,57.57835], [39.91082,57.57398], [39.91717987,57.57629327],
+  [39.91896387,57.57475586], [39.91937539,57.57490393],
+  [39.92171899,57.57634588], [39.9216252,57.57641328],
   [39.92069,57.57757], [39.91697,57.58211]
 ]
 export function useSurvey(world) {
@@ -38,7 +39,13 @@ export function mapGrowth(world) {
   const added=total-start
   // The compiled survey is a union. Refuse to shade a removed region as new.
   if(added<.01 || addedArea(original,current)>.1)return null
-  return {original,current,start,total,added,percent:added/start*100}
+  const links=Object.entries(world.connections??{}).flatMap(([name,points])=>{
+    if(!Array.isArray(points) || !points.every(valid) || geometryError('area',points))return []
+    if(addedArea(points,current)>.1 || addedArea(points,original)<.01)return []
+    return [{name,points,area:addedArea(points,original)}]
+  })
+  const roads=links.reduce((a,b)=>a+b.area,0)
+  return {original,current,start,total,added,links,roads,percent:added/start*100}
 }
 // A fragment is local to the browser. Keep comments and review IDs out of
 // both the URL and the game. Polygon radius selects the aerial camera height.

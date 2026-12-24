@@ -1,6 +1,6 @@
 # Frunze · Evidence and limits
 
-The original survey covers about 428,483 m² in Yaroslavl. The first extension adds 37,121 m² for a seven-sided playable district of 465,604 m². Walking, jet flight, routes and the review map share this outline. Surrounding blocks provide a skyline. Buildings are exterior reconstructions. No street imagery or commercial map tiles are bundled with the game.
+The original survey covers about 428,483 m² in Yaroslavl. The Dunayka extension adds 37,121 m². The [road connection](tools/bondarny_references.md#workshop-connection) adds another 5,801 m², bringing the playable area to 471,405 m². Walking, jet flight, routes and the review map share this outline. Surrounding blocks provide a skyline. Buildings are exterior reconstructions. No street imagery or commercial map tiles are bundled with the game.
 
 ## Position and relief
 
@@ -13,8 +13,10 @@ The original survey covers about 428,483 m² in Yaroslavl. The first extension a
 | --- | ---: | ---: | ---: |
 | 1 | 57.57835 | 39.90546 | 100.54 m |
 | 2 | 57.57398 | 39.91082 | 95.67 m |
-| Extension tie-in | 57.57637875 | 39.91741488 | 94.77 m |
-| Extension south | 57.57491068 | 39.91912498 | 90.76 m |
+| Frunze tie-in | 57.57629327 | 39.91717987 | 94.63 m |
+| Junction west | 57.57475586 | 39.91896387 | 90.64 m |
+| Junction south-east | 57.57490393 | 39.91937539 | 91.85 m |
+| Yaroslavskaya Street | 57.57634588 | 39.92171899 | 94.45 m |
 | Extension east | 57.57641328 | 39.92162520 | 93.73 m |
 | 3 | 57.57757 | 39.92069 | 89.54 m |
 | 4 | 57.58211 | 39.91697 | 98.16 m |
@@ -43,6 +45,7 @@ Detailed visual evidence is grouped by area. Each ledger explains what was seen,
 * [Frunze Avenue blocks](tools/avenue_references.md)
 * [Residential courtyards and Ilyinskaya](tools/courtyard_references.md)
 * [Shops and service buildings](tools/retail_references.md)
+* [The Bondarny car park and the route from the workshop](tools/bondarny_references.md)
 * [Bus stop, spruces and parking frontage](tools/frontage_references.md)
 * [Sudostroitel cooperative](tools/garage_references.md)
 * [North](tools/north_references.md), [west](tools/west_references.md) and [east](tools/east_references.md) skyline
