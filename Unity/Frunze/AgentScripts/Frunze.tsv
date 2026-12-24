@@ -1,0 +1,408 @@
+Key	English	Russian	Context
+title.name	Frunze	Фрунзе	Welcome screen
+title.region	YAROSLAVL  /  RUSSIA	ЯРОСЛАВЛЬ  /  РОССИЯ	Welcome screen
+title.intro	Walk, drive or fly through the district.	По району пешком, за рулём или в полёте.	Welcome screen
+title.start	Start exploring	На прогулку	Welcome screen
+title.drive	Drive	За руль	Welcome screen
+title.location	57.5780° N   39.9130° E	57,5780° с. ш.   39,9130° в. д.	Welcome screen
+title.credits	Map data © OpenStreetMap contributors  ·  Elevation GEDTM30	Карта © участники OpenStreetMap  ·  Рельеф GEDTM30	Welcome screen
+pause.heading	Paused	Пауза	Pause menu
+pause.resume	Continue	Продолжить	Pause menu
+pause.car	Find a car	Найти машину	Pause menu
+pause.controls	Controls	Управление	Pause menu
+pause.settings	Settings	Настройки	Pause menu
+pause.reset	Reset to the bus stop	Вернуться к остановке	Pause menu
+pause.title	Return to title	В главное меню	Pause menu
+pause.quit	Quit game	Выйти из игры	Pause menu
+controls.action	ACTION	ДЕЙСТВИЕ	Input guide. Preserve physical key legends.
+controls.keyboard	KEYBOARD & MOUSE	КЛАВИАТУРА И МЫШЬ	Input guide. Preserve physical key legends.
+controls.pad	GAMEPAD	ГЕЙМПАД	Input guide. Preserve physical key legends.
+controls.move	Move / drive	Движение / вождение	Input guide. Preserve physical key legends.
+controls.wasd	W A S D  /  arrows	W A S D  /  стрелки	Input guide. Preserve physical key legends.
+controls.left	Left stick	Левый стик	Input guide. Preserve physical key legends.
+controls.look	Look around	Обзор	Input guide. Preserve physical key legends.
+controls.drag	Click street or drag	Щелчок или перетаскивание	Input guide. Preserve physical key legends.
+controls.right	Right stick	Правый стик	Input guide. Preserve physical key legends.
+controls.sprint	Run or boost	Бег или ускорение	Input guide. Preserve physical key legends.
+controls.shift	Hold Shift	Удерживайте Shift	Input guide. Preserve physical key legends.
+controls.rt	Right trigger	Правый триггер	Input guide. Preserve physical key legends.
+controls.jump	Jump / rise	Прыжок / набор высоты	Input guide. Preserve physical key legends.
+controls.space	Space  /  E in flight	Пробел  /  E в полёте	Input guide. Preserve physical key legends.
+controls.arb	A  /  right bumper	A  /  правый бампер	Input guide. Preserve physical key legends.
+controls.fall	Descend	Снижение	Input guide. Preserve physical key legends.
+controls.lb	Left bumper	Левый бампер	Input guide. Preserve physical key legends.
+controls.pack	Jetpack / land	Взлёт / посадка	Input guide. Preserve physical key legends.
+controls.door	Stop, enter or exit	Остановить, сесть, выйти	Input guide. Preserve physical key legends.
+controls.facing	E facing a vehicle	E лицом к машине	Input guide. Preserve physical key legends.
+controls.rb	Right bumper	Правый бампер	Input guide. Preserve physical key legends.
+controls.ride	Ride bus / leave queue	Ждать автобус / уйти	Input guide. Preserve physical key legends.
+controls.shelter	T at a shelter	T на остановке	Input guide. Preserve physical key legends.
+controls.lt	Left trigger	Левый триггер	Input guide. Preserve physical key legends.
+controls.brakes	Brake / reverse	Тормоз / задний ход	Input guide. Preserve physical key legends.
+controls.back	Space  /  hold S	Пробел  /  удерживайте S	Input guide. Preserve physical key legends.
+controls.down	A  /  stick down	A  /  стик вниз	Input guide. Preserve physical key legends.
+controls.cam	Camera, seat / horn	Камера, место / сигнал	Input guide. Preserve physical key legends.
+controls.ylb	Y  /  left bumper	Y  /  левый бампер	Input guide. Preserve physical key legends.
+controls.upPad	D-pad up	Крестовина вверх	Input guide. Preserve physical key legends.
+controls.reset	Reset walk / vehicle	Сброс позиции	Input guide. Preserve physical key legends.
+controls.downPad	D-pad down	Крестовина вниз	Input guide. Preserve physical key legends.
+controls.hide	Hide interface	Скрыть интерфейс	Input guide. Preserve physical key legends.
+controls.press	Press right stick	Нажать правый стик	Input guide. Preserve physical key legends.
+controls.menu	Menu / release mouse	Меню / вернуть курсор	Input guide. Preserve physical key legends.
+controls.bus	Hold the brake at a marked bus stop to board passengers.\nB   Building tour     [  ]   Previous or next view	На остановке удерживайте тормоз, чтобы посадить пассажиров.\nB   Обзор зданий     [  ]   Предыдущий или следующий ракурс	Input guide. Preserve physical key legends.
+controls.ok	Got it	Понятно	Input guide. Preserve physical key legends.
+map.name	District map	Карта района	District map and route panel
+map.hint	Select a place or click inside the boundary.	Выберите место в списке или точку на карте.	District map and route panel
+map.clear	Clear route	Сбросить	District map and route panel
+map.route	Route here	Маршрут	District map and route panel
+map.go	Go here	Перенестись	District map and route panel
+map.area	PLAYABLE AREA	ГРАНИЦА РАЙОНА	District map and route panel
+map.credit	© OpenStreetMap contributors	© участники OpenStreetMap	District map and route panel
+map.pin	Map pin	Метка на карте	District map and route panel
+map.review	Review pin	Метка проверки	District map and route panel
+map.reviewArea	Review area	Зона проверки	District map and route panel
+map.none	No route	Нет пути	District map and route panel
+map.direct	Bearing	Напрямую	District map and route panel
+map.fly	Fly	Полёт	District map and route panel
+map.walk	Walk	Пешком	District map and route panel
+map.foot	On foot	Пешком	District map and route panel
+map.arrive	Arrived	На месте	District map and route panel
+map.routeInfo	{0} m  ·  {1}	{0} м  ·  {1}	Whole metres and the travel mode
+map.coordinates	{0:F5}° N   {1:F5}° E	{0:F5}° с. ш.   {1:F5}° в. д.	WGS84 latitude and longitude in the district
+photos.heading	Street references	Панорамы улиц	Street references and building tour
+photos.info	Choose a camera to compare with a dated panorama.	Выберите ракурс для сравнения с панорамой.	Street references and building tour
+photos.open	Open panorama	Панорама	Street references and building tour
+photos.jump	Go to view	К ракурсу	Street references and building tour
+photos.online	Panoramas open online.	Нужен интернет.	Street references and building tour
+photos.tour	Building tour     B	Обзор зданий     B	Street references and building tour
+photos.provider	Yandex	Яндекс	Street references and building tour
+settings.ambience	Street ambience	Звуки улицы	World, sound and camera settings
+settings.effects	Sound effects	Звуковые эффекты	World, sound and camera settings
+settings.look	Look sensitivity	Чувствительность	World, sound and camera settings
+settings.fov	Field of view	Угол обзора	World, sound and camera settings
+settings.time	Time of day	Время суток	World, sound and camera settings
+settings.morning	Morning	Утро	World, sound and camera settings
+settings.noon	Afternoon	День	World, sound and camera settings
+settings.evening	Evening	Вечер	World, sound and camera settings
+settings.detail	Street detail	Детализация улиц	World, sound and camera settings
+settings.balanced	Balanced	Обычная	World, sound and camera settings
+settings.detailed	Detailed	Высокая	World, sound and camera settings
+settings.full	Full quality	Максимальная	World, sound and camera settings
+settings.traffic	Traffic	Транспорт	World, sound and camera settings
+settings.people	Pedestrians	Пешеходы	World, sound and camera settings
+settings.bob	Head motion	Покачивание	World, sound and camera settings
+settings.mini	Minimap	Мини-карта	World, sound and camera settings
+settings.touch	Touch controls	Сенсорное управление	World, sound and camera settings
+settings.on	Highlighted options are enabled.	Активные опции подсвечены.	World, sound and camera settings
+settings.language	Language	Язык	World, sound and camera settings
+settings.ok	Done	Готово	World, sound and camera settings
+street.compass	N	С	North on the minimap
+street.map	Map	Карта	Walking, driving and jetpack controls
+street.look	Click street to look	Щелчок для обзора	Walking, driving and jetpack controls
+street.cursor	Tab   Release mouse	Tab   Вернуть курсор	Walking, driving and jetpack controls
+street.space	Space	Пробел	Walking, driving and jetpack controls
+street.run	Run	Бег	Walking, driving and jetpack controls
+street.jump	Jump	Прыжок	Walking, driving and jetpack controls
+street.boost	Boost	Разгон	Walking, driving and jetpack controls
+street.brake	Brake	Тормоз	Walking, driving and jetpack controls
+street.horn	Horn	Сигнал	Walking, driving and jetpack controls
+street.pack	Jetpack	Взлёт	Walking, driving and jetpack controls
+street.up	Up	Выше	Walking, driving and jetpack controls
+street.hover	Hover	Зависнуть	Walking, driving and jetpack controls
+street.land	Land	Посадка	Walking, driving and jetpack controls
+street.seat	Seat	Пересесть	Walking, driving and jetpack controls
+street.view	View	Камера	Walking, driving and jetpack controls
+street.height	3.8 m	3,8 м	Walking, driving and jetpack controls
+street.speed	0.0 m/s	0,0 м/с	Walking, driving and jetpack controls
+air.hover	HOVER	ЗАВИСАНИЕ	Flight instrument panel
+air.land	LANDING	ПОСАДКА	Flight instrument panel
+air.up	RISING	ПОДЪЁМ	Flight instrument panel
+air.down	DESCENT	СНИЖЕНИЕ	Flight instrument panel
+air.boost	BOOST	РАЗГОН	Flight instrument panel
+compass.points	N NE E SE S SW W NW	С СВ В ЮВ Ю ЮЗ З СЗ	Cardinal and intercardinal directions in clockwise order
+place.frunze	Frunze Avenue	проспект Фрунзе	Map and street labels
+place.district	Frunze district	Фрунзенский район	Map and street labels
+place.dyad	Dyadkovskaya stop	Остановка «Дядьковская»	Map and street labels
+place.residential	Residential courtyard	Жилой двор	Map and street labels
+place.address	Frunze 49, building 2	проспект Фрунзе, 49 к2	Map and street labels
+place.leskova	Leskova Street	улица Лескова	Map and street labels
+place.north	North junction	Северный перекрёсток	Map and street labels
+place.garage	Sudostroitel garages	Гаражи «Судостроитель»	Map and street labels
+place.lanes	Garage lanes	Проезды между гаражами	Map and street labels
+place.lenta	Lenta	Лента	Map and street labels
+place.shop	Shopping centre	Торговый центр	Map and street labels
+place.birch	Birch grove	Берёзовая роща	Map and street labels
+place.path	South footpath	Южная тропа	Map and street labels
+place.pizza	PizzaFabrika	ПиццаФабрика	Map and street labels
+place.ilyinskaya	Ilyinskaya Street	Ильинская улица	Map and street labels
+place.court	Eastern courtyards	Дворы на востоке	Map and street labels
+place.bridge	Dunayka bridge	Мост через Дунайку	Map and street labels
+place.wood	Woodland crossing	Переправа в роще	Map and street labels
+place.yar	Yaroslavskaya Street	Ярославская улица	Map and street labels
+place.shinko	ShinKo tyre shop	Шиномонтаж «ШинКо»	Map and street labels
+place.leb	Lebedevskaya Street	Лебедевская улица	Map and street labels
+place.ilyinsky	Ilyinsky Lane	Ильинский переулок	Map and street labels
+place.bondarny	2nd Bondarny Lane	2-й Бондарный переулок	Map and street labels
+place.dyadkovo	Dyadkovskaya Street	Дядьковская улица	Map and street labels
+place.moroz	Morozovskaya Street	Морозовская улица	Map and street labels
+place.zhuk	Zhukovskogo Street	улица Жуковского	Map and street labels
+place.balt	Baltiyskaya Street	Балтийская улица	Map and street labels
+place.druzh	Druzhnaya Street	Дружная улица	Map and street labels
+place.lot	Bondarny car park	Стоянка в Бондарном переулке	Map and street labels
+place.tyre	Tyre workshop	Шиномонтаж	Map and street labels
+place.dental	Dental clinic	Стоматология	Map and street labels
+place.brand	ShinKo	ШинКо	Map and street labels
+place.bay	Workshop bay	Бокс мастерской	Map and street labels
+place.market	Frunze market	Рынок на Фрунзе	Map and street labels
+place.dunayka	Dunayka	Дунайка	Map and street labels
+place.kindergarten	Kindergarten 99	Детский сад № 99	Map and street labels
+pano.pharmacy	Raised entrance and pharmacy	Высокое крыльцо и аптека	Description of the panorama at a street reference
+pano.red	Red loggias and pale brick	Красные лоджии и светлый кирпич	Description of the panorama at a street reference
+pano.offset	Offset apartment wings	Секции дома со смещением	Description of the panorama at a street reference
+pano.sections	Six panel sections by the stop	Шесть панельных секций у остановки	Description of the panorama at a street reference
+pano.storeys	Ten and twelve storeys	Секции в 10 и 12 этажей	Description of the panorama at a street reference
+pano.blue	Blue roof on Frunze 51 к4	Синяя крыша на Фрунзе, 51 к4	Description of the panorama at a street reference
+pano.wood	Wood cladding at 56В	Деревянная обшивка дома 56В	Description of the panorama at a street reference
+pano.glass	Glazed entrance at 56Г	Стеклянный вход в дом 56Г	Description of the panorama at a street reference
+pano.sign	Raised sign at 56Д	Вывеска над крышей дома 56Д	Description of the panorama at a street reference
+pano.works	Unfinished seven-storey block	Недостроенный семиэтажный дом	Description of the panorama at a street reference
+pano.roof	Twin roof crowns · closer view	Две арки на крыше · крупный план	Description of the panorama at a street reference
+pano.brick	Brick medallion · in flight	Кирпичный медальон · вид с высоты	Description of the panorama at a street reference
+pano.bars	Barred window and red fascia	Решётка на окне и красная панель	Description of the panorama at a street reference
+pano.stack	Tyre stacks and side entrance	Стопки шин и боковой вход	Description of the panorama at a street reference
+pano.gable	Corner loggias and gable	Угловые лоджии и фронтон	Description of the panorama at a street reference
+pano.corner	Two-storey corner house	Двухэтажный дом на углу	Description of the panorama at a street reference
+stop.d	Dyadkovo	Дядьково	Passenger names and bus stop locations
+stop.l	Leskova	Лескова	Passenger names and bus stop locations
+stop.city	Leskova  ·  City-bound stop	Улица Лескова  ·  В центр	Passenger names and bus stop locations
+stop.les	Leskova  ·  Bus stop	Остановка «Улица Лескова»	Passenger names and bus stop locations
+stop.dya	Dyadkovo  ·  Bus stop	Остановка «Дядьково»	Passenger names and bus stop locations
+prompt.exit	Find exit	Найти выезд	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.blocked	Stop blocked	Проезд занят	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.cancel	Leave queue	Не ждать	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.les	Ride to Leskova	До Лескова	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.dya	Ride to Dyadkovo	До Дядькова	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.off	Get off	Выйти	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.stop	At the stop	На остановке	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.out	Get out	Выйти	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.cancelDrive	Cancel drive	Отменить	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.bus	Stop bus	Остановить	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.flag	Flag down	Остановить	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.slow	Stopping…	Тормозит…	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.closer	Move closer	Подойти ближе	Vehicle action button with its keyboard shortcut on a separate keycap
+prompt.wheel	Take wheel	Сесть за руль	Vehicle action button with its keyboard shortcut on a separate keycap
+vehicle.bus	Bus	Автобус	Vehicle body style
+vehicle.wagon	Wagon	Универсал	Vehicle body style
+vehicle.saloon	Saloon	Седан	Vehicle body style
+vehicle.cross	Crossover	Кроссовер	Vehicle body style
+vehicle.courier	Courier	Фургон	Vehicle body style
+vehicle.compact	Compact	Компакт	Vehicle body style
+vehicle.city	City	Малолитражка	Vehicle body style
+vehicle.suv	SUV	Внедорожник	Vehicle body style
+vehicle.estate	Estate	Универсал	Vehicle body style
+vehicle.liftback	Liftback	Лифтбек	Vehicle body style
+vehicle.car	Distant car	Автомобиль	Vehicle body style
+vehicle.far	Distant wagon	Универсал	Vehicle body style
+drive.dock	DOCKING	К БОРДЮРУ	Vehicle dashboard
+drive.close	CLOSING	ЗАКРЫТИЕ	Vehicle dashboard
+drive.board	BOARDING	ПОСАДКА	Vehicle dashboard
+drive.bus	BUS STOP	ОСТАНОВКА	Vehicle dashboard
+drive.park	PARKING	ПАРКОВКА	Vehicle dashboard
+drive.braking	BRAKING	ТОРМОЖЕНИЕ	Vehicle dashboard
+drive.reverse	REVERSE	ЗАДНИЙ ХОД	Vehicle dashboard
+drive.forward	DRIVE	ДВИЖЕНИЕ	Vehicle dashboard
+drive.green	GREEN {0:0} m	ЗЕЛ. {0:0} м	Vehicle dashboard
+drive.amber	AMBER {0:0} m	ЖЁЛТ. {0:0} м	Vehicle dashboard
+drive.ready	READY  {0:0} s	СТАРТ  {0:0} с	Vehicle dashboard
+drive.red	RED  {0:0} m	КРАСН. {0:0} м	Vehicle dashboard
+drive.wait	RED   {0:0} s	КРАСН. {0:0} с	Vehicle dashboard
+drive.speed	{0:0} km/h	{0:0} км/ч	Vehicle dashboard
+drive.brake	Hold brake	Держите тормоз	Vehicle dashboard
+drive.stopRear	Rear · Stop	Сзади · Стоп	Vehicle dashboard
+drive.stopFront	Front · Stop	Спереди · Стоп	Vehicle dashboard
+drive.rear	Rear {0:0}.{1:0} m	Сзади {0:0},{1:0} м	Vehicle dashboard
+drive.front	Front {0:0}.{1:0} m	Спереди {0:0},{1:0} м	Vehicle dashboard
+drive.stop	Stop  {0:0} m	До ост. {0:0} м	Vehicle dashboard
+drive.odo	D{0:0}  {1:0}.{2:0} km	D{0:0}  {1:0},{2:0} км	Vehicle dashboard
+drive.back	REVERSE {0:0} m	НАЗАД {0:0} м	Vehicle dashboard
+drive.ahead	AHEAD {0:0} m	ПРЯМО {0:0} м	Vehicle dashboard
+meter.distance	{0:0} m	{0:0} м	Distance, height and speed readouts
+meter.altitude	{0:0}.{1:0} m	{0:0},{1:0} м	Distance, height and speed readouts
+meter.speed	{0:0}.{1:0} m/s	{0:0},{1:0} м/с	Distance, height and speed readouts
+bus.arriving	ARRIVING	ПОДЪЕЗЖАЕТ	Bus stop and passenger instrument panel
+bus.depart	DEPARTING	ОТЪЕЗЖАЕТ	Bus stop and passenger instrument panel
+bus.delayed	DELAYED	ЗАДЕРЖКА	Bus stop and passenger instrument panel
+bus.waiting	49 WAITING	ЖДЁМ № 49	Bus stop and passenger instrument panel
+bus.next	NEXT STOP	СЛЕДУЮЩАЯ	Bus stop and passenger instrument panel
+bus.distance	{0:0} m left	Ещё {0:0} м	Bus stop and passenger instrument panel
+bus.time	~{0:0}s  {1:0} m	~{0:0} с  {1:0} м	Bus stop and passenger instrument panel
+bus.approach	Bus  {0:0} m	Автобус {0:0} м	Bus stop and passenger instrument panel
+bus.count	{0:0} on  {1:0} off	Вошли {0:0}  Вышли {1:0}	Bus stop and passenger instrument panel
+notice.hover	Hover engaged	Режим зависания	Brief on-screen message while exploring
+notice.descending	Descending	Снижение	Brief on-screen message while exploring
+notice.land	Landed	На земле	Brief on-screen message while exploring
+notice.edge	Edge of the mapped area	Граница района	Brief on-screen message while exploring
+notice.fullscreen	Full screen is available in the player	Полный экран доступен в сборке игры	Brief on-screen message while exploring
+notice.avenue	Route to Frunze Avenue  ·  Watch for traffic	Выезд на проспект Фрунзе  ·  Осторожно, машины	Brief on-screen message while exploring
+notice.path	Choose a point closer to a path	Выберите точку ближе к дорожке	Brief on-screen message while exploring
+notice.street	Choose a nearby street	Выберите улицу поблизости	Brief on-screen message while exploring
+notice.traffic	Turn on traffic to ride a bus	Включите транспорт, чтобы сесть на автобус	Brief on-screen message while exploring
+notice.arrived	You’ve arrived	Вы на месте	Brief on-screen message while exploring
+notice.outside	Choose a point inside the amber boundary	Выберите точку внутри жёлтой границы	Brief on-screen message while exploring
+notice.foot	No footpath nearby	Рядом нет дорожки	Brief on-screen message while exploring
+notice.queue	Left the bus queue	Вы больше не ждёте автобус	Brief on-screen message while exploring
+notice.blockedStop	Move the vehicle blocking {0}	Освободите проезд у остановки «{0}»	Brief on-screen message while exploring
+notice.next	Next stop  ·  {0}	Следующая остановка  ·  {0}	Brief on-screen message while exploring
+notice.waiting	Waiting for the bus to {0}	Ждём автобус  ·  Конечная «{0}»	Brief on-screen message while exploring
+notice.getOff	Getting off at {0}	Выходим на остановке «{0}»	Brief on-screen message while exploring
+notice.back	Back at {0}	Снова на остановке «{0}»	Brief on-screen message while exploring
+notice.cancel	Seat request cancelled	Вы отказались от места водителя	Brief on-screen message while exploring
+notice.doors	Wait for the doors to close	Дождитесь закрытия дверей	Brief on-screen message while exploring
+notice.brake	Braking to get out	Останавливаемся для выхода	Brief on-screen message while exploring
+notice.stay	Staying in the vehicle	Остаёмся в салоне	Brief on-screen message while exploring
+notice.beside	Stand beside a parked or stopped vehicle	Подойдите к стоящей машине	Brief on-screen message while exploring
+notice.take	Taking over when the doors clear	Сядете за руль, когда двери закроются	Brief on-screen message while exploring
+notice.flag	Signalled  ·  Walk up when it stops	Подойдите, когда машина остановится	Brief on-screen message while exploring
+notice.safe	Wait for a safe place to stop	Ждём безопасного места для остановки	Brief on-screen message while exploring
+notice.slowing	Slowing down  ·  Wait by the road	Машина тормозит  ·  Ждите у дороги	Brief on-screen message while exploring
+notice.closer	Walk closer to the door	Подойдите ближе к двери	Brief on-screen message while exploring
+notice.passengers	Let the passengers finish first	Пропустите пассажиров	Brief on-screen message while exploring
+notice.seat	{0}  ·  Driver’s seat	{0}  ·  За рулём	Brief on-screen message while exploring
+notice.space	No room to get out here	Здесь нет места для выхода	Brief on-screen message while exploring
+notice.occupied	The original spot is occupied	Исходное место занято	Brief on-screen message while exploring
+notice.reset	Returned to the starting spot	Возврат на исходное место	Brief on-screen message while exploring
+notice.driver	Driver’s view	Вид из салона	Brief on-screen message while exploring
+notice.hood	Bonnet camera	Вид с капота	Brief on-screen message while exploring
+notice.follow	Follow camera	Вид сзади	Brief on-screen message while exploring
+notice.blocked	Path blocked	Проезд закрыт	Brief on-screen message while exploring
+notice.brakes	Bus stop  ·  Hold the brake beside the kerb	Остановка  ·  Удерживайте тормоз у бордюра	Brief on-screen message while exploring
+notice.bay	Bus bay obstructed	Остановочный карман занят	Brief on-screen message while exploring
+notice.curb	Pulling up to the kerb	Подъезжаем к бордюру	Brief on-screen message while exploring
+notice.closed	Doors closed  ·  {0} on  ·  {1} off	Двери закрыты  ·  Вошли {0}  ·  Вышли {1}	Brief on-screen message while exploring
+detail.pump	Pump station	Насосная станция	Short caption for a building viewpoint
+detail.rooftop	Rooftop	На крыше	Short caption for a building viewpoint
+detail.stepped	Stepped balconies	Каскад балконов	Short caption for a building viewpoint
+detail.front	Storefront	Витрина магазина	Short caption for a building viewpoint
+detail.arcade	Arcade	Галерея	Short caption for a building viewpoint
+detail.doors	Doors	Двери	Short caption for a building viewpoint
+detail.pharmacy	Pharmacy	Аптека	Short caption for a building viewpoint
+detail.roof	Roof	Крыша	Short caption for a building viewpoint
+detail.side	Side entrance	Боковой вход	Short caption for a building viewpoint
+detail.market	Supermarket	Супермаркет	Short caption for a building viewpoint
+detail.display	Window displays	Витрины	Short caption for a building viewpoint
+detail.ramp	Access ramp	Пандус	Short caption for a building viewpoint
+detail.flower	Flower shop	Цветочный магазин	Short caption for a building viewpoint
+detail.avenue	Avenue	Проспект	Short caption for a building viewpoint
+detail.entrance	Entrance	Вход	Short caption for a building viewpoint
+detail.loggias	Loggias	Лоджии	Short caption for a building viewpoint
+detail.yard	Courtyard	Двор	Short caption for a building viewpoint
+detail.wing	Long wing	Длинное крыло	Short caption for a building viewpoint
+detail.shelves	Parcel shelves	Полки с посылками	Short caption for a building viewpoint
+detail.corner	Shop corner	Угол магазина	Short caption for a building viewpoint
+detail.balcony	Balcony detail	Балкон вблизи	Short caption for a building viewpoint
+detail.returns	Window returns	Оконные откосы	Short caption for a building viewpoint
+detail.awning	Beneath the awning	Под навесом	Short caption for a building viewpoint
+detail.service	Service windows	Окна выдачи	Short caption for a building viewpoint
+detail.washer	Washer fluid	Омыватель стёкол	Short caption for a building viewpoint
+detail.entry	Courtyard entry	Въезд во двор	Short caption for a building viewpoint
+detail.panel	Panel block	Панельный дом	Short caption for a building viewpoint
+detail.buildings	Service buildings	Хозпостройки	Short caption for a building viewpoint
+detail.streetCorner	Street corner	Угол улицы	Short caption for a building viewpoint
+detail.kiosks	Kiosks	Киоски	Short caption for a building viewpoint
+detail.lower	Lower roof	Нижняя крыша	Short caption for a building viewpoint
+detail.pickup	Pickup point	Пункт выдачи	Short caption for a building viewpoint
+detail.step	Stepped roof	Ступенчатая крыша	Short caption for a building viewpoint
+detail.prospect	Avenue side	Со стороны проспекта	Short caption for a building viewpoint
+detail.south	South end	Южный торец	Short caption for a building viewpoint
+detail.kitchen	Kitchen roof	Крыша кухни	Short caption for a building viewpoint
+detail.north	North entrance	Северный вход	Short caption for a building viewpoint
+detail.playground	Playground side	У детской площадки	Short caption for a building viewpoint
+detail.shopWindow	Shop window	Витрина	Short caption for a building viewpoint
+detail.clinic	Dental offices	Стоматология	Short caption for a building viewpoint
+detail.rear	Rear wall	Задний фасад	Short caption for a building viewpoint
+detail.plant	Roof plant	Вентиляция	Short caption for a building viewpoint
+detail.tower	Stair tower	Лестничная башня	Short caption for a building viewpoint
+detail.hyper	Hypermarket	Гипермаркет	Short caption for a building viewpoint
+detail.loading	Loading yard	Разгрузочная зона	Short caption for a building viewpoint
+detail.windows	Pickup windows	Окна выдачи	Short caption for a building viewpoint
+detail.sign	Roof sign	Вывеска на крыше	Short caption for a building viewpoint
+detail.sliders	Sliding doors	Раздвижные двери	Short caption for a building viewpoint
+detail.lenta	Лента entrance	Вход в «Ленту»	Short caption for a building viewpoint
+detail.estimate	Bays (estimate)	Боксы (оценка)	Short caption for a building viewpoint
+detail.door	Service door	Служебная дверь	Short caption for a building viewpoint
+detail.stall	Low stall	Низкий прилавок	Short caption for a building viewpoint
+detail.store	Shop	Магазин	Short caption for a building viewpoint
+detail.shutter	Shutters	Рольставни	Short caption for a building viewpoint
+detail.serviceYard	Service yard	Служебный двор	Short caption for a building viewpoint
+detail.street	Street	Улица	Short caption for a building viewpoint
+detail.west	West wall	Западная стена	Short caption for a building viewpoint
+detail.elevation	Elevation	Фасад	Short caption for a building viewpoint
+detail.frontDoor	Front door	Главный вход	Short caption for a building viewpoint
+detail.parcel	Parcel centre	Пункт выдачи	Short caption for a building viewpoint
+detail.pickupSigns	Pickup signs	Вывески пунктов выдачи	Short caption for a building viewpoint
+detail.class	Classroom wing	Крыло с группами	Short caption for a building viewpoint
+detail.utility	Service wing	Хозяйственное крыло	Short caption for a building viewpoint
+detail.flat	Apartments	Квартиры	Short caption for a building viewpoint
+detail.single	Door	Дверь	Short caption for a building viewpoint
+detail.high	Tower	Башня	Short caption for a building viewpoint
+detail.eastStairs	Eastern stairs	Восточная лестница	Short caption for a building viewpoint
+detail.east	Eastern wing	Восточное крыло	Short caption for a building viewpoint
+detail.upper	Upper floors	Верхние этажи	Short caption for a building viewpoint
+detail.westWing	Western wing	Западное крыло	Short caption for a building viewpoint
+detail.stairs	Exterior stair	Наружная лестница	Short caption for a building viewpoint
+detail.bayWindows	Bay windows	Эркеры	Short caption for a building viewpoint
+detail.stairTowers	Stair towers	Лестничные башни	Short caption for a building viewpoint
+detail.avenueSteps	Avenue steps	Ступени у проспекта	Short caption for a building viewpoint
+detail.blue	Blue fence	Синий забор	Short caption for a building viewpoint
+detail.work	Construction	Стройка	Short caption for a building viewpoint
+detail.sideFrunze	Frunze side	Со стороны Фрунзе	Short caption for a building viewpoint
+detail.lattice	Roof lattice	Решётка на крыше	Short caption for a building viewpoint
+detail.serviceBuilding	Service building	Служебный корпус	Short caption for a building viewpoint
+detail.frame	Structure	Каркас	Short caption for a building viewpoint
+detail.level	Upper level	Верхний ярус	Short caption for a building viewpoint
+detail.bay	Bay	Бокс	Short caption for a building viewpoint
+detail.workshop	Workshop	Мастерская	Short caption for a building viewpoint
+detail.in	Workshop interior	Внутри мастерской	Short caption for a building viewpoint
+address.Frunze41	Frunze 41	Фрунзе, 41	Address in the photo selector, street map or building tour
+address.Frunze43_30	Frunze 43/30	Фрунзе, 43/30	Address in the photo selector, street map or building tour
+address.Frunze45	Frunze 45	Фрунзе, 45	Address in the photo selector, street map or building tour
+address.Frunze45А	Frunze 45А	Фрунзе, 45А	Address in the photo selector, street map or building tour
+address.Frunze47	Frunze 47	Фрунзе, 47	Address in the photo selector, street map or building tour
+address.Frunze49	Frunze 49	Фрунзе, 49	Address in the photo selector, street map or building tour
+address.Frunze49k2	Frunze 49 k2	Фрунзе, 49 к2	Address in the photo selector, street map or building tour
+address.Frunze51	Frunze 51	Фрунзе, 51	Address in the photo selector, street map or building tour
+address.Frunze51k2	Frunze 51 k2	Фрунзе, 51 к2	Address in the photo selector, street map or building tour
+address.Frunze51k3	Frunze 51 k3	Фрунзе, 51 к3	Address in the photo selector, street map or building tour
+address.Frunze51k4	Frunze 51 k4	Фрунзе, 51 к4	Address in the photo selector, street map or building tour
+address.Frunze53	Frunze 53	Фрунзе, 53	Address in the photo selector, street map or building tour
+address.Frunze54Б	Frunze 54Б	Фрунзе, 54Б	Address in the photo selector, street map or building tour
+address.Frunze56В	Frunze 56В	Фрунзе, 56В	Address in the photo selector, street map or building tour
+address.Frunze56Г	Frunze 56Г	Фрунзе, 56Г	Address in the photo selector, street map or building tour
+address.Frunze56Д	Frunze 56Д	Фрунзе, 56Д	Address in the photo selector, street map or building tour
+address.Frunze56И	Frunze 56И	Фрунзе, 56И	Address in the photo selector, street map or building tour
+address.Ilyinskaya19	Ilyinskaya 19	Ильинская, 19	Address in the photo selector, street map or building tour
+address.Ilyinskaya30	Ilyinskaya 30	Ильинская, 30	Address in the photo selector, street map or building tour
+address.IlyinskyLane21	Ilyinsky Lane 21	Ильинский пер., 21	Address in the photo selector, street map or building tour
+address.IlyinskyLane25	Ilyinsky Lane 25	Ильинский пер., 25	Address in the photo selector, street map or building tour
+address.Lebedevskaya24	Lebedevskaya 24	Лебедевская, 24	Address in the photo selector, street map or building tour
+address.Lebedevskaya26	Lebedevskaya 26	Лебедевская, 26	Address in the photo selector, street map or building tour
+address.Leskova21	Leskova 21	Лескова, 21	Address in the photo selector, street map or building tour
+address.Leskova23	Leskova 23	Лескова, 23	Address in the photo selector, street map or building tour
+address.Leskova23A	Leskova 23A	Лескова, 23А	Address in the photo selector, street map or building tour
+address.Leskova28	Leskova 28	Лескова, 28	Address in the photo selector, street map or building tour
+address.Yaroslavskaya33A	Yaroslavskaya 33A	Ярославская, 33А	Address in the photo selector, street map or building tour
+address.Frunze51Bld3	Frunze 51 к3	Фрунзе, 51 к3	Address in the photo selector, street map or building tour
+address.Yaroslavskaya33	Yaroslavskaya 33	Ярославская, 33	Address in the photo selector, street map or building tour
+address.Baltiyskaya2_31	Baltiyskaya 2/31	Балтийская, 2/31	Address in the photo selector, street map or building tour
+enter.bus	Drive bus	За руль автобуса	Take the driving seat in this type of vehicle
+enter.wagon	Drive wagon	В универсал	Take the driving seat in this type of vehicle
+enter.saloon	Drive saloon	В седан	Take the driving seat in this type of vehicle
+enter.cross	Drive crossover	В кроссовер	Take the driving seat in this type of vehicle
+enter.courier	Drive courier	В фургон	Take the driving seat in this type of vehicle
+enter.compact	Drive compact	В машину	Take the driving seat in this type of vehicle
+enter.city	Drive city	В малолитражку	Take the driving seat in this type of vehicle
+enter.suv	Drive suv	Во внедорожник	Take the driving seat in this type of vehicle
+enter.estate	Drive estate	В универсал	Take the driving seat in this type of vehicle
+enter.liftback	Drive liftback	В лифтбек	Take the driving seat in this type of vehicle
+enter.car	Drive distant car	В машину	Take the driving seat in this type of vehicle
+enter.far	Drive distant wagon	В универсал	Take the driving seat in this type of vehicle

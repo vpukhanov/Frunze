@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Loopback-only map review server. Requires Python 3.9+ on macOS or Linux."""
+"""Локальная карта замечаний. Требуется Python 3.9 или новее для macOS или Linux."""
 import argparse
 import contextlib
 import datetime
@@ -75,55 +75,55 @@ def valid_point(p):
 
 def validate(data):
     require(isinstance(data, dict) and data.get('type') == 'FeatureCollection',
-            'Expected a GeoJSON FeatureCollection.')
+            'Нужна коллекция FeatureCollection в формате GeoJSON.')
     features = data.get('features')
     require(isinstance(features, list) and len(features) <= 5000,
-            'Expected a list of at most 5,000 reviews.')
+            'Допустимо до 5000 заметок.')
     seen = set()
     for item in features:
-        require(isinstance(item, dict) and item.get('type') == 'Feature', 'Invalid feature.')
+        require(isinstance(item, dict) and item.get('type') == 'Feature', 'Некорректный объект.')
         key = item.get('id')
         require(isinstance(key, str) and re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}', key)
-                and key not in seen, 'Review IDs must be unique and valid.')
+                and key not in seen, 'Проверьте формат и уникальность ID заметок.')
         seen.add(key)
         g = item.get('geometry')
         p = item.get('properties')
-        require(isinstance(g, dict) and isinstance(p, dict), 'Missing geometry or properties.')
+        require(isinstance(g, dict) and isinstance(p, dict), 'Не указаны геометрия или свойства.')
         kind = p.get('kind')
-        require(kind in ('pin', 'area', 'extension'), 'Invalid review kind.')
+        require(kind in ('pin', 'area', 'extension'), 'Неизвестный вид заметки.')
         points = g.get('coordinates')
         if kind == 'pin':
-            require(g.get('type') == 'Point' and valid_point(points), 'Invalid pin coordinates.')
+            require(g.get('type') == 'Point' and valid_point(points), 'Недопустимые координаты метки.')
         else:
             require(g.get('type') == 'Polygon' and isinstance(points, list) and len(points) == 1,
-                    'Expected one polygon without holes.')
+                    'Нужен один многоугольник без отверстий.')
             ring = points[0]
             require(isinstance(ring, list) and 4 <= len(ring) <= 10001
                     and all(valid_point(pt) for pt in ring) and ring[0] == ring[-1],
-                    'Invalid polygon. Use a closed ring with 3 to 10,000 vertices.')
+                    'Замкните контур из 3–10 000 вершин.')
             require(len({tuple(pt) for pt in ring[:-1]}) == len(ring)-1,
-                    'Polygon vertices must be distinct.')
+                    'Вершины не должны совпадать.')
             x, y = ring[0]
             area = math.fsum((a-x)*(d-y) - (b-y)*(c-x)
                              for (a, b), (c, d) in zip(ring, ring[1:]))
-            require(abs(area) > 1e-16, 'Polygon has zero area.')
-        require(p.get('status') in ('open', 'in_progress', 'resolved'), 'Invalid review status.')
-        require(p.get('priority') in ('normal', 'high'), 'Invalid review priority.')
+            require(abs(area) > 1e-16, 'Площадь контура равна нулю.')
+        require(p.get('status') in ('open', 'in_progress', 'resolved'), 'Неизвестный статус заметки.')
+        require(p.get('priority') in ('normal', 'high'), 'Неизвестный приоритет заметки.')
         require(isinstance(p.get('comment'), str) and len(p['comment']) <= 10000,
-                'Expected a comment of at most 10,000 characters.')
+                'Максимальная длина комментария — 10 000 знаков.')
         for field in ('createdAt', 'updatedAt'):
             stamp = p.get(field)
-            require(isinstance(stamp, str) and len(stamp) <= 40, 'Missing timestamp.')
+            require(isinstance(stamp, str) and len(stamp) <= 40, 'Не указаны дата и время.')
             parsed = datetime.datetime.fromisoformat(stamp.replace('Z', '+00:00'))
-            require(parsed.tzinfo is not None, 'Timestamps must include a timezone.')
+            require(parsed.tzinfo is not None, 'Укажите часовой пояс для каждой даты.')
 
 
 def checked(content):
-    require(len(content) <= LIMIT, 'The review file exceeds 8 MiB.')
+    require(len(content) <= LIMIT, 'Файл заметок превышает 8 МиБ.')
     data = json.loads(content.decode('utf-8'))
     validate(data)
     encoded = (json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + '\n').encode()
-    require(len(encoded) <= LIMIT, 'The formatted review file exceeds 8 MiB.')
+    require(len(encoded) <= LIMIT, 'Отформатированный файл заметок превышает 8 МиБ.')
     return encoded
 
 
@@ -155,7 +155,7 @@ class Feedback:
     def current(self):
         with os.fdopen(os.open(self.file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
             if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
-                raise OSError('Expected a regular GeoJSON file.')
+                raise OSError('Нужен обычный файл GeoJSON.')
             content = stream.read(LIMIT + 1)
         checked(content)  # Refuse to overwrite a damaged or manually edited invalid file.
         return content
@@ -215,13 +215,13 @@ class Handler(BaseHTTPRequestHandler):
     def allowed(self):
         host = f'{HOST}:{self.server.server_port}'
         if self.headers.get('Host') != host:
-            self.fail(403, 'Use the local 127.0.0.1 address.')
+            self.fail(403, 'Используйте локальный адрес 127.0.0.1.')
             return False
         origin = self.headers.get('Origin')
         if (origin and origin != 'http://' + host) or (
                 self.path.startswith('/api/') and self.headers.get('Sec-Fetch-Site') not in
                 (None, 'none', 'same-origin')):
-            self.fail(403, 'Only this local review page can access the data.')
+            self.fail(403, 'Данные доступны только с локальной страницы заметок.')
             return False
         return True
 
@@ -233,7 +233,7 @@ class Handler(BaseHTTPRequestHandler):
                 with self.server.feedback.exclusive():
                     data = self.server.feedback.current()
             except (OSError, ValueError, RecursionError):
-                self.fail(500, 'Cannot read the review GeoJSON. Check the file before saving.')
+                self.fail(500, 'Не удалось прочитать GeoJSON с заметками. Проверьте файл перед сохранением.')
                 return
             tag = etag(data)
             if tag == self.headers.get('If-None-Match'):
@@ -251,14 +251,14 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('Content-Length', '0')
                 self.end_headers()
             else:
-                page = """<!doctype html><html lang="en"><meta charset="utf-8">
+                page = """<!doctype html><html lang="ru"><meta charset="utf-8">
                   <meta name="viewport" content="width=device-width, initial-scale=1">
-                  <title>Open Frunze</title>
+                  <title>Открыть «Фрунзе»</title>
                   <style>body{font:17px/1.55 system-ui;background:#111b20;color:#f7f5ec;padding:8vw}
                   main{max-width:30em;margin:auto}strong{color:#ffc260}a{color:#9de6c9}</style>
-                  <main><h1>Start Frunze</h1><p>Open <strong>Play Frunze.command</strong> in the
-                  <strong>Frunze Web</strong> folder. Then reload this tab to visit your location.</p>
-                  <p>Your map stays open in its own tab.</p></main></html>"""
+                  <main><h1>Запуск игры</h1><p>Откройте <strong>Play Frunze.command</strong> в папке
+                  <strong>Frunze Web</strong>. Обновите эту вкладку, чтобы перейти к выбранному месту.</p>
+                  <p>Карта останется открытой в отдельной вкладке.</p></main></html>"""
                 self.send(200, page.encode(), 'text/html; charset=utf-8')
         elif self.path == '/api/instance':
             self.send(200, json.dumps({'instance': INSTANCE}).encode())
@@ -267,11 +267,11 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 data = path.read_bytes()
             except OSError:
-                self.fail(404, 'Missing local asset.')
+                self.fail(404, 'Локальный файл не найден.')
                 return
             self.send(200, data, mime, compressed=path.suffix == '.gz')
         else:
-            self.fail(404, 'Not found.')
+            self.fail(404, 'Не найдено.')
 
     do_HEAD = do_GET
 
@@ -279,35 +279,35 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():
             return
         if self.path != '/api/feedback':
-            self.fail(404, 'Not found.')
+            self.fail(404, 'Не найдено.')
             return
         if self.headers.get_content_type() not in ('application/json', 'application/geo+json'):
-            self.fail(415, 'Expected GeoJSON.')
+            self.fail(415, 'Нужен файл GeoJSON.')
             return
         expected = self.headers.get('If-Match')
         if not expected:
-            self.fail(428, 'Refresh to get the latest revision before saving.')
+            self.fail(428, 'Обновите страницу, чтобы получить последнюю версию перед сохранением.')
             return
         length = self.headers.get('Content-Length', '')
         if not re.fullmatch(r'[0-9]{1,9}', length) or self.headers.get('Transfer-Encoding'):
-            self.fail(411, 'Expected Content-Length.')
+            self.fail(411, 'Не указана длина запроса Content-Length.')
             return
         if int(length) > LIMIT:
-            self.fail(413, 'Reviews must fit in 8 MiB.')
+            self.fail(413, 'Размер заметок ограничен 8 МиБ.')
             return
         try:
             incoming = self.rfile.read(int(length))
-            require(len(incoming) == int(length), 'Incomplete request.')
+            require(len(incoming) == int(length), 'Запрос получен не полностью.')
             data = checked(incoming)
         except (ValueError, RecursionError) as exc:
             self.fail(400, str(exc))
             return
         try:
             if not self.server.feedback.update(expected, data):
-                self.fail(412, 'Another edit was saved first.')
+                self.fail(412, 'Кто-то уже сохранил изменения.')
                 return
         except (OSError, ValueError, RecursionError):
-            self.fail(500, 'Cannot save. Check the current file and folder permissions.')
+            self.fail(500, 'Не удалось сохранить. Проверьте права доступа к файлу и папке.')
             return
         self.send(200, data, 'application/geo+json', tag=etag(data))
 
@@ -350,8 +350,8 @@ def launch(url):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=48377)
-    parser.add_argument('--scratch', action='store_true', help='Use .scratch/feedback.geojson for testing')
-    parser.add_argument('--open', action='store_true', help='Open the review page in your browser')
+    parser.add_argument('--scratch', action='store_true', help='Для тестов использовать .scratch/feedback.geojson')
+    parser.add_argument('--open', action='store_true', help='Открыть карту в браузере')
     args = parser.parse_args()
     url = f'http://{HOST}:{args.port}/'
     try:
@@ -360,11 +360,11 @@ def main():
         if args.open and already_running(args.port, args.scratch):
             launch(url)
             return
-        raise SystemExit(f'Could not bind to {url} Try another --port.')
+        raise SystemExit(f'Не удалось открыть {url} Выберите другой порт с помощью --port.')
     with server:
         server.feedback = Feedback(args.scratch)
         url = f'http://{HOST}:{server.server_port}/'
-        print(f'Frunze map review · {url}\nSaving to {server.feedback.file}\nPress Control-C to stop.', flush=True)
+        print(f'Фрунзе · Карта замечаний · {url}\nФайл заметок — {server.feedback.file}\nДля остановки нажмите Control-C.', flush=True)
         if args.open:
             threading.Thread(target=launch, args=(url,), daemon=True).start()
         try:
@@ -375,4 +375,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-

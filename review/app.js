@@ -1,5 +1,5 @@
 import {boundary,xy,lonLat,round,valid,format,center,coords,geometry,geometryError,signedArea,areaText,addedArea,distance,clamp,gameFragment,partialFlyover,mapGrowth} from './geo.js'
-import {makeAtlas,places,panorama} from './atlas.js'
+import {makeAtlas,places,panorama,objectLabel,normal} from './atlas.js'
 import {ReviewStore,Conflict,uid,same,fields,prompt,importFeatures} from './store.js'
 import {View} from './view.js'
 import {paint,drawing,current,handleAt,featureAt,snap} from './overlay.js'
@@ -13,7 +13,11 @@ const escape=value=>String(value??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&
 const btn=(id,name,label,css='icon')=>'<button id="'+id+'" class="'+css+'" aria-label="'+label+'" title="'+label+'">'+icon(name)+'</button>'
 const typeBadge=kind=>'<span class="type '+kind+'">'+icon(kind,16)+fields.kind[kind]+'</span>'
 const opts=(o,selected)=>Object.entries(o).map(([v,t])=>'<option value="'+v+'" '+(selected===v?'selected':'')+'>'+t+'</option>').join('')
-const date=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+const plurals=new Intl.PluralRules('ru')
+const forms={building:{one:'здание',few:'здания',many:'зданий'},view:{one:'ракурс',few:'ракурса',many:'ракурсов'},corner:{one:'вершина',few:'вершины',many:'вершин'}}
+const quantity=(n,word)=>n+' '+forms[word][plurals.select(n)]
+const decimal=v=>v.toFixed(1).replace('.',',')
+const date=t=>new Date(t).toLocaleString('ru-RU',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 const state={page:'',mode:'pan',drawing:[],draft:null,hover:null,inspection:null}
 const filters={q:'',kind:'',status:''}
 let atlas,view,timer,comparisons,alt=false
@@ -25,7 +29,7 @@ function message(text,feature=null) {
   el('toast').textContent=text
   if(feature) {
     const action=document.createElement('button')
-    action.innerHTML=icon('copy',15)+' Copy reference'
+    action.innerHTML=icon('copy',15)+' Скопировать ссылку'
     action.onclick=()=>reference(feature)
     el('toast').append(action)
   }
@@ -38,40 +42,40 @@ function openGame(points,kind) {
   const partial=kind==='area' && !complete && partialFlyover(points)
   const fragment=complete || partial?.fragment
   if(!fragment)return ''
-  const title=partial?'Fly over mapped part':points.length>1?'Fly over area in game':'Visit in game'
+  const title=partial?'Облететь доступную часть':points.length>1?'Облететь участок в игре':'Открыть в игре'
   let coverage=''
   if(partial){
     const percent=100*(1-partial.outside/partial.area)
-    const amount=percent>=99.95?'Over 99.9':percent<.05?'Under 0.1':percent.toFixed(1)
-    coverage='<p class="hint" id="partialCoverage">'+amount+'% mapped · '+areaText(partial.outside)+' outside the playable area</p>'
+    const amount=percent>=99.95?'Более 99,9':percent<.05?'Менее 0,1':percent.toFixed(1).replace('.',',')
+    coverage='<p class="hint" id="partialCoverage">'+amount+'% в игре · '+areaText(partial.outside)+' за границей игры</p>'
   }
   return coverage+'<a href="/game'+fragment+'" target="_blank" rel="noopener noreferrer" class="openGame"'+
     (partial?' aria-describedby="partialCoverage"':'')+'>'+title+icon('external',16)+'</a>'
 }
 function reference(feature) {
   const kind=feature.properties.kind,points=coords(feature)
-  let action='Inspect the mapped location and address the saved comment.'
+  let action='Проверь место в игре и внеси исправления по заметке.'
   if(kind==='extension')action=addedArea(points)<.01
-    ?'Verify this integrated extension in the game and review map. Address the saved comment and any remaining terrain, building, collision or routing issues.'
-    :'Extend the playable area through this polygon. Update the terrain, models, collision and routes, then verify access in the game and review map.'
+    ?'Проверь добавленный участок в игре и на карте замечаний. Учти комментарий и исправь оставшиеся проблемы с рельефом, зданиями, коллизиями и маршрутами.'
+    :'Включи этот многоугольник в игровую зону. Обнови рельеф, модели, коллизии и маршруты. Проверь доступность участка в игре и на карте замечаний.'
   if(byWay.get(feature.properties.sourceWayId)?.views.includes(feature.properties.comparison))action+=
-    ' Look at OSM way '+feature.properties.sourceWayId+' and the “'+feature.properties.comparison+'” comparison in tools/architecture/review/index.html.'
-  copy('Read review/data/feedback.geojson, feature ID '+feature.id+
-    ' ('+fields.kind[kind].toLowerCase()+', '+format(center(points))+'). '+action,'Reference copied')
+    ' Проверь объект OSM '+feature.properties.sourceWayId+' и ракурс «'+feature.properties.comparison+'» в tools/architecture/review/index.html.'
+  copy('Прочитай review/data/feedback.geojson, ID заметки '+feature.id+
+    ' ('+fields.kind[kind].toLowerCase()+', '+format(center(points))+'). '+action,'Ссылка скопирована')
 }
-function modal(title,content,yes='Done',action=null,danger=false) {
-  dialog.innerHTML='<div class="row between"><h2>'+escape(title)+'</h2>'+btn('dismiss','close','Close dialog')+
+function modal(title,content,yes='Готово',action=null,danger=false) {
+  dialog.innerHTML='<div class="row between"><h2>'+escape(title)+'</h2>'+btn('dismiss','close','Закрыть окно')+
     '</div><div class="dialogContent">'+content+'</div><div class="row dialogActions">'+
-    (action?'<button id="no">Cancel</button>':'')+'<button class="'+(danger?'filledDanger':'primary')+'" id="yes">'+escape(yes)+'</button></div>'
+    (action?'<button id="no">Отмена</button>':'')+'<button class="'+(danger?'filledDanger':'primary')+'" id="yes">'+escape(yes)+'</button></div>'
   el('dismiss').onclick=()=>dialog.close()
   if(action) el('no').onclick=()=>dialog.close()
   el('yes').onclick=()=>{dialog.close();action?.()}
   dialog.showModal()
 }
-async function copy(text,what='Copied') {
+async function copy(text,what='Скопировано') {
   try {await navigator.clipboard.writeText(text);message(what)}
   catch {
-    modal('Copy text','<textarea id="manualCopy" rows="5" readonly>'+escape(text)+'</textarea>')
+    modal('Скопируйте текст','<textarea id="manualCopy" rows="5" readonly>'+escape(text)+'</textarea>')
     el('manualCopy').select()
   }
 }
@@ -79,10 +83,10 @@ function connection(status) {
   const c=el('connection')
   if(status==='saved' && dirty())status='draft'
   c.dataset.state=status
-  const text=({saved:store.mode==='scratch'?'Test data':'Saved locally',draft:'Unsaved draft',saving:'Saving…',error:'Disconnected'})[status]
+  const text=({saved:store.mode==='scratch'?'Тестовые данные':'Сохранено',draft:'Черновик',saving:'Сохранение…',error:'Нет связи'})[status]
   c.querySelector('span').textContent=text
   c.title=store.problem||text
-  c.setAttribute('aria-label',text+' · local save status')
+  c.setAttribute('aria-label',text+' · сохранение на устройстве')
 }
 function changed() {
   el('reviewCount').textContent=store.features.length
@@ -101,7 +105,7 @@ function remember() {
   try {
     if(!dirty()) sessionStorage.removeItem(stash)
     else sessionStorage.setItem(stash,JSON.stringify({draft:state.draft,drawing:state.drawing,mode:state.mode,source:store.mode}))
-  } catch {message('Draft recovery is unavailable. Save before reloading.')}
+  } catch {message('Не удалось запомнить черновик. Сохраните его перед обновлением страницы.')}
 }
 function restore() {
   let saved
@@ -117,11 +121,11 @@ function restore() {
     tools()
     view.fit(state.drawing,2)
   } else return
-  message('Restored your unsaved draft in this tab.')
+  message('Черновик восстановлен в этой вкладке.')
 }
 function leave(next) {
-  if(store.busy) return message('Wait for the current save.')
-  if(dirty()) modal('Discard changes?','<p>Your unsaved edits in this tab will be lost.</p>','Discard',next,true)
+  if(store.busy) return message('Дождитесь сохранения.')
+  if(dirty()) modal('Отменить изменения?','<p>Несохранённые изменения в этой вкладке будут потеряны.</p>','Не сохранять',next,true)
   else next()
 }
 function compareCoverage(on) {
@@ -130,7 +134,7 @@ function compareCoverage(on) {
   state.compare=active
   const b=el('compareArea')
   b.setAttribute('aria-pressed',String(active))
-  b.title=active?'Restore saved reviews':'Compare the current map with the original four corners'
+  b.title=active?'Вернуться к заметкам':'Сравнить границу с исходным четырёхугольником'
   el('formerKey').hidden=!active
   const split=active && (state.growth.roads>0 || state.growth.landing>0)
   el('expansionKeys').hidden=!split
@@ -183,9 +187,9 @@ function tools() {
   el('undo').hidden=el('finish').hidden=!shape
   el('finish').disabled=n<3
   el('undo').disabled=!n
-  el('instructions').textContent=!shape?'Click the map to place a pin':n<3?
-    (!n?'Place the first corner':n===1?'Add two more corners':'Add another corner'):
-    n+' corners · '+areaText(Math.abs(signedArea(state.drawing.map(xy))))
+  el('instructions').textContent=!shape?'Укажите место на карте':n<3?
+    (!n?'Поставьте первую вершину':n===1?'Добавьте ещё две вершины':'Добавьте ещё одну вершину'):
+    quantity(n,'corner')+' · '+areaText(Math.abs(signedArea(state.drawing.map(xy))))
   hover(null)
 }
 function start(mode) {
@@ -211,13 +215,13 @@ function hover(p) {
     const handle=handleAt(p,view,state,false)
     if(handle) {
       cursor=handle.insert?'copy':'move'
-      if(handle.insert)title='Insert corner'
-      if(drawing(state) && handle.index===0 && state.drawing.length>=3) title='Finish shape'
+      if(handle.insert)title='Добавить вершину'
+      if(drawing(state) && handle.index===0 && state.drawing.length>=3) title='Замкнуть контур'
     }
     if(state.mode!=='pan') {
       const target=snap(p,view,state,alt)
       data={cursor:view.project(target.point),snap:target.snap}
-      if(!title && target.snap) title='Snap to boundary'
+      if(!title && target.snap) title='Привязка к границе'
     } else if(!state.draft) {
       const feature=featureAtPixel(p)
       const pos=view.toLocal(p)
@@ -226,7 +230,7 @@ function hover(p) {
         data.feature=feature
         title=feature.properties.comment||fields.kind[feature.properties.kind]
         cursor='pointer'
-      } else if(prop) {cursor='pointer';title=prop.name+' #'+prop.index}
+      } else if(prop) {cursor='pointer';title=objectLabel(prop.name)+' № '+prop.index}
       else if((data.b=atlas.at(pos))) {
         cursor='pointer';title=data.b.title
       }
@@ -285,7 +289,7 @@ function tap(p,handle,touch) {
       const feature=featureAtPixel(p,touch)
       if(feature) leave(()=>openFeature(feature,false))
       else if(!dirty()) reset()
-      else message('Drag the marker or a corner to move it. Save or cancel to leave.')
+      else message('Перетащите метку или вершину. Для выхода сохраните или отмените изменения.')
     }
     return
   }
@@ -293,7 +297,7 @@ function tap(p,handle,touch) {
   if(state.mode==='pin') newReview('pin',[point])
   else if(drawing(state)){
     if(handle?.index===0 && state.drawing.length>=3) return finish()
-    if(handle) return message('Choose a new corner or drag this one.')
+    if(handle) return message('Выберите новую вершину или передвиньте эту.')
     state.drawing.push(point)
     remember()
     tools()
@@ -332,9 +336,9 @@ function edit(d,zoom) {
 function editorHTML(d) {
   const pin=d.kind==='pin',ext=d.kind==='extension'
   return `<div class="panelHead row">
-      ${d.fromList?btn('back','arrow','Back to reviews'):''}
-      <h2>${d.original?'Edit':'New'} ${fields.kind[d.kind].toLowerCase()}</h2>
-      ${btn('frame','fit','Focus on review')}${btn('close','close','Close editor')}
+      ${d.fromList?btn('back','arrow','К заметкам'):''}
+      <h2>${fields.kind[d.kind]}${d.original?'':' · создание'}</h2>
+      ${btn('frame','fit','Показать заметку на карте')}${btn('close','close','Закрыть редактор')}
     </div>
     <div class="scroll">
       <div class="row between">${typeBadge(d.kind)}<span id="areaSize" class="muted"></span></div>
@@ -342,36 +346,36 @@ function editorHTML(d) {
       ${ext?'<p class="proposal" id="extensionInfo"></p>':''}
       <button id="compareEdited" class="compareButton" aria-haspopup="dialog" hidden></button>
       <div id="conflict" class="warning" hidden>
-        <b>This review has changed elsewhere.</b>
+        <b>Заметку уже изменили в другом месте.</b>
         <p id="theirs"></p>
-        <div class="row"><button id="latest" class="secondary">Load latest</button><button id="duplicate" class="secondary">Save as new</button></div>
+        <div class="row"><button id="latest" class="secondary">Обновить</button><button id="duplicate" class="secondary">Сохранить копию</button></div>
       </div>
-      <label class="field">Comment
-        <textarea id="comment" placeholder="${ext?'What should this extension include?':'What needs attention here?'}" maxlength="10000" rows="4">${escape(d.props.comment)}</textarea>
+      <label class="field">Комментарий
+        <textarea id="comment" placeholder="${ext?'Что добавить на этот участок?':'Что здесь нужно исправить?'}" maxlength="10000" rows="4">${escape(d.props.comment)}</textarea>
       </label>
       <div class="row fieldRow">
-        <label class="field">Status<select id="status">${opts(fields.status,d.props.status)}</select></label>
-        <label class="field">Priority<select id="priority">${opts({normal:'Normal',high:'High'},d.props.priority)}</select></label>
+        <label class="field">Статус<select id="status">${opts(fields.status,d.props.status)}</select></label>
+        <label class="field">Приоритет<select id="priority">${opts({normal:'Обычный',high:'Высокий'},d.props.priority)}</select></label>
       </div>
       <details id="location" ${pin?'open':''}>
-        <summary>${icon('focus',17)} ${pin?'Pin coordinates':'Edit corners'} ${icon('down',16)}</summary>
-        ${pin?'':`<div class="row stepper">${btn('prev','left','Previous corner')}<span id="index"></span>${btn('next','right','Next corner')}${btn('remove','trash','Remove corner','icon danger')}</div>`}
+        <summary>${icon('focus',17)} ${pin?'Координаты метки':'Вершины контура'} ${icon('down',16)}</summary>
+        ${pin?'':`<div class="row stepper">${btn('prev','left','Предыдущая вершина')}<span id="index"></span>${btn('next','right','Следующая вершина')}${btn('remove','trash','Удалить вершину','icon danger')}</div>`}
         <div class="row fieldRow">
-          <label class="field">Latitude<input id="lat" inputmode="decimal" autocomplete="off"></label>
-          <label class="field">Longitude<input id="lon" inputmode="decimal" autocomplete="off"></label>
+          <label class="field">Широта<input id="lat" inputmode="decimal" autocomplete="off"></label>
+          <label class="field">Долгота<input id="lon" inputmode="decimal" autocomplete="off"></label>
         </div>
         <div id="survey" class="mono"></div>
       </details>
-      <p class="hint">${pin?'Drag the pin to move it.':'Drag a corner to move it. Select + on an edge to add a corner.'}</p>
-      <button id="undoEdit" hidden class="smallButton">${icon('undo',16)} Undo move</button>
+      <p class="hint">${pin?'Перетащите метку в нужное место.':'Перетащите вершину, чтобы сдвинуть её. Нажмите + на стороне, чтобы добавить вершину.'}</p>
+      <button id="undoEdit" hidden class="smallButton">${icon('undo',16)} Отменить сдвиг</button>
       <div id="error" role="alert" class="error" hidden></div>
-      ${d.original?`<hr>${openGame(coords(d.original),d.kind)}<button class="wide secondary" id="copyRef">${icon('copy',17)} Copy reference for Codex</button>
-        <div class="row between savedMeta"><span class="mono">#${escape(d.id.slice(0,8))}</span><small>Saved ${escape(date(d.props.updatedAt))}</small></div>`:''}
+      ${d.original?`<hr>${openGame(coords(d.original),d.kind)}<button class="wide secondary" id="copyRef">${icon('copy',17)} Ссылка для Codex</button>
+        <div class="row between savedMeta"><span class="mono">#${escape(d.id.slice(0,8))}</span><small>Сохранено ${escape(date(d.props.updatedAt))}</small></div>`:''}
     </div>
     <div class="panelFoot row">
-      ${d.original?btn('delete','trash','Delete review','icon danger'):''}
-      <button id="cancelEdit">Cancel</button>
-      <button class="primary" id="save">${icon('check',17)} ${d.original?'Save changes':'Save review'}</button>
+      ${d.original?btn('delete','trash','Удалить заметку','icon danger'):''}
+      <button id="cancelEdit">Отмена</button>
+      <button class="primary" id="save">${icon('check',17)} Сохранить</button>
     </div>`
 }
 function checkConflict() {
@@ -382,8 +386,8 @@ function checkConflict() {
   el('save').disabled=conflict
   el('delete').disabled=conflict
   if(conflict) {
-    el('theirs').textContent=item?'Latest · '+(item.properties.comment||'No comment'):'It was deleted. Your draft is still here.'
-    el('latest').textContent=item?'Load latest':'Dismiss draft'
+    el('theirs').textContent=item?'Новая версия · '+(item.properties.comment||'Без комментария'):'Заметка удалена. Ваш черновик остался в этой вкладке.'
+    el('latest').textContent=item?'Обновить':'Удалить черновик'
   }
 }
 function bindEditor(d) {
@@ -399,11 +403,11 @@ function bindEditor(d) {
   }
   const applyInput=()=>{
     const pair=[el('lon').value.trim(),el('lat').value.trim()]
-    const point=pair.map(Number)
+    const point=pair.map(s=>Number(s.replace(',','.')))
     if(!pair.every(Boolean) || !valid(point) || xy(point).some(n=>Math.abs(n)>200000)) {
       d.pending=pair
       remember()
-      draftError('Enter coordinates near Frunze in decimal degrees.')
+      draftError('Укажите широту и долготу вблизи района в десятичных градусах.')
       return false
     }
     if(!same(point,d.points[d.active])) {
@@ -445,7 +449,7 @@ function bindEditor(d) {
   el('save').onclick=()=>{if(!d.pending || applyInput()) save()}
   if(d.original) {
     el('copyRef').onclick=()=>reference(d.original)
-    el('delete').onclick=()=>modal('Delete this review?','<p>This removes the saved '+fields.kind[d.kind].toLowerCase()+' from the local GeoJSON file.</p>','Delete',()=>save(false,true),true)
+    el('delete').onclick=()=>modal('Удалить заметку?','<p>Запись будет удалена из локального файла GeoJSON.</p>','Удалить',()=>save(false,true),true)
     el('latest').onclick=()=>{const latest=store.find(d.id);if(latest)openFeature(latest);else reset()}
     el('duplicate').onclick=()=>{if(!d.pending || applyInput()) save(true)}
   }
@@ -462,33 +466,34 @@ function updateCoords() {
   el('survey').textContent=survey(pos,alt)
 }
 function survey([x,y],alt) {
-  return 'E '+x.toFixed(1)+' m · N '+y.toFixed(1)+' m'+(alt===null?'':' · '+alt.toFixed(1)+' m elev.')
+  return 'В '+decimal(x)+' м · С '+decimal(y)+' м'+(alt===null?'':' · выс. '+decimal(alt)+' м')
 }
 function updateDraft() {
   const d=state.draft, pin=d.kind==='pin'
   updateCoords()
   const {b,mapped}=atlas.info(center(d.points))
   if(pin) {
-    el('summary').textContent=d.props.objectName||b?.title||'Map location'
-    el('areaSize').textContent=mapped?'In mapped area':'Outside mapped area'
+    const prop=d.props.sourceProp
+    el('summary').textContent=typeof prop?.name==='string'?objectLabel(prop.name)+' № '+prop.index:d.props.objectName||b?.title||'Точка на карте'
+    el('areaSize').textContent=mapped?'В игровой зоне':'За границей игры'
   } else {
     const area=Math.abs(signedArea(d.points.map(xy)))
     el('areaSize').textContent=d.points.length+' corners · '+areaText(area)
     if(d.kind==='extension') {
       const extra=addedArea(d.points)
-      el('summary').textContent=extra<.01?'Included in this map':areaText(extra)+' to add'
-      el('extensionInfo').textContent=extra<.01?'The playable area covers this outline. Drag a corner beyond the purple line to expand it further.':'Save this outline and copy its reference to have Codex extend the game.'
+      el('summary').textContent=extra<.01?'Уже в игре':areaText(extra)+' к добавлению'
+      el('extensionInfo').textContent=extra<.01?'Участок уже в игре. Чтобы расширить зону, вынесите вершину за фиолетовую линию.':'Сохраните контур и скопируйте ссылку для Codex, чтобы расширить игровую зону.'
     } else {
       const ref=byWay.get(d.props.sourceWayId)
       const shot=ref?.views.includes(d.props.comparison) && globalThis.frunzeViews?.find(v=>v[0]===d.props.comparison)
-      el('summary').textContent=shot?ref.name+' · '+shot[1].split(' · ').at(-1):d.props.footprintName||'Review area'
+      el('summary').textContent=shot?ref.name+' · '+shot[1].split(' · ').at(-1):d.props.footprintName||'Область проверки'
     }
-    el('index').textContent='Corner '+(d.active+1)+' of '+d.points.length
+    el('index').textContent='Вершина '+(d.active+1)+' из '+d.points.length
     el('remove').disabled=d.points.length<=3
   }
   comparisons?.area(el('compareEdited'),d.points,d.props)
   el('undoEdit').hidden=!d.history.length
-  draftError(d.pending?'Finish editing the coordinates.':geometryError(d.kind,d.points))
+  draftError(d.pending?'Завершите ввод координат.':geometryError(d.kind,d.points))
   remember()
   view.refresh()
 }
@@ -519,11 +524,11 @@ async function save(duplicate=false,remove=false) {
     }
     reset()
     if(d.fromList)reviews()
-    message(remove?'Review deleted':d.kind==='extension' && addedArea(d.points)>=.01?'Extension saved for the next map build':'Review saved locally',next)
+    message(remove?'Заметка удалена':d.kind==='extension' && addedArea(d.points)>=.01?'Расширение сохранено для следующей сборки':'Заметка сохранена на устройстве',next)
   } catch(e) {
     if(e instanceof Conflict){checkConflict();el('conflict').scrollIntoView({block:'nearest'})}
     else {
-      const error=store.problem?'Could not reach the server. Your draft is still here.':e.message
+      const error=store.problem?'Нет связи с сервером. Черновик сохранён в этой вкладке.':e.message
       draftError(error);message(error)
     }
   } finally {panel.inert=false}
@@ -533,36 +538,36 @@ function inspect(point,place,zoom=false,prop=null) {
   const {pos,b:building,alt,mapped}=atlas.info(point)
   const b=place?.building?place:building
   const pano=b && panorama(b.id)
-  const title=prop?prop.name+' #'+prop.index:place?.title||b?.title||'Map location'
+  const title=prop?objectLabel(prop.name)+' № '+prop.index:place?.title||b?.title||'Точка на карте'
   const id=b?.id??place?.id
   const details=[
     b?.name!==title?b?.name:null,
-    b?.model?b.model.levels+' model levels':(b?.t['building:levels']?b.t['building:levels']+' levels':null),
-    b?.model?'Model '+b.model.id:null
+    b?.model?'Этажей в модели — '+b.model.levels:(b?.t['building:levels']?'Этажей — '+b.t['building:levels']:null),
+    b?.model?'Модель '+b.model.id:null
   ].filter(Boolean).join(' · ')
   Object.assign(state,{mode:'pan',draft:null,drawing:[],inspection:{b,point}})
   remember()
-  openPanel('inspect',`<div class="panelHead row"><h2>${prop?'Scene object':b?'Building':'Location'}</h2>${btn('frame','zoom','Zoom to location')}${btn('close','close','Close details')}</div>
+  openPanel('inspect',`<div class="panelHead row"><h2>${prop?'Объект сцены':b?'Здание':'Место'}</h2>${btn('frame','zoom','Приблизить место')}${btn('close','close','Закрыть сведения')}</div>
     <div class="scroll">
       <div class="locationTitle">${icon(b?'building':'focus',21)}<h2>${escape(title)}</h2></div>
-      <p class="muted">${mapped?'Inside mapped area':'Outside mapped area'}${details?' · '+escape(details):''}</p>
+      <p class="muted">${mapped?'В игровой зоне':'За границей игры'}${details?' · '+escape(details):''}</p>
       <div class="coordCard">
-        <div class="row between"><span class="mono">${format(point)}</span>${btn('copyPos','copy','Copy coordinates')}</div>
+        <div class="row between"><span class="mono">${format(point)}</span>${btn('copyPos','copy','Скопировать координаты')}</div>
         <div class="mono">${survey(pos,alt)}</div>
       </div>
       <button id="compareInspected" class="compareButton" aria-haspopup="dialog" hidden></button>
-      <button id="pinHere" class="wide primary">${icon('pin')} Add pin here</button>
-      ${b?`<button id="outline" class="wide secondary">${icon('area')} Use building outline</button>`:''}
+      <button id="pinHere" class="wide primary">${icon('pin')} Добавить метку</button>
+      ${b?`<button id="outline" class="wide secondary">${icon('area')} Обвести по контуру здания</button>`:''}
       <hr>
       ${mapped?openGame([point]):''}
-      ${pano?`<a href="${escape(pano.url)}" target="_blank" rel="noreferrer">Street panorama · ${pano.provider} ${pano.year} ${icon('external',15)}</a>`:''}
+      ${pano?`<a href="${escape(pano.url)}" target="_blank" rel="noreferrer">Панорама · ${pano.provider} ${pano.year} ${icon('external',15)}</a>`:''}
       <a href="https://www.openstreetmap.org/${id?(b?'way':place.kind)+'/'+id:'?mlat='+point[1]+'&amp;mlon='+point[0]+'#map=19/'+point[1]+'/'+point[0]}" target="_blank" rel="noreferrer">OpenStreetMap ${id?'· '+id:''} ${icon('external',15)}</a>
     </div>`)
   if(b)comparisons?.at(el('compareInspected'),b.id)
   const frame=()=>b?view.fit(b.path.map(lonLat),8):view.go(point,Math.max(5,view.k))
   el('frame').onclick=frame
   el('close').onclick=()=>reset()
-  el('copyPos').onclick=()=>copy(format(point),'Coordinates copied')
+  el('copyPos').onclick=()=>copy(format(point),'Координаты скопированы')
   el('pinHere').onclick=()=>newReview('pin',[point],prop?{objectName:title,sourceProp:{name:prop.name,index:prop.index}}:{})
   if(b)el('outline').onclick=()=>newReview('area',b.path.map(q=>round(lonLat(q))),{footprintName:b.title,sourceWayId:b.id})
   if(zoom)frame()
@@ -581,22 +586,22 @@ function reviewLink(){
 }
 function reviews() {
   reset()
-  openPanel('list',`<div class="panelHead row"><h2>Reviews</h2>${btn('fitList','fit','Fit shown reviews')}${btn('close','close','Close reviews')}</div>
+  openPanel('list',`<div class="panelHead row"><h2>Заметки</h2>${btn('fitList','fit','Показать все отобранные заметки')}${btn('close','close','Закрыть заметки')}</div>
     <div class="scroll" id="reviewMatches"><div id="filters">
-      <div class="searchFilter">${icon('search',17)}<input id="filter" type="search" placeholder="Comment, building or ID" aria-label="Find a comment, building or ID" value="${escape(filters.q)}"></div>
-      <div class="row"><select aria-label="Filter by type" id="kindFilter">${opts({'':'All types',...fields.kind},filters.kind)}</select>
-      <select aria-label="Filter by status" id="statusFilter">${opts({'':'All statuses',active:'Unresolved',...fields.status},filters.status)}</select></div>
+      <div class="searchFilter">${icon('search',17)}<input id="filter" type="search" placeholder="Текст, здание или ID" aria-label="Найти комментарий, здание или ID" value="${escape(filters.q)}"></div>
+      <div class="row"><select aria-label="Фильтр по виду" id="kindFilter">${opts({'':'Все виды',...fields.kind},filters.kind)}</select>
+      <select aria-label="Фильтр по статусу" id="statusFilter">${opts({'':'Все статусы',active:'Незакрытые',...fields.status},filters.status)}</select></div>
     </div>
     <div id="list"></div></div>
-    <div class="panelFoot row"><button class="secondary" id="copyPrompt">${icon('copy',16)} Copy prompt for Codex</button></div>`)
+    <div class="panelFoot row"><button class="secondary" id="copyPrompt">${icon('copy',16)} Задание для Codex</button></div>`)
   el('close').onclick=()=>reset()
-  el('copyPrompt').onclick=()=>copy(prompt,'Prompt copied')
+  el('copyPrompt').onclick=()=>copy(prompt,'Задание скопировано')
   el('filter').oninput=e=>{filters.q=e.target.value;renderList()}
   for(const key of ['status','kind'])el(key+'Filter').onchange=e=>{filters[key]=e.target.value;renderList()}
   renderList()
 }
 function renderList() {
-  const query=filters.q.toLowerCase().trim()
+  const query=filters.q.toLowerCase().trim(), folded=normal(query)
   const rows=store.features.filter(f=>{
     const p=f.properties
     if(filters.kind&&p.kind!==filters.kind)return false
@@ -606,7 +611,10 @@ function renderList() {
     if(!query)return true
     const p=feature.properties
     return [feature.id,p.comment,p.location?.address,p.footprintName,...sites.flatMap(s=>[s.name,s.detail,s.id])]
-      .some(word=>String(word??'').toLowerCase().includes(query))
+      .some(word=>{
+        const label=String(word??'').toLowerCase()
+        return label.includes(query)||(folded&&normal(label).includes(folded))
+      })
   })
   const rank=p=>(p.status==='resolved'?10:0)+(p.priority==='high'?0:1)
   rows.sort(({feature:a},{feature:b})=>rank(a.properties)-rank(b.properties)||Date.parse(b.properties.updatedAt)-Date.parse(a.properties.updatedAt))
@@ -614,32 +622,31 @@ function renderList() {
   el('fitList').onclick=()=>view.fit(rows.flatMap(r=>coords(r.feature)))
   el('filters').hidden=!store.features.length
   const group=reviewGroup(rows)
-  const count=(n,word)=>n+' '+word+(n===1?'':'s')
   const batch=group.length?`<button id="compareList" aria-haspopup="dialog">
-    ${icon('building',18)}<span>Compare ${count(group.length,'building')}</span>${icon('right',18)}
+    ${icon('building',18)}<span>Сравнить · ${quantity(group.length,'building')}</span>${icon('right',18)}
   </button>`:''
   const cards=rows.map(({feature:f,sites})=>{
     const p=f.properties
     const addition=p.kind==='extension'?addedArea(coords(f)):null
-    const label=addition===null?'No comment':addition<.01?'Included in this map':areaText(addition)+' to add'
+    const label=addition===null?'Без комментария':addition<.01?'Уже в игре':areaText(addition)+' к добавлению'
     const s=sites.find(site=>site.id===p.sourceWayId)??sites[0]
     const camera=s&&(s.views.includes(p.comparison)?p.comparison:s.views[0])
     const names=sites.map(site=>site.name)
-    const caption=names.slice(0,2).join(', ')+(names.length>2?' + '+(names.length-2)+' more':'')
+    const caption=names.slice(0,2).join(', ')+(names.length>2?' и ещё '+(names.length-2):'')
     const shots=new Set(sites.flatMap(site=>site.views)).size
-    const detail=sites.length>1?count(sites.length,'building'):s?.name
+    const detail=sites.length>1?quantity(sites.length,'building'):s?.name
     const models=s?`<span class="modelSummary">
       <img src="/frames/${camera}-after.jpg" alt="" loading="lazy">
-      <span>${escape(detail)} · ${count(shots,'view')}<small>${escape(sites.length>1?caption:s.detail)}</small></span>
+      <span>${escape(detail)} · ${quantity(shots,'view')}<small>${escape(sites.length>1?caption:s.detail)}</small></span>
     </span>`:''
     return `<button class="reviewRow" data-id="${escape(f.id)}">
-      <span class="row">${typeBadge(p.kind)}${p.priority==='high'?'<span class="high">'+icon('flag',13)+' High</span>':''}<small class="status ${p.status}">${fields.status[p.status]}</small></span>
+      <span class="row">${typeBadge(p.kind)}${p.priority==='high'?'<span class="high">'+icon('flag',13)+' Высокий</span>':''}<small class="status ${p.status}">${fields.status[p.status]}</small></span>
       <strong>${escape(p.comment||p.footprintName||p.location?.address||label)}</strong>
       ${models}
       <span class="row between"><small class="mono">#${escape(f.id.slice(0,8))}</small><small>${escape(date(p.updatedAt))}</small></span>
     </button>`
-  }).join('') || (store.features.length?'<p class="empty">No matching reviews</p>':
-    '<div class="empty">'+icon('reviews',32)+'<h3>No reviews yet</h3><p>Add a pin, draw an area or mark an extension.</p><button id="first" class="secondary">'+icon('pin',17)+' Add a pin</button></div>')
+  }).join('') || (store.features.length?'<p class="empty">Нет подходящих заметок</p>':
+    '<div class="empty">'+icon('reviews',32)+'<h3>Заметок пока нет</h3><p>Поставьте метку, обведите область или отметьте расширение.</p><button id="first" class="secondary">'+icon('pin',17)+' Добавить метку</button></div>')
   el('list').innerHTML=batch+cards
   if(group.length)el('compareList').onclick=()=>comparisons.showGroup(group)
   for(const b of el('list').querySelectorAll('[data-id]')) b.onclick=()=>openFeature(store.find(b.dataset.id))
@@ -649,7 +656,8 @@ function renderList() {
 let matches=[],chosen=0
 function searchResults() {
   const q=search.value.trim()
-  const parts=q.split(/[,;\s]+/).map(Number)
+  const decimalPair=q.match(/^(\d+,\d+)\s*[;\s]\s*(\d+,\d+)$/)
+  const parts=decimalPair?decimalPair.slice(1).map(n=>Number(n.replace(',','.'))):q.split(/[,;\s]+/).map(Number)
   const byCoord=valid(parts) && parts.every(Number.isFinite)
   if(byCoord) {
     const p=parts[0]>parts[1]?[parts[1],parts[0]]:parts
@@ -658,9 +666,9 @@ function searchResults() {
   chosen=0
   el('matches').hidden=!q
   el('matches').innerHTML=matches.map((p,i)=>{
-    const detail=p.model?'Model '+p.model.id:p.kind==='point'?'Coordinates':p.kind==='street'?'Street':p.kind==='way'?'OSM way '+p.id:'OSM point '+p.id
+    const detail=p.model?'Модель '+p.model.id:p.kind==='point'?'Координаты':p.kind==='street'?'Улица':p.kind==='way'?'Линия OSM '+p.id:'Точка OSM '+p.id
     return '<button class="'+(i===0?'active':'')+'">'+icon(p.building?'building':'pin')+'<span>'+escape(p.title)+'<small>'+detail+(p.name && p.title!==p.name?' · '+escape(p.name):'')+'</small></span></button>'
-  }).join('') || '<p>No local match. Try “Frunze 47” or a latitude, longitude pair near the project.</p>'
+  }).join('') || '<p>Ничего не найдено. Попробуйте «Фрунзе 47» или введите широту и долготу рядом с районом.</p>'
   for(const [i,b] of el('matches').querySelectorAll('button').entries()) b.onclick=()=>choose(i)
 }
 function choose(i) {
@@ -720,29 +728,29 @@ el('closeLayers').onclick=()=>layers(false)
 el('showReviews').onclick=()=>leave(()=>state.page==='list'?reset():reviews())
 el('connection').onclick=()=>{
   const path=store.mode==='scratch'?'.scratch':'data'
-  modal('Local reviews','<p>'+(store.problem?escape(store.problem)+' Reopen the launcher to reconnect.':'Saved notes are available to any chat working in this project.')+
-    '</p><code>review/'+path+'/feedback.geojson</code><p>Unsubmitted drafts stay in this browser tab. Open the Reviews list to find saved work.</p>','Copy prompt',()=>copy(prompt,'Prompt copied'))
+  modal('Заметки на устройстве','<p>'+(store.problem?escape(store.problem)+' Перезапустите программу запуска, чтобы восстановить связь.':'Сохранённые заметки видны всем чатам этого проекта.')+
+    '</p><code>review/'+path+'/feedback.geojson</code><p>Черновики остаются в этой вкладке. Сохранённые записи доступны в разделе «Заметки».</p>','Скопировать задание',()=>copy(prompt,'Задание скопировано'))
 }
-el('position').onclick=()=>copy(el('position').textContent,'Coordinates copied')
-el('areaInfo').onclick=()=>modal('Mapped area',
-  '<p>The current playable area in Yaroslavl covers '+(Math.abs(signedArea(boundary.map(xy)))/1e6).toFixed(5)+' km². The purple line follows the game build.</p>'+
-  (state.growth?'<p>Expanded from '+areaText(state.growth.start)+' by <b>'+areaText(state.growth.added)+'</b> (+'+state.growth.percent.toFixed(2)+'%). Use <b>Added land</b> on the map to compare the two outlines.</p>':'')+
-  (state.growth?.marked?'<p>The marked Dunayka extension adds <b>'+areaText(state.growth.marked)+'</b>.</p>':'')+
-  (state.growth?.roads?'<p>The amber strip adds <b>'+areaText(state.growth.roads)+'</b> to connect the workshop to Frunze Avenue along Yaroslavskaya Street.</p>':'')+
-  (state.growth?.landing?'<p>The blue area adds <b>'+areaText(state.growth.landing)+'</b> for the city-bound Leskova stop, the crossing and the paved paths beside it.</p>':'')+
-  '<p>Latitude, longitude · WGS84</p>'+boundary.map(p=>'<code>'+format(p)+'</code>').join(''),'Fit area',()=>view.fit())
-el('help').onclick=()=>modal('Reviewing Frunze',`
-  <p>Pan by dragging. Zoom with the wheel, pinch or + and −. Select a building to inspect its model, add a pin or trace its footprint.</p>
-  <p><b>Pin</b> marks a point. For <b>Area</b> and <b>Extension</b>, add at least three corners and select Finish or the first corner. Extensions snap to the playable boundary. Hold Alt to skip snapping.</p>
-  <p>Select a review to drag its marker or corners, edit coordinates and change status. Save it before sharing a reference with Codex.</p>
-  <p>Use <b>Buildings</b> or press <kbd>B</kbd> to compare models. Open a review area to see just the buildings it touches. Use the left and right arrows to switch views and up and down for buildings.</p>
-  <p>Use the search field for addresses in English or Russian, OSM way IDs, or latitude and longitude. Switch to the online map in Layers for places beyond the local extract.</p>
-  <p><kbd>V</kbd> Pan &nbsp; <kbd>P</kbd> Pin &nbsp; <kbd>A</kbd> Area &nbsp; <kbd>E</kbd> Extension</p>
-  <p><kbd>F</kbd> Fit &nbsp; <kbd>/</kbd> Search &nbsp; <kbd>Esc</kbd> Cancel</p>
-  <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a> · ODbL</p>`)
-el('copyAll').onclick=()=>copy(prompt,'Prompt copied')
+el('position').onclick=()=>copy(el('position').textContent,'Координаты скопированы')
+el('areaInfo').onclick=()=>modal('Игровая зона',
+  '<p>Площадь игровой зоны в Ярославле — '+(Math.abs(signedArea(boundary.map(xy)))/1e6).toFixed(5).replace('.',',')+' км². Фиолетовая линия показывает границу в игре.</p>'+
+  (state.growth?'<p>Исходная площадь — '+areaText(state.growth.start)+', добавлено <b>'+areaText(state.growth.added)+'</b> (+'+state.growth.percent.toFixed(2).replace('.',',')+'%). Нажмите <b>Добавлено</b>, чтобы сравнить границы на карте.</p>':'')+
+  (state.growth?.marked?'<p>Участок у Дунайки добавил <b>'+areaText(state.growth.marked)+'</b>.</p>':'')+
+  (state.growth?.roads?'<p>Жёлтая полоса добавила <b>'+areaText(state.growth.roads)+'</b> для проезда от мастерской до проспекта Фрунзе по Ярославской улице.</p>':'')+
+  (state.growth?.landing?'<p>Синий участок добавил <b>'+areaText(state.growth.landing)+'</b> для остановки «Улица Лескова» в сторону центра, перехода и дорожек.</p>':'')+
+  '<p>Широта, долгота · WGS84</p>'+boundary.map(p=>'<code>'+format(p)+'</code>').join(''),'Показать район',()=>view.fit())
+el('help').onclick=()=>modal('Как оставить заметку',`
+  <p>Перетаскивайте карту мышью или пальцем. Масштаб меняется колёсиком, двумя пальцами и кнопками + и −. Нажмите на здание, чтобы посмотреть его модель, поставить метку или обвести его по контуру.</p>
+  <p><b>Метка</b> обозначает точку. Для <b>области</b> или <b>расширения</b> укажите хотя бы три вершины и нажмите «Готово» или первую вершину. При расширении контур притягивается к границе игры. Удерживайте Alt, чтобы отключить привязку.</p>
+  <p>В открытой заметке можно двигать метку или вершины, менять координаты и статус. Сохраните изменения, прежде чем копировать ссылку для Codex.</p>
+  <p>Нажмите <b>Здания</b> или <kbd>B</kbd>, чтобы сравнить модели. Откройте область, чтобы увидеть здания в ней. Стрелки влево и вправо меняют ракурс, вверх и вниз — здание.</p>
+  <p>Поиск принимает адреса на русском и английском, ID линий OSM и координаты. Для просмотра за границей района включите карту из интернета в разделе «Слои».</p>
+  <p><kbd>V</kbd> Обзор &nbsp; <kbd>P</kbd> Метка &nbsp; <kbd>A</kbd> Область &nbsp; <kbd>E</kbd> Расширение</p>
+  <p><kbd>F</kbd> Весь район &nbsp; <kbd>/</kbd> Поиск &nbsp; <kbd>Esc</kbd> Отмена</p>
+  <p>Карта © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">участники OpenStreetMap</a> · ODbL</p>`)
+el('copyAll').onclick=()=>copy(prompt,'Задание скопировано')
 el('export').onclick=()=>{
-  if(!store.tag)return message('Connect to the local server first.')
+  if(!store.tag)return message('Сначала подключитесь к локальному серверу.')
   const data=new Blob([JSON.stringify(store.collection,null,2)+'\n'],{type:'application/geo+json'})
   const link=document.createElement('a')
   link.href=URL.createObjectURL(data)
@@ -756,14 +764,14 @@ el('upload').onchange=async e=>{
   if(!file)return
   e.target.value=''
   try{
-    if(file.size>8*1024*1024)throw new Error('Choose a file smaller than 8 MiB.')
+    if(file.size>8*1024*1024)throw new Error('Выберите файл размером до 8 МиБ.')
     const {added,duplicates}=importFeatures(JSON.parse(await file.text()),store.features)
-    if(!added.length)return message('No new reviews to import.')
-    modal('Import GeoJSON?',`<p>Add ${added.length} reviews to this project. ${duplicates} matching IDs will be skipped. Existing reviews will be kept.</p>`,'Import',async()=>{
-      try{await store.addAll(added);message('Imported '+added.length+' reviews');if(!dirty())reviews()}
+    if(!added.length)return message('В файле нет новых заметок.')
+    modal('Импортировать GeoJSON?',`<p>В проект будет добавлено заметок — ${added.length}. Пропустим совпадающие ID — ${duplicates}. Сохранённые заметки не изменятся.</p>`,'Импортировать',async()=>{
+      try{await store.addAll(added);message('Добавлено заметок — '+added.length);if(!dirty())reviews()}
       catch(err){message(err.message)}
     })
-  }catch(err){modal('Cannot import file','<p>'+escape(err.message)+'</p>')}
+  }catch(err){modal('Не удалось импортировать файл','<p>'+escape(err instanceof SyntaxError?'Проверьте синтаксис JSON.':err.message)+'</p>')}
 }
 for(const b of document.querySelectorAll('[data-mode]')) b.onclick=()=>start(b.dataset.mode)
 el('undo').onclick=undoCorner
@@ -799,7 +807,7 @@ document.addEventListener('keyup',e=>alt=e.altKey)
 window.addEventListener('blur',()=>alt=false)
 async function load(url) {
   const r=await fetch(url)
-  if(!r.ok)throw new Error('Cannot load '+url)
+  if(!r.ok)throw new Error('Не удалось загрузить '+url)
   return r.json()
 }
 async function init() {
@@ -811,7 +819,7 @@ async function init() {
     el('areaInfo').querySelector('strong').textContent=areaText(Math.abs(signedArea(boundary.map(xy))))
     if(!world) {
       for(const name of ['models','props'])document.querySelector('[data-layer="'+name+'"]').disabled=true
-      message('Project models unavailable. Using the local OpenStreetMap extract.')
+      message('Модели проекта недоступны. Открыта локальная копия OpenStreetMap.')
     }
     view=new View(atlas,{message,paint:(ctx,v)=>paint(ctx,v,state,store.features),
       handle:(p,t)=>!store.busy && handleAt(p,view,state,t),drag,drop,hover,tap})
@@ -823,7 +831,7 @@ async function init() {
           state.draft.props.comparison=shot.id
           updateDraft()
           el('comment').focus({preventScroll:true})
-          message('View selected. Save the review to keep it.')
+          message('Ракурс выбран. Сохраните заметку, чтобы закрепить его.')
           return
         }
         leave(()=>{
@@ -841,7 +849,7 @@ async function init() {
     else if(!reviewLink())comparisons?.deepLink()
   }catch(err){
     el('loading').hidden=false
-    el('loading').textContent='Map unavailable · '+err.message+'. Check local assets and reload.'
+    el('loading').textContent='Карта недоступна · '+err.message+'. Проверьте файлы карты и обновите страницу.'
     console.error(err)
   }
 }

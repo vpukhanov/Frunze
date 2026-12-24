@@ -1,0 +1,4098 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19403, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Frunze Shared Data
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.SharedTableData
+  m_TableCollectionName: Frunze
+  m_TableCollectionNameGuid: 2797a835541ec4b3fa86f44d97bae9fe
+  m_KeyGenerator:
+    rid: 7764591117027246160
+  m_Entries:
+  - m_Id: 1095614464
+    m_Key: title.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246162
+  - m_Id: 807739965440
+    m_Key: title.region
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246166
+  - m_Id: 807739965441
+    m_Key: title.intro
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246167
+  - m_Id: 807739965442
+    m_Key: title.start
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246168
+  - m_Id: 807739965443
+    m_Key: title.drive
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246169
+  - m_Id: 807739965444
+    m_Key: title.location
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246170
+  - m_Id: 807739965445
+    m_Key: title.credits
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246171
+  - m_Id: 807739965446
+    m_Key: pause.heading
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246172
+  - m_Id: 807739965447
+    m_Key: pause.resume
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246173
+  - m_Id: 807739965448
+    m_Key: pause.car
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246174
+  - m_Id: 807739965449
+    m_Key: pause.controls
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246175
+  - m_Id: 807739965450
+    m_Key: pause.settings
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246176
+  - m_Id: 807739965451
+    m_Key: pause.reset
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246177
+  - m_Id: 807739965452
+    m_Key: pause.title
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246178
+  - m_Id: 807739965453
+    m_Key: pause.quit
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246179
+  - m_Id: 807739965454
+    m_Key: controls.action
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246180
+  - m_Id: 807739965455
+    m_Key: controls.keyboard
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246181
+  - m_Id: 807739965456
+    m_Key: controls.pad
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246182
+  - m_Id: 807739965457
+    m_Key: controls.move
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246183
+  - m_Id: 807739965458
+    m_Key: controls.wasd
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246184
+  - m_Id: 807739965459
+    m_Key: controls.left
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246185
+  - m_Id: 807739965460
+    m_Key: controls.look
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246186
+  - m_Id: 807739965461
+    m_Key: controls.drag
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246187
+  - m_Id: 807739965462
+    m_Key: controls.right
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246188
+  - m_Id: 807739965463
+    m_Key: controls.sprint
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246189
+  - m_Id: 807739965464
+    m_Key: controls.shift
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246190
+  - m_Id: 807739965465
+    m_Key: controls.rt
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246191
+  - m_Id: 807739965466
+    m_Key: controls.jump
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246192
+  - m_Id: 807739965467
+    m_Key: controls.space
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246193
+  - m_Id: 807739965468
+    m_Key: controls.arb
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246194
+  - m_Id: 807739965469
+    m_Key: controls.fall
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246195
+  - m_Id: 807739965470
+    m_Key: controls.lb
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246196
+  - m_Id: 807739965471
+    m_Key: controls.pack
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246197
+  - m_Id: 807739965472
+    m_Key: controls.door
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246198
+  - m_Id: 807739965473
+    m_Key: controls.facing
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246199
+  - m_Id: 807739965474
+    m_Key: controls.rb
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246200
+  - m_Id: 807739965475
+    m_Key: controls.ride
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246201
+  - m_Id: 807739965476
+    m_Key: controls.shelter
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246202
+  - m_Id: 807739965477
+    m_Key: controls.lt
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246203
+  - m_Id: 807739965478
+    m_Key: controls.brakes
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246204
+  - m_Id: 807739965479
+    m_Key: controls.back
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246205
+  - m_Id: 807739965480
+    m_Key: controls.down
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246206
+  - m_Id: 807739965481
+    m_Key: controls.cam
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246207
+  - m_Id: 807739965482
+    m_Key: controls.ylb
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246208
+  - m_Id: 807739965483
+    m_Key: controls.upPad
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246209
+  - m_Id: 807739965484
+    m_Key: controls.reset
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246210
+  - m_Id: 807739965485
+    m_Key: controls.downPad
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246211
+  - m_Id: 807739965486
+    m_Key: controls.hide
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246212
+  - m_Id: 807739965487
+    m_Key: controls.press
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246213
+  - m_Id: 807739965488
+    m_Key: controls.menu
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246214
+  - m_Id: 807739965489
+    m_Key: controls.bus
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246215
+  - m_Id: 807739965490
+    m_Key: controls.ok
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246216
+  - m_Id: 807739965491
+    m_Key: map.name
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246217
+  - m_Id: 807739965492
+    m_Key: map.hint
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246218
+  - m_Id: 807739965493
+    m_Key: map.clear
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246219
+  - m_Id: 807739965494
+    m_Key: map.route
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246220
+  - m_Id: 807739965495
+    m_Key: map.go
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246221
+  - m_Id: 807739965496
+    m_Key: map.area
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246222
+  - m_Id: 807739965497
+    m_Key: map.credit
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246223
+  - m_Id: 807739965498
+    m_Key: map.pin
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246224
+  - m_Id: 807739965499
+    m_Key: map.review
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246225
+  - m_Id: 807739965500
+    m_Key: map.reviewArea
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246226
+  - m_Id: 807739965501
+    m_Key: map.none
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246227
+  - m_Id: 807739965502
+    m_Key: map.direct
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246228
+  - m_Id: 807739965503
+    m_Key: map.fly
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246229
+  - m_Id: 807739965504
+    m_Key: map.walk
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246230
+  - m_Id: 807739965505
+    m_Key: map.foot
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246231
+  - m_Id: 807739965506
+    m_Key: map.arrive
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246232
+  - m_Id: 807739965507
+    m_Key: map.routeInfo
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246233
+  - m_Id: 807739965508
+    m_Key: map.coordinates
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246234
+  - m_Id: 807739965509
+    m_Key: photos.heading
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246235
+  - m_Id: 807739965510
+    m_Key: photos.info
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246236
+  - m_Id: 807739965511
+    m_Key: photos.open
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246237
+  - m_Id: 807739965512
+    m_Key: photos.jump
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246238
+  - m_Id: 807739965513
+    m_Key: photos.online
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246239
+  - m_Id: 807739965514
+    m_Key: photos.tour
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246240
+  - m_Id: 807739965515
+    m_Key: photos.provider
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246241
+  - m_Id: 807739965516
+    m_Key: settings.ambience
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246242
+  - m_Id: 807739965517
+    m_Key: settings.effects
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246243
+  - m_Id: 807739965518
+    m_Key: settings.look
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246244
+  - m_Id: 807739965519
+    m_Key: settings.fov
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246245
+  - m_Id: 807739965520
+    m_Key: settings.time
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246246
+  - m_Id: 807739965521
+    m_Key: settings.morning
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246247
+  - m_Id: 807739965522
+    m_Key: settings.noon
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246248
+  - m_Id: 807739965523
+    m_Key: settings.evening
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246249
+  - m_Id: 807739965524
+    m_Key: settings.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246250
+  - m_Id: 807739965525
+    m_Key: settings.balanced
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246251
+  - m_Id: 807739965526
+    m_Key: settings.detailed
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246252
+  - m_Id: 807739965527
+    m_Key: settings.full
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246253
+  - m_Id: 807739965528
+    m_Key: settings.traffic
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246254
+  - m_Id: 807739965529
+    m_Key: settings.people
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246255
+  - m_Id: 807739965530
+    m_Key: settings.bob
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246256
+  - m_Id: 807739965531
+    m_Key: settings.mini
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246257
+  - m_Id: 807739965532
+    m_Key: settings.touch
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246258
+  - m_Id: 807739965533
+    m_Key: settings.on
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246259
+  - m_Id: 807739965534
+    m_Key: settings.language
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246260
+  - m_Id: 807739965535
+    m_Key: settings.ok
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246261
+  - m_Id: 807739965536
+    m_Key: street.compass
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246262
+  - m_Id: 807739965537
+    m_Key: street.map
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246263
+  - m_Id: 807739965538
+    m_Key: street.look
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246264
+  - m_Id: 807739965539
+    m_Key: street.cursor
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246265
+  - m_Id: 807739965540
+    m_Key: street.space
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246266
+  - m_Id: 807739965541
+    m_Key: street.run
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246267
+  - m_Id: 807739965542
+    m_Key: street.jump
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246268
+  - m_Id: 807739965543
+    m_Key: street.boost
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246269
+  - m_Id: 807739965544
+    m_Key: street.brake
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246270
+  - m_Id: 807739965545
+    m_Key: street.horn
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246271
+  - m_Id: 807739965546
+    m_Key: street.pack
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246272
+  - m_Id: 807739965547
+    m_Key: street.up
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246273
+  - m_Id: 807739965548
+    m_Key: street.hover
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246274
+  - m_Id: 807739965549
+    m_Key: street.land
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246275
+  - m_Id: 807739965550
+    m_Key: street.seat
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246276
+  - m_Id: 807739965551
+    m_Key: street.view
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246277
+  - m_Id: 807739965552
+    m_Key: street.height
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246278
+  - m_Id: 807739965553
+    m_Key: street.speed
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246279
+  - m_Id: 807739965554
+    m_Key: air.hover
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246280
+  - m_Id: 807739965555
+    m_Key: air.land
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246281
+  - m_Id: 807739965556
+    m_Key: air.up
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246282
+  - m_Id: 807739965557
+    m_Key: air.down
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246283
+  - m_Id: 807739965558
+    m_Key: air.boost
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246284
+  - m_Id: 807739965559
+    m_Key: compass.points
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246285
+  - m_Id: 807739965560
+    m_Key: place.frunze
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246286
+  - m_Id: 807739965561
+    m_Key: place.district
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246287
+  - m_Id: 807739965562
+    m_Key: place.dyad
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246288
+  - m_Id: 807739965563
+    m_Key: place.residential
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246289
+  - m_Id: 807739965564
+    m_Key: place.address
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246290
+  - m_Id: 807739965565
+    m_Key: place.leskova
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246291
+  - m_Id: 807739965566
+    m_Key: place.north
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246292
+  - m_Id: 807739965567
+    m_Key: place.garage
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246293
+  - m_Id: 807739965568
+    m_Key: place.lanes
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246294
+  - m_Id: 807739965569
+    m_Key: place.lenta
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246295
+  - m_Id: 807739965570
+    m_Key: place.shop
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246296
+  - m_Id: 807739965571
+    m_Key: place.birch
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246297
+  - m_Id: 807739965572
+    m_Key: place.path
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246298
+  - m_Id: 807739965573
+    m_Key: place.pizza
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246299
+  - m_Id: 807739965574
+    m_Key: place.ilyinskaya
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246300
+  - m_Id: 807739965575
+    m_Key: place.court
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246301
+  - m_Id: 807739965576
+    m_Key: place.bridge
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246302
+  - m_Id: 807739965577
+    m_Key: place.wood
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246303
+  - m_Id: 807739965578
+    m_Key: place.yar
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246304
+  - m_Id: 807739965579
+    m_Key: place.shinko
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246305
+  - m_Id: 807739965580
+    m_Key: place.leb
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246306
+  - m_Id: 807739965581
+    m_Key: place.ilyinsky
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246307
+  - m_Id: 807739965582
+    m_Key: place.bondarny
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246308
+  - m_Id: 807739965583
+    m_Key: place.dyadkovo
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246309
+  - m_Id: 807739965584
+    m_Key: place.moroz
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246310
+  - m_Id: 807739965585
+    m_Key: place.zhuk
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246311
+  - m_Id: 807739965586
+    m_Key: place.balt
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246312
+  - m_Id: 807739965587
+    m_Key: place.druzh
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246313
+  - m_Id: 807739965588
+    m_Key: place.lot
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246314
+  - m_Id: 807739965589
+    m_Key: place.tyre
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246315
+  - m_Id: 807739965590
+    m_Key: place.dental
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246316
+  - m_Id: 807739965591
+    m_Key: place.brand
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246317
+  - m_Id: 807739965592
+    m_Key: place.bay
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246318
+  - m_Id: 807739965593
+    m_Key: place.market
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246319
+  - m_Id: 807739965594
+    m_Key: place.dunayka
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246320
+  - m_Id: 807739965595
+    m_Key: place.kindergarten
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246321
+  - m_Id: 807739965596
+    m_Key: pano.pharmacy
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246322
+  - m_Id: 807739965597
+    m_Key: pano.red
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246323
+  - m_Id: 807739965598
+    m_Key: pano.offset
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246324
+  - m_Id: 807739965599
+    m_Key: pano.sections
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246325
+  - m_Id: 807739965600
+    m_Key: pano.storeys
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246326
+  - m_Id: 807739965601
+    m_Key: pano.blue
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246327
+  - m_Id: 807739965602
+    m_Key: pano.wood
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246328
+  - m_Id: 807739965603
+    m_Key: pano.glass
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246329
+  - m_Id: 807739965604
+    m_Key: pano.sign
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246330
+  - m_Id: 807739965605
+    m_Key: pano.works
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246331
+  - m_Id: 807739965606
+    m_Key: pano.roof
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246332
+  - m_Id: 807739965607
+    m_Key: pano.brick
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246333
+  - m_Id: 807739965608
+    m_Key: pano.bars
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246334
+  - m_Id: 807739965609
+    m_Key: pano.stack
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246335
+  - m_Id: 807739965610
+    m_Key: pano.gable
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246336
+  - m_Id: 807739965611
+    m_Key: pano.corner
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246337
+  - m_Id: 807739965612
+    m_Key: stop.d
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246338
+  - m_Id: 807739965613
+    m_Key: stop.l
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246339
+  - m_Id: 807739965614
+    m_Key: stop.city
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246340
+  - m_Id: 807739965615
+    m_Key: stop.les
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246341
+  - m_Id: 807739965616
+    m_Key: stop.dya
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246342
+  - m_Id: 807739965617
+    m_Key: prompt.exit
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246343
+  - m_Id: 807739965618
+    m_Key: prompt.blocked
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246344
+  - m_Id: 807739965619
+    m_Key: prompt.cancel
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246345
+  - m_Id: 807739965620
+    m_Key: prompt.les
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246346
+  - m_Id: 807739965621
+    m_Key: prompt.dya
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246347
+  - m_Id: 807739965622
+    m_Key: prompt.off
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246348
+  - m_Id: 807739965623
+    m_Key: prompt.stop
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246349
+  - m_Id: 807739965624
+    m_Key: prompt.out
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246350
+  - m_Id: 807739965625
+    m_Key: prompt.cancelDrive
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246351
+  - m_Id: 807739965626
+    m_Key: prompt.bus
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246352
+  - m_Id: 807739965627
+    m_Key: prompt.flag
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246353
+  - m_Id: 807739965628
+    m_Key: prompt.slow
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246354
+  - m_Id: 807739965629
+    m_Key: prompt.closer
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246355
+  - m_Id: 807739965630
+    m_Key: prompt.wheel
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246356
+  - m_Id: 807739965631
+    m_Key: vehicle.bus
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246357
+  - m_Id: 807739965632
+    m_Key: vehicle.wagon
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246358
+  - m_Id: 807739965633
+    m_Key: vehicle.saloon
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246359
+  - m_Id: 807739965634
+    m_Key: vehicle.cross
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246360
+  - m_Id: 807739965635
+    m_Key: vehicle.courier
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246361
+  - m_Id: 807739965636
+    m_Key: vehicle.compact
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246362
+  - m_Id: 807739965637
+    m_Key: vehicle.city
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246363
+  - m_Id: 807739965638
+    m_Key: vehicle.suv
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246364
+  - m_Id: 807739965639
+    m_Key: vehicle.estate
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246365
+  - m_Id: 807739965640
+    m_Key: vehicle.liftback
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246366
+  - m_Id: 807739965641
+    m_Key: vehicle.car
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246367
+  - m_Id: 807739965642
+    m_Key: vehicle.far
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246368
+  - m_Id: 807739965643
+    m_Key: drive.dock
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246369
+  - m_Id: 807739965644
+    m_Key: drive.close
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246370
+  - m_Id: 807739965645
+    m_Key: drive.board
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246371
+  - m_Id: 807739965646
+    m_Key: drive.bus
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246372
+  - m_Id: 807739965647
+    m_Key: drive.park
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246373
+  - m_Id: 807739965648
+    m_Key: drive.braking
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246374
+  - m_Id: 807739965649
+    m_Key: drive.reverse
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246375
+  - m_Id: 807739965650
+    m_Key: drive.forward
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246376
+  - m_Id: 807739965651
+    m_Key: drive.green
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246377
+  - m_Id: 807739965652
+    m_Key: drive.amber
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246378
+  - m_Id: 807739965653
+    m_Key: drive.ready
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246379
+  - m_Id: 807739965654
+    m_Key: drive.red
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246380
+  - m_Id: 807739965655
+    m_Key: drive.wait
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246381
+  - m_Id: 807739965656
+    m_Key: drive.speed
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246382
+  - m_Id: 807739965657
+    m_Key: drive.brake
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246383
+  - m_Id: 807739965658
+    m_Key: drive.stopRear
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246384
+  - m_Id: 807739965659
+    m_Key: drive.stopFront
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246385
+  - m_Id: 807739965660
+    m_Key: drive.rear
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246386
+  - m_Id: 807739965661
+    m_Key: drive.front
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246387
+  - m_Id: 807739965662
+    m_Key: drive.stop
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246388
+  - m_Id: 807739965663
+    m_Key: drive.odo
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246389
+  - m_Id: 807739965664
+    m_Key: drive.back
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246390
+  - m_Id: 807739965665
+    m_Key: drive.ahead
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246391
+  - m_Id: 807739965666
+    m_Key: meter.distance
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246392
+  - m_Id: 807739965667
+    m_Key: meter.altitude
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246393
+  - m_Id: 807739965668
+    m_Key: meter.speed
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246394
+  - m_Id: 807739965669
+    m_Key: bus.arriving
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246395
+  - m_Id: 807739965670
+    m_Key: bus.depart
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246396
+  - m_Id: 807739965671
+    m_Key: bus.delayed
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246397
+  - m_Id: 807739965672
+    m_Key: bus.waiting
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246398
+  - m_Id: 807739965673
+    m_Key: bus.next
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246399
+  - m_Id: 807739965674
+    m_Key: bus.distance
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246400
+  - m_Id: 807739965675
+    m_Key: bus.time
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246401
+  - m_Id: 807739965676
+    m_Key: bus.approach
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246402
+  - m_Id: 807739965677
+    m_Key: bus.count
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246403
+  - m_Id: 807739965678
+    m_Key: notice.hover
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246404
+  - m_Id: 807739965679
+    m_Key: notice.descending
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246405
+  - m_Id: 807739965680
+    m_Key: notice.land
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246406
+  - m_Id: 807739965681
+    m_Key: notice.edge
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246407
+  - m_Id: 807739965682
+    m_Key: notice.fullscreen
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246408
+  - m_Id: 807739965683
+    m_Key: notice.avenue
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246409
+  - m_Id: 807739965684
+    m_Key: notice.path
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246410
+  - m_Id: 807739965685
+    m_Key: notice.street
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246411
+  - m_Id: 807739965686
+    m_Key: notice.traffic
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246412
+  - m_Id: 807739965687
+    m_Key: notice.arrived
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246413
+  - m_Id: 807739965688
+    m_Key: notice.outside
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246414
+  - m_Id: 807739965689
+    m_Key: notice.foot
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246415
+  - m_Id: 807739965690
+    m_Key: notice.queue
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246416
+  - m_Id: 807739965691
+    m_Key: notice.blockedStop
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246417
+  - m_Id: 807739965692
+    m_Key: notice.next
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246418
+  - m_Id: 807739965693
+    m_Key: notice.waiting
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246419
+  - m_Id: 807739965694
+    m_Key: notice.getOff
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246420
+  - m_Id: 807739965695
+    m_Key: notice.back
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246421
+  - m_Id: 807739965696
+    m_Key: notice.cancel
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246422
+  - m_Id: 807739965697
+    m_Key: notice.doors
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246423
+  - m_Id: 807739965698
+    m_Key: notice.brake
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246424
+  - m_Id: 807739965699
+    m_Key: notice.stay
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246425
+  - m_Id: 807739965700
+    m_Key: notice.beside
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246426
+  - m_Id: 807739965701
+    m_Key: notice.take
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246427
+  - m_Id: 807739965702
+    m_Key: notice.flag
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246428
+  - m_Id: 807739965703
+    m_Key: notice.safe
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246429
+  - m_Id: 807739965704
+    m_Key: notice.slowing
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246430
+  - m_Id: 807739965705
+    m_Key: notice.closer
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246431
+  - m_Id: 807739965706
+    m_Key: notice.passengers
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246432
+  - m_Id: 807739965707
+    m_Key: notice.seat
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246433
+  - m_Id: 807739965708
+    m_Key: notice.space
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246434
+  - m_Id: 807739965709
+    m_Key: notice.occupied
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246435
+  - m_Id: 807739965710
+    m_Key: notice.reset
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246436
+  - m_Id: 807739965711
+    m_Key: notice.driver
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246437
+  - m_Id: 807739965712
+    m_Key: notice.hood
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246438
+  - m_Id: 807739965713
+    m_Key: notice.follow
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246439
+  - m_Id: 807739965714
+    m_Key: notice.blocked
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246440
+  - m_Id: 807739965715
+    m_Key: notice.brakes
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246441
+  - m_Id: 807739965716
+    m_Key: notice.bay
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246442
+  - m_Id: 807739965717
+    m_Key: notice.curb
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246443
+  - m_Id: 807739965718
+    m_Key: notice.closed
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246444
+  - m_Id: 807739965719
+    m_Key: detail.pump
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246445
+  - m_Id: 807739965720
+    m_Key: detail.rooftop
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246446
+  - m_Id: 807739965721
+    m_Key: detail.stepped
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246447
+  - m_Id: 807739965722
+    m_Key: detail.front
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246448
+  - m_Id: 807739965723
+    m_Key: detail.arcade
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246449
+  - m_Id: 807739965724
+    m_Key: detail.doors
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246450
+  - m_Id: 807739965725
+    m_Key: detail.pharmacy
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246451
+  - m_Id: 807739965726
+    m_Key: detail.roof
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246452
+  - m_Id: 807739965727
+    m_Key: detail.side
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246453
+  - m_Id: 807739965728
+    m_Key: detail.market
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246454
+  - m_Id: 807739965729
+    m_Key: detail.display
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246455
+  - m_Id: 807739965730
+    m_Key: detail.ramp
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246456
+  - m_Id: 807739965731
+    m_Key: detail.flower
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246457
+  - m_Id: 807739965732
+    m_Key: detail.avenue
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246458
+  - m_Id: 807739965733
+    m_Key: detail.entrance
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246459
+  - m_Id: 807739965734
+    m_Key: detail.loggias
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246460
+  - m_Id: 807739965735
+    m_Key: detail.yard
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246461
+  - m_Id: 807739965736
+    m_Key: detail.wing
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246462
+  - m_Id: 807739965737
+    m_Key: detail.shelves
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246463
+  - m_Id: 807739965738
+    m_Key: detail.corner
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246464
+  - m_Id: 807739965739
+    m_Key: detail.balcony
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246465
+  - m_Id: 807739965740
+    m_Key: detail.returns
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246466
+  - m_Id: 807739965741
+    m_Key: detail.awning
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246467
+  - m_Id: 807739965742
+    m_Key: detail.service
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246468
+  - m_Id: 807739965743
+    m_Key: detail.washer
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246469
+  - m_Id: 807739965744
+    m_Key: detail.entry
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246470
+  - m_Id: 807739965745
+    m_Key: detail.panel
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246471
+  - m_Id: 807739965746
+    m_Key: detail.buildings
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246472
+  - m_Id: 807739965747
+    m_Key: detail.streetCorner
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246473
+  - m_Id: 807739965748
+    m_Key: detail.kiosks
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246474
+  - m_Id: 807739965749
+    m_Key: detail.lower
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246475
+  - m_Id: 807739965750
+    m_Key: detail.pickup
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246476
+  - m_Id: 807739965751
+    m_Key: detail.step
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246477
+  - m_Id: 807739965752
+    m_Key: detail.prospect
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246478
+  - m_Id: 807739965753
+    m_Key: detail.south
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246479
+  - m_Id: 807739965754
+    m_Key: detail.kitchen
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246480
+  - m_Id: 807739965755
+    m_Key: detail.north
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246481
+  - m_Id: 807739965756
+    m_Key: detail.playground
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246482
+  - m_Id: 807739965757
+    m_Key: detail.shopWindow
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246483
+  - m_Id: 807739965758
+    m_Key: detail.clinic
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246484
+  - m_Id: 807739965759
+    m_Key: detail.rear
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246485
+  - m_Id: 807739965760
+    m_Key: detail.plant
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246486
+  - m_Id: 807739965761
+    m_Key: detail.tower
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246487
+  - m_Id: 807739965762
+    m_Key: detail.hyper
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246488
+  - m_Id: 807739965763
+    m_Key: detail.loading
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246489
+  - m_Id: 807739965764
+    m_Key: detail.windows
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246490
+  - m_Id: 807739965765
+    m_Key: detail.sign
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246491
+  - m_Id: 807739965766
+    m_Key: detail.sliders
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246492
+  - m_Id: 807739965767
+    m_Key: detail.lenta
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246493
+  - m_Id: 807739965768
+    m_Key: detail.estimate
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246494
+  - m_Id: 807739965769
+    m_Key: detail.door
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246495
+  - m_Id: 807739965770
+    m_Key: detail.stall
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246496
+  - m_Id: 807739965771
+    m_Key: detail.store
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246497
+  - m_Id: 807739965772
+    m_Key: detail.shutter
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246498
+  - m_Id: 807739965773
+    m_Key: detail.serviceYard
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246499
+  - m_Id: 807739965774
+    m_Key: detail.street
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246500
+  - m_Id: 807739965775
+    m_Key: detail.west
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246501
+  - m_Id: 807739965776
+    m_Key: detail.elevation
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246502
+  - m_Id: 807739965777
+    m_Key: detail.frontDoor
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246503
+  - m_Id: 807739965778
+    m_Key: detail.parcel
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246504
+  - m_Id: 807739965779
+    m_Key: detail.pickupSigns
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246505
+  - m_Id: 807739965780
+    m_Key: detail.class
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246506
+  - m_Id: 807739965781
+    m_Key: detail.utility
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246507
+  - m_Id: 807739965782
+    m_Key: detail.flat
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246508
+  - m_Id: 807739965783
+    m_Key: detail.single
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246509
+  - m_Id: 807739965784
+    m_Key: detail.high
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246510
+  - m_Id: 807739965785
+    m_Key: detail.eastStairs
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246511
+  - m_Id: 807739965786
+    m_Key: detail.east
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246512
+  - m_Id: 807739965787
+    m_Key: detail.upper
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246513
+  - m_Id: 807739965788
+    m_Key: detail.westWing
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246514
+  - m_Id: 807739965789
+    m_Key: detail.stairs
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246515
+  - m_Id: 807739965790
+    m_Key: detail.bayWindows
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246516
+  - m_Id: 807739965791
+    m_Key: detail.stairTowers
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246517
+  - m_Id: 807739965792
+    m_Key: detail.avenueSteps
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246518
+  - m_Id: 807739965793
+    m_Key: detail.blue
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246519
+  - m_Id: 807739965794
+    m_Key: detail.work
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246520
+  - m_Id: 807739965795
+    m_Key: detail.sideFrunze
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246521
+  - m_Id: 807739965796
+    m_Key: detail.lattice
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246522
+  - m_Id: 807739965797
+    m_Key: detail.serviceBuilding
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246523
+  - m_Id: 807739965798
+    m_Key: detail.frame
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246524
+  - m_Id: 807739965799
+    m_Key: detail.level
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246525
+  - m_Id: 807739965800
+    m_Key: detail.bay
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246526
+  - m_Id: 807739965801
+    m_Key: detail.workshop
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246527
+  - m_Id: 807739965802
+    m_Key: detail.in
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246528
+  - m_Id: 807739965803
+    m_Key: address.Frunze41
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246529
+  - m_Id: 807739965804
+    m_Key: address.Frunze43_30
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246530
+  - m_Id: 807739965805
+    m_Key: address.Frunze45
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246531
+  - m_Id: 807744159744
+    m_Key: "address.Frunze45\u0410"
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246532
+  - m_Id: 807744159745
+    m_Key: address.Frunze47
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246533
+  - m_Id: 807744159746
+    m_Key: address.Frunze49
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246534
+  - m_Id: 807744159747
+    m_Key: address.Frunze49k2
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246535
+  - m_Id: 807744159748
+    m_Key: address.Frunze51
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246536
+  - m_Id: 807744159749
+    m_Key: address.Frunze51k2
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246537
+  - m_Id: 807744159750
+    m_Key: address.Frunze51k3
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246538
+  - m_Id: 807744159751
+    m_Key: address.Frunze51k4
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246539
+  - m_Id: 807744159752
+    m_Key: address.Frunze53
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246540
+  - m_Id: 807744159753
+    m_Key: "address.Frunze54\u0411"
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246541
+  - m_Id: 807744159754
+    m_Key: "address.Frunze56\u0412"
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246542
+  - m_Id: 807744159755
+    m_Key: "address.Frunze56\u0413"
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246543
+  - m_Id: 807744159756
+    m_Key: "address.Frunze56\u0414"
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246544
+  - m_Id: 807744159757
+    m_Key: "address.Frunze56\u0418"
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246545
+  - m_Id: 807744159758
+    m_Key: address.Ilyinskaya19
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246546
+  - m_Id: 807744159759
+    m_Key: address.Ilyinskaya30
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246547
+  - m_Id: 807744159760
+    m_Key: address.IlyinskyLane21
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246548
+  - m_Id: 807744159761
+    m_Key: address.IlyinskyLane25
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246549
+  - m_Id: 807744159762
+    m_Key: address.Lebedevskaya24
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246550
+  - m_Id: 807744159763
+    m_Key: address.Lebedevskaya26
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246551
+  - m_Id: 807744159764
+    m_Key: address.Leskova21
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246552
+  - m_Id: 807744159765
+    m_Key: address.Leskova23
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246553
+  - m_Id: 807744159766
+    m_Key: address.Leskova23A
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246554
+  - m_Id: 807744159767
+    m_Key: address.Leskova28
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246555
+  - m_Id: 807744159768
+    m_Key: address.Yaroslavskaya33A
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246556
+  - m_Id: 807744159769
+    m_Key: address.Frunze51Bld3
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246557
+  - m_Id: 807744159770
+    m_Key: address.Yaroslavskaya33
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246558
+  - m_Id: 807744159771
+    m_Key: address.Baltiyskaya2_31
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246559
+  - m_Id: 807744159772
+    m_Key: enter.bus
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246560
+  - m_Id: 807744159773
+    m_Key: enter.wagon
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246561
+  - m_Id: 807744159774
+    m_Key: enter.saloon
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246562
+  - m_Id: 807744159775
+    m_Key: enter.cross
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246563
+  - m_Id: 807744159776
+    m_Key: enter.courier
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246564
+  - m_Id: 807744159777
+    m_Key: enter.compact
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246565
+  - m_Id: 807744159778
+    m_Key: enter.city
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246566
+  - m_Id: 807744159779
+    m_Key: enter.suv
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246567
+  - m_Id: 807744159780
+    m_Key: enter.estate
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246568
+  - m_Id: 807744159781
+    m_Key: enter.liftback
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246569
+  - m_Id: 807744159782
+    m_Key: enter.car
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246570
+  - m_Id: 807744159783
+    m_Key: enter.far
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591117027246571
+  m_Metadata:
+    m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 7764591117027246160
+      type: {class: DistributedUIDGenerator, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CustomEpoch: 1798097618215
+    - rid: 7764591117027246162
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Welcome screen
+    - rid: 7764591117027246166
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Welcome screen
+    - rid: 7764591117027246167
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Welcome screen
+    - rid: 7764591117027246168
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Welcome screen
+    - rid: 7764591117027246169
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Welcome screen
+    - rid: 7764591117027246170
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Welcome screen
+    - rid: 7764591117027246171
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Welcome screen
+    - rid: 7764591117027246172
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Pause menu
+    - rid: 7764591117027246173
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Pause menu
+    - rid: 7764591117027246174
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Pause menu
+    - rid: 7764591117027246175
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Pause menu
+    - rid: 7764591117027246176
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Pause menu
+    - rid: 7764591117027246177
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Pause menu
+    - rid: 7764591117027246178
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Pause menu
+    - rid: 7764591117027246179
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Pause menu
+    - rid: 7764591117027246180
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246181
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246182
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246183
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246184
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246185
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246186
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246187
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246188
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246189
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246190
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246191
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246192
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246193
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246194
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246195
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246196
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246197
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246198
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246199
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246200
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246201
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246202
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246203
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246204
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246205
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246206
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246207
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246208
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246209
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246210
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246211
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246212
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246213
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246214
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246215
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246216
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Input guide. Preserve physical key legends.
+    - rid: 7764591117027246217
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246218
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246219
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246220
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246221
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246222
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246223
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246224
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246225
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246226
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246227
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246228
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246229
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246230
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246231
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246232
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map and route panel
+    - rid: 7764591117027246233
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Whole metres and the travel mode
+    - rid: 7764591117027246234
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: WGS84 latitude and longitude in the district
+    - rid: 7764591117027246235
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Street references and building tour
+    - rid: 7764591117027246236
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Street references and building tour
+    - rid: 7764591117027246237
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Street references and building tour
+    - rid: 7764591117027246238
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Street references and building tour
+    - rid: 7764591117027246239
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Street references and building tour
+    - rid: 7764591117027246240
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Street references and building tour
+    - rid: 7764591117027246241
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Street references and building tour
+    - rid: 7764591117027246242
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246243
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246244
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246245
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246246
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246247
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246248
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246249
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246250
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246251
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246252
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246253
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246254
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246255
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246256
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246257
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246258
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246259
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246260
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246261
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: World, sound and camera settings
+    - rid: 7764591117027246262
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: North on the minimap
+    - rid: 7764591117027246263
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246264
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246265
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246266
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246267
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246268
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246269
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246270
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246271
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246272
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246273
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246274
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246275
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246276
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246277
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246278
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246279
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Walking, driving and jetpack controls
+    - rid: 7764591117027246280
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Flight instrument panel
+    - rid: 7764591117027246281
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Flight instrument panel
+    - rid: 7764591117027246282
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Flight instrument panel
+    - rid: 7764591117027246283
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Flight instrument panel
+    - rid: 7764591117027246284
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Flight instrument panel
+    - rid: 7764591117027246285
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Cardinal and intercardinal directions in clockwise order
+    - rid: 7764591117027246286
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246287
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246288
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246289
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246290
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246291
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246292
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246293
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246294
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246295
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246296
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246297
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246298
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246299
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246300
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246301
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246302
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246303
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246304
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246305
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246306
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246307
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246308
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246309
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246310
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246311
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246312
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246313
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246314
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246315
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246316
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246317
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246318
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246319
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246320
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246321
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Map and street labels
+    - rid: 7764591117027246322
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246323
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246324
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246325
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246326
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246327
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246328
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246329
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246330
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246331
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246332
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246333
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246334
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246335
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246336
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246337
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Description of the panorama at a street reference
+    - rid: 7764591117027246338
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Passenger names and bus stop locations
+    - rid: 7764591117027246339
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Passenger names and bus stop locations
+    - rid: 7764591117027246340
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Passenger names and bus stop locations
+    - rid: 7764591117027246341
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Passenger names and bus stop locations
+    - rid: 7764591117027246342
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Passenger names and bus stop locations
+    - rid: 7764591117027246343
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246344
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246345
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246346
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246347
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246348
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246349
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246350
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246351
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246352
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246353
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246354
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246355
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246356
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle action button with its keyboard shortcut on a separate keycap
+    - rid: 7764591117027246357
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246358
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246359
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246360
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246361
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246362
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246363
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246364
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246365
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246366
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246367
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246368
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle body style
+    - rid: 7764591117027246369
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246370
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246371
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246372
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246373
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246374
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246375
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246376
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246377
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246378
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246379
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246380
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246381
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246382
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246383
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246384
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246385
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246386
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246387
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246388
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246389
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246390
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246391
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Vehicle dashboard
+    - rid: 7764591117027246392
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Distance, height and speed readouts
+    - rid: 7764591117027246393
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Distance, height and speed readouts
+    - rid: 7764591117027246394
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Distance, height and speed readouts
+    - rid: 7764591117027246395
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246396
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246397
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246398
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246399
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246400
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246401
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246402
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246403
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Bus stop and passenger instrument panel
+    - rid: 7764591117027246404
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246405
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246406
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246407
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246408
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246409
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246410
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246411
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246412
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246413
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246414
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246415
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246416
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246417
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246418
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246419
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246420
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246421
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246422
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246423
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246424
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246425
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246426
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246427
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246428
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246429
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246430
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246431
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246432
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246433
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246434
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246435
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246436
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246437
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246438
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246439
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246440
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246441
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246442
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246443
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246444
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Brief on-screen message while exploring
+    - rid: 7764591117027246445
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246446
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246447
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246448
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246449
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246450
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246451
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246452
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246453
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246454
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246455
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246456
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246457
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246458
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246459
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246460
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246461
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246462
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246463
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246464
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246465
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246466
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246467
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246468
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246469
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246470
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246471
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246472
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246473
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246474
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246475
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246476
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246477
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246478
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246479
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246480
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246481
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246482
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246483
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246484
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246485
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246486
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246487
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246488
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246489
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246490
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246491
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246492
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246493
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246494
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246495
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246496
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246497
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246498
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246499
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246500
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246501
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246502
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246503
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246504
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246505
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246506
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246507
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246508
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246509
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246510
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246511
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246512
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246513
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246514
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246515
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246516
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246517
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246518
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246519
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246520
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246521
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246522
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246523
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246524
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246525
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246526
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246527
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246528
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Short caption for a building viewpoint
+    - rid: 7764591117027246529
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246530
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246531
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246532
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246533
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246534
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246535
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246536
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246537
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246538
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246539
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246540
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246541
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246542
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246543
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246544
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246545
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246546
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246547
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246548
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246549
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246550
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246551
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246552
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246553
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246554
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246555
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246556
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246557
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246558
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246559
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Address in the photo selector, street map or building tour
+    - rid: 7764591117027246560
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246561
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246562
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246563
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246564
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246565
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246566
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246567
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246568
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246569
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246570
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591117027246571
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Take the driving seat in this type of vehicle

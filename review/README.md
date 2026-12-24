@@ -1,5 +1,7 @@
 # Frunze map review
 
+На Mac откройте **Start Review.command** и перейдите на [карту замечаний](http://127.0.0.1:48377/#reviews/active). Через поле **Адрес или координаты** можно найти «Фрунзе 51», «Frunze 51» или указать пару координат, например `57,57672; 39,91910`. Для точной копии файла с заметками выберите **Действия с заметками → Экспорт GeoJSON**. Заметки хранятся на этом компьютере. Доступ к локальной карте из интернета закрыт.
+
 Double-click **Start Review.command** on this Mac. Open [the local review map](http://127.0.0.1:48377/) if your browser does not open automatically. If the same map server is already running, the launcher opens that instance. Keep its Terminal window open during review. Control-C stops a server you launched there.
 
 Alternatively, run this from the Frunze project folder with Python 3.9 or later on macOS or Linux.

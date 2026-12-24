@@ -160,7 +160,7 @@ namespace Frunze
             player.Ride(Car.point,Heading,0,0,false);
             game.VehicleChanged();
             game.Play(Cue.Door);
-            game.Notify(Bus?"Bus  ·  Driver’s seat":Model+"  ·  Driver’s seat");
+            game.Notify(GameText.Format("{0}  ·  Driver’s seat",GameText.Text(Bus?"Bus":Model)));
             return true;
         }
 

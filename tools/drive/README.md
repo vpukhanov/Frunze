@@ -1,6 +1,6 @@
 # Finding an exit from a parking space
 
-[Try the Bondarny car park](https://vpukhanov.github.io/Frunze/#lot) · [Try the workshop](https://vpukhanov.github.io/Frunze/#shinko) · [Geometry and sources](../bondarny_references.md)
+[Try the Bondarny car park](https://frunze.pukhanov.ru/#lot) · [Try the workshop](https://frunze.pukhanov.ru/#shinko) · [Geometry and sources](../bondarny_references.md)
 
 The game has 500 parked vehicles with nine body types. Each one has a route from its original bay to a lane of Frunze Avenue. Get in with **E** and use **Find exit**, **T** or the left trigger. The gold line means drive forward. A coral section and **REVERSE** tell you when to back up. There is no automatic steering. Keep watching the road for people and vehicles.
 

@@ -29,6 +29,11 @@ class WebExport(unittest.TestCase):
             page=loading_screen(template,Path(tmp))
         self.assertEqual(page.count('id="recovery"'),1)
         self.assertIn('releases/latest',page)
+        self.assertIn('lang="ru"', page)
+        self.assertIn('>Фрунзе</h1>', page)
+        self.assertIn('Загрузка прервалась', page)
+        self.assertIn('windows|', page)
+        self.assertIn('>Повторить</button>', page)
         self.assertIn('document.getElementById("recovery").hidden=false;',page)
         self.assertNotIn(r'\n  launch.classList',page)
         self.assertIn('url("vista.webp")',page)
@@ -44,7 +49,7 @@ class WebExport(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'must match'):
                 stage_gallery(out)
             (gallery/'views.js').write_text(' ["corner","title","caption"]')
-            (gallery/'index.html').write_text('https://vpukhanov.github.io/Frunze/#view=')
+            (gallery/'index.html').write_text('https://frunze.pukhanov.ru/#view=')
             (gallery/'corner-after.jpg').write_bytes(b'sample')
             with self.assertRaisesRegex(ValueError,'corner-before.jpg'):
                 stage_gallery(out)
@@ -69,6 +74,9 @@ class WebExport(unittest.TestCase):
             out=root/'public'
             stage(source,out)
             self.assertFalse((out/'local-only').exists())
+            self.assertEqual((out/'CNAME').read_text(), 'frunze.pukhanov.ru\n')
+            for filename, path in [('index.html',''), ('credits.html','credits.html'), ('buildings/index.html','buildings/')]:
+                self.assertIn(f'rel="canonical" href="https://frunze.pukhanov.ru/{path}"', (out/filename).read_text())
             self.assertEqual((out/files['loader.js']).read_bytes(),b'placeholder')
             self.assertNotIn('frunze-parts',(out/'index.html').read_text())
             gallery=out/'buildings'
@@ -91,7 +99,7 @@ class WebExport(unittest.TestCase):
             self.assertNotIn('vista.webp',body)
             self.assertIn('data:image/webp;base64,',body)
             self.assertNotIn('href="buildings/"',body)
-            self.assertIn('https://vpukhanov.github.io/Frunze/buildings/',body)
+            self.assertIn('https://frunze.pukhanov.ru/buildings/',body)
             with self.assertRaises(ValueError):
                 bundle(out,offline)
             multipart=root/'parts'

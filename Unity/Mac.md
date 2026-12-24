@@ -1,5 +1,7 @@
 # Frunze on Apple Silicon
 
+The player starts in Russian. Choose **Настройки → Язык → English** to follow the English labels below. **Максимальная** is the full quality preset.
+
 Open **Frunze.app** on the Mac that built it. The native player starts at **Full quality**. Select the full-screen icon in the top right to fill the display. Open **Settings → Street detail** to switch between **Full quality** and **Balanced** during a walk. Try **Morning** and **Evening** from the same spot to compare shadows.
 
 | [Leskova Street](Images/MacLeskova.jpg) | [Above the junction](Images/MacAerial.jpg) |
@@ -23,7 +25,7 @@ python3 tools/mac.py --out Builds/Local
 open Builds/Local/Frunze.app
 ```
 
-The [build script](../tools/mac.py) makes a temporary copy of **Assets**, **Packages** and **ProjectSettings**. It compiles the standalone player, checks for arm64, signs locally with an ad hoc identity, then extracts **Frunze Mac.zip** and verifies its signature and contents. Keep the app and its **Contents** folder together. The archive is for local testing. It has no Apple Developer ID or notarization. The Web release is available [online](https://vpukhanov.github.io/Frunze/) and [offline](https://github.com/vpukhanov/Frunze/releases/latest).
+The [build script](../tools/mac.py) makes a temporary copy of **Assets**, **Packages** and **ProjectSettings**. It compiles the standalone player, checks for arm64, signs locally with an ad hoc identity, then extracts **Frunze Mac.zip** and verifies its signature and contents. Keep the app and its **Contents** folder together. The archive is for local testing. It has no Apple Developer ID or notarization. The Web release is available [online](https://frunze.pukhanov.ru/) and [offline](https://github.com/vpukhanov/Frunze/releases/latest).
 
 ## What changes in Full quality
 
@@ -39,7 +41,7 @@ Both modes support HDR rendering and a 960 × 320 rear camera for mirrors and re
 
 ### Native player checks
 
-The 1.5.1 test player ran on an M3 Ultra using Metal. At 2484 × 1702 the scale was 1.24×. The scene used 4× MSAA, the 8192 px shadow atlas and a 60 fps cap. Across short 3.2-second samples in the avenue, at several entrances, in the car, aboard the bus and above the district, the player measured 59.4–60.0 fps. The 95th percentile frame time in those views was at most 17.1 ms. These samples describe one machine and window size. They do not measure sustained performance on other Macs or at higher resolutions.
+The 1.6.0 test player ran on an M3 Ultra using Metal. At 2484 × 1702 the scale was 1.24×. The scene used 4× MSAA, the 8192 px shadow atlas and a 60 fps cap. Across short 3.2-second samples in the avenue, at several entrances, in the car, aboard the bus and above the district, the player measured 59.4–60.0 fps. The 95th percentile frame time in those views was at most 17.4 ms. These samples describe one machine and window size. They do not measure sustained performance on other Macs or at higher resolutions.
 
 The [Mac graphics code](Frunze/Assets/Frunze/Play/DesktopQuality.cs) uses a runtime volume to reconstruct normals from the district's depth pass. Tests at Frunze 51 showed no change in contact shadows with the default depth-and-normals source. The depth source shaded the door surround, treads and underside of the awning. A radius of 0.30 m and intensity of 0.30 keep the existing model shading visible. Window glass draws afterwards. The sun, ambient palette, [afternoon look](Design.md) and Web renderer are unchanged by this setting.
 

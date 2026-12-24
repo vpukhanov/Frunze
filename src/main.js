@@ -1,3 +1,4 @@
+import {placeLabel,decimal} from './ru.js'
 import {load} from './assets.js'
 import {gameplay} from './gameplay.js'
 import {district} from './scene.js'
@@ -35,8 +36,8 @@ async function start() {
   const [east,north]=border[(i+1)%border.length]
   return sum+x*north-east*y
  },0)
- el('districtArea').textContent=(Math.abs(twiceArea)/2e6).toFixed(3)+' km²'
- el('loadingText').textContent='Setting the light'
+ el('districtArea').textContent=decimal(Math.abs(twiceArea)/2e6,3)+' км²'
+ el('loadingText').textContent='Настраиваем освещение'
  await sleepFrame()
  const world=district(canvas,data,settings)
  const player=walker(data,settings,eventBus),audio=soundscape(eventBus)
@@ -63,15 +64,15 @@ async function start() {
    map.clear()
    if(point.kind==='street'){
     clearTimeout(toastId);el('toast').classList.remove('show')
-   }else notify(point.name)
+   }else notify(placeLabel(point.name))
    return true
   }
-  notify('No clear ground here')
+  notify('Здесь нельзя встать')
   return false
  }
  const map=cartography(data,player,travel,notify)
  const game=gameplay({player,world,data,settings,events:eventBus,travel,notify,keys,joy,show})
- const heading={references:['Photo references','Street views'],map:['Yaroslavl  /  0.43 km²','District map'],settings:['Frunze Walk','Settings'],help:['Frunze Walk','Controls'],info:['Yaroslavl','About the map']}
+ const heading={references:['Исходные снимки','Панорамы'],map:['Ярославль  /  '+el('districtArea').textContent,'Карта района'],settings:['Прогулка по району','Настройки'],help:['Прогулка по району','Управление'],info:['Ярославль','О карте']}
  function show(which){
    clearInput();escapeLock();clean()
    for(const name in heading)el(name+'Pane').hidden=which!==name
@@ -91,7 +92,7 @@ async function start() {
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hidePanel()
  })
  el('home').onclick=()=>travel(landmarks[0])
- const shortcuts=[['Move','W A S D'],['Look around','Mouse drag'],['Capture the mouse','Click scene'],['Release the mouse','Esc'],['Walk / turn','↑ ↓ ← →'],['Look up / down','Page Up / Down'],['Run','Shift'],['Jump or ascend','Space'],['Jetpack / auto-land','J'],['Ascend / descend','E / Q'],['Boost in flight','Shift'],['District map','M'],['Street views','V'],['Previous / next view','[ / ]'],['Show or hide interface','H'],['Fullscreen','F'],['Return to the bus stop','R'],['Controls','?']]
+ const shortcuts=[['Движение','W A S D'],['Осмотреться','Вести мышью'],['Захват мыши','Щелчок по сцене'],['Освободить мышь','Esc'],['Ходьба и поворот','↑ ↓ ← →'],['Взгляд вверх и вниз','Page Up / Down'],['Бег','Shift'],['Прыжок или подъём','Пробел'],['Взлёт и посадка','J'],['Подъём и спуск','E / Q'],['Ускорение в полёте','Shift'],['Карта района','M'],['Панорамы','V'],['Смена панорамы','[ / ]'],['Скрыть или показать меню','H'],['На весь экран','F'],['Вернуться к остановке','R'],['Управление','?']]
  for(const [label,key] of shortcuts){
   const row=document.createElement('div');row.className='row'
   row.innerHTML='<span>'+label+'</span><kbd>'+key+'</kbd>'
@@ -130,9 +131,9 @@ async function start() {
   pending=true
   try{
    audible=await audio.set(!audible)
-   setIcon(sound,audible?'volume':'mute',audible?'Mute sound':'Enable sound')
+   setIcon(sound,audible?'volume':'mute',audible?'Отключить звук':'Включить звук')
    sound.classList.toggle('on',audible);sound.setAttribute('aria-pressed',audible)
-  }catch(e){notify('Sound unavailable in this browser');console.warn(e)}
+  }catch(e){notify('Браузер не поддерживает звук');console.warn(e)}
   finally{pending=false}
  }
  const fs=()=>document.fullscreenElement||document.webkitFullscreenElement
@@ -144,17 +145,17 @@ async function start() {
      const root=document.documentElement
      await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
     }
-   }catch{notify('Use your browser’s fullscreen command')}
+   }catch{notify('Включите полноэкранный режим в браузере')}
  }
  el('full').onclick=fullscreen
  for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,()=>{
-   setIcon(el('full'),fs()?'exit':'full',fs()?'Leave fullscreen (F)':'Enter fullscreen (F)')
+   setIcon(el('full'),fs()?'exit':'full',fs()?'Выйти из полноэкранного режима (F)':'На весь экран (F)')
    world.resize()
  })
  if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled)el('full').hidden=true
  let lastWarning=0
  eventBus.addEventListener('edge',()=>{
-  if(performance.now()-lastWarning>2500){notify('Edge of the mapped area',1400);lastWarning=performance.now()}
+  if(performance.now()-lastWarning>2500){notify('Граница района',1400);lastWarning=performance.now()}
  })
  function engaged(){
   if(!moved){document.body.classList.add('walking');moved=true}
@@ -167,8 +168,8 @@ async function start() {
   el('flyHelp').hidden=el('liftControl').hidden=!flying
   el('walkHelp').hidden=flying
   jet.firstElementChild.innerHTML=icon(flying&&!landing?'land':'fly')
-  jet.children[1].textContent=landing?'Hover':flying?'Land':'Fly'
-  jet.title=(landing?'Cancel landing':flying?'Land jetpack':'Activate jetpack')+' (J)'
+  jet.children[1].textContent=landing?'Зависнуть':flying?'Посадка':'Взлететь'
+  jet.title=(landing?'Отменить посадку':flying?'Приземлиться':'Включить реактивный ранец')+' (J)'
   jet.setAttribute('aria-pressed',flying)
   jet.setAttribute('aria-label',jet.title)
   document.body.classList.toggle('airborne',flying)
@@ -177,9 +178,9 @@ async function start() {
  jet.onclick=toggleJet
  eventBus.addEventListener('flight',({detail})=>{
   jetDisplay()
-  if(detail==='hover')notify(settings.touch?'Use the arrows to climb or descend. Tap the runner to boost.':'Space to climb  ·  Q to descend  ·  Shift to boost',3100)
-  else if(detail==='landing')notify(settings.touch?'Landing  ·  Tap again to hover':'Landing  ·  J to hover',1500)
-  else notify('Landed',950)
+  if(detail==='hover')notify(settings.touch?'Стрелки меняют высоту. Нажмите на бегуна для ускорения.':'Пробел — вверх  ·  Q — вниз  ·  Shift — разгон',3100)
+  else if(detail==='landing')notify(settings.touch?'Снижаемся  ·  Нажмите ещё раз, чтобы зависнуть':'Снижаемся  ·  J — зависнуть',1500)
+  else notify('Приземлились',950)
  })
  jetDisplay()
  for(const id of ['rise','sink']){
@@ -192,9 +193,9 @@ async function start() {
  function gauges(t){
   if(t-meterTime<90||state.flight==='off')return
   meterTime=t
-  el('height').textContent=state.agl<10?state.agl.toFixed(1):Math.round(state.agl)
+  el('height').textContent=state.agl<10?decimal(state.agl,1):Math.round(state.agl)
   el('speed').textContent=Math.round(3.6*Math.hypot(state.speed,state.dz))
-  el('flightMode').textContent=state.flight==='landing'?'Landing':state.boost?'Boost':'Jetpack'
+  el('flightMode').textContent=state.flight==='landing'?'Посадка':state.boost?'Разгон':'Ранец'
  }
  const motion=['KeyE','KeyQ','KeyC','KeyA','KeyD','KeyW','KeyS','ShiftLeft','ShiftRight','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown']
  window.addEventListener('keydown',e=>{
@@ -246,14 +247,14 @@ async function start() {
   drag=null
   if(request){
    if(canvas.requestPointerLock){
-    try{canvas.requestPointerLock()?.catch(()=>notify('Drag to look around'))}catch{notify('Drag to look around')}
-   }else notify('Drag to look around')
+    try{canvas.requestPointerLock()?.catch(()=>notify('Для осмотра ведите мышью с зажатой кнопкой'))}catch{notify('Для осмотра ведите мышью с зажатой кнопкой')}
+   }else notify('Для осмотра ведите мышью с зажатой кнопкой')
   }
  })
  canvas.addEventListener('pointercancel',()=>drag=null)
  canvas.addEventListener('contextmenu',e=>e.preventDefault())
  document.addEventListener('pointerlockchange',()=>{
-  clearInput();if(locked()){engaged();notify('Esc to release the mouse',1600)}
+  clearInput();if(locked()){engaged();notify('Esc — освободить мышь',1600)}
  })
  document.addEventListener('mousemove',e=>{if(locked()&&!panel.open)rotate(e.movementX,e.movementY)})
  const stick=el('stick')
@@ -296,7 +297,7 @@ async function start() {
     const d=t-windowStart;rendered++
     if(d>=1000){
      const {calls,triangles}=world.renderer.info.render
-     perf.textContent=Math.round(rendered*1000/d)+' fps · '+Math.round(triangles/1000)+'k triangles · '+calls+' draws · '+canvas.width+'×'+canvas.height
+     perf.textContent=Math.round(rendered*1000/d)+' кадр/с · '+Math.round(triangles/1000)+' тыс. треугольников · '+calls+' вызовов · '+canvas.width+'×'+canvas.height
      rendered=0;windowStart=t
     }
   }
@@ -313,13 +314,12 @@ async function start() {
   }
   requestAnimationFrame(tick)
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();notify('Graphics interrupted. Restoring the scene…',5000)})
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();notify('Графика недоступна. Восстанавливаем сцену…',5000)})
  canvas.addEventListener('webglcontextrestored',()=>world.refresh())
  requestAnimationFrame(tick)
 }
 start().catch(err=>{
  console.error(err)
  document.querySelector('.progress').hidden=true
- el('loadingText').textContent='Could not open the scene. Use a current browser with WebGL 2 and hardware acceleration. '+err.message
+ el('loadingText').textContent='Не удалось открыть сцену. Обновите браузер и включите аппаратное ускорение WebGL 2. '+err.message
 })
-

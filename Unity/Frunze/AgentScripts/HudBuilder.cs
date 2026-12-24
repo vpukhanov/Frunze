@@ -128,7 +128,12 @@ public static class HudBuilder
         label.richText=false;
         label.characterSpacing=spacing;
         label.raycastTarget=false;
-        label.text=value;
+        // Fixed controls keep their target size. Longer labels can shrink within
+        // the same region in either language, without clipping adjacent buttons.
+        label.fontSizeMax=label.fontSize;
+        label.fontSizeMin=label.fontSize*.77f;
+        label.enableAutoSizing=true;
+        GameText.Bind(ui.captions,label,value);
         return label;
     }
     static void Outline(TextMeshProUGUI t,float strength=1)
@@ -424,8 +429,8 @@ public static class HudBuilder
         ui.selection=Anchor(img.transform,"User pin",C,C,0,0,42,42);
         Art(ui.selection,gold,"disc");
         Icon(ui.selection,"pin",8,8,26,ink);
-        ui.destination=Text(sheet,"Destination","Frunze Avenue",664,553,335,40,23,white,bold);
-        ui.routeLabel=Text(sheet,"Distance","",973,555,171,38,15,gold,mono,R);
+        ui.destination=Text(sheet,"Destination","Frunze Avenue",664,553,283,40,23,white,bold);
+        ui.routeLabel=Text(sheet,"Distance","",950,555,194,38,15,gold,mono,R);
         ui.subline=Text(sheet,"Landmark","",665,596,472,37,18,muted);
         ui.routeAction=Control(sheet,"Plan walk",Cmd.Route,663,654,227,62,"Route here","route",false,0,20);
         ui.travelAction=Control(sheet,"Travel",Cmd.Travel,902,654,242,62,"Go here","nav",true,0,20);
@@ -494,7 +499,7 @@ public static class HudBuilder
 
     static void Settings(RectTransform p)
     {
-        var sheet=ui.layout.settings=Sheet(p,"Settings",970,698,510,1134);
+        var sheet=ui.layout.settings=Sheet(p,"Settings",970,698,510,1210);
         int first=sheet.childCount;
         ui.worldGain=Bar(sheet,"Street ambience",42,129,0,1,.65f,out ui.worldValue);
         ui.effectGain=Bar(sheet,"Sound effects",42,235,0,1,.68f,out ui.effectValue);
@@ -512,10 +517,19 @@ public static class HudBuilder
         var labels=new[]{"Traffic","Pedestrians","Head motion","Minimap","Touch controls"};
         for(int j=0;j<5;j++)Control(sheet,labels[j],commands[j],504+216*(j%2),397+61*(j/2),j==4?421:207,51,labels[j],null,false,j,19).changeStyle=true;
         Tall(Column(sheet,"World settings",first,504,127,421,440),44,-542);
-        var choice=Text(sheet,"Choice","Highlighted options are enabled.",43,594,587,60,18,muted);
-        Tall(choice,256,-1012,1,420);
+        var language=Text(sheet,"Language","Language",43,557,130,48,20,white,bold);
+        Tall(language,103,-1011,1,112);
+        for(int n=0;n<2;n++)
+        {
+            var label=n==0?"Русский":"English";
+            var pick=Control(sheet,label,Cmd.Language,175+140*n,557,132,48,label,null,false,n,18);
+            pick.changeStyle=true;
+            Tall(pick,236+145*n,-1011);
+        }
+        var choice=Text(sheet,"Choice","Highlighted options are enabled.",43,619,587,44,18,muted);
+        Tall(choice,256,-1071,1,420);
         var done=Control(sheet,"Return",Cmd.Back,725,594,200,63,"Done",null,true);
-        Tall(done,255,-1074,1,200);
+        Tall(done,255,-1140,1,200);
         Focus(done,Page.Settings);
     }
 
@@ -628,8 +642,10 @@ public static class HudBuilder
         Panel(nav,"Index",155,27,4,16,gold,"chip");
 
         var top=Anchor(p,"Quick actions",TR,TR,-34,-33,384,56);
-        var map=Control(top,"Map",Cmd.Map,-14,0,144,56,"Map","map",false,0,19,false,glass);
-        Key(map.transform,"M",103,14);
+        var map=Control(top,"Map",Cmd.Map,-38,0,168,56,"Map","map",false,0,19,false,glass);
+        map.label.rectTransform.sizeDelta=new Vector2(66,56);
+        map.label.rectTransform.anchoredPosition=new Vector2(86,-28);
+        Key(map.transform,"M",127,14);
         Control(top,"Street references",Cmd.Compare,139,0,55,56,"","camera",fill:glass);
         sounds.Add(Control(top,"Sound",Cmd.Audio,203,0,55,56,"","volume",fill:glass).icon);
         Control(top,"Settings",Cmd.Settings,267,0,55,56,"","sliders",fill:glass);
@@ -648,7 +664,7 @@ public static class HudBuilder
         ui.travelMode=Text(route,"Mode","",161,37,138,25,15,pale,mono);
         Control(route,"Clear",Cmd.Clear,310,10,46,48,"","close");
 
-        var keys=Anchor(p,"Keyboard",BR,BR,-34,34,522,66);
+        var keys=Anchor(p,"Keyboard",BR,BR,-34,34,538,66);
         ui.quickKeys=keys.gameObject;
         var walk=Box(keys,"On foot",0,2,318,60);
         ui.walkHints=walk.gameObject;
@@ -671,9 +687,12 @@ public static class HudBuilder
         Text(driving,"Brake","Brake",92,0,76,60,18,white,bold);
         Key(driving,"Q",181,16);
         Text(driving,"Horn","Horn",224,0,76,60,18,white,bold);
-        var jet=Control(keys,"Jetpack",Cmd.Jetpack,332,2,190,60,"Jetpack","fly",true,0,20);
+        var jet=Control(keys,"Jetpack",Cmd.Jetpack,332,2,206,60,"Jetpack","fly",true,0,20);
         ui.packLabel=jet.label;ui.jetSymbol=jet.icon;
-        var field=Panel(jet.transform,"Binding",144,15,31,30,Hex("121D22",.155f),"chip");
+        ui.packLabel.rectTransform.sizeDelta=new Vector2(98,60);
+        ui.packLabel.rectTransform.anchoredPosition=new Vector2(103,-30);
+        ui.packLabel.fontSizeMin=14;
+        var field=Panel(jet.transform,"Binding",160,15,31,30,Hex("121D22",.155f),"chip");
         ui.packHint=Text(field.transform,"Key","J",0,0,31,30,17,ink,mono,M);
         var guide=Anchor(p,"Look prompt",BC,BC,0,43,256,45);
         ui.mouseGuide=guide.gameObject;
@@ -686,12 +705,12 @@ public static class HudBuilder
         var key=Panel(door.transform,"Binding",209,15,31,31,Hex("121D22",.155f),"chip");
         Text(key.transform,"Key","E",0,0,31,31,17,ink,mono,M);
         ui.doorKey=key.gameObject;
-        door.label.rectTransform.sizeDelta=new Vector2(155,61);
+        door.label.rectTransform.sizeDelta=new Vector2(147,61);
         var trip=ui.transit=Control(use,"Ride",Cmd.Transit,0,-71,256,61,"Ride to Leskova","bus",false,0,18,false,glass);
         ui.transitKey=Panel(trip.transform,"Binding",209,15,31,31,Hex("FFFFFF",.16f),"chip").gameObject;
         Text(ui.transitKey.transform,"Key","T",0,0,31,31,17,white,mono,M);
-        trip.label.rectTransform.sizeDelta=new Vector2(155,61);
-        trip.label.rectTransform.anchoredPosition=new Vector2(129,trip.label.rectTransform.anchoredPosition.y);
+        trip.label.rectTransform.sizeDelta=new Vector2(147,61);
+        trip.label.rectTransform.anchoredPosition=new Vector2(127,trip.label.rectTransform.anchoredPosition.y);
         trip.icon.color=gold;
         Tall(use,0,204,1.6f);
         var meter=Anchor(p,"Altitude and speed",CR,CR,-34,0,184,148);
@@ -704,6 +723,8 @@ public static class HudBuilder
         ui.altitudeBar=Fill(line.transform,"Height");
         Art(ui.altitudeBar,gold,"chip");
         ui.velocity=Text(meter,"Velocity","0.0 m/s",16,99,155,39,19,pale,mono);
+        ui.velocity.fontSizeMin=12;
+        ui.flightState.fontSizeMin=12;
 
         var panel=Anchor(p,"Street reference",BC,BC,0,123,542,79);
         ui.referenceBar=panel.gameObject;
@@ -712,10 +733,10 @@ public static class HudBuilder
         ui.compareTitle=Text(panel,"Address","",84,6,258,37,23,white,bold);
         ui.compareSource=Text(panel,"Reference","",84,43,257,27,16,pale,mono);
         ui.compareSource.enableAutoSizing=true;
-        ui.compareSource.fontSizeMin=13;
+        ui.compareSource.fontSizeMin=11;
         ui.compareSource.fontSizeMax=16;
         ui.compareTitle.enableAutoSizing=true;
-        ui.compareTitle.fontSizeMin=18;
+        ui.compareTitle.fontSizeMin=16;
         ui.compareTitle.fontSizeMax=23;
         ui.comparisonIcon=Control(panel,"Panorama or return to viewpoint",Cmd.OpenCurrent,345,13,54,53,"","external").icon;
         ui.openPhoto=ui.comparisonIcon.sprite;
@@ -746,6 +767,7 @@ public static class HudBuilder
         game.district.ReadSurvey();
         var existing=scene.GetRootGameObjects().FirstOrDefault(o=>o.name==title);
         if(existing && !existing.GetComponent<FrunzeHud>())throw new Exception("Unrecognised canvas");
+        GameText.Load();
         Palette(style);
         var root=new GameObject("Interface authoring",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
         root.SetActive(false);

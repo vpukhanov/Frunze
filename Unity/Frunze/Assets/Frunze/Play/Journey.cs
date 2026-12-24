@@ -342,6 +342,11 @@ namespace Frunze
                 if(view>=0)GoToBuilding(view);
                 return;
             }
+            if(address=="windows")
+            {
+                Travel(new Survey.Stop{x=365.059f,y=-142.193f,heading=321.227f,pitch=-28.077f,agl=49.4f,name="Dunayka bridge"});
+                return;
+            }
             if(address=="drive"){Drive.FindCar();return;}
             if(address=="lot"){Drive.FindInLot();return;}
             if(address=="shinko"){Drive.FindAtWorkshop();return;}

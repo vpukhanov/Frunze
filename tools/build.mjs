@@ -7,7 +7,13 @@ const assets=path.resolve(root,'assets')
 const file=(p,enc='utf8')=>readFile(path.join(root,p),enc)
 const serve=process.argv.includes('--serve')
 async function pack() {
- const bundle=await build({entryPoints:['src/main.js'],bundle:true,minify:!serve,write:false,format:'iife',target:'es2022',nodePaths:[process.env.FR_MODULES||path.resolve(root,'node_modules')]})
+ // Reuse the Unity game’s Russian street and panorama names without changing
+ // the stable English identifiers used by the geometry and navigation tools.
+ const strings=await file('Unity/Frunze/AgentScripts/Frunze.tsv')
+ const places=Object.fromEntries(strings.trim().split(/\r?\n/).slice(1)
+   .map(row=>row.split('\t')).filter(([key])=>/^(place|pano|stop|address)\./.test(key))
+   .map(([,english,russian])=>[english,russian]))
+ const bundle=await build({define:{__FRUNZE_PLACES__:JSON.stringify(places)},entryPoints:['src/main.js'],bundle:true,minify:!serve,write:false,format:'iife',target:'es2022',nodePaths:[process.env.FR_MODULES||path.resolve(root,'node_modules')]})
  const payload={}
  let styles=await file('src/style.css')
  if(!serve)for(const f of await readdir(assets)) {

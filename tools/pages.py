@@ -13,29 +13,32 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / 'Unity' / 'Frunze'
 PROFILE = 'Assets/Settings/Build Profiles/WebGL.asset'
 REPOSITORY = 'https://github.com/vpukhanov/Frunze'
+DOMAIN = 'frunze.pukhanov.ru'
+HOME = f'https://{DOMAIN}/'
 CREDITS = """<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frunze · Credits</title>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="{home}credits.html">
+<title>Фрунзе · Об игре</title>
 <style>
 body{background:#10181b;color:#f4f6ef;max-width:40em;padding:12vh 6%;margin:auto;font:1.05rem/1.55 system-ui,sans-serif}
 h1{font-size:clamp(40px,10vw,74px);letter-spacing:-.055em;line-height:1;margin:0 0 .5em}
 h2{font-size:1.07em;margin:2em 0 0}a{color:#ffc15a;text-underline-offset:.18em}
 </style>
-<main><h1>Frunze</h1><a href="./">Play the game</a> · <a href="{repo}">Source and controls</a>
-<h2>Streets and buildings</h2>
-<p><a href="buildings/">Compare the original and rebuilt façades</a> and choose a starting point for your walk.</p>
-<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>,
-under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.
-See the <a href="{repo}/blob/main/assets/world.json.gz">adapted geographic database</a>
-and <a href="{repo}/blob/main/SOURCES.md">reconstruction notes</a>. The models, landscape and simulated traffic include estimates.</p>
-<h2>Relief</h2>
-<p>Adapted from Yufeng Ho and Tom Hengl, OpenGeoHub,
+<main><h1>Фрунзе</h1><a href="./">Играть</a> · <a href="{repo}">Код и управление</a>
+<h2>Улицы и здания</h2>
+<p><a href="buildings/">Сравните фасады до и после доработки</a> и выберите, откуда начать прогулку.</p>
+<p>Карта © <a href="https://www.openstreetmap.org/copyright">участники OpenStreetMap</a>,
+лицензия <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.
+Доступны <a href="{repo}/blob/main/assets/world.json.gz">обработанные геоданные</a>
+и <a href="{repo}/blob/main/SOURCES.md">источники для реконструкции</a>. Некоторые детали зданий, рельефа и движения транспорта воссозданы приблизительно.</p>
+<h2>Рельеф</h2>
+<p>По материалам Yufeng Ho и Tom Hengl, OpenGeoHub,
 <a href="https://doi.org/10.5281/zenodo.18887460">GEDTM30 v1.2.0</a>,
 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-The district uses a cropped, resampled elevation raster with local grading and a reconstructed riverbank.</p>
-<h2>Type</h2><p><a href="licenses/manrope.txt">Manrope</a> ·
+Для игры вырезали фрагмент карты высот, изменили его разрешение, местами выровняли поверхность и воссоздали берег реки.</p>
+<h2>Шрифты</h2><p><a href="licenses/manrope.txt">Manrope</a> ·
 <a href="licenses/plex.txt">IBM Plex</a> · <a href="licenses/liberation.txt">Liberation Sans</a>.
-SIL Open Font License.</p></main></html>
+Лицензия SIL Open Font License.</p></main></html>
 """
 
 
@@ -115,7 +118,7 @@ def stage_gallery(out):
     if not ids or len(set(ids)) != len(ids) or sorted(ids) != sorted(keys):
         raise ValueError('Gallery labels and Unity poses must match')
     page = (directory / 'index.html').read_text()
-    play_url = 'https://vpukhanov.github.io/Frunze/#view='
+    play_url = HOME + '#view='
     if page.count(play_url) != 1:
         raise ValueError('Expected a gallery link to the game')
     target.mkdir()
@@ -135,18 +138,18 @@ def loading_screen(page, out):
     css = Path(__file__).with_name('loading.css').read_text()
     shutil.copyfile(ROOT / 'Unity/Images/Vista.webp', out / 'vista.webp')
     page = page.replace('</style>', css + '\n</style>', 1)
-    page = re.sub(r'(<img src="frunze.png" alt="">)(<h1>Frunze</h1><small>)',
+    page = re.sub(r'(<img src="frunze.png" alt="">)(<h1>Фрунзе</h1><small>)',
                   r'\2\1', page, count=1)
-    recovery = ('<div hidden id="recovery"><button type="button" onclick="location.reload()">Try again</button>'
-                f'<a href="{REPOSITORY}/releases/latest" target="_blank" rel="noopener noreferrer">Offline download ↗</a></div>')
+    recovery = ('<div hidden id="recovery"><button type="button" onclick="location.reload()">Повторить</button>'
+                f'<a href="{REPOSITORY}/releases/latest" target="_blank" rel="noopener noreferrer">Скачать для игры без сети ↗</a></div>')
     page = page.replace('</section><footer>', recovery + '</section><footer>', 1)
     failure = ('const launch=document.getElementById("launch");\n'
                '  launch.classList.add("failed");\n'
                '  document.getElementById("recovery").hidden=false;\n'
                '  statusLine.textContent = /data part|fetch|network|aborted|loader unavailable/i.test(String(error))\n'
-               '    ? "The download stopped. Check your connection, then try again."\n'
-               '    : "The game could not start. Use a WebGL 2 browser with hardware acceleration.";')
-    return re.sub(r'statusLine.textContent="The district could not start[^"]*";', lambda m:failure, page, count=1)
+               '    ? "Загрузка прервалась. Проверьте подключение и повторите попытку."\n'
+               '    : "Не удалось запустить игру. Используйте браузер с WebGL 2 и аппаратным ускорением.";')
+    return re.sub(r'statusLine.textContent="Не удалось запустить игру[^"]*";', lambda m:failure, page, count=1)
 
 
 def stage(source, out):
@@ -166,13 +169,12 @@ def stage(source, out):
             raise ValueError(f'Check Git file size and type of {name}')
     if page.count('<footer>') != 1 or page.count('</footer>') != 1:
         raise ValueError('Expected a Frunze loading screen')
-    page = re.sub(r'<footer>.*?</footer>', '<footer>Map data © <a href="https://www.openstreetmap.org/copyright" '
-                  'target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · '
-                  'Elevation GEDTM30 · <a href="credits.html" target="_blank" rel="noopener">Credits</a> · '
-                  '<a href="buildings/" target="_blank" rel="noopener">Buildings</a> · '
-                  f'<a href="{REPOSITORY}" target="_blank" rel="noopener noreferrer">Source</a></footer>', page, flags=re.S)
+    page = re.sub(r'<footer>.*?</footer>', '<footer>Карта © <a href="https://www.openstreetmap.org/copyright" '
+                  'target="_blank" rel="noopener noreferrer">участники OpenStreetMap</a> · '
+                  'Рельеф GEDTM30 · <a href="credits.html" target="_blank" rel="noopener">Об игре</a> · '
+                  '<a href="buildings/" target="_blank" rel="noopener">Здания</a> · '
+                  f'<a href="{REPOSITORY}" target="_blank" rel="noopener noreferrer">Код</a></footer>', page, flags=re.S)
     page = page.replace('</style>', 'footer a{color:inherit;text-underline-offset:.2em}</style>')
-    page = page.replace('Open the local launcher in a browser', 'Reload the page in a browser')
     (out / 'Build').mkdir(parents=True)
     split = (source / data).stat().st_size > SPLIT_AT
     for name in files:
@@ -186,9 +188,11 @@ def stage(source, out):
     for name in ('manrope.txt', 'plex.txt'):
         shutil.copyfile(ROOT / 'licenses' / name, out / 'licenses' / name)
     shutil.copyfile(PROJECT / 'Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt', out / 'licenses/liberation.txt')
+    page = page.replace('</head>', f'<link rel="canonical" href="{HOME}">\n</head>', 1)
     (out / 'index.html').write_text(loading_screen(page, out))
-    (out / 'credits.html').write_text(CREDITS.replace('{repo}', REPOSITORY))
+    (out / 'credits.html').write_text(CREDITS.replace('{repo}', REPOSITORY).replace('{home}', HOME))
     stage_gallery(out)
+    (out / 'CNAME').write_text(DOMAIN + '\n')
     (out / '.nojekyll').touch()
     print(f'Staged game in {out}')
 

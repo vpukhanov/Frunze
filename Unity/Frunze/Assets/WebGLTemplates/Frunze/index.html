@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0c1518">
 <link rel="icon" href="frunze.png">
-<title>Frunze · Yaroslavl</title>
+<title>Фрунзе · Ярославль</title>
 <style>
 *{box-sizing:border-box}
 :root{--gold:#ffc15a;--ink:#10181b;background:var(--ink);color:#f4f6ef;font-family:system-ui,-apple-system,sans-serif}
@@ -29,13 +29,13 @@ footer{position:absolute;inset:auto 16px 5vh;color:#adbec0;font-size:12px;text-a
 </style>
 </head>
 <body>
-<canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="0" aria-label="Frunze. First-person district walk. Use WASD to walk, J for jetpack, and M for the map."></canvas>
+<canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="0" aria-label="Фрунзе. Прогулка от первого лица. WASD — ходьба, J — полёт, M — карта."></canvas>
 <div id="launch" aria-live="polite"><section>
-  <img src="frunze.png" alt=""><h1>Frunze</h1><small>YAROSLAVL &nbsp; / &nbsp; RUSSIA</small>
+  <img src="frunze.png" alt=""><h1>Фрунзе</h1><small>ЯРОСЛАВЛЬ &nbsp; / &nbsp; РОССИЯ</small>
   <div class="track"><div id="bar"></div></div>
-  <p id="status">Preparing the district…</p>
-</section><footer>Map data © OpenStreetMap contributors　·　Elevation GEDTM30</footer></div>
-<div id="portrait"><section><img src="frunze.png" alt=""><h1>Frunze</h1><p>Turn your device sideways to explore.</p></section></div>
+  <p id="status">Подготовка района…</p>
+</section><footer>Карта © участники OpenStreetMap · Рельеф GEDTM30</footer></div>
+<div id="portrait"><section><img src="frunze.png" alt=""><h1>Фрунзе</h1><p>Поверните устройство горизонтально.</p></section></div>
 <script src="Build/{{{ LOADER_FILENAME }}}"></script>
 <script>
 const canvas=document.querySelector("canvas"), statusLine=document.getElementById("status");
@@ -44,13 +44,13 @@ canvas.oncontextmenu=e=>e.preventDefault();
 function notify(progress){
   const n=Math.round(progress*100);
   document.getElementById("bar").style.width=n+"%";
-  statusLine.textContent=n<90?"Loading the neighbourhood  ·  "+n+"%":"Preparing the streets…";
+  statusLine.textContent=n<90?"Загрузка района  ·  "+n+"%":"Подготовка улиц…";
 }
 function fail(error){
   console.error(error);
-  statusLine.textContent="The district could not start. Open the local launcher in a browser with WebGL 2 and hardware acceleration enabled.";
+  statusLine.textContent="Не удалось запустить игру. Откройте её в браузере с поддержкой WebGL 2 и аппаратным ускорением.";
 }
-if(location.protocol==="file:")statusLine.textContent="Open Play Frunze.command to start the local game server.";
+if(location.protocol==="file:")statusLine.textContent="Запустите Play Frunze.command, чтобы открыть игру через локальный сервер.";
 else if(typeof createUnityInstance!=="function")fail("Unity loader unavailable");
 else createUnityInstance(canvas,{
   arguments: [],
@@ -80,7 +80,7 @@ else createUnityInstance(canvas,{
   }
   function visit(){
     const fragment=location.hash.slice(1);
-    if(fragment.length<=96&&/^(drive|lot|shinko|bus|ride|ride-back|leskova|bridge|workshop|court|frunze53|residents|view=[a-z0-9]{1,30}|review=[0-9.,-]+)$/.test(fragment))
+    if(fragment.length<=96&&/^(drive|lot|shinko|bus|ride|ride-back|leskova|bridge|windows|workshop|court|frunze53|residents|view=[a-z0-9]{1,30}|review=[0-9.,-]+)$/.test(fragment))
       player.SendMessage("Exploration","VisitMap",fragment);
   }
   addEventListener("hashchange",visit);

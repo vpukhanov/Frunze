@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19400, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Frunze Settings
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.LocalizationSettings
+  m_AvailableLocales:
+  - rid: 7764591117027246157
+  - rid: 7764591117027246158
+  m_ProjectLocaleCode: ru
+  m_ResourceDatabase:
+    rid: 7764591117027246154
+  m_StartupSelectors:
+  - rid: 7764591137423622425
+  m_PreferredLoading: 1
+  m_SmartStringsSettings: {fileID: 0}
+  m_PreloadBehavior: 1
+  m_PreloadTables: []
+  m_DeferInitialization: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 7764591117027246154
+      type: {class: ResourceDatabase, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_AssetProvider:
+          m_Providers:
+          - rid: 7764591117027246161
+          m_Selected:
+            rid: -2
+    - rid: 7764591117027246157
+      type: {class: Locale, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_Code: ru
+        m_LocaleName: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439"
+        m_FallbackCode: 
+        m_Enabled: 1
+    - rid: 7764591117027246158
+      type: {class: Locale, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_Code: en
+        m_LocaleName: English
+        m_FallbackCode: 
+        m_Enabled: 1
+    - rid: 7764591117027246161
+      type: {class: ReferencedAssetProvider, ns: Unity.Localization.Providers, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_ByAddress:
+        - key: 2797a835541ec4b3fa86f44d97bae9fe_en
+          value: {fileID: 11400000, guid: bf48a33e755b54fc8843f1b2dc587ab3, type: 2}
+        - key: 2797a835541ec4b3fa86f44d97bae9fe_ru
+          value: {fileID: 11400000, guid: ac23503b7113e4e54827fad0556c4d62, type: 2}
+        - key: Frunze_en
+          value: {fileID: 11400000, guid: bf48a33e755b54fc8843f1b2dc587ab3, type: 2}
+        - key: Frunze_ru
+          value: {fileID: 11400000, guid: ac23503b7113e4e54827fad0556c4d62, type: 2}
+        m_OwnedAddresses:
+        - 2797a835541ec4b3fa86f44d97bae9fe_en
+        - 2797a835541ec4b3fa86f44d97bae9fe_ru
+        - Frunze_en
+        - Frunze_ru
+    - rid: 7764591137423622425
+      type: {class: SpecificLocaleSelector, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_LocaleId:
+          m_Code: ru

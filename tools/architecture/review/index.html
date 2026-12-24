@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <meta charset="utf-8">
+<link rel="canonical" href="https://frunze.pukhanov.ru/buildings/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Frunze · Architecture review</title>
+<title>Фрунзе · Архитектура района</title>
 <style>
   *{box-sizing:border-box}
   :root{--ink:#16201f;--paper:#f0f1eb;--line:#c4ccc3;--accent:#185a49;--handle:#c6fb99}
@@ -59,34 +60,34 @@
 </style>
 <main>
   <header>
-    <div><small>FRUNZE &nbsp; / &nbsp; YAROSLAVL &nbsp; · &nbsp; <span id="index"></span></small>
-    <h1>Building details</h1></div>
-    <nav aria-label="Viewpoints">
-      <button type="button" id="prev" aria-label="Previous view">←</button>
-      <select id="view" aria-label="Select a building and view"></select>
-      <button type="button" id="next" aria-label="Next view">→</button>
+    <div><small>ФРУНЗЕ &nbsp; / &nbsp; ЯРОСЛАВЛЬ &nbsp; · &nbsp; <span id="index"></span></small>
+    <h1>Здания в деталях</h1></div>
+    <nav aria-label="Ракурсы">
+      <button type="button" id="prev" aria-label="Предыдущий ракурс">←</button>
+      <select id="view" aria-label="Выбрать здание и ракурс"></select>
+      <button type="button" id="next" aria-label="Следующий ракурс">→</button>
     </nav>
   </header>
   <figure>
     <div class="frame">
-      <img id="current" src="avenue-after.jpg" alt="Upgraded street façade of Frunze 53">
-      <img id="old" src="avenue-before.jpg" alt="Original street façade of Frunze 53">
-      <span class="tag" id="left">Before</span>
-      <span class="tag" id="right">After</span>
+      <img id="current" src="avenue-after.jpg" alt="Фасад дома на Фрунзе, 53 после доработки">
+      <img id="old" src="avenue-before.jpg" alt="Фасад дома на Фрунзе, 53 до доработки">
+      <span class="tag" id="left">До</span>
+      <span class="tag" id="right">После</span>
       <i class="divider" aria-hidden="true"></i>
-      <input id="slider" type="range" min="0" max="100" value="42" aria-label="Share of original image" aria-describedby="help">
+      <input id="slider" type="range" min="0" max="100" value="42" aria-label="Доля исходного кадра" aria-describedby="help">
     </div>
     <footer>
       <figcaption aria-live="polite"><span id="note"></span> <a id="source" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span></a></figcaption>
-      <div class="actions"><div class="switch" role="group" aria-label="Comparison mode">
-        <button type="button" data-pos="100">Before</button>
-        <button type="button" data-pos="50">Compare</button>
-        <button type="button" data-pos="0">After</button>
+      <div class="actions"><div class="switch" role="group" aria-label="Режим сравнения">
+        <button type="button" data-pos="100">До</button>
+        <button type="button" data-pos="50">Сравнить</button>
+        <button type="button" data-pos="0">После</button>
       </div>
-      <a id="walk" target="_blank" rel="noopener noreferrer">Play this view <span aria-hidden="true">↗</span></a></div>
+      <a id="walk" target="_blank" rel="noopener noreferrer">В игру <span aria-hidden="true">↗</span></a></div>
     </footer>
   </figure>
-  <p id="help">Drag the divider or focus the image and use the arrow keys. Both renders use the same Unity camera, terrain and sun. The source link opens the real location in a new tab. Photo dates refer to publication or upload. Play this view opens the game at the same spot. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+  <p id="help">Перетащите разделитель или выберите его клавишей Tab и нажмите стрелку. В обоих кадрах совпадают положение камеры, рельеф и освещение. Внешняя ссылка открывает место на карте или фото в новой вкладке. У снимков указана дата публикации или загрузки. Кнопка «В игру» перенесёт вас в эту точку. Карта © <a href="https://www.openstreetmap.org/copyright">участники OpenStreetMap</a>.</p>
 </main>
 <script src="views.js"></script>
 <script>
@@ -95,10 +96,10 @@ const q = selector=>document.querySelector(selector)
 const view=q('#view'), slider=q('#slider')
 let group
 for(const [id,label] of scenes){
- const section={avenue:'Avenue, apartments and courtyards',restaurant:'Five commercial sites',
-  roza:'Northern Frunze Avenue',garden99:'Lebedevskaya',tp849:'Leskova and Ilyinsky Lane',
-  building:'Leskova construction site',yard:'Dunayka and Yaroslavskaya',
-  lescentre:'Leskova bus stop'}[id]
+ const section={avenue:'Проспект, дома и дворы',restaurant:'Магазины и услуги',
+  roza:'Северная часть проспекта Фрунзе',garden99:'Лебедевская улица',tp849:'Улица Лескова и Ильинский переулок',
+  building:'Стройка на улице Лескова',yard:'Дунайка и Ярославская улица',
+  lescentre:'Остановка «Улица Лескова»'}[id]
  if(section){
   group=document.createElement('optgroup')
   group.label=section
@@ -112,7 +113,7 @@ function update(){
  q('.divider').hidden=percent===0||percent===100
  q('#left').hidden=percent<18
  q('#right').hidden=percent>82
- slider.setAttribute('aria-valuetext',percent+'% before, '+(100-percent)+'% after')
+ slider.setAttribute('aria-valuetext',percent+'% до, '+(100-percent)+'% после')
  document.querySelectorAll('[data-pos]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.pos)===(percent===0||percent===100?percent:50)))
 }
 function load(index){
@@ -120,18 +121,18 @@ function load(index){
  const [id,name,caption]=scenes[view.selectedIndex]
  q('#index').textContent=String(view.selectedIndex+1).padStart(2,'0')+' / '+scenes.length
  q('#current').src=id+'-after.jpg'
- q('#current').alt='Upgraded '+name
+ q('#current').alt=name+' после доработки'
  q('#old').src=id+'-before.jpg'
- q('#old').alt='Original '+name
+ q('#old').alt=name+' до доработки'
  q('#note').textContent=caption
  const [label,url]=globalThis.frunzeReferences[id]
  const link=q('#source')
  link.href=url
  link.replaceChildren(document.createTextNode(label),Object.assign(document.createElement('span'),{textContent:'↗'}))
  link.lastElementChild.setAttribute('aria-hidden','true')
- link.setAttribute('aria-label',label+' for '+name+' (opens in a new tab)')
- link.title='Open the real-world reference on '+new URL(url).hostname
- q('#walk').href='https://vpukhanov.github.io/Frunze/#view='+encodeURIComponent(id)
+ link.setAttribute('aria-label',label+' · '+name+' (откроется в новой вкладке)')
+ link.title='Открыть источник на '+new URL(url).hostname
+ q('#walk').href='https://frunze.pukhanov.ru/#view='+encodeURIComponent(id)
  if(location.hash!=='#'+id && (location.hash||index!==0)) location.hash=id
 }
 function fromLink(){

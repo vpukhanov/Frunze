@@ -96,7 +96,9 @@ Interpolator DistrictVertex(Vertex input)
     float4 paint = UNITY_ACCESS_INSTANCED_PROP(Residents,_Paint);
     float2 gait = UNITY_ACCESS_INSTANCED_PROP(Residents,_Gait).xy;
     if (k==21 || k==10 || k==22 || k==17) o.tint *= paint.rgb;
-    // Five lens finishes share the instanced traffic and crossing phases.
+    // Only the district colour pass owns signal lenses. Architecture uses
+    // these same bytes for reflection stations (see GlassAssignments).
+    #if defined(FRUNZE_SIGNAL_LENSES)
     if (k>=96 && k<=100)
     {
         float on = k==96 ? paint.x : k==97 ? paint.y : k==98 ? paint.z :
@@ -104,6 +106,7 @@ Interpolator DistrictVertex(Vertex input)
         o.tint = lerp(float3(.116,.128,.134)+o.tint*.058, saturate(o.tint*1.15), on);
         o.finish = on>.5 ? 16u : 0u;
     }
+    #endif
     if (gait.y>.0001) Stride(p,n,k,gait);
     float3 pos = TransformObjectToWorld(p);
     if (k==10)

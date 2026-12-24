@@ -86,16 +86,16 @@ export class View {
         drawBase(this.base,this,this.atlas,this.layers)
         if(this.layers.online) this.tiles.draw(this.base,this,()=>this.refresh(true),()=>{
           this.layer('online',false)
-          this.cb.message('Online map unavailable. Switched to the local map.')
+          this.cb.message('Нет доступа к онлайн-карте. Открыта местная карта.')
         })
         this.needBase=false
         const n=85/this.k,exp=10**Math.floor(Math.log10(n))
         const metres=exp*([5,2,1].find(a=>a*exp<=n)||1)
-        el('scale').textContent=metres+' m'
+        el('scale').textContent=metres+' м'
         el('scale').style.width=metres*this.k+'px'
         const [x,y]=this.origin, [a,b,c,d]=this.atlas.extent
         el('notice').hidden=this.layers.online || x>=a && x<=c && y>=b && y<=d
-        el('notice').textContent='Beyond local coverage · Enable the online map in Layers'
+        el('notice').textContent='За границей района · Откройте «Слои» и включите карту из интернета'
         this.readout()
       }
       this.top.clearRect(0,0,this.w,this.h)
@@ -172,4 +172,3 @@ export class View {
     canvas.onblur=()=>{this.keyboard=false;this.refresh()}
   }
 }
-

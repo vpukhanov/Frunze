@@ -8,6 +8,8 @@ Use the `run_scene_tool` helper in the [Unity guide](README.md#rebuilding-the-sc
 
 | Check | Observed result |
 | --- | --- |
+| GlazingTest.Run | Verified the [Dunayka camera](https://frunze.pukhanov.ru/#windows) and the on/off contrast of all five signal lenses. Across the two visible façades, none of the 130 and 167 sampled windows was flat white on Mac, Chromium or WebKit. |
+| [Russian and English](Localization.md) | Both tables were complete. A live language change preserved the route. The two languages passed the layout checks. |
 | ArchitectureTest.Run, Entries, Shops and Shaders | 35 fitted shells and 35 detail sets, nine glass meshes. 47 roof probes matched the model colliders. This includes all three levels at Лента and its two raised plant banks. The loading yard passed 1,890 clearance checks and six dock edges blocked entry. All 50 residential and 21 commercial approaches were clear. 114 other envelopes retained. Checked material variants on Metal and GLES3. |
 | BuildingViewTest.Run | All 101 viewpoints loaded. 58 are on foot and 43 use hover. Maximum displacement from the requested position was under 0.004 mm. |
 | StreetStepTest.Run | Walked and sprinted up and back down 33 approaches over 264 trials. This includes the raised pharmacy, the restaurant, the staircase at Ilyinsky Lane 21, all twelve courtyard entrances at Frunze 49 and 51, and both entrances at Leskova 23A. |

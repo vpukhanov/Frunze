@@ -15,7 +15,7 @@ export function useSurvey(world) {
   if(!world?.bounds) return
   const next=world.bounds.map(([lat,lon])=>[lon,lat])
   const error=geometryError('area',next)
-  if(error) throw new Error('Invalid playable boundary. '+error)
+  if(error) throw new Error('Неверная граница игровой зоны. '+error)
   boundary.splice(0,boundary.length,...next)
 }
 export const xy = ([x,y]) => [(x-origin[0])*scale[0], (y-origin[1])*scale[1]]
@@ -28,7 +28,7 @@ export const midpoint = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2]
 export const format = p => p[1].toFixed(7)+', '+p[0].toFixed(7)
 export const coords = feature => feature.geometry.type==='Point' ? [feature.geometry.coordinates] : feature.geometry.coordinates[0].slice(0,-1)
 export const clamp = (n,a,b) => Math.min(b,Math.max(a,n))
-export const areaText = area => area>=1e5 ? (area/1e6).toFixed(3)+' km²' : area.toLocaleString('en-US',{maximumFractionDigits:area<10?2:0})+' m²'
+export const areaText = area => area>=1e5 ? (area/1e6).toFixed(3).replace('.',',')+' км²' : area.toLocaleString('ru-RU',{maximumFractionDigits:area<10?2:0})+' м²'
 // The two snapshots come from the same build. A note can be moved or
 // resolved later without changing the playable area shown here.
 export function mapGrowth(world) {
@@ -160,16 +160,16 @@ function orient(a,b,c) {
   return Math.abs(v)<1e-9?0:Math.sign(v)
 }
 export function geometryError(kind,points) {
-  if(!points.every(valid)) return 'Use valid latitude and longitude values.'
-  if(kind==='pin') return points.length===1?'':'Select one pin location.'
-  if(points.length<3) return 'Place at least three corners.'
-  if(points.length>10000) return 'Maximum 10,000 corners per shape.'
+  if(!points.every(valid)) return 'Проверьте широту и долготу.'
+  if(kind==='pin') return points.length===1?'':'Укажите одну точку для метки.'
+  if(points.length<3) return 'Добавьте хотя бы три вершины.'
+  if(points.length>10000) return 'Не более 10 000 вершин на контур.'
   const p=points.map(xy), segments=[]
   for(let i=0;i<p.length;i++) {
     const a=p[i], b=p[(i+1)%p.length], c=p[(i+2)%p.length]
-    if(equal(a,b)) return 'Separate overlapping corners.'
+    if(equal(a,b)) return 'Раздвиньте совпадающие вершины.'
     if(!orient(a,b,c) && (a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1])>0)
-      return 'An edge doubles back on itself.'
+      return 'Рёбра контура накладываются друг на друга.'
     segments.push({i,a,b,box:bounds([a,b])})
   }
   segments.sort((a,b)=>a.box[0]-b.box[0])
@@ -179,10 +179,10 @@ export function geometryError(kind,points) {
       const {a:c,b:d,box:other,i:j}=segments[k]
       if(box[3]<other[1] || box[1]>other[3] || [1,p.length-1].includes(Math.abs(index-j))) continue
       if(orient(a,b,c)*orient(a,b,d)<=0 && orient(c,d,a)*orient(c,d,b)<=0)
-        return 'Edges cross. Move or undo a corner.'
+        return 'Рёбра пересекаются. Передвиньте или удалите вершину.'
     }
   }
-  return Math.abs(signedArea(p))<.0001?'The area is too small.':''
+  return Math.abs(signedArea(p))<.0001?'Слишком маленькая область.':''
 }
 export function geometry(kind,points) {
   if(kind==='pin') return {type:'Point',coordinates:points[0]}

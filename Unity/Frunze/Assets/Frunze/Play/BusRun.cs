@@ -149,7 +149,7 @@ namespace Frunze
             }
             if(docking.vehicle!=Car.service)
             {
-                game.Notify("Doors closed  ·  "+On+" on  ·  "+Off+" off");
+                game.Notify(GameText.Format("Doors closed  ·  {0} on  ·  {1} off",On,Off));
                 Car.previousStop=docking;
                 game.Play(Cue.AirBrake);
                 loading=false;

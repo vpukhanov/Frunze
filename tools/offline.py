@@ -63,16 +63,16 @@ def bundle(site, destination):
     head = head.replace('"frunze.png"', '"' + icon + '"')
     vista = base64.b64encode((site / 'vista.webp').read_bytes()).decode()
     head = head.replace('"vista.webp"', '"data:image/webp;base64,' + vista + '"')
-    head = head.replace('Preparing the district…', 'Opening the offline district…')
+    head = head.replace('Подготовка района…', 'Открываем район без подключения к сети…')
     head = head.replace('href="credits.html" target="_blank" rel="noopener"',
                         'href="#credits" onclick="event.preventDefault();document.getElementById(\'credits\').showModal()"')
-    gallery = 'href="https://vpukhanov.github.io/Frunze/buildings/"'
+    gallery = 'href="https://frunze.pukhanov.ru/buildings/"'
     head = head.replace('href="buildings/"', gallery)
     if 'credits.html' in head:
         raise ValueError('Unexpected credits link')
     credits = (site / 'credits.html').read_text().split('<main>')[1].split('</main>')[0]
     credits = credits.replace('href="buildings/"', gallery)
-    credits = credits.replace('<a href="./">Play the game</a> · ', '')
+    credits = credits.replace('<a href="./">Играть</a> · ', '')
     for name in ('manrope', 'plex', 'liberation'):
         license_text = html.escape((site / 'licenses' / (name + '.txt')).read_text())
         credits = re.sub(r'<a href="licenses/' + name + r'\.txt">([^<]+)</a>', r'\1', credits)
@@ -83,7 +83,7 @@ def bundle(site, destination):
              'width:min(88vw,640px);max-height:86vh;padding:1.5rem;overflow:auto;touch-action:pan-y}'
              'dialog a{color:#ffc15a}dialog button{float:right;padding:8px 18px}dialog summary{margin:12px 0}'
              'dialog p{margin-bottom:16px}dialog pre{white-space:pre-wrap}dialog h1{font-size:42px}</style>'
-             '<dialog id="credits"><form method="dialog"><button>Close</button></form>' + credits + '</dialog>')
+             '<dialog id="credits"><form method="dialog"><button>Закрыть</button></form>' + credits + '</dialog>')
     tail, n = re.subn(r'if\(location\.protocol==="file:"\)[^\n]*\nelse if', 'if', tail)
     if n != 1:
         raise ValueError('Unexpected file launcher guard')
@@ -108,8 +108,8 @@ def bundle(site, destination):
         else:
             payloads[name] = [site / found[1]]
         tail = tail.replace(found[0], name + 'Url: localResource("' + name + '","application/octet-stream")')
-    tail = tail.replace("The download stopped. Check your connection, then try again.",
-                        "The offline file could not load. Extract the complete HTML file from the ZIP and try again.")
+    tail = tail.replace("Загрузка прервалась. Проверьте подключение и повторите попытку.",
+                        "Не удалось загрузить игру. Распакуйте HTML-файл из ZIP-архива и попробуйте ещё раз.")
     tail = tail.replace('then(player=>{', 'then(player=>{\n  doneLoading();')
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open('x') as out:

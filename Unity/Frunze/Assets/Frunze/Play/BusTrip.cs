@@ -13,7 +13,7 @@ namespace Frunze
         Traffic line;
         TransitStop origin,destination,diverted;
         public bool Blocked=>diverted!=null;
-        string Diversion=>"Move the vehicle blocking "+diverted.Name;
+        string Diversion=>GameText.Format("Move the vehicle blocking {0}",GameText.Text(diverted.Name));
         internal Traffic.Car Coach { get; private set; }
         float elapsed,still,look,tilt;
         int seat;
@@ -98,7 +98,7 @@ namespace Frunze
             Pose(0);
             game.VehicleChanged();
             game.Play(Cue.Door);
-            game.Notify("Next stop  ·  "+Name);
+            game.Notify(GameText.Format("Next stop  ·  {0}",GameText.Text(Name)));
         }
 
         public void Select()
@@ -111,7 +111,7 @@ namespace Frunze
             if(Blocked){game.Notify(Diversion);return;}
             Waiting=true;
             game.Play();
-            game.Notify("Waiting for the bus to "+Name);
+            game.Notify(GameText.Format("Waiting for the bus to {0}",GameText.Text(Name)));
             OnFoot();
         }
 
@@ -119,7 +119,7 @@ namespace Frunze
         {
             if(!Active)return;
             if(CanStepOut && TryStepOut(Coach.Berth))return;
-            game.Notify("Getting off at "+Name);
+            game.Notify(GameText.Format("Getting off at {0}",GameText.Text(Name)));
         }
 
         public void SwitchSeat()
@@ -201,7 +201,7 @@ namespace Frunze
         {
             if(!Active){Clear();return;}
             if(!actor.Travel(returnTo,returnYaw))actor.Reset(game.district.Data.landmarks[0]);
-            Finish("Back at "+origin.Name);
+            Finish(GameText.Format("Back at {0}",GameText.Text(origin.Name)));
         }
         void Finish(string notice)
         {

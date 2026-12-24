@@ -1,6 +1,6 @@
 # Leskova Street at Frunze Avenue
 
-[Start by the shelter](https://vpukhanov.github.io/Frunze/#leskova) · [Walk around the junction](https://vpukhanov.github.io/Frunze/#view=lesdoors) · [Coverage and height sources](../SOURCES.md) · [Bus service](../Unity/Transit.md)
+[Start by the shelter](https://frunze.pukhanov.ru/#leskova) · [Walk around the junction](https://frunze.pukhanov.ru/#view=lesdoors) · [Coverage and height sources](../SOURCES.md) · [Bus service](../Unity/Transit.md)
 
 ## Centre-bound platform
 

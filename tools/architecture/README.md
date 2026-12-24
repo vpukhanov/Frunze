@@ -1,6 +1,6 @@
 # Frunze architecture
 
-[Compare 101 views online](https://vpukhanov.github.io/Frunze/buildings/) · [Offline gallery](review/index.html) · [Start at the shops](review/index.html#restaurant) · [Editable Blender file](Buildings.blend) · [Game assets](../../Unity/Frunze/Assets/Frunze/Architecture)
+[Compare 101 views online](https://frunze.pukhanov.ru/buildings/) · [Offline gallery](review/index.html) · [Start at the shops](review/index.html#restaurant) · [Editable Blender file](Buildings.blend) · [Game assets](../../Unity/Frunze/Assets/Frunze/Architecture)
 
 Open `review/index.html` locally with its neighbouring `views.js` and JPEG pairs. The [map review tool](../../review/README.md#compare-the-buildings) uses the same catalog, grouped by OSM way in `review/sites.js` at the project root. Drag across each frame or tab to the image and use the arrow keys. The pairs use the same camera and sun on the expanded survey. They isolate the architecture changes, so other work on the streets, trees and people may differ in the final game.
 

@@ -6,7 +6,7 @@ Choose **Start exploring**, look left towards the carriageway and walk towards t
 
 ![Inside the saloon while the centre doors open](Images/OnBoard.jpg)
 
-Choose [Dyadkovo to Leskova](https://vpukhanov.github.io/Frunze/#ride) or [Leskova to Dyadkovo](https://vpukhanov.github.io/Frunze/#ride-back) to join the queue. In the street, look for **Ride to Leskova** or **Ride to Dyadkovo** beside a departure shelter. Press **T**, use the left trigger or tap that button. You can leave the queue with the same control or by walking away. Choose **E** instead if you want to drive.
+Choose [Dyadkovo to Leskova](https://frunze.pukhanov.ru/#ride) or [Leskova to Dyadkovo](https://frunze.pukhanov.ru/#ride-back) to join the queue. In the street, look for **Ride to Leskova** or **Ride to Dyadkovo** beside a departure shelter. Press **T**, use the left trigger or tap that button. You can leave the queue with the same control or by walking away. Choose **E** instead if you want to drive.
 
 When the doors open, the view changes to a window seat. Use the mouse, right stick or a swipe to look around. Press **C**, use **Y** or tap the seat control to switch sides. Press **E** to step off again before the doors close. The minimap and distance display show where you will get off. At the next stop the doors open and you step onto the pavement automatically. The driver continues the route.
 
@@ -18,7 +18,7 @@ Each carriageway has two mapped stops. These single-stop trips cover 418 m and 4
 
 ![A bus in follow view with the next stop marked on the minimap](Images/DriveBus.jpg)
 
-Visit [the first stop](https://vpukhanov.github.io/Frunze/#bus). When a bus arrives, press **E** beside it. If a transfer is underway, the seat request waits until the door closes. Press **E** again or step away to cancel. The controller uses the right bumper and touch uses the vehicle action at the bottom of the screen.
+Visit [the first stop](https://frunze.pukhanov.ru/#bus). When a bus arrives, press **E** beside it. If a transfer is underway, the seat request waits until the door closes. Press **E** again or step away to cancel. The controller uses the right bumper and touch uses the vehicle action at the bottom of the screen.
 
 The yellow bus on the rotating map points to a stop on your carriageway. You can pass it or stop alongside the kerb. Aim parallel to the platform and hold **Space**, the controller's **A** button or **Brake** on touch when the speed display reads **Hold brake**. The bus aligns with the stop if the remaining distance is clear. The chase camera shows the doors, and the instrument panel counts passengers. Use **C** to switch between chase, driver and bonnet views. Accelerate when the doors have closed. There is no score or required route.
 
@@ -28,7 +28,7 @@ The yellow bus on the rotating map points to a stop on your carriageway. You can
 
 All four stops are inside the playable boundary. The [centre-bound Leskova stop](https://yandex.ru/maps/16/yaroslavl/stops/stop__10079991/) at 57.58113039, 39.91182443 sits beyond the junction. The [northward extension](../tools/leskova_stop.md) adds its pavement, shelter and pedestrian approaches. An earlier build ended the trip 152 m short, on the near side of the lights.
 
-Start at [the northern landing](https://vpukhanov.github.io/Frunze/#leskova) to look around. For the return trip, board at the [other platform](https://vpukhanov.github.io/Frunze/#ride-back) south of the junction on the opposite carriageway. At a fresh start the player boarded after roughly 7 s towards Leskova or 9.4 s towards Dyadkovo. An existing session has a running service clock, so the next bus may take longer.
+Start at [the northern landing](https://frunze.pukhanov.ru/#leskova) to look around. For the return trip, board at the [other platform](https://frunze.pukhanov.ru/#ride-back) south of the junction on the opposite carriageway. At a fresh start the player boarded after roughly 7 s towards Leskova or 9.4 s towards Dyadkovo. An existing session has a running service clock, so the next bus may take longer.
 
 ## Service and traffic
 

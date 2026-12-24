@@ -55,7 +55,7 @@ export function relief(world) {
   ctx.font='500 10px Plex,monospace';ctx.textAlign='center';ctx.textBaseline='middle'
   for(const [x,y,z] of labels){
    ctx.fillStyle='#102829';ctx.beginPath();ctx.roundRect(x*s-19,y*s-8,38,16,4);ctx.fill()
-   ctx.fillStyle='#baf5ee';ctx.fillText(z+' m',x*s,y*s)
+   ctx.fillStyle='#baf5ee';ctx.fillText(z+' м',x*s,y*s)
   }
   ctx.restore()
  }

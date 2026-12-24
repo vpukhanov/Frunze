@@ -1,8 +1,10 @@
 # Frunze in Unity
 
-[Play on GitHub Pages](https://vpukhanov.github.io/Frunze/) · [Driving](https://vpukhanov.github.io/Frunze/#drive) · [Bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Passenger ride](https://vpukhanov.github.io/Frunze/#ride) · [Bridge](https://vpukhanov.github.io/Frunze/#bridge) · [Residents](https://vpukhanov.github.io/Frunze/#residents) · [Building tour](https://vpukhanov.github.io/Frunze/#view=packages)
+[Play on GitHub Pages](https://frunze.pukhanov.ru/) · [Driving](https://frunze.pukhanov.ru/#drive) · [Bus stop](https://frunze.pukhanov.ru/#bus) · [Passenger ride](https://frunze.pukhanov.ru/#ride) · [Bridge](https://frunze.pukhanov.ru/#bridge) · [Residents](https://frunze.pukhanov.ru/#residents) · [Building tour](https://frunze.pukhanov.ru/#view=packages)
 
 ![The avenue from the opening camera](Images/Avenue.jpg)
+
+The interface starts in Russian. Select **Настройки → Язык → English** to use the English labels in this guide. See [languages and HUD text](Localization.md) for the source tables, fonts and checks.
 
 Use **Start exploring** for the avenue or **Drive** to appear beside a parked vehicle. Walk up to a vehicle, face it and use **E**. Parked cars retain their location until a new session. When a moving vehicle is in view, use E to signal it. Wait for a safe stop and use E beside the vehicle to get in. You can request the seat during boarding. Stay close to the door to take over when the doors close. Use the normal movement controls to drive it away. Leaving a vehicle at speed starts a controlled stop. Press E again while stopping to cancel the exit. The player looks for a free place beside the vehicle and stays in the seat when both exits are blocked.
 
@@ -39,11 +41,11 @@ Touch devices use the left stick to move, the right side to look and contextual 
 
 ### Building tour
 
-Choose **Building tour** from Street references or press **B**. The arrows move through 101 viewpoints on 40 building footprints. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://vpukhanov.github.io/Frunze/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
+Choose **Building tour** from Street references or press **B**. The arrows move through 101 viewpoints on 40 building footprints. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://frunze.pukhanov.ru/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
 
 ### Finding the exit
 
-At the [Bondarny car park](https://vpukhanov.github.io/Frunze/#lot) press **E** beside the crossover. Use **T**, the left trigger or **Find exit** to show the route. Drive straight through the gate for about 40 m, then turn left. Try the [tyre workshop](https://vpukhanov.github.io/Frunze/#shinko) for a tighter start. Steer right out of the yard and follow Yaroslavskaya Street to the junction.
+At the [Bondarny car park](https://frunze.pukhanov.ru/#lot) press **E** beside the crossover. Use **T**, the left trigger or **Find exit** to show the route. Drive straight through the gate for about 40 m, then turn left. Try the [tyre workshop](https://frunze.pukhanov.ru/#shinko) for a tighter start. Steer right out of the yard and follow Yaroslavskaya Street to the junction.
 
 Gold marks forward travel, coral marks reverse. The distance counts down to Frunze Avenue. The prompt changes when you need to change gear. **T** or the × next to the distance hides the guide. **R** returns an occupied car to its pickup spot when that spot is free.
 
@@ -87,7 +89,7 @@ python3 -B Unity/WebLauncher/serve.py --root WebPlayer --open
 
 For Pages, use [the static player staging tool](../tools/pages.py). It creates a temporary project copy, enables Brotli compression with a JavaScript fallback and hashed file names, builds with the Web profile and stages a static site. Large data files travel as 8 MiB parts, with four requests in flight. The loader checks size, verifies SHA-256 when Web Crypto is available and retries a failed part up to twice. The offline packager verifies the hashes and puts the pieces back together.
 
-The `gh-pages` branch holds the player and a [read-only building gallery](https://vpukhanov.github.io/Frunze/buildings/). Its images load only if someone opens the gallery. The staging tool checks the public camera list against the Unity poses and copies only their paired renders and viewer code. The local review service and its annotations stay outside the site.
+The `gh-pages` branch holds the player and a [read-only building gallery](https://frunze.pukhanov.ru/buildings/). Its images load only if someone opens the gallery. The staging tool checks the public camera list against the Unity poses and copies only their paired renders and viewer code. The local review service and its annotations stay outside the site.
 
 To generate a self-contained offline copy, package the staged site using the following commands. Open the resulting HTML file in a WebGL 2 browser. Save it to disk first on systems that display a file preview.
 
@@ -117,6 +119,7 @@ run_scene_tool ArchitectureTest Run
 run_scene_tool ArchitectureTest Entries
 run_scene_tool ArchitectureTest Shops
 run_scene_tool StreetStepTest Run
+run_scene_tool LocaleSetup Apply
 run_scene_tool HudBuilder Apply
 unity command --project-path "$PWD" scene save
 ```

@@ -1,3 +1,4 @@
+import {placeLabel,decimal} from './ru.js'
 import {landmarks,rad,degrees,clamp} from './walker.js'
 import {icon} from './icons.js'
 import {placeIndex} from './places.js'
@@ -92,7 +93,7 @@ export function cartography(data,walker,travel,notify){
   }
   const nx=-Math.sin(s.yaw)*151,ny=-Math.cos(s.yaw)*151
   circle(c,nx,ny,21,'#111b20d9')
-  c.textAlign='center';c.textBaseline='middle';c.font='800 26px Manrope';c.fillStyle='#fff';c.fillText('N',nx,ny)
+  c.textAlign='center';c.textBaseline='middle';c.font='800 26px Manrope';c.fillStyle='#fff';c.fillText('С',nx,ny)
   arrow(c,0,0,0,29)
   c.restore()
  }
@@ -101,7 +102,7 @@ export function cartography(data,walker,travel,notify){
   if(c.canvas.width!==w*2){c.canvas.width=w*2;c.canvas.height=116}
   c.setTransform(2,0,0,2,0,0)
   c.clearRect(0,0,w,h)
-  const angle=degrees(s.yaw),names=['N','NE','E','SE','S','SW','W','NW']
+  const angle=degrees(s.yaw),names=['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ']
   c.textAlign='center';c.textBaseline='middle'
   for(let t=Math.floor(angle/5)*5-60;t<=angle+60;t+=5){
     let x=w*.5+(t-angle)*w/117
@@ -115,9 +116,9 @@ export function cartography(data,walker,travel,notify){
  }
  function position() {
   const a=world.origin[0]+s.y/world.scale[1],o=world.origin[1]+s.x/world.scale[0]
-  el('coords').textContent=a.toFixed(5)+'° N  '+o.toFixed(5)+'° E'
-  el('grade').textContent=Math.round(elevation(s.x,s.y))+' m'
-  el('street').textContent=places.street(s.x,s.y)
+  el('coords').textContent=decimal(a,5)+'° с. ш.  '+decimal(o,5)+'° в. д.'
+  el('grade').textContent=Math.round(elevation(s.x,s.y))+' м'
+  el('street').textContent=placeLabel(places.street(s.x,s.y))
  }
  function update(t){
   if(t-prevTime<50&&Math.abs(old-s.yaw)<.02)return
@@ -125,8 +126,8 @@ export function cartography(data,walker,travel,notify){
   if(target){
     route=guide.follow(s,target)
     const p=route.next,d=Math.atan2(p.x-s.x,p.y-s.y)-s.yaw
-    if(route.length<3.6&&s.agl<2.5){clear();notify('You reached your pin')}
-    else el('goal').textContent=['↑','↗','→','↘','↓','↙','←','↖'][Math.round(degrees(d)/45)%8]+'  '+Math.round(route.length)+' m'+(route.mode==='Fly to pin'?' · Fly':'')
+    if(route.length<3.6&&s.agl<2.5){clear();notify('Вы у цели')}
+    else el('goal').textContent=['↑','↗','→','↘','↓','↙','←','↖'][Math.round(degrees(d)/45)%8]+'  '+Math.round(route.length)+' м'+(route.mode==='Fly to pin'?' · Нужен ранец':'')
   }
   if(!document.body.classList.contains('clean')){radar();compass();position()}
  }
@@ -152,7 +153,7 @@ export function cartography(data,walker,travel,notify){
   if(contours)reliefMap(c,mapScale,[s,...landmarks,...(target?[target]:[])])
   if(target)trace(c,mapScale,2.4)
   c.fillStyle='#faf9eb';c.textAlign='center';c.textBaseline='middle'
-  if(w>335&&!contours)for(const [x,y,text,a] of [[60,98,'FRUNZE AVENUE',57],[-233,180,'LESKOVA ST',-32],[314,102,'ILYINSKAYA ST',7],[-301,-193,'DYADKOVSKAYA ST',-57]]){
+  if(w>335&&!contours)for(const [x,y,text,a] of [[60,98,'ПР-Т ФРУНЗЕ',57],[-233,180,'УЛ. ЛЕСКОВА',-32],[314,102,'ИЛЬИНСКАЯ УЛ.',7],[-301,-193,'ДЯДЬКОВСКАЯ УЛ.',-57]]){
     c.save();c.translate(x*mapScale,-y*mapScale);c.rotate(rad(a))
     c.font='bold '+(w>445?10:8)+'px Manrope';c.strokeStyle='#233033c9';c.lineWidth=3
     c.strokeText(text,0,0);c.fillText(text,0,0)
@@ -174,7 +175,7 @@ export function cartography(data,walker,travel,notify){
   }
   arrow(c,s.x*mapScale,-s.y*mapScale,s.yaw,13)
   c.restore()
-  el('routeText').textContent=target?route.mode+' · '+Math.round(route.length)+' m  /  '+Math.round(elevation(target.x,target.y))+' m elev.':'Select any point inside the outline to set a navigation pin.'
+  el('routeText').textContent=target?placeLabel(route.mode)+' · '+Math.round(route.length)+' м  /  '+Math.round(elevation(target.x,target.y))+' м над ур. моря':'Укажите цель внутри границы района.'
   el('clear').hidden=!target
   el('goal').hidden=!target
   document.querySelector('.scale').style.width=mapScale*100+'px'
@@ -185,7 +186,7 @@ export function cartography(data,walker,travel,notify){
  function locate(e){return {x:(e.offsetX-mx)/mapScale,y:(my-e.offsetY)/mapScale}}
  function setPin(p,id){
    const point=finder.pin(p)
-   if(!point){el('routeText').textContent='Choose ground closer to a path.';return}
+   if(!point){el('routeText').textContent='Выберите место ближе к дорожке.';return}
    target={...point,id}
    route=guide.follow(s,target)
    draw()
@@ -212,7 +213,7 @@ export function cartography(data,walker,travel,notify){
   const {x,y}=locate(e)
   const spot=landmarks.findIndex(k=>Math.hypot(k.x-x,k.y-y)*mapScale<12)
   if(spot>=0){choose(spot);return}
-  if(!walker.collision.inside(x,y)){el('routeText').textContent='Choose a point inside the amber boundary.';return}
+  if(!walker.collision.inside(x,y)){el('routeText').textContent='Выберите место внутри золотой границы.';return}
   setPin({x,y})
  }
  canvas.onpointermove=e=>{
@@ -221,16 +222,15 @@ export function cartography(data,walker,travel,notify){
    if(!walker.collision.inside(x,y)){description.hidden=true;return}
    canvas.style.cursor=spot?'pointer':'crosshair'
    description.hidden=!spot&&!b?.name&&!contours
-   if(!description.hidden)description.textContent=(spot?.name||b?.name||places.street(x,y))+' · '+elevation(x,y).toFixed(1)+' m ground'
+   if(!description.hidden)description.textContent=placeLabel(spot?.name||b?.name||places.street(x,y))+' · '+decimal(elevation(x,y),1)+' м над ур. моря'
  }
  canvas.onpointerleave=()=>{description.hidden=true}
  for(const [i,p] of landmarks.entries()){
   const btn=document.createElement('button')
   btn.className='place'
-  btn.innerHTML='<b>'+icon(p.icon)+'</b><span>'+(i+1)+' · '+p.name+'<small>'+p.label+'</small></span>'+icon('next')
+  btn.innerHTML='<b>'+icon(p.icon)+'</b><span>'+(i+1)+' · '+placeLabel(p.name)+'<small>'+placeLabel(p.label)+'</small></span>'+icon('next')
   btn.onclick=()=>choose(i)
   el('places').append(btn)
  }
  return {update,draw,clear}
 }
-

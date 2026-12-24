@@ -1,6 +1,6 @@
 # The Bondarny entrance and the workshop connection
 
-[Start in the car park](https://vpukhanov.github.io/Frunze/#lot) · [Start by the tyre workshop](https://vpukhanov.github.io/Frunze/#shinko)
+[Start in the car park](https://frunze.pukhanov.ru/#lot) · [Start by the tyre workshop](https://frunze.pukhanov.ru/#shinko)
 
 ![Unity reconstruction of the entrance from 2nd Bondarny Lane](../Unity/Images/Bondarny.jpg)
 

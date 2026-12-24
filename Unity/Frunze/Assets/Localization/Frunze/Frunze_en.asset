@@ -1,0 +1,3280 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19402, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: Frunze_en
+  m_EditorClassIdentifier: UnityEngine.dll::Unity.Localization.ResourceTable
+  m_LocaleCode: en
+  m_SharedData: {fileID: 11400000, guid: 69e70fa4a5ce44a609998e8297f389e1, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_Entries:
+  - rid: 7764591117027246164
+  - rid: 7764591117027246978
+  - rid: 7764591117027246979
+  - rid: 7764591117027246980
+  - rid: 7764591117027246981
+  - rid: 7764591117027246982
+  - rid: 7764591117027246983
+  - rid: 7764591117027246984
+  - rid: 7764591117027246985
+  - rid: 7764591117027246986
+  - rid: 7764591117027246987
+  - rid: 7764591117027246988
+  - rid: 7764591117027246989
+  - rid: 7764591117027246990
+  - rid: 7764591117027246991
+  - rid: 7764591117027246992
+  - rid: 7764591117027246993
+  - rid: 7764591117027246994
+  - rid: 7764591117027246995
+  - rid: 7764591117027246996
+  - rid: 7764591117027246997
+  - rid: 7764591117027246998
+  - rid: 7764591117027246999
+  - rid: 7764591117027247000
+  - rid: 7764591117027247001
+  - rid: 7764591117027247002
+  - rid: 7764591117027247003
+  - rid: 7764591117027247004
+  - rid: 7764591117027247005
+  - rid: 7764591117027247006
+  - rid: 7764591117027247007
+  - rid: 7764591117027247008
+  - rid: 7764591117027247009
+  - rid: 7764591117027247010
+  - rid: 7764591117027247011
+  - rid: 7764591117027247012
+  - rid: 7764591117027247013
+  - rid: 7764591117027247014
+  - rid: 7764591117027247015
+  - rid: 7764591117027247016
+  - rid: 7764591117027247017
+  - rid: 7764591117027247018
+  - rid: 7764591117027247019
+  - rid: 7764591117027247020
+  - rid: 7764591117027247021
+  - rid: 7764591117027247022
+  - rid: 7764591117027247023
+  - rid: 7764591117027247024
+  - rid: 7764591117027247025
+  - rid: 7764591117027247026
+  - rid: 7764591117027247027
+  - rid: 7764591117027247028
+  - rid: 7764591117027247029
+  - rid: 7764591117027247030
+  - rid: 7764591117027247031
+  - rid: 7764591117027247032
+  - rid: 7764591117027247033
+  - rid: 7764591117027247034
+  - rid: 7764591117027247035
+  - rid: 7764591117027247036
+  - rid: 7764591117027247037
+  - rid: 7764591117027247038
+  - rid: 7764591117027247039
+  - rid: 7764591117027247040
+  - rid: 7764591117027247041
+  - rid: 7764591117027247042
+  - rid: 7764591117027247043
+  - rid: 7764591117027247044
+  - rid: 7764591117027247045
+  - rid: 7764591117027247046
+  - rid: 7764591117027247047
+  - rid: 7764591117027247048
+  - rid: 7764591117027247049
+  - rid: 7764591117027247050
+  - rid: 7764591117027247051
+  - rid: 7764591117027247052
+  - rid: 7764591117027247053
+  - rid: 7764591117027247054
+  - rid: 7764591117027247055
+  - rid: 7764591117027247056
+  - rid: 7764591117027247057
+  - rid: 7764591117027247058
+  - rid: 7764591117027247059
+  - rid: 7764591117027247060
+  - rid: 7764591117027247061
+  - rid: 7764591117027247062
+  - rid: 7764591117027247063
+  - rid: 7764591117027247064
+  - rid: 7764591117027247065
+  - rid: 7764591117027247066
+  - rid: 7764591117027247067
+  - rid: 7764591117027247068
+  - rid: 7764591117027247069
+  - rid: 7764591117027247070
+  - rid: 7764591117027247071
+  - rid: 7764591117027247072
+  - rid: 7764591117027247073
+  - rid: 7764591117027247074
+  - rid: 7764591117027247075
+  - rid: 7764591117027247076
+  - rid: 7764591117027247077
+  - rid: 7764591117027247078
+  - rid: 7764591117027247079
+  - rid: 7764591117027247080
+  - rid: 7764591117027247081
+  - rid: 7764591117027247082
+  - rid: 7764591117027247083
+  - rid: 7764591117027247084
+  - rid: 7764591117027247085
+  - rid: 7764591117027247086
+  - rid: 7764591117027247087
+  - rid: 7764591117027247088
+  - rid: 7764591117027247089
+  - rid: 7764591117027247090
+  - rid: 7764591117027247091
+  - rid: 7764591117027247092
+  - rid: 7764591117027247093
+  - rid: 7764591117027247094
+  - rid: 7764591117027247095
+  - rid: 7764591117027247096
+  - rid: 7764591117027247097
+  - rid: 7764591117027247098
+  - rid: 7764591117027247099
+  - rid: 7764591117027247100
+  - rid: 7764591117027247101
+  - rid: 7764591117027247102
+  - rid: 7764591117027247103
+  - rid: 7764591137423622144
+  - rid: 7764591137423622145
+  - rid: 7764591137423622146
+  - rid: 7764591137423622147
+  - rid: 7764591137423622148
+  - rid: 7764591137423622149
+  - rid: 7764591137423622150
+  - rid: 7764591137423622151
+  - rid: 7764591137423622152
+  - rid: 7764591137423622153
+  - rid: 7764591137423622154
+  - rid: 7764591137423622155
+  - rid: 7764591137423622156
+  - rid: 7764591137423622157
+  - rid: 7764591137423622158
+  - rid: 7764591137423622159
+  - rid: 7764591137423622160
+  - rid: 7764591137423622161
+  - rid: 7764591137423622162
+  - rid: 7764591137423622163
+  - rid: 7764591137423622164
+  - rid: 7764591137423622165
+  - rid: 7764591137423622166
+  - rid: 7764591137423622167
+  - rid: 7764591137423622168
+  - rid: 7764591137423622169
+  - rid: 7764591137423622170
+  - rid: 7764591137423622171
+  - rid: 7764591137423622172
+  - rid: 7764591137423622173
+  - rid: 7764591137423622174
+  - rid: 7764591137423622175
+  - rid: 7764591137423622176
+  - rid: 7764591137423622177
+  - rid: 7764591137423622178
+  - rid: 7764591137423622179
+  - rid: 7764591137423622180
+  - rid: 7764591137423622181
+  - rid: 7764591137423622182
+  - rid: 7764591137423622183
+  - rid: 7764591137423622184
+  - rid: 7764591137423622185
+  - rid: 7764591137423622186
+  - rid: 7764591137423622187
+  - rid: 7764591137423622188
+  - rid: 7764591137423622189
+  - rid: 7764591137423622190
+  - rid: 7764591137423622191
+  - rid: 7764591137423622192
+  - rid: 7764591137423622193
+  - rid: 7764591137423622194
+  - rid: 7764591137423622195
+  - rid: 7764591137423622196
+  - rid: 7764591137423622197
+  - rid: 7764591137423622198
+  - rid: 7764591137423622199
+  - rid: 7764591137423622200
+  - rid: 7764591137423622201
+  - rid: 7764591137423622202
+  - rid: 7764591137423622203
+  - rid: 7764591137423622204
+  - rid: 7764591137423622205
+  - rid: 7764591137423622206
+  - rid: 7764591137423622207
+  - rid: 7764591137423622208
+  - rid: 7764591137423622209
+  - rid: 7764591137423622210
+  - rid: 7764591137423622211
+  - rid: 7764591137423622212
+  - rid: 7764591137423622213
+  - rid: 7764591137423622214
+  - rid: 7764591137423622215
+  - rid: 7764591137423622216
+  - rid: 7764591137423622217
+  - rid: 7764591137423622218
+  - rid: 7764591137423622219
+  - rid: 7764591137423622220
+  - rid: 7764591137423622221
+  - rid: 7764591137423622222
+  - rid: 7764591137423622223
+  - rid: 7764591137423622224
+  - rid: 7764591137423622225
+  - rid: 7764591137423622226
+  - rid: 7764591137423622227
+  - rid: 7764591137423622228
+  - rid: 7764591137423622229
+  - rid: 7764591137423622230
+  - rid: 7764591137423622231
+  - rid: 7764591137423622232
+  - rid: 7764591137423622233
+  - rid: 7764591137423622234
+  - rid: 7764591137423622235
+  - rid: 7764591137423622236
+  - rid: 7764591137423622237
+  - rid: 7764591137423622238
+  - rid: 7764591137423622239
+  - rid: 7764591137423622240
+  - rid: 7764591137423622241
+  - rid: 7764591137423622242
+  - rid: 7764591137423622243
+  - rid: 7764591137423622244
+  - rid: 7764591137423622245
+  - rid: 7764591137423622246
+  - rid: 7764591137423622247
+  - rid: 7764591137423622248
+  - rid: 7764591137423622249
+  - rid: 7764591137423622250
+  - rid: 7764591137423622251
+  - rid: 7764591137423622252
+  - rid: 7764591137423622253
+  - rid: 7764591137423622254
+  - rid: 7764591137423622255
+  - rid: 7764591137423622256
+  - rid: 7764591137423622257
+  - rid: 7764591137423622258
+  - rid: 7764591137423622259
+  - rid: 7764591137423622260
+  - rid: 7764591137423622261
+  - rid: 7764591137423622262
+  - rid: 7764591137423622263
+  - rid: 7764591137423622264
+  - rid: 7764591137423622265
+  - rid: 7764591137423622266
+  - rid: 7764591137423622267
+  - rid: 7764591137423622268
+  - rid: 7764591137423622269
+  - rid: 7764591137423622270
+  - rid: 7764591137423622271
+  - rid: 7764591137423622272
+  - rid: 7764591137423622273
+  - rid: 7764591137423622274
+  - rid: 7764591137423622275
+  - rid: 7764591137423622276
+  - rid: 7764591137423622277
+  - rid: 7764591137423622278
+  - rid: 7764591137423622279
+  - rid: 7764591137423622280
+  - rid: 7764591137423622281
+  - rid: 7764591137423622282
+  - rid: 7764591137423622283
+  - rid: 7764591137423622284
+  - rid: 7764591137423622285
+  - rid: 7764591137423622286
+  - rid: 7764591137423622287
+  - rid: 7764591137423622288
+  - rid: 7764591137423622289
+  - rid: 7764591137423622290
+  - rid: 7764591137423622291
+  - rid: 7764591137423622292
+  - rid: 7764591137423622293
+  - rid: 7764591137423622294
+  - rid: 7764591137423622295
+  - rid: 7764591137423622296
+  - rid: 7764591137423622297
+  - rid: 7764591137423622298
+  - rid: 7764591137423622299
+  - rid: 7764591137423622300
+  - rid: 7764591137423622301
+  - rid: 7764591137423622302
+  - rid: 7764591137423622303
+  - rid: 7764591137423622304
+  - rid: 7764591137423622305
+  - rid: 7764591137423622306
+  - rid: 7764591137423622307
+  - rid: 7764591137423622308
+  - rid: 7764591137423622309
+  - rid: 7764591137423622310
+  - rid: 7764591137423622311
+  - rid: 7764591137423622312
+  - rid: 7764591137423622313
+  - rid: 7764591137423622314
+  - rid: 7764591137423622315
+  - rid: 7764591137423622316
+  - rid: 7764591137423622317
+  - rid: 7764591137423622318
+  - rid: 7764591137423622319
+  - rid: 7764591137423622320
+  - rid: 7764591137423622321
+  - rid: 7764591137423622322
+  - rid: 7764591137423622323
+  - rid: 7764591137423622324
+  - rid: 7764591137423622325
+  - rid: 7764591137423622326
+  - rid: 7764591137423622327
+  - rid: 7764591137423622328
+  - rid: 7764591137423622329
+  - rid: 7764591137423622330
+  - rid: 7764591137423622331
+  - rid: 7764591137423622332
+  - rid: 7764591137423622333
+  - rid: 7764591137423622334
+  - rid: 7764591137423622335
+  - rid: 7764591137423622336
+  - rid: 7764591137423622337
+  - rid: 7764591137423622338
+  - rid: 7764591137423622339
+  - rid: 7764591137423622340
+  - rid: 7764591137423622341
+  - rid: 7764591137423622342
+  - rid: 7764591137423622343
+  - rid: 7764591137423622344
+  - rid: 7764591137423622345
+  - rid: 7764591137423622346
+  - rid: 7764591137423622347
+  - rid: 7764591137423622348
+  - rid: 7764591137423622349
+  - rid: 7764591137423622350
+  - rid: 7764591137423622351
+  - rid: 7764591137423622352
+  - rid: 7764591137423622353
+  - rid: 7764591137423622354
+  - rid: 7764591137423622355
+  - rid: 7764591137423622356
+  - rid: 7764591137423622357
+  - rid: 7764591137423622358
+  - rid: 7764591137423622359
+  - rid: 7764591137423622360
+  - rid: 7764591137423622361
+  - rid: 7764591137423622362
+  - rid: 7764591137423622363
+  - rid: 7764591137423622364
+  - rid: 7764591137423622365
+  - rid: 7764591137423622366
+  - rid: 7764591137423622367
+  - rid: 7764591137423622368
+  - rid: 7764591137423622369
+  - rid: 7764591137423622370
+  - rid: 7764591137423622371
+  - rid: 7764591137423622372
+  - rid: 7764591137423622373
+  - rid: 7764591137423622374
+  - rid: 7764591137423622375
+  - rid: 7764591137423622376
+  - rid: 7764591137423622377
+  - rid: 7764591137423622378
+  - rid: 7764591137423622379
+  - rid: 7764591137423622380
+  - rid: 7764591137423622381
+  - rid: 7764591137423622382
+  - rid: 7764591137423622383
+  - rid: 7764591137423622384
+  - rid: 7764591137423622385
+  - rid: 7764591137423622386
+  - rid: 7764591137423622387
+  - rid: 7764591137423622388
+  - rid: 7764591137423622389
+  - rid: 7764591137423622390
+  - rid: 7764591137423622391
+  - rid: 7764591137423622392
+  - rid: 7764591137423622393
+  - rid: 7764591137423622394
+  - rid: 7764591137423622395
+  - rid: 7764591137423622396
+  - rid: 7764591137423622397
+  - rid: 7764591137423622398
+  - rid: 7764591137423622399
+  - rid: 7764591137423622400
+  - rid: 7764591137423622401
+  - rid: 7764591137423622402
+  - rid: 7764591137423622403
+  - rid: 7764591137423622404
+  - rid: 7764591137423622405
+  - rid: 7764591137423622406
+  - rid: 7764591137423622407
+  - rid: 7764591137423622408
+  - rid: 7764591137423622409
+  - rid: 7764591137423622410
+  - rid: 7764591137423622411
+  - rid: 7764591137423622412
+  - rid: 7764591137423622413
+  - rid: 7764591137423622414
+  - rid: 7764591137423622415
+  - rid: 7764591137423622416
+  - rid: 7764591137423622417
+  - rid: 7764591137423622418
+  - rid: 7764591137423622419
+  - rid: 7764591137423622420
+  - rid: 7764591137423622421
+  - rid: 7764591137423622422
+  - rid: 7764591137423622423
+  references:
+    version: 2
+    RefIds:
+    - rid: 7764591117027246164
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 1095614464
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze
+    - rid: 7764591117027246978
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965440
+        m_Metadata:
+          m_Items: []
+        m_Value: YAROSLAVL  /  RUSSIA
+    - rid: 7764591117027246979
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965441
+        m_Metadata:
+          m_Items: []
+        m_Value: Walk, drive or fly through the district.
+    - rid: 7764591117027246980
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965442
+        m_Metadata:
+          m_Items: []
+        m_Value: Start exploring
+    - rid: 7764591117027246981
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965443
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive
+    - rid: 7764591117027246982
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965444
+        m_Metadata:
+          m_Items: []
+        m_Value: "57.5780\xB0 N   39.9130\xB0 E"
+    - rid: 7764591117027246983
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965445
+        m_Metadata:
+          m_Items: []
+        m_Value: "Map data \xA9 OpenStreetMap contributors  \xB7  Elevation GEDTM30"
+    - rid: 7764591117027246984
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965446
+        m_Metadata:
+          m_Items: []
+        m_Value: Paused
+    - rid: 7764591117027246985
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965447
+        m_Metadata:
+          m_Items: []
+        m_Value: Continue
+    - rid: 7764591117027246986
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965448
+        m_Metadata:
+          m_Items: []
+        m_Value: Find a car
+    - rid: 7764591117027246987
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965449
+        m_Metadata:
+          m_Items: []
+        m_Value: Controls
+    - rid: 7764591117027246988
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965450
+        m_Metadata:
+          m_Items: []
+        m_Value: Settings
+    - rid: 7764591117027246989
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965451
+        m_Metadata:
+          m_Items: []
+        m_Value: Reset to the bus stop
+    - rid: 7764591117027246990
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965452
+        m_Metadata:
+          m_Items: []
+        m_Value: Return to title
+    - rid: 7764591117027246991
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965453
+        m_Metadata:
+          m_Items: []
+        m_Value: Quit game
+    - rid: 7764591117027246992
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965454
+        m_Metadata:
+          m_Items: []
+        m_Value: ACTION
+    - rid: 7764591117027246993
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965455
+        m_Metadata:
+          m_Items: []
+        m_Value: KEYBOARD & MOUSE
+    - rid: 7764591117027246994
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965456
+        m_Metadata:
+          m_Items: []
+        m_Value: GAMEPAD
+    - rid: 7764591117027246995
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965457
+        m_Metadata:
+          m_Items: []
+        m_Value: Move / drive
+    - rid: 7764591117027246996
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965458
+        m_Metadata:
+          m_Items: []
+        m_Value: W A S D  /  arrows
+    - rid: 7764591117027246997
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965459
+        m_Metadata:
+          m_Items: []
+        m_Value: Left stick
+    - rid: 7764591117027246998
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965460
+        m_Metadata:
+          m_Items: []
+        m_Value: Look around
+    - rid: 7764591117027246999
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965461
+        m_Metadata:
+          m_Items: []
+        m_Value: Click street or drag
+    - rid: 7764591117027247000
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965462
+        m_Metadata:
+          m_Items: []
+        m_Value: Right stick
+    - rid: 7764591117027247001
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965463
+        m_Metadata:
+          m_Items: []
+        m_Value: Run or boost
+    - rid: 7764591117027247002
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965464
+        m_Metadata:
+          m_Items: []
+        m_Value: Hold Shift
+    - rid: 7764591117027247003
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965465
+        m_Metadata:
+          m_Items: []
+        m_Value: Right trigger
+    - rid: 7764591117027247004
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965466
+        m_Metadata:
+          m_Items: []
+        m_Value: Jump / rise
+    - rid: 7764591117027247005
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965467
+        m_Metadata:
+          m_Items: []
+        m_Value: Space  /  E in flight
+    - rid: 7764591117027247006
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965468
+        m_Metadata:
+          m_Items: []
+        m_Value: A  /  right bumper
+    - rid: 7764591117027247007
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965469
+        m_Metadata:
+          m_Items: []
+        m_Value: Descend
+    - rid: 7764591117027247008
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965470
+        m_Metadata:
+          m_Items: []
+        m_Value: Left bumper
+    - rid: 7764591117027247009
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965471
+        m_Metadata:
+          m_Items: []
+        m_Value: Jetpack / land
+    - rid: 7764591117027247010
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965472
+        m_Metadata:
+          m_Items: []
+        m_Value: Stop, enter or exit
+    - rid: 7764591117027247011
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965473
+        m_Metadata:
+          m_Items: []
+        m_Value: E facing a vehicle
+    - rid: 7764591117027247012
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965474
+        m_Metadata:
+          m_Items: []
+        m_Value: Right bumper
+    - rid: 7764591117027247013
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965475
+        m_Metadata:
+          m_Items: []
+        m_Value: Ride bus / leave queue
+    - rid: 7764591117027247014
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965476
+        m_Metadata:
+          m_Items: []
+        m_Value: T at a shelter
+    - rid: 7764591117027247015
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965477
+        m_Metadata:
+          m_Items: []
+        m_Value: Left trigger
+    - rid: 7764591117027247016
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965478
+        m_Metadata:
+          m_Items: []
+        m_Value: Brake / reverse
+    - rid: 7764591117027247017
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965479
+        m_Metadata:
+          m_Items: []
+        m_Value: Space  /  hold S
+    - rid: 7764591117027247018
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965480
+        m_Metadata:
+          m_Items: []
+        m_Value: A  /  stick down
+    - rid: 7764591117027247019
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965481
+        m_Metadata:
+          m_Items: []
+        m_Value: Camera, seat / horn
+    - rid: 7764591117027247020
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965482
+        m_Metadata:
+          m_Items: []
+        m_Value: Y  /  left bumper
+    - rid: 7764591117027247021
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965483
+        m_Metadata:
+          m_Items: []
+        m_Value: D-pad up
+    - rid: 7764591117027247022
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965484
+        m_Metadata:
+          m_Items: []
+        m_Value: Reset walk / vehicle
+    - rid: 7764591117027247023
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965485
+        m_Metadata:
+          m_Items: []
+        m_Value: D-pad down
+    - rid: 7764591117027247024
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965486
+        m_Metadata:
+          m_Items: []
+        m_Value: Hide interface
+    - rid: 7764591117027247025
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965487
+        m_Metadata:
+          m_Items: []
+        m_Value: Press right stick
+    - rid: 7764591117027247026
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965488
+        m_Metadata:
+          m_Items: []
+        m_Value: Menu / release mouse
+    - rid: 7764591117027247027
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965489
+        m_Metadata:
+          m_Items: []
+        m_Value: 'Hold the brake at a marked bus stop to board passengers.
+
+          B   Building tour     [  ]   Previous or next view'
+    - rid: 7764591117027247028
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965490
+        m_Metadata:
+          m_Items: []
+        m_Value: Got it
+    - rid: 7764591117027247029
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965491
+        m_Metadata:
+          m_Items: []
+        m_Value: District map
+    - rid: 7764591117027247030
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965492
+        m_Metadata:
+          m_Items: []
+        m_Value: Select a place or click inside the boundary.
+    - rid: 7764591117027247031
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965493
+        m_Metadata:
+          m_Items: []
+        m_Value: Clear route
+    - rid: 7764591117027247032
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965494
+        m_Metadata:
+          m_Items: []
+        m_Value: Route here
+    - rid: 7764591117027247033
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965495
+        m_Metadata:
+          m_Items: []
+        m_Value: Go here
+    - rid: 7764591117027247034
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965496
+        m_Metadata:
+          m_Items: []
+        m_Value: PLAYABLE AREA
+    - rid: 7764591117027247035
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965497
+        m_Metadata:
+          m_Items: []
+        m_Value: "\xA9 OpenStreetMap contributors"
+    - rid: 7764591117027247036
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965498
+        m_Metadata:
+          m_Items: []
+        m_Value: Map pin
+    - rid: 7764591117027247037
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965499
+        m_Metadata:
+          m_Items: []
+        m_Value: Review pin
+    - rid: 7764591117027247038
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965500
+        m_Metadata:
+          m_Items: []
+        m_Value: Review area
+    - rid: 7764591117027247039
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965501
+        m_Metadata:
+          m_Items: []
+        m_Value: No route
+    - rid: 7764591117027247040
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965502
+        m_Metadata:
+          m_Items: []
+        m_Value: Bearing
+    - rid: 7764591117027247041
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965503
+        m_Metadata:
+          m_Items: []
+        m_Value: Fly
+    - rid: 7764591117027247042
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965504
+        m_Metadata:
+          m_Items: []
+        m_Value: Walk
+    - rid: 7764591117027247043
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965505
+        m_Metadata:
+          m_Items: []
+        m_Value: On foot
+    - rid: 7764591117027247044
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965506
+        m_Metadata:
+          m_Items: []
+        m_Value: Arrived
+    - rid: 7764591117027247045
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965507
+        m_Metadata:
+          m_Items: []
+        m_Value: "{0} m  \xB7  {1}"
+    - rid: 7764591117027247046
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965508
+        m_Metadata:
+          m_Items: []
+        m_Value: "{0:F5}\xB0 N   {1:F5}\xB0 E"
+    - rid: 7764591117027247047
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965509
+        m_Metadata:
+          m_Items: []
+        m_Value: Street references
+    - rid: 7764591117027247048
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965510
+        m_Metadata:
+          m_Items: []
+        m_Value: Choose a camera to compare with a dated panorama.
+    - rid: 7764591117027247049
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965511
+        m_Metadata:
+          m_Items: []
+        m_Value: Open panorama
+    - rid: 7764591117027247050
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965512
+        m_Metadata:
+          m_Items: []
+        m_Value: Go to view
+    - rid: 7764591117027247051
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965513
+        m_Metadata:
+          m_Items: []
+        m_Value: Panoramas open online.
+    - rid: 7764591117027247052
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965514
+        m_Metadata:
+          m_Items: []
+        m_Value: Building tour     B
+    - rid: 7764591117027247053
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965515
+        m_Metadata:
+          m_Items: []
+        m_Value: Yandex
+    - rid: 7764591117027247054
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965516
+        m_Metadata:
+          m_Items: []
+        m_Value: Street ambience
+    - rid: 7764591117027247055
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965517
+        m_Metadata:
+          m_Items: []
+        m_Value: Sound effects
+    - rid: 7764591117027247056
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965518
+        m_Metadata:
+          m_Items: []
+        m_Value: Look sensitivity
+    - rid: 7764591117027247057
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965519
+        m_Metadata:
+          m_Items: []
+        m_Value: Field of view
+    - rid: 7764591117027247058
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965520
+        m_Metadata:
+          m_Items: []
+        m_Value: Time of day
+    - rid: 7764591117027247059
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965521
+        m_Metadata:
+          m_Items: []
+        m_Value: Morning
+    - rid: 7764591117027247060
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965522
+        m_Metadata:
+          m_Items: []
+        m_Value: Afternoon
+    - rid: 7764591117027247061
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965523
+        m_Metadata:
+          m_Items: []
+        m_Value: Evening
+    - rid: 7764591117027247062
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965524
+        m_Metadata:
+          m_Items: []
+        m_Value: Street detail
+    - rid: 7764591117027247063
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965525
+        m_Metadata:
+          m_Items: []
+        m_Value: Balanced
+    - rid: 7764591117027247064
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965526
+        m_Metadata:
+          m_Items: []
+        m_Value: Detailed
+    - rid: 7764591117027247065
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965527
+        m_Metadata:
+          m_Items: []
+        m_Value: Full quality
+    - rid: 7764591117027247066
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965528
+        m_Metadata:
+          m_Items: []
+        m_Value: Traffic
+    - rid: 7764591117027247067
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965529
+        m_Metadata:
+          m_Items: []
+        m_Value: Pedestrians
+    - rid: 7764591117027247068
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965530
+        m_Metadata:
+          m_Items: []
+        m_Value: Head motion
+    - rid: 7764591117027247069
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965531
+        m_Metadata:
+          m_Items: []
+        m_Value: Minimap
+    - rid: 7764591117027247070
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965532
+        m_Metadata:
+          m_Items: []
+        m_Value: Touch controls
+    - rid: 7764591117027247071
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965533
+        m_Metadata:
+          m_Items: []
+        m_Value: Highlighted options are enabled.
+    - rid: 7764591117027247072
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965534
+        m_Metadata:
+          m_Items: []
+        m_Value: Language
+    - rid: 7764591117027247073
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965535
+        m_Metadata:
+          m_Items: []
+        m_Value: Done
+    - rid: 7764591117027247074
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965536
+        m_Metadata:
+          m_Items: []
+        m_Value: N
+    - rid: 7764591117027247075
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965537
+        m_Metadata:
+          m_Items: []
+        m_Value: Map
+    - rid: 7764591117027247076
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965538
+        m_Metadata:
+          m_Items: []
+        m_Value: Click street to look
+    - rid: 7764591117027247077
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965539
+        m_Metadata:
+          m_Items: []
+        m_Value: Tab   Release mouse
+    - rid: 7764591117027247078
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965540
+        m_Metadata:
+          m_Items: []
+        m_Value: Space
+    - rid: 7764591117027247079
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965541
+        m_Metadata:
+          m_Items: []
+        m_Value: Run
+    - rid: 7764591117027247080
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965542
+        m_Metadata:
+          m_Items: []
+        m_Value: Jump
+    - rid: 7764591117027247081
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965543
+        m_Metadata:
+          m_Items: []
+        m_Value: Boost
+    - rid: 7764591117027247082
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965544
+        m_Metadata:
+          m_Items: []
+        m_Value: Brake
+    - rid: 7764591117027247083
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965545
+        m_Metadata:
+          m_Items: []
+        m_Value: Horn
+    - rid: 7764591117027247084
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965546
+        m_Metadata:
+          m_Items: []
+        m_Value: Jetpack
+    - rid: 7764591117027247085
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965547
+        m_Metadata:
+          m_Items: []
+        m_Value: Up
+    - rid: 7764591117027247086
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965548
+        m_Metadata:
+          m_Items: []
+        m_Value: Hover
+    - rid: 7764591117027247087
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965549
+        m_Metadata:
+          m_Items: []
+        m_Value: Land
+    - rid: 7764591117027247088
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965550
+        m_Metadata:
+          m_Items: []
+        m_Value: Seat
+    - rid: 7764591117027247089
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965551
+        m_Metadata:
+          m_Items: []
+        m_Value: View
+    - rid: 7764591117027247090
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965552
+        m_Metadata:
+          m_Items: []
+        m_Value: 3.8 m
+    - rid: 7764591117027247091
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965553
+        m_Metadata:
+          m_Items: []
+        m_Value: 0.0 m/s
+    - rid: 7764591117027247092
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965554
+        m_Metadata:
+          m_Items: []
+        m_Value: HOVER
+    - rid: 7764591117027247093
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965555
+        m_Metadata:
+          m_Items: []
+        m_Value: LANDING
+    - rid: 7764591117027247094
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965556
+        m_Metadata:
+          m_Items: []
+        m_Value: RISING
+    - rid: 7764591117027247095
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965557
+        m_Metadata:
+          m_Items: []
+        m_Value: DESCENT
+    - rid: 7764591117027247096
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965558
+        m_Metadata:
+          m_Items: []
+        m_Value: BOOST
+    - rid: 7764591117027247097
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965559
+        m_Metadata:
+          m_Items: []
+        m_Value: N NE E SE S SW W NW
+    - rid: 7764591117027247098
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965560
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze Avenue
+    - rid: 7764591117027247099
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965561
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze district
+    - rid: 7764591117027247100
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965562
+        m_Metadata:
+          m_Items: []
+        m_Value: Dyadkovskaya stop
+    - rid: 7764591117027247101
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965563
+        m_Metadata:
+          m_Items: []
+        m_Value: Residential courtyard
+    - rid: 7764591117027247102
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965564
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 49, building 2
+    - rid: 7764591117027247103
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965565
+        m_Metadata:
+          m_Items: []
+        m_Value: Leskova Street
+    - rid: 7764591137423622144
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965566
+        m_Metadata:
+          m_Items: []
+        m_Value: North junction
+    - rid: 7764591137423622145
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965567
+        m_Metadata:
+          m_Items: []
+        m_Value: Sudostroitel garages
+    - rid: 7764591137423622146
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965568
+        m_Metadata:
+          m_Items: []
+        m_Value: Garage lanes
+    - rid: 7764591137423622147
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965569
+        m_Metadata:
+          m_Items: []
+        m_Value: Lenta
+    - rid: 7764591137423622148
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965570
+        m_Metadata:
+          m_Items: []
+        m_Value: Shopping centre
+    - rid: 7764591137423622149
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965571
+        m_Metadata:
+          m_Items: []
+        m_Value: Birch grove
+    - rid: 7764591137423622150
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965572
+        m_Metadata:
+          m_Items: []
+        m_Value: South footpath
+    - rid: 7764591137423622151
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965573
+        m_Metadata:
+          m_Items: []
+        m_Value: PizzaFabrika
+    - rid: 7764591137423622152
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965574
+        m_Metadata:
+          m_Items: []
+        m_Value: Ilyinskaya Street
+    - rid: 7764591137423622153
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965575
+        m_Metadata:
+          m_Items: []
+        m_Value: Eastern courtyards
+    - rid: 7764591137423622154
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965576
+        m_Metadata:
+          m_Items: []
+        m_Value: Dunayka bridge
+    - rid: 7764591137423622155
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965577
+        m_Metadata:
+          m_Items: []
+        m_Value: Woodland crossing
+    - rid: 7764591137423622156
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965578
+        m_Metadata:
+          m_Items: []
+        m_Value: Yaroslavskaya Street
+    - rid: 7764591137423622157
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965579
+        m_Metadata:
+          m_Items: []
+        m_Value: ShinKo tyre shop
+    - rid: 7764591137423622158
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965580
+        m_Metadata:
+          m_Items: []
+        m_Value: Lebedevskaya Street
+    - rid: 7764591137423622159
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965581
+        m_Metadata:
+          m_Items: []
+        m_Value: Ilyinsky Lane
+    - rid: 7764591137423622160
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965582
+        m_Metadata:
+          m_Items: []
+        m_Value: 2nd Bondarny Lane
+    - rid: 7764591137423622161
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965583
+        m_Metadata:
+          m_Items: []
+        m_Value: Dyadkovskaya Street
+    - rid: 7764591137423622162
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965584
+        m_Metadata:
+          m_Items: []
+        m_Value: Morozovskaya Street
+    - rid: 7764591137423622163
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965585
+        m_Metadata:
+          m_Items: []
+        m_Value: Zhukovskogo Street
+    - rid: 7764591137423622164
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965586
+        m_Metadata:
+          m_Items: []
+        m_Value: Baltiyskaya Street
+    - rid: 7764591137423622165
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965587
+        m_Metadata:
+          m_Items: []
+        m_Value: Druzhnaya Street
+    - rid: 7764591137423622166
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965588
+        m_Metadata:
+          m_Items: []
+        m_Value: Bondarny car park
+    - rid: 7764591137423622167
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965589
+        m_Metadata:
+          m_Items: []
+        m_Value: Tyre workshop
+    - rid: 7764591137423622168
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965590
+        m_Metadata:
+          m_Items: []
+        m_Value: Dental clinic
+    - rid: 7764591137423622169
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965591
+        m_Metadata:
+          m_Items: []
+        m_Value: ShinKo
+    - rid: 7764591137423622170
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965592
+        m_Metadata:
+          m_Items: []
+        m_Value: Workshop bay
+    - rid: 7764591137423622171
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965593
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze market
+    - rid: 7764591137423622172
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965594
+        m_Metadata:
+          m_Items: []
+        m_Value: Dunayka
+    - rid: 7764591137423622173
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965595
+        m_Metadata:
+          m_Items: []
+        m_Value: Kindergarten 99
+    - rid: 7764591137423622174
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965596
+        m_Metadata:
+          m_Items: []
+        m_Value: Raised entrance and pharmacy
+    - rid: 7764591137423622175
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965597
+        m_Metadata:
+          m_Items: []
+        m_Value: Red loggias and pale brick
+    - rid: 7764591137423622176
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965598
+        m_Metadata:
+          m_Items: []
+        m_Value: Offset apartment wings
+    - rid: 7764591137423622177
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965599
+        m_Metadata:
+          m_Items: []
+        m_Value: Six panel sections by the stop
+    - rid: 7764591137423622178
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965600
+        m_Metadata:
+          m_Items: []
+        m_Value: Ten and twelve storeys
+    - rid: 7764591137423622179
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965601
+        m_Metadata:
+          m_Items: []
+        m_Value: "Blue roof on Frunze 51 \u043A4"
+    - rid: 7764591137423622180
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965602
+        m_Metadata:
+          m_Items: []
+        m_Value: "Wood cladding at 56\u0412"
+    - rid: 7764591137423622181
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965603
+        m_Metadata:
+          m_Items: []
+        m_Value: "Glazed entrance at 56\u0413"
+    - rid: 7764591137423622182
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965604
+        m_Metadata:
+          m_Items: []
+        m_Value: "Raised sign at 56\u0414"
+    - rid: 7764591137423622183
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965605
+        m_Metadata:
+          m_Items: []
+        m_Value: Unfinished seven-storey block
+    - rid: 7764591137423622184
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965606
+        m_Metadata:
+          m_Items: []
+        m_Value: "Twin roof crowns \xB7 closer view"
+    - rid: 7764591137423622185
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965607
+        m_Metadata:
+          m_Items: []
+        m_Value: "Brick medallion \xB7 in flight"
+    - rid: 7764591137423622186
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965608
+        m_Metadata:
+          m_Items: []
+        m_Value: Barred window and red fascia
+    - rid: 7764591137423622187
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965609
+        m_Metadata:
+          m_Items: []
+        m_Value: Tyre stacks and side entrance
+    - rid: 7764591137423622188
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965610
+        m_Metadata:
+          m_Items: []
+        m_Value: Corner loggias and gable
+    - rid: 7764591137423622189
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965611
+        m_Metadata:
+          m_Items: []
+        m_Value: Two-storey corner house
+    - rid: 7764591137423622190
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965612
+        m_Metadata:
+          m_Items: []
+        m_Value: Dyadkovo
+    - rid: 7764591137423622191
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965613
+        m_Metadata:
+          m_Items: []
+        m_Value: Leskova
+    - rid: 7764591137423622192
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965614
+        m_Metadata:
+          m_Items: []
+        m_Value: "Leskova  \xB7  City-bound stop"
+    - rid: 7764591137423622193
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965615
+        m_Metadata:
+          m_Items: []
+        m_Value: "Leskova  \xB7  Bus stop"
+    - rid: 7764591137423622194
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965616
+        m_Metadata:
+          m_Items: []
+        m_Value: "Dyadkovo  \xB7  Bus stop"
+    - rid: 7764591137423622195
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965617
+        m_Metadata:
+          m_Items: []
+        m_Value: Find exit
+    - rid: 7764591137423622196
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965618
+        m_Metadata:
+          m_Items: []
+        m_Value: Stop blocked
+    - rid: 7764591137423622197
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965619
+        m_Metadata:
+          m_Items: []
+        m_Value: Leave queue
+    - rid: 7764591137423622198
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965620
+        m_Metadata:
+          m_Items: []
+        m_Value: Ride to Leskova
+    - rid: 7764591137423622199
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965621
+        m_Metadata:
+          m_Items: []
+        m_Value: Ride to Dyadkovo
+    - rid: 7764591137423622200
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965622
+        m_Metadata:
+          m_Items: []
+        m_Value: Get off
+    - rid: 7764591137423622201
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965623
+        m_Metadata:
+          m_Items: []
+        m_Value: At the stop
+    - rid: 7764591137423622202
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965624
+        m_Metadata:
+          m_Items: []
+        m_Value: Get out
+    - rid: 7764591137423622203
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965625
+        m_Metadata:
+          m_Items: []
+        m_Value: Cancel drive
+    - rid: 7764591137423622204
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965626
+        m_Metadata:
+          m_Items: []
+        m_Value: Stop bus
+    - rid: 7764591137423622205
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965627
+        m_Metadata:
+          m_Items: []
+        m_Value: Flag down
+    - rid: 7764591137423622206
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965628
+        m_Metadata:
+          m_Items: []
+        m_Value: "Stopping\u2026"
+    - rid: 7764591137423622207
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965629
+        m_Metadata:
+          m_Items: []
+        m_Value: Move closer
+    - rid: 7764591137423622208
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965630
+        m_Metadata:
+          m_Items: []
+        m_Value: Take wheel
+    - rid: 7764591137423622209
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965631
+        m_Metadata:
+          m_Items: []
+        m_Value: Bus
+    - rid: 7764591137423622210
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965632
+        m_Metadata:
+          m_Items: []
+        m_Value: Wagon
+    - rid: 7764591137423622211
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965633
+        m_Metadata:
+          m_Items: []
+        m_Value: Saloon
+    - rid: 7764591137423622212
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965634
+        m_Metadata:
+          m_Items: []
+        m_Value: Crossover
+    - rid: 7764591137423622213
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965635
+        m_Metadata:
+          m_Items: []
+        m_Value: Courier
+    - rid: 7764591137423622214
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965636
+        m_Metadata:
+          m_Items: []
+        m_Value: Compact
+    - rid: 7764591137423622215
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965637
+        m_Metadata:
+          m_Items: []
+        m_Value: City
+    - rid: 7764591137423622216
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965638
+        m_Metadata:
+          m_Items: []
+        m_Value: SUV
+    - rid: 7764591137423622217
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965639
+        m_Metadata:
+          m_Items: []
+        m_Value: Estate
+    - rid: 7764591137423622218
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965640
+        m_Metadata:
+          m_Items: []
+        m_Value: Liftback
+    - rid: 7764591137423622219
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965641
+        m_Metadata:
+          m_Items: []
+        m_Value: Distant car
+    - rid: 7764591137423622220
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965642
+        m_Metadata:
+          m_Items: []
+        m_Value: Distant wagon
+    - rid: 7764591137423622221
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965643
+        m_Metadata:
+          m_Items: []
+        m_Value: DOCKING
+    - rid: 7764591137423622222
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965644
+        m_Metadata:
+          m_Items: []
+        m_Value: CLOSING
+    - rid: 7764591137423622223
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965645
+        m_Metadata:
+          m_Items: []
+        m_Value: BOARDING
+    - rid: 7764591137423622224
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965646
+        m_Metadata:
+          m_Items: []
+        m_Value: BUS STOP
+    - rid: 7764591137423622225
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965647
+        m_Metadata:
+          m_Items: []
+        m_Value: PARKING
+    - rid: 7764591137423622226
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965648
+        m_Metadata:
+          m_Items: []
+        m_Value: BRAKING
+    - rid: 7764591137423622227
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965649
+        m_Metadata:
+          m_Items: []
+        m_Value: REVERSE
+    - rid: 7764591137423622228
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965650
+        m_Metadata:
+          m_Items: []
+        m_Value: DRIVE
+    - rid: 7764591137423622229
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965651
+        m_Metadata:
+          m_Items: []
+        m_Value: GREEN {0:0} m
+    - rid: 7764591137423622230
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965652
+        m_Metadata:
+          m_Items: []
+        m_Value: AMBER {0:0} m
+    - rid: 7764591137423622231
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965653
+        m_Metadata:
+          m_Items: []
+        m_Value: READY  {0:0} s
+    - rid: 7764591137423622232
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965654
+        m_Metadata:
+          m_Items: []
+        m_Value: RED  {0:0} m
+    - rid: 7764591137423622233
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965655
+        m_Metadata:
+          m_Items: []
+        m_Value: RED   {0:0} s
+    - rid: 7764591137423622234
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965656
+        m_Metadata:
+          m_Items: []
+        m_Value: '{0:0} km/h'
+    - rid: 7764591137423622235
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965657
+        m_Metadata:
+          m_Items: []
+        m_Value: Hold brake
+    - rid: 7764591137423622236
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965658
+        m_Metadata:
+          m_Items: []
+        m_Value: "Rear \xB7 Stop"
+    - rid: 7764591137423622237
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965659
+        m_Metadata:
+          m_Items: []
+        m_Value: "Front \xB7 Stop"
+    - rid: 7764591137423622238
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965660
+        m_Metadata:
+          m_Items: []
+        m_Value: Rear {0:0}.{1:0} m
+    - rid: 7764591137423622239
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965661
+        m_Metadata:
+          m_Items: []
+        m_Value: Front {0:0}.{1:0} m
+    - rid: 7764591137423622240
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965662
+        m_Metadata:
+          m_Items: []
+        m_Value: Stop  {0:0} m
+    - rid: 7764591137423622241
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965663
+        m_Metadata:
+          m_Items: []
+        m_Value: D{0:0}  {1:0}.{2:0} km
+    - rid: 7764591137423622242
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965664
+        m_Metadata:
+          m_Items: []
+        m_Value: REVERSE {0:0} m
+    - rid: 7764591137423622243
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965665
+        m_Metadata:
+          m_Items: []
+        m_Value: AHEAD {0:0} m
+    - rid: 7764591137423622244
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965666
+        m_Metadata:
+          m_Items: []
+        m_Value: '{0:0} m'
+    - rid: 7764591137423622245
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965667
+        m_Metadata:
+          m_Items: []
+        m_Value: '{0:0}.{1:0} m'
+    - rid: 7764591137423622246
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965668
+        m_Metadata:
+          m_Items: []
+        m_Value: '{0:0}.{1:0} m/s'
+    - rid: 7764591137423622247
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965669
+        m_Metadata:
+          m_Items: []
+        m_Value: ARRIVING
+    - rid: 7764591137423622248
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965670
+        m_Metadata:
+          m_Items: []
+        m_Value: DEPARTING
+    - rid: 7764591137423622249
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965671
+        m_Metadata:
+          m_Items: []
+        m_Value: DELAYED
+    - rid: 7764591137423622250
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965672
+        m_Metadata:
+          m_Items: []
+        m_Value: 49 WAITING
+    - rid: 7764591137423622251
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965673
+        m_Metadata:
+          m_Items: []
+        m_Value: NEXT STOP
+    - rid: 7764591137423622252
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965674
+        m_Metadata:
+          m_Items: []
+        m_Value: '{0:0} m left'
+    - rid: 7764591137423622253
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965675
+        m_Metadata:
+          m_Items: []
+        m_Value: ~{0:0}s  {1:0} m
+    - rid: 7764591137423622254
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965676
+        m_Metadata:
+          m_Items: []
+        m_Value: Bus  {0:0} m
+    - rid: 7764591137423622255
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965677
+        m_Metadata:
+          m_Items: []
+        m_Value: '{0:0} on  {1:0} off'
+    - rid: 7764591137423622256
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965678
+        m_Metadata:
+          m_Items: []
+        m_Value: Hover engaged
+    - rid: 7764591137423622257
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965679
+        m_Metadata:
+          m_Items: []
+        m_Value: Descending
+    - rid: 7764591137423622258
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965680
+        m_Metadata:
+          m_Items: []
+        m_Value: Landed
+    - rid: 7764591137423622259
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965681
+        m_Metadata:
+          m_Items: []
+        m_Value: Edge of the mapped area
+    - rid: 7764591137423622260
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965682
+        m_Metadata:
+          m_Items: []
+        m_Value: Full screen is available in the player
+    - rid: 7764591137423622261
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965683
+        m_Metadata:
+          m_Items: []
+        m_Value: "Route to Frunze Avenue  \xB7  Watch for traffic"
+    - rid: 7764591137423622262
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965684
+        m_Metadata:
+          m_Items: []
+        m_Value: Choose a point closer to a path
+    - rid: 7764591137423622263
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965685
+        m_Metadata:
+          m_Items: []
+        m_Value: Choose a nearby street
+    - rid: 7764591137423622264
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965686
+        m_Metadata:
+          m_Items: []
+        m_Value: Turn on traffic to ride a bus
+    - rid: 7764591137423622265
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965687
+        m_Metadata:
+          m_Items: []
+        m_Value: "You\u2019ve arrived"
+    - rid: 7764591137423622266
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965688
+        m_Metadata:
+          m_Items: []
+        m_Value: Choose a point inside the amber boundary
+    - rid: 7764591137423622267
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965689
+        m_Metadata:
+          m_Items: []
+        m_Value: No footpath nearby
+    - rid: 7764591137423622268
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965690
+        m_Metadata:
+          m_Items: []
+        m_Value: Left the bus queue
+    - rid: 7764591137423622269
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965691
+        m_Metadata:
+          m_Items: []
+        m_Value: Move the vehicle blocking {0}
+    - rid: 7764591137423622270
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965692
+        m_Metadata:
+          m_Items: []
+        m_Value: "Next stop  \xB7  {0}"
+    - rid: 7764591137423622271
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965693
+        m_Metadata:
+          m_Items: []
+        m_Value: Waiting for the bus to {0}
+    - rid: 7764591137423622272
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965694
+        m_Metadata:
+          m_Items: []
+        m_Value: Getting off at {0}
+    - rid: 7764591137423622273
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965695
+        m_Metadata:
+          m_Items: []
+        m_Value: Back at {0}
+    - rid: 7764591137423622274
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965696
+        m_Metadata:
+          m_Items: []
+        m_Value: Seat request cancelled
+    - rid: 7764591137423622275
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965697
+        m_Metadata:
+          m_Items: []
+        m_Value: Wait for the doors to close
+    - rid: 7764591137423622276
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965698
+        m_Metadata:
+          m_Items: []
+        m_Value: Braking to get out
+    - rid: 7764591137423622277
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965699
+        m_Metadata:
+          m_Items: []
+        m_Value: Staying in the vehicle
+    - rid: 7764591137423622278
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965700
+        m_Metadata:
+          m_Items: []
+        m_Value: Stand beside a parked or stopped vehicle
+    - rid: 7764591137423622279
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965701
+        m_Metadata:
+          m_Items: []
+        m_Value: Taking over when the doors clear
+    - rid: 7764591137423622280
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965702
+        m_Metadata:
+          m_Items: []
+        m_Value: "Signalled  \xB7  Walk up when it stops"
+    - rid: 7764591137423622281
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965703
+        m_Metadata:
+          m_Items: []
+        m_Value: Wait for a safe place to stop
+    - rid: 7764591137423622282
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965704
+        m_Metadata:
+          m_Items: []
+        m_Value: "Slowing down  \xB7  Wait by the road"
+    - rid: 7764591137423622283
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965705
+        m_Metadata:
+          m_Items: []
+        m_Value: Walk closer to the door
+    - rid: 7764591137423622284
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965706
+        m_Metadata:
+          m_Items: []
+        m_Value: Let the passengers finish first
+    - rid: 7764591137423622285
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965707
+        m_Metadata:
+          m_Items: []
+        m_Value: "{0}  \xB7  Driver\u2019s seat"
+    - rid: 7764591137423622286
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965708
+        m_Metadata:
+          m_Items: []
+        m_Value: No room to get out here
+    - rid: 7764591137423622287
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965709
+        m_Metadata:
+          m_Items: []
+        m_Value: The original spot is occupied
+    - rid: 7764591137423622288
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965710
+        m_Metadata:
+          m_Items: []
+        m_Value: Returned to the starting spot
+    - rid: 7764591137423622289
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965711
+        m_Metadata:
+          m_Items: []
+        m_Value: "Driver\u2019s view"
+    - rid: 7764591137423622290
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965712
+        m_Metadata:
+          m_Items: []
+        m_Value: Bonnet camera
+    - rid: 7764591137423622291
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965713
+        m_Metadata:
+          m_Items: []
+        m_Value: Follow camera
+    - rid: 7764591137423622292
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965714
+        m_Metadata:
+          m_Items: []
+        m_Value: Path blocked
+    - rid: 7764591137423622293
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965715
+        m_Metadata:
+          m_Items: []
+        m_Value: "Bus stop  \xB7  Hold the brake beside the kerb"
+    - rid: 7764591137423622294
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965716
+        m_Metadata:
+          m_Items: []
+        m_Value: Bus bay obstructed
+    - rid: 7764591137423622295
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965717
+        m_Metadata:
+          m_Items: []
+        m_Value: Pulling up to the kerb
+    - rid: 7764591137423622296
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965718
+        m_Metadata:
+          m_Items: []
+        m_Value: "Doors closed  \xB7  {0} on  \xB7  {1} off"
+    - rid: 7764591137423622297
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965719
+        m_Metadata:
+          m_Items: []
+        m_Value: Pump station
+    - rid: 7764591137423622298
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965720
+        m_Metadata:
+          m_Items: []
+        m_Value: Rooftop
+    - rid: 7764591137423622299
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965721
+        m_Metadata:
+          m_Items: []
+        m_Value: Stepped balconies
+    - rid: 7764591137423622300
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965722
+        m_Metadata:
+          m_Items: []
+        m_Value: Storefront
+    - rid: 7764591137423622301
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965723
+        m_Metadata:
+          m_Items: []
+        m_Value: Arcade
+    - rid: 7764591137423622302
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965724
+        m_Metadata:
+          m_Items: []
+        m_Value: Doors
+    - rid: 7764591137423622303
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965725
+        m_Metadata:
+          m_Items: []
+        m_Value: Pharmacy
+    - rid: 7764591137423622304
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965726
+        m_Metadata:
+          m_Items: []
+        m_Value: Roof
+    - rid: 7764591137423622305
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965727
+        m_Metadata:
+          m_Items: []
+        m_Value: Side entrance
+    - rid: 7764591137423622306
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965728
+        m_Metadata:
+          m_Items: []
+        m_Value: Supermarket
+    - rid: 7764591137423622307
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965729
+        m_Metadata:
+          m_Items: []
+        m_Value: Window displays
+    - rid: 7764591137423622308
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965730
+        m_Metadata:
+          m_Items: []
+        m_Value: Access ramp
+    - rid: 7764591137423622309
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965731
+        m_Metadata:
+          m_Items: []
+        m_Value: Flower shop
+    - rid: 7764591137423622310
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965732
+        m_Metadata:
+          m_Items: []
+        m_Value: Avenue
+    - rid: 7764591137423622311
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965733
+        m_Metadata:
+          m_Items: []
+        m_Value: Entrance
+    - rid: 7764591137423622312
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965734
+        m_Metadata:
+          m_Items: []
+        m_Value: Loggias
+    - rid: 7764591137423622313
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965735
+        m_Metadata:
+          m_Items: []
+        m_Value: Courtyard
+    - rid: 7764591137423622314
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965736
+        m_Metadata:
+          m_Items: []
+        m_Value: Long wing
+    - rid: 7764591137423622315
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965737
+        m_Metadata:
+          m_Items: []
+        m_Value: Parcel shelves
+    - rid: 7764591137423622316
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965738
+        m_Metadata:
+          m_Items: []
+        m_Value: Shop corner
+    - rid: 7764591137423622317
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965739
+        m_Metadata:
+          m_Items: []
+        m_Value: Balcony detail
+    - rid: 7764591137423622318
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965740
+        m_Metadata:
+          m_Items: []
+        m_Value: Window returns
+    - rid: 7764591137423622319
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965741
+        m_Metadata:
+          m_Items: []
+        m_Value: Beneath the awning
+    - rid: 7764591137423622320
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965742
+        m_Metadata:
+          m_Items: []
+        m_Value: Service windows
+    - rid: 7764591137423622321
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965743
+        m_Metadata:
+          m_Items: []
+        m_Value: Washer fluid
+    - rid: 7764591137423622322
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965744
+        m_Metadata:
+          m_Items: []
+        m_Value: Courtyard entry
+    - rid: 7764591137423622323
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965745
+        m_Metadata:
+          m_Items: []
+        m_Value: Panel block
+    - rid: 7764591137423622324
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965746
+        m_Metadata:
+          m_Items: []
+        m_Value: Service buildings
+    - rid: 7764591137423622325
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965747
+        m_Metadata:
+          m_Items: []
+        m_Value: Street corner
+    - rid: 7764591137423622326
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965748
+        m_Metadata:
+          m_Items: []
+        m_Value: Kiosks
+    - rid: 7764591137423622327
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965749
+        m_Metadata:
+          m_Items: []
+        m_Value: Lower roof
+    - rid: 7764591137423622328
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965750
+        m_Metadata:
+          m_Items: []
+        m_Value: Pickup point
+    - rid: 7764591137423622329
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965751
+        m_Metadata:
+          m_Items: []
+        m_Value: Stepped roof
+    - rid: 7764591137423622330
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965752
+        m_Metadata:
+          m_Items: []
+        m_Value: Avenue side
+    - rid: 7764591137423622331
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965753
+        m_Metadata:
+          m_Items: []
+        m_Value: South end
+    - rid: 7764591137423622332
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965754
+        m_Metadata:
+          m_Items: []
+        m_Value: Kitchen roof
+    - rid: 7764591137423622333
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965755
+        m_Metadata:
+          m_Items: []
+        m_Value: North entrance
+    - rid: 7764591137423622334
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965756
+        m_Metadata:
+          m_Items: []
+        m_Value: Playground side
+    - rid: 7764591137423622335
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965757
+        m_Metadata:
+          m_Items: []
+        m_Value: Shop window
+    - rid: 7764591137423622336
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965758
+        m_Metadata:
+          m_Items: []
+        m_Value: Dental offices
+    - rid: 7764591137423622337
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965759
+        m_Metadata:
+          m_Items: []
+        m_Value: Rear wall
+    - rid: 7764591137423622338
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965760
+        m_Metadata:
+          m_Items: []
+        m_Value: Roof plant
+    - rid: 7764591137423622339
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965761
+        m_Metadata:
+          m_Items: []
+        m_Value: Stair tower
+    - rid: 7764591137423622340
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965762
+        m_Metadata:
+          m_Items: []
+        m_Value: Hypermarket
+    - rid: 7764591137423622341
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965763
+        m_Metadata:
+          m_Items: []
+        m_Value: Loading yard
+    - rid: 7764591137423622342
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965764
+        m_Metadata:
+          m_Items: []
+        m_Value: Pickup windows
+    - rid: 7764591137423622343
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965765
+        m_Metadata:
+          m_Items: []
+        m_Value: Roof sign
+    - rid: 7764591137423622344
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965766
+        m_Metadata:
+          m_Items: []
+        m_Value: Sliding doors
+    - rid: 7764591137423622345
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965767
+        m_Metadata:
+          m_Items: []
+        m_Value: "\u041B\u0435\u043D\u0442\u0430 entrance"
+    - rid: 7764591137423622346
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965768
+        m_Metadata:
+          m_Items: []
+        m_Value: Bays (estimate)
+    - rid: 7764591137423622347
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965769
+        m_Metadata:
+          m_Items: []
+        m_Value: Service door
+    - rid: 7764591137423622348
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965770
+        m_Metadata:
+          m_Items: []
+        m_Value: Low stall
+    - rid: 7764591137423622349
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965771
+        m_Metadata:
+          m_Items: []
+        m_Value: Shop
+    - rid: 7764591137423622350
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965772
+        m_Metadata:
+          m_Items: []
+        m_Value: Shutters
+    - rid: 7764591137423622351
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965773
+        m_Metadata:
+          m_Items: []
+        m_Value: Service yard
+    - rid: 7764591137423622352
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965774
+        m_Metadata:
+          m_Items: []
+        m_Value: Street
+    - rid: 7764591137423622353
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965775
+        m_Metadata:
+          m_Items: []
+        m_Value: West wall
+    - rid: 7764591137423622354
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965776
+        m_Metadata:
+          m_Items: []
+        m_Value: Elevation
+    - rid: 7764591137423622355
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965777
+        m_Metadata:
+          m_Items: []
+        m_Value: Front door
+    - rid: 7764591137423622356
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965778
+        m_Metadata:
+          m_Items: []
+        m_Value: Parcel centre
+    - rid: 7764591137423622357
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965779
+        m_Metadata:
+          m_Items: []
+        m_Value: Pickup signs
+    - rid: 7764591137423622358
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965780
+        m_Metadata:
+          m_Items: []
+        m_Value: Classroom wing
+    - rid: 7764591137423622359
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965781
+        m_Metadata:
+          m_Items: []
+        m_Value: Service wing
+    - rid: 7764591137423622360
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965782
+        m_Metadata:
+          m_Items: []
+        m_Value: Apartments
+    - rid: 7764591137423622361
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965783
+        m_Metadata:
+          m_Items: []
+        m_Value: Door
+    - rid: 7764591137423622362
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965784
+        m_Metadata:
+          m_Items: []
+        m_Value: Tower
+    - rid: 7764591137423622363
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965785
+        m_Metadata:
+          m_Items: []
+        m_Value: Eastern stairs
+    - rid: 7764591137423622364
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965786
+        m_Metadata:
+          m_Items: []
+        m_Value: Eastern wing
+    - rid: 7764591137423622365
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965787
+        m_Metadata:
+          m_Items: []
+        m_Value: Upper floors
+    - rid: 7764591137423622366
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965788
+        m_Metadata:
+          m_Items: []
+        m_Value: Western wing
+    - rid: 7764591137423622367
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965789
+        m_Metadata:
+          m_Items: []
+        m_Value: Exterior stair
+    - rid: 7764591137423622368
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965790
+        m_Metadata:
+          m_Items: []
+        m_Value: Bay windows
+    - rid: 7764591137423622369
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965791
+        m_Metadata:
+          m_Items: []
+        m_Value: Stair towers
+    - rid: 7764591137423622370
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965792
+        m_Metadata:
+          m_Items: []
+        m_Value: Avenue steps
+    - rid: 7764591137423622371
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965793
+        m_Metadata:
+          m_Items: []
+        m_Value: Blue fence
+    - rid: 7764591137423622372
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965794
+        m_Metadata:
+          m_Items: []
+        m_Value: Construction
+    - rid: 7764591137423622373
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965795
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze side
+    - rid: 7764591137423622374
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965796
+        m_Metadata:
+          m_Items: []
+        m_Value: Roof lattice
+    - rid: 7764591137423622375
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965797
+        m_Metadata:
+          m_Items: []
+        m_Value: Service building
+    - rid: 7764591137423622376
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965798
+        m_Metadata:
+          m_Items: []
+        m_Value: Structure
+    - rid: 7764591137423622377
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965799
+        m_Metadata:
+          m_Items: []
+        m_Value: Upper level
+    - rid: 7764591137423622378
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965800
+        m_Metadata:
+          m_Items: []
+        m_Value: Bay
+    - rid: 7764591137423622379
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965801
+        m_Metadata:
+          m_Items: []
+        m_Value: Workshop
+    - rid: 7764591137423622380
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965802
+        m_Metadata:
+          m_Items: []
+        m_Value: Workshop interior
+    - rid: 7764591137423622381
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965803
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 41
+    - rid: 7764591137423622382
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965804
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 43/30
+    - rid: 7764591137423622383
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807739965805
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 45
+    - rid: 7764591137423622384
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159744
+        m_Metadata:
+          m_Items: []
+        m_Value: "Frunze 45\u0410"
+    - rid: 7764591137423622385
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159745
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 47
+    - rid: 7764591137423622386
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159746
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 49
+    - rid: 7764591137423622387
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159747
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 49 k2
+    - rid: 7764591137423622388
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159748
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 51
+    - rid: 7764591137423622389
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159749
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 51 k2
+    - rid: 7764591137423622390
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159750
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 51 k3
+    - rid: 7764591137423622391
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159751
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 51 k4
+    - rid: 7764591137423622392
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159752
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze 53
+    - rid: 7764591137423622393
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159753
+        m_Metadata:
+          m_Items: []
+        m_Value: "Frunze 54\u0411"
+    - rid: 7764591137423622394
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159754
+        m_Metadata:
+          m_Items: []
+        m_Value: "Frunze 56\u0412"
+    - rid: 7764591137423622395
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159755
+        m_Metadata:
+          m_Items: []
+        m_Value: "Frunze 56\u0413"
+    - rid: 7764591137423622396
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159756
+        m_Metadata:
+          m_Items: []
+        m_Value: "Frunze 56\u0414"
+    - rid: 7764591137423622397
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159757
+        m_Metadata:
+          m_Items: []
+        m_Value: "Frunze 56\u0418"
+    - rid: 7764591137423622398
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159758
+        m_Metadata:
+          m_Items: []
+        m_Value: Ilyinskaya 19
+    - rid: 7764591137423622399
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159759
+        m_Metadata:
+          m_Items: []
+        m_Value: Ilyinskaya 30
+    - rid: 7764591137423622400
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159760
+        m_Metadata:
+          m_Items: []
+        m_Value: Ilyinsky Lane 21
+    - rid: 7764591137423622401
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159761
+        m_Metadata:
+          m_Items: []
+        m_Value: Ilyinsky Lane 25
+    - rid: 7764591137423622402
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159762
+        m_Metadata:
+          m_Items: []
+        m_Value: Lebedevskaya 24
+    - rid: 7764591137423622403
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159763
+        m_Metadata:
+          m_Items: []
+        m_Value: Lebedevskaya 26
+    - rid: 7764591137423622404
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159764
+        m_Metadata:
+          m_Items: []
+        m_Value: Leskova 21
+    - rid: 7764591137423622405
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159765
+        m_Metadata:
+          m_Items: []
+        m_Value: Leskova 23
+    - rid: 7764591137423622406
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159766
+        m_Metadata:
+          m_Items: []
+        m_Value: Leskova 23A
+    - rid: 7764591137423622407
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159767
+        m_Metadata:
+          m_Items: []
+        m_Value: Leskova 28
+    - rid: 7764591137423622408
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159768
+        m_Metadata:
+          m_Items: []
+        m_Value: Yaroslavskaya 33A
+    - rid: 7764591137423622409
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159769
+        m_Metadata:
+          m_Items: []
+        m_Value: "Frunze 51 \u043A3"
+    - rid: 7764591137423622410
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159770
+        m_Metadata:
+          m_Items: []
+        m_Value: Yaroslavskaya 33
+    - rid: 7764591137423622411
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159771
+        m_Metadata:
+          m_Items: []
+        m_Value: Baltiyskaya 2/31
+    - rid: 7764591137423622412
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159772
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive bus
+    - rid: 7764591137423622413
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159773
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive wagon
+    - rid: 7764591137423622414
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159774
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive saloon
+    - rid: 7764591137423622415
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159775
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive crossover
+    - rid: 7764591137423622416
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159776
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive courier
+    - rid: 7764591137423622417
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159777
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive compact
+    - rid: 7764591137423622418
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159778
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive city
+    - rid: 7764591137423622419
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159779
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive suv
+    - rid: 7764591137423622420
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159780
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive estate
+    - rid: 7764591137423622421
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159781
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive liftback
+    - rid: 7764591137423622422
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159782
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive distant car
+    - rid: 7764591137423622423
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 807744159783
+        m_Metadata:
+          m_Items: []
+        m_Value: Drive distant wagon

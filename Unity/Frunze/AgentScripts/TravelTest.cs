@@ -47,13 +47,16 @@ public static class TravelTest
         {
             g.Show(Page.Compare);
             Click(h.shots[i]);
-            Require(i==h.SelectedView && h.sourceTitle.text==data.views[i].name,"Photo button "+i);
+            Require(i==h.SelectedView && h.sourceTitle.text==GameText.Text(data.views[i].name),"Photo button "+i);
             Click(h.GetComponentsInChildren<HudButton>().Single(b=>b.command==Command.View));
             Require(g.Exploring && g.Comparison==i,"View "+i);
             if(g.Player.Flight!=Pack.Off)flights++;
         }
         g.VisitMap("bridge");
         Require(g.Comparison<0 && g.Player.Point==data.landmarks[8].Point,"Bridge link");
+        g.VisitMap("windows");
+        Require(g.Player.Flight==Pack.Hover && Mathf.Abs(g.Player.Altitude-49.4f)<.02f
+            && Vector2.Distance(g.Player.Point,new Vector2(365.059f,-142.193f))<.02f,"Dunayka window link");
         g.VisitMap("workshop");
         Require(g.Player.Point==data.landmarks[9].Point,"Workshop link");
         g.VisitMap("residents");
@@ -78,7 +81,7 @@ public static class TravelTest
         Click(h.stops[9]);
         var length=h.routeLabel.text;
         Click(h.routeAction);
-        Require(g.Guide.Points.Count>2 && length.StartsWith(Mathf.RoundToInt(g.Guide.Length)+" m"),"Flight preview differs from route");
+        Require(g.Guide.Points.Count>2 && length==GameText.Format("{0} m  ·  {1}",Mathf.RoundToInt(g.Guide.Length),GameText.Text("Fly")),"Flight preview differs from route");
         g.Restart();
         return new {clicks, stops=h.stops.Length,views=h.shots.Length,flights,length};
     }

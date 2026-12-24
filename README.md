@@ -1,10 +1,14 @@
 # Frunze · Yaroslavl
 
-[**Play in your browser**](https://vpukhanov.github.io/Frunze/) · [Compare buildings](https://vpukhanov.github.io/Frunze/buildings/) · [Download for offline play](https://github.com/vpukhanov/Frunze/releases/latest)
+[**Play in your browser**](https://frunze.pukhanov.ru/) · [Compare buildings](https://frunze.pukhanov.ru/buildings/) · [Download for offline play](https://github.com/vpukhanov/Frunze/releases/latest)
+
+**По-русски** · [Играть](https://frunze.pukhanov.ru/) · [Вид на двор с моста](https://frunze.pukhanov.ru/#windows) · [Как сменить язык](Unity/Localization.md)
+
+The game starts in Russian. For English, select **Настройки → Язык → English**. The setting lasts for the current session.
 
 Walk, fly or drive through **0.482 km² of Yaroslavl** around Prospekt Frunze. Walk past the florist on Leskova Street, board a bus on the avenue or drive from the tyre workshop on Yaroslavskaya Street to the Dunayka crossing. One game unit equals one metre.
 
-[![Line 49 arriving at the stop](Unity/Images/Boarding.jpg)](https://vpukhanov.github.io/Frunze/#ride)
+[![Line 49 arriving at the stop](Unity/Images/Boarding.jpg)](https://frunze.pukhanov.ru/#ride)
 
 The Unity Web player downloads about 116 MB on first launch. Use a browser with WebGL 2, give the game focus and turn a phone sideways. To play offline, extract the ZIP and open **Play Frunze.html** in a desktop browser. No sign-in is required. The game has no player accounts, Unity Cloud link or game telemetry.
 
@@ -14,27 +18,30 @@ For Apple Silicon, see the [native Mac build guide](Unity/Mac.md). Full quality 
 
 | Start here | Controls |
 | --- | --- |
-| [Walk across the Dunayka](https://vpukhanov.github.io/Frunze/#bridge) | Move with **WASD** or the arrow keys. Hold **Shift** to run. **J** toggles the jetpack. Rise with **Space** or **E**, descend with **Q** or **C** and hold **Shift** to boost. |
-| [Drive a car](https://vpukhanov.github.io/Frunze/#drive) | Press **E** beside a stopped vehicle. To flag down moving traffic, face the vehicle and press **E**, then use **E** beside it once it stops. Use **W** to accelerate, **A** and **D** to steer, **S** to brake and reverse, **Space** to stop hard and **Q** for the horn. Press **C** to switch cameras and **E** to get out. |
-| [Leave the car park](https://vpukhanov.github.io/Frunze/#lot) or [start by the workshop](https://vpukhanov.github.io/Frunze/#shinko) | Press **E** to get in and **T** for **Find exit**. Follow the gold line on the minimap towards Frunze Avenue. Coral sections mean reverse. Check for people and traffic as you merge. |
-| [Ride to Leskova](https://vpukhanov.github.io/Frunze/#ride) or [ride back](https://vpukhanov.github.io/Frunze/#ride-back) | Press **T** at a departure shelter to join or leave the queue. Two southbound displays count down to the next bus. **C** changes seats. **E** lets you off before departure. After one stop you step onto the pavement automatically. |
-| [Drive line 49](https://vpukhanov.github.io/Frunze/#bus) | Press **E** beside the bus. During boarding, stay beside the door to take over once it closes, or press **E** to cancel. Follow the yellow stop marker on the minimap. Pull up parallel to the kerb and hold **Space**. Watch passengers get off at the middle door and board at the front. |
-| [Explore Leskova Street](https://vpukhanov.github.io/Frunze/#leskova) | Watch the pedestrian signals at the junction or walk around the shopping centre and florist. Use **B** and the bracket keys to tour the buildings. |
-| [Explore the buildings](https://vpukhanov.github.io/Frunze/#view=packages) | Press **B** on foot and use **[** or **]** to switch views. **V** opens street references. **M** opens the map. **H** hides the interface. **R** recovers a vehicle or resets the walk. **Esc** opens the menu. |
+| [Walk across the Dunayka](https://frunze.pukhanov.ru/#bridge) | Move with **WASD** or the arrow keys. Hold **Shift** to run. **J** toggles the jetpack. Rise with **Space** or **E**, descend with **Q** or **C** and hold **Shift** to boost. |
+| [Drive a car](https://frunze.pukhanov.ru/#drive) | Press **E** beside a stopped vehicle. To flag down moving traffic, face the vehicle and press **E**, then use **E** beside it once it stops. Use **W** to accelerate, **A** and **D** to steer, **S** to brake and reverse, **Space** to stop hard and **Q** for the horn. Press **C** to switch cameras and **E** to get out. |
+| [Leave the car park](https://frunze.pukhanov.ru/#lot) or [start by the workshop](https://frunze.pukhanov.ru/#shinko) | Press **E** to get in and **T** for **Find exit**. Follow the gold line on the minimap towards Frunze Avenue. Coral sections mean reverse. Check for people and traffic as you merge. |
+| [Ride to Leskova](https://frunze.pukhanov.ru/#ride) or [ride back](https://frunze.pukhanov.ru/#ride-back) | Press **T** at a departure shelter to join or leave the queue. Two southbound displays count down to the next bus. **C** changes seats. **E** lets you off before departure. After one stop you step onto the pavement automatically. |
+| [Drive line 49](https://frunze.pukhanov.ru/#bus) | Press **E** beside the bus. During boarding, stay beside the door to take over once it closes, or press **E** to cancel. Follow the yellow stop marker on the minimap. Pull up parallel to the kerb and hold **Space**. Watch passengers get off at the middle door and board at the front. |
+| [Explore Leskova Street](https://frunze.pukhanov.ru/#leskova) | Watch the pedestrian signals at the junction or walk around the shopping centre and florist. Use **B** and the bracket keys to tour the buildings. |
+| [Hover over the courtyard](https://frunze.pukhanov.ru/#windows) | Look northwest from the Dunayka bridge at the windows of Ilyinskaya 30 and the Frunze Avenue blocks. Use **E** and **Q** to change altitude. |
+| [Explore the buildings](https://frunze.pukhanov.ru/#view=packages) | Press **B** on foot and use **[** or **]** to switch views. **V** opens street references. **M** opens the map. **H** hides the interface. **R** recovers a vehicle or resets the walk. **Esc** opens the menu. |
 
-| [Service yard](https://vpukhanov.github.io/Frunze/#drive) | [Bus cabin](https://vpukhanov.github.io/Frunze/#bus) |
+| [Service yard](https://frunze.pukhanov.ru/#drive) | [Bus cabin](https://frunze.pukhanov.ru/#bus) |
 | --- | --- |
 | ![Driving past the tyre workshop](Unity/Images/Driving.jpg) | ![Frunze Avenue from the driving seat](Unity/Images/BusCabin.jpg) |
 
-All 500 parked cars have a [tested route to the avenue](tools/drive/README.md). Try the [Bondarny entrance](https://vpukhanov.github.io/Frunze/#lot) for a straight first run. Drive 40 m through the gate, then turn left onto the lane.
+All 500 parked cars have a [tested route to the avenue](tools/drive/README.md). Try the [Bondarny entrance](https://frunze.pukhanov.ru/#lot) for a straight first run. Drive 40 m through the gate, then turn left onto the lane.
 
 See the [Unity controls and gamepad guide](Unity/README.md#controls) and [bus service notes](Unity/Transit.md). The headways are simulated. All four stops are inside the district. The northern extension brings the city-bound Leskova platform back across the junction.
 
+[![Вид на окна и лоджии со стороны Дунайки](Unity/Images/Windows.jpg)](https://frunze.pukhanov.ru/#windows)
+
 ## Check a building
 
-The [101-view gallery](https://vpukhanov.github.io/Frunze/buildings/) loads without starting Unity. Drag the divider to compare game renders, use the caption link to check the real location, or choose **Play this view** to visit it. The [sources](SOURCES.md) distinguish observed details from estimates.
+The [101-view gallery](https://frunze.pukhanov.ru/buildings/) loads without starting Unity. Drag the divider to compare game renders, use the caption link to check the real location, or choose **Play this view** to visit it. The [sources](SOURCES.md) distinguish observed details from estimates.
 
-| [Frunze 51](https://vpukhanov.github.io/Frunze/buildings/#entry51) | [Ilyinsky Lane 21](https://vpukhanov.github.io/Frunze/buildings/#lane21) | [Лента, Frunze 56Д](https://vpukhanov.github.io/Frunze/buildings/#sign) |
+| [Frunze 51](https://frunze.pukhanov.ru/buildings/#entry51) | [Ilyinsky Lane 21](https://frunze.pukhanov.ru/buildings/#lane21) | [Лента, Frunze 56Д](https://frunze.pukhanov.ru/buildings/#sign) |
 | --- | --- | --- |
 | ![Tiled entrance and steps](tools/architecture/review/entry51-after.jpg) | ![Bronze loggias and hipped roof](tools/architecture/review/lane21-after.jpg) | ![The two levels above the supermarket entrance](tools/architecture/review/sign-after.jpg) |
 

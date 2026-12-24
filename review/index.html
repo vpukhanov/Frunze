@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#ffffff">
- <title>Frunze · Map review</title>
+ <title>Фрунзе · Карта замечаний</title>
  <link rel="icon" type="image/svg+xml" href="frunze.svg">
  <link rel="stylesheet" href="style.css">
  <link rel="stylesheet" href="buildings.css">
@@ -13,97 +13,97 @@
 </head>
 <body>
  <header id="header" inert>
-   <div class="brand"><img width="35" height="35" src="frunze.svg" alt="">Frunze<span>Map review</span></div>
+   <div class="brand"><img width="35" height="35" src="frunze.svg" alt="">Фрунзе<span>Замечания</span></div>
    <div class="search" id="searchWrap">
      <label for="search" data-icon="search"></label>
-     <input id="search" type="search" autocomplete="off" placeholder="Search address or coordinates" aria-label="Search address or coordinates" spellcheck="false" enterkeyhint="search">
+     <input id="search" type="search" autocomplete="off" placeholder="Адрес или координаты" aria-label="Адрес или координаты" spellcheck="false" enterkeyhint="search">
      <kbd>/</kbd>
-     <button class="icon" id="exitSearch" data-icon="close" aria-label="Close search"></button>
+     <button class="icon" id="exitSearch" data-icon="close" aria-label="Закрыть поиск"></button>
      <div id="matches" class="floating" hidden></div>
    </div>
    <div class="headerTools">
-     <button id="showSearch" class="icon" data-icon="search" aria-label="Search"></button>
-     <button id="connection" aria-label="Local save status"><i></i><span>Connecting</span></button>
-     <button id="showBuildings" class="secondary" data-icon="building" aria-label="Compare buildings" title="Compare building models (B)" aria-haspopup="dialog" hidden><span>Buildings</span></button>
-     <button id="showReviews" data-icon="reviews" class="primary" aria-expanded="false">Reviews <span id="reviewCount">0</span></button>
-     <button id="more" class="icon" data-icon="more" aria-label="Review options" aria-expanded="false" title="Import, export and help"></button>
+     <button id="showSearch" class="icon" data-icon="search" aria-label="Поиск"></button>
+     <button id="connection" aria-label="Состояние сохранения"><i></i><span>Подключение</span></button>
+     <button id="showBuildings" class="secondary" data-icon="building" aria-label="Сравнить здания" title="Сравнить модели зданий (B)" aria-haspopup="dialog" hidden><span>Здания</span></button>
+     <button id="showReviews" data-icon="reviews" class="primary" aria-expanded="false">Заметки <span id="reviewCount">0</span></button>
+     <button id="more" class="icon" data-icon="more" aria-label="Действия с заметками" aria-expanded="false" title="Импорт, экспорт и справка"></button>
    </div>
    <div id="options" class="floating menu" hidden>
-     <button id="copyAll" data-icon="copy">Copy prompt for Codex</button>
+     <button id="copyAll" data-icon="copy">Задание для Codex</button>
      <hr>
-     <button id="export" data-icon="download">Export GeoJSON</button>
-     <button id="import" data-icon="upload">Import GeoJSON</button>
+     <button id="export" data-icon="download">Экспорт GeoJSON</button>
+     <button id="import" data-icon="upload">Импорт GeoJSON</button>
      <hr>
-     <button id="help" data-icon="help">How to use <kbd>?</kbd></button>
+     <button id="help" data-icon="help">Справка <kbd>?</kbd></button>
    </div>
    <input type="file" accept=".json,.geojson,application/json,application/geo+json" hidden id="upload">
  </header>
  <main>
-   <section id="map" aria-label="Frunze map" inert>
+   <section id="map" aria-label="Карта Фрунзенского района" inert>
      <canvas id="base" aria-hidden="true"></canvas>
-     <canvas id="overlay" tabindex="0" aria-label="Interactive map. Arrow keys to pan, plus and minus to zoom. Press Enter to select the center."></canvas>
-     <div id="loading" class="floating" role="status">Loading local map…</div>
-     <div class="tools floating" role="toolbar" aria-label="Map tools">
-       <button data-mode="pan" data-icon="hand" title="Pan and inspect (V)" aria-label="Pan and inspect" aria-pressed="true"><span>Pan</span></button>
+     <canvas id="overlay" tabindex="0" aria-label="Интерактивная карта. Стрелки перемещают карту, плюс и минус меняют масштаб. Нажмите Enter, чтобы выбрать центр."></canvas>
+     <div id="loading" class="floating" role="status">Загрузка местной карты…</div>
+     <div class="tools floating" role="toolbar" aria-label="Инструменты карты">
+       <button data-mode="pan" data-icon="hand" title="Перемещение и просмотр (V)" aria-label="Перемещение и просмотр" aria-pressed="true"><span>Обзор</span></button>
        <i></i>
-       <button data-mode="pin" data-icon="pin" title="Add a pin (P)" aria-pressed="false">Pin</button>
-       <button data-mode="area" data-icon="area" title="Draw a review polygon (A)" aria-pressed="false">Area</button>
-       <button data-mode="extension" data-icon="extension" title="Draw a playable extension (E)" aria-pressed="false">Extension</button>
+       <button data-mode="pin" data-icon="pin" title="Поставить метку (P)" aria-pressed="false">Метка</button>
+       <button data-mode="area" data-icon="area" title="Обвести участок (A)" aria-pressed="false">Область</button>
+       <button data-mode="extension" data-icon="extension" title="Расширить игровую зону (E)" aria-pressed="false">Расширение</button>
      </div>
      <div class="controls">
-       <button class="floating icon" id="toggleLayers" data-icon="layers" data-size="21" aria-label="Map layers" title="Map layers" aria-expanded="false"></button>
+       <button class="floating icon" id="toggleLayers" data-icon="layers" data-size="21" aria-label="Слои карты" title="Слои карты" aria-expanded="false"></button>
        <div class="floating zoom">
-         <button class="icon" id="plus" data-icon="plus" data-size="22" aria-label="Zoom in" title="Zoom in (+)"></button>
-         <button class="icon" id="minus" data-icon="minus" data-size="22" aria-label="Zoom out" title="Zoom out (−)"></button>
+         <button class="icon" id="plus" data-icon="plus" data-size="22" aria-label="Приблизить" title="Приблизить (+)"></button>
+         <button class="icon" id="minus" data-icon="minus" data-size="22" aria-label="Отдалить" title="Отдалить (−)"></button>
        </div>
-       <button class="floating icon" id="fit" data-icon="fit" data-size="21" aria-label="Fit mapped area" title="Fit mapped area (F)"></button>
+       <button class="floating icon" id="fit" data-icon="fit" data-size="21" aria-label="Показать весь район" title="Показать весь район (F)"></button>
      </div>
      <div id="layers" class="floating" hidden>
-       <div class="row"><h3>Map layers</h3><button class="icon" id="closeLayers" data-icon="close" aria-label="Close layers"></button></div>
-       <label><input type="checkbox" data-layer="boundary" checked>Mapped area <i class="key boundary"></i></label>
-       <label><input type="checkbox" data-layer="reviews" checked>Pins &amp; areas <i class="key area"></i></label>
-       <label><input type="checkbox" data-layer="extensions" checked>Extensions <i class="key extension"></i></label>
-       <label><input type="checkbox" data-layer="resolved" checked>Resolved reviews <i class="key resolved"></i></label>
+       <div class="row"><h3>Слои карты</h3><button class="icon" id="closeLayers" data-icon="close" aria-label="Закрыть слои"></button></div>
+       <label><input type="checkbox" data-layer="boundary" checked>Игровая зона <i class="key boundary"></i></label>
+       <label><input type="checkbox" data-layer="reviews" checked>Метки и области <i class="key area"></i></label>
+       <label><input type="checkbox" data-layer="extensions" checked>Расширения <i class="key extension"></i></label>
+       <label><input type="checkbox" data-layer="resolved" checked>Закрытые заметки <i class="key resolved"></i></label>
        <hr>
-       <label><input type="checkbox" data-layer="models">Model footprints <i class="key models"></i></label>
-       <label><input type="checkbox" data-layer="props">Scene objects</label>
-       <p>Zoom in to inspect individual objects.</p>
+       <label><input type="checkbox" data-layer="models">Контуры моделей <i class="key models"></i></label>
+       <label><input type="checkbox" data-layer="props">Объекты сцены</label>
+       <p>Приблизьте карту, чтобы увидеть отдельные объекты.</p>
        <hr>
-       <label><input type="checkbox" data-layer="labels" checked>Local map labels</label>
-       <label><input type="checkbox" data-layer="online">Online street map</label>
-       <p>For areas beyond the local extract. Sends visible tile requests to OpenStreetMap.</p>
+       <label><input type="checkbox" data-layer="labels" checked>Подписи на карте</label>
+       <label><input type="checkbox" data-layer="online">Карта из интернета</label>
+       <p>Для просмотра за границей района. Видимые участки карты загрузятся с OpenStreetMap.</p>
      </div>
      <div id="hover" hidden></div>
      <div id="notice" hidden></div>
      <div class="floating" id="drawing" hidden>
        <span id="instructions" aria-live="polite"></span>
        <div class="row">
-         <button class="icon" data-icon="undo" id="undo" aria-label="Undo corner" title="Undo last corner"></button>
-         <button class="primary" id="finish" data-icon="check">Finish</button>
-         <button class="icon" id="cancel" data-icon="close" aria-label="Cancel drawing" title="Cancel (Esc)"></button>
+         <button class="icon" data-icon="undo" id="undo" aria-label="Отменить вершину" title="Убрать последнюю вершину"></button>
+         <button class="primary" id="finish" data-icon="check">Готово</button>
+         <button class="icon" id="cancel" data-icon="close" aria-label="Отменить рисование" title="Отмена (Esc)"></button>
        </div>
      </div>
      <div id="legend" class="floating">
-       <button id="areaInfo" title="Mapped area details"><i class="key boundary"></i>Mapped area <strong>0.471 km²</strong></button>
-       <button id="compareArea" hidden title="Compare the current map with the original four corners" aria-pressed="false">
-         <i class="key growth"></i><span>Added land</span><strong></strong><span class="compareArrow" aria-hidden="true">›</span>
+       <button id="areaInfo" title="Сведения об игровой зоне"><i class="key boundary"></i>Игровая зона <strong>0,471 км²</strong></button>
+       <button id="compareArea" hidden title="Сравнить игровую зону с исходным четырёхугольником" aria-pressed="false">
+         <i class="key growth"></i><span>Добавлено</span><strong></strong><span class="compareArrow" aria-hidden="true">›</span>
        </button>
        <div id="expansionKeys" hidden>
-         <div><i class="key growth"></i>Marked area<strong id="addedReview"></strong></div>
-         <div><i class="key roadLink"></i>Road access<strong id="addedRoad"></strong></div>
-         <div id="landingKey"><i class="key landingLink"></i>Leskova stop<strong id="addedLanding"></strong></div>
+         <div><i class="key growth"></i>Выделенная область<strong id="addedReview"></strong></div>
+         <div><i class="key roadLink"></i>Подъездная дорога<strong id="addedRoad"></strong></div>
+         <div id="landingKey"><i class="key landingLink"></i>Остановка на Лескова<strong id="addedLanding"></strong></div>
        </div>
-       <div id="formerKey" hidden><i class="key former"></i>Original edge<button id="backReviews">Done</button></div>
-       <div id="proposalKey" hidden><i class="key extension"></i>Extension</div>
+       <div id="formerKey" hidden><i class="key former"></i>Исходная граница<button id="backReviews">Готово</button></div>
+       <div id="proposalKey" hidden><i class="key extension"></i>Расширение</div>
      </div>
      <div id="readout">
-       <span class="north"><svg width="11" height="14" viewBox="0 0 12 16"><path d="M6 0 12 16 6 13 0 16Z" fill="currentColor"/><path d="M6 2 10 14 6 12Z" fill="#fff"/></svg>N</span>
+       <span class="north"><svg width="11" height="14" viewBox="0 0 12 16"><path d="M6 0 12 16 6 13 0 16Z" fill="currentColor"/><path d="M6 2 10 14 6 12Z" fill="#fff"/></svg>С</span>
        <span id="scale"></span>
-       <button id="position" title="Copy coordinates"></button>
+       <button id="position" title="Скопировать координаты"></button>
      </div>
-     <a id="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
+     <a id="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© участники OpenStreetMap</a>
    </section>
-   <aside id="panel" hidden aria-label="Review panel"></aside>
+   <aside id="panel" hidden aria-label="Панель заметок"></aside>
  </main>
  <div id="toast" role="status" hidden></div>
  <dialog id="buildings" aria-labelledby="buildingTitle"></dialog>

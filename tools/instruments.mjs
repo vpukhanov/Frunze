@@ -30,8 +30,8 @@ function dial(cx,left){
    label(119*Math.sin(angle),-119*Math.cos(angle)+10,left?t/4:t*5,26,red?warm:ink)
   }
  }
- label(0,72,left?'× 1000':'km/h',24,cool)
- if(left)label(0,96,'r/min',18,cool)
+ label(0,72,left?'× 1000':'км/ч',24,cool)
+ if(left)label(0,96,'об/мин',18,cool)
  for(let j=0;j<11;j++)stripe(-43+j*8,126,5,12,j===0?warm:j<(left?7:9)?cool:'#37454e',1)
  label(0,157,left?'°C':'F',15,cool)
  marks.push('</g>')
@@ -43,9 +43,9 @@ stripe(416,57,192,284,'#303d47',18)
 stripe(418,59,188,280,'#0c1924',16)
 stripe(432,101,160,3,'#344857')
 stripe(432,263,160,3,'#344857')
-label(512,90,'FRUNZE',24,'#84b8d6',700)
-label(512,238,'km/h',28)
-label(475,317,'AUTO',22,'#90b1c7')
+label(512,90,'ФРУНЗЕ',24,'#84b8d6',700)
+label(512,238,'км/ч',28)
+label(475,317,'АВТО',22,'#90b1c7')
 Array.from('0123456789DRNP').forEach((k,i)=>label(i*64+32,486,k,85,ink,600))
 const xml=`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512" viewBox="0 0 1024 512">
 <defs><radialGradient id="disk"><stop stop-color="#1f2730"/><stop offset=".8" stop-color="#0d1218"/><stop offset="1" stop-color="#1d2c37"/></radialGradient>

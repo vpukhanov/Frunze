@@ -11,11 +11,17 @@ namespace Frunze
         public TextMeshProUGUI degrees;
         public float stride=2.05f;
         public Color marker;
-        readonly string[] names={"N","NE","E","SE","S","SW","W","NW"};
+        string[] names;
+        public void SetDirections()
+        {
+            names=GameText.Text("N NE E SE S SW W NW").Split(' ');
+            angle=-800;
+        }
         float angle=-800;
         int heading=-100;
         public void Turn(float yaw)
         {
+            if(names==null)SetDirections();
             if(Mathf.Abs(yaw-angle)<.045f)return;
             angle=yaw;
             int nearest=Mathf.RoundToInt(yaw/45);

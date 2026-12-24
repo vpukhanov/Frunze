@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve the local, precompressed Unity build on loopback with no dependencies."""
+"""Запуск готовой веб-версии Unity на этом компьютере."""
 import argparse
 from functools import partial
 from http.client import HTTPConnection, HTTPException
@@ -33,7 +33,7 @@ def files_in(root):
     """Only the launch page, icon and built game assets are public."""
     index = {}
     if not root.is_dir():
-        raise SystemExit("No Web build found at " + str(root))
+        raise SystemExit("Не удалось найти веб-версию в папке " + str(root))
     candidates = [root / "index.html", root / "frunze.png", root / "vista.webp", root / "credits.html"]
     if not (root / "licenses").is_symlink():
         candidates.extend(root / "licenses" / name for name in ("manrope.txt", "plex.txt", "liberation.txt"))
@@ -52,7 +52,7 @@ def files_in(root):
         if suffix in TYPES:
             index["/" + p.relative_to(root).as_posix()] = (p, TYPES[suffix], encoding)
     if "/index.html" not in index or not any(i.endswith(".loader.js") for i in index):
-        raise SystemExit("Keep the launcher next to index.html and the Unity Build folder.")
+        raise SystemExit("Поместите программу запуска рядом с файлом index.html и папкой Build.")
     index["/"] = index["/index.html"]
     if "/buildings/index.html" in index:
         index["/buildings/"] = index["/buildings/index.html"]
@@ -131,24 +131,24 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parent)
-    ap.add_argument("--open", action="store_true", help="Open the game in your browser")
+    ap.add_argument("--open", action="store_true", help="Открыть игру в браузере")
     opt = ap.parse_args()
     if not 1024 <= opt.port <= 65535:
-        ap.error("Use a port between 1024 and 65535.")
+        ap.error("Укажите порт от 1024 до 65535.")
     address = f"http://{HOST}:{opt.port}/"
     handler = partial(Game, index=files_in(opt.root.resolve()))
     try:
         httpd = ThreadingHTTPServer((HOST, opt.port), handler)
     except OSError as error:
         if not running(opt.port):
-            raise SystemExit(f"Cannot open {address} ({error}). Choose a different --port.")
-        print("Frunze is already running at " + address)
+            raise SystemExit(f"Не удаётся открыть {address} ({error}). Укажите другой порт через --port.")
+        print("Игра уже запущена по адресу " + address)
         if opt.open:
             webbrowser.open(address)
         return
     with httpd:
-        print("Frunze · Yaroslavl   " + address, flush=True)
-        print("Keep this window open while playing. Press Control-C to stop.", flush=True)
+        print("Фрунзе · Ярославль   " + address, flush=True)
+        print("Не закрывайте это окно во время игры. Для остановки нажмите Control-C.", flush=True)
         if opt.open:
             threading.Timer(.2, webbrowser.open, (address,)).start()
         try:

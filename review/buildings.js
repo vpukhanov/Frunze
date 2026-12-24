@@ -78,35 +78,35 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
   let group=[],site,shot,position=44,linkActive=false
   dialog.innerHTML=`
     <header class="buildingHeader">
-      <div class="buildingLabel">${icon('building',21)}<h2 id="buildingTitle">Building comparisons</h2></div>
+      <div class="buildingLabel">${icon('building',21)}<h2 id="buildingTitle">Сравнение зданий</h2></div>
       <div class="buildingChoice">
-        ${button('priorBuilding','left','Previous building')}
-        <select id="chooseBuilding" aria-label="Building"></select>
-        ${button('nextBuilding','right','Next building')}
+        ${button('priorBuilding','left','Предыдущее здание')}
+        <select id="chooseBuilding" aria-label="Здание"></select>
+        ${button('nextBuilding','right','Следующее здание')}
       </div>
-      <span class="mono" id="buildingCount"></span>${button('endComparison','close','Close building comparisons')}
+      <span class="mono" id="buildingCount"></span>${button('endComparison','close','Закрыть сравнение')}
     </header>
     <div class="buildingBody">
-      <div id="buildingList" role="group" aria-label="Buildings in view"></div>
+      <div id="buildingList" role="group" aria-label="Список зданий"></div>
       <section class="compareBody">
         <div id="pair">
           <img id="afterFrame" draggable="false" alt="">
           <img id="beforeFrame" draggable="false" alt="">
           <div class="pairMarker" aria-hidden="true"><span>${icon('left',16)}${icon('right',16)}</span></div>
-          <span class="pairLabel old">Before</span><span class="pairLabel now">Current</span>
-          <p id="pairProblem" hidden>This comparison is unavailable. Check the local gallery files.</p>
-          <input type="range" id="pairSlider" min="0" max="100" aria-label="Original model on the left, current model on the right">
+          <span class="pairLabel old">До</span><span class="pairLabel now">Сейчас</span>
+          <p id="pairProblem" hidden>Не удалось открыть сравнение. Проверьте файлы галереи.</p>
+          <input type="range" id="pairSlider" min="0" max="100" aria-label="Слева исходная модель, справа текущая">
         </div>
         <div class="shotRow">
           <div class="shotTitle"><h3 id="siteName"></h3><div class="muted" id="siteDetail"></div></div>
-          <div class="shotControls">${button('priorFrame','left','Previous view')}<select id="chooseFrame" aria-label="Building view"></select>${button('nextFrame','right','Next view')}</div>
+          <div class="shotControls">${button('priorFrame','left','Предыдущий ракурс')}<select id="chooseFrame" aria-label="Ракурс"></select>${button('nextFrame','right','Следующий ракурс')}</div>
         </div>
         <p id="siteNote" aria-live="polite"></p>
         <div class="pairActions">
-          <button id="locateBuilding" class="secondary" aria-label="On map" title="On map">${icon('focus',17)}<span>On map</span></button>
-          <a id="visitBuilding" rel="noreferrer" target="_blank">In game ${icon('external',15)}</a>
+          <button id="locateBuilding" class="secondary" aria-label="На карте" title="На карте">${icon('focus',17)}<span>На карте</span></button>
+          <a id="visitBuilding" rel="noreferrer" target="_blank">В игре ${icon('external',15)}</a>
           <a id="siteSource" rel="noreferrer" target="_blank"></a>
-          <button id="markBuilding" class="primary">${icon('area',17)}Comment on building</button>
+          <button id="markBuilding" class="primary">${icon('area',17)}Оставить заметку</button>
         </div>
       </section>
     </div>`
@@ -115,7 +115,7 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     const pair=el('pair')
     position=percent
     slider.value=position
-    slider.setAttribute('aria-valuetext',position+'% before, '+(100-position)+'% current')
+    slider.setAttribute('aria-valuetext',position+'% до, '+(100-position)+'% сейчас')
     pair.style.setProperty('--cut',position+'%')
     pair.querySelector('.old').hidden=position<20
     pair.querySelector('.now').hidden=position>80
@@ -130,13 +130,13 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     source.href=shot.url
     source.replaceChildren(shot.reference)
     source.insertAdjacentHTML('beforeend',icon('external',15))
-    source.title='Open the real-world reference on '+new URL(shot.url).hostname+
-      '. Photo dates refer to publication or upload.'
-    source.setAttribute('aria-label',shot.reference+' for '+shot.title+' (opens in a new tab)')
+    source.title='Открыть источник на '+new URL(shot.url).hostname+
+      '. Указана дата публикации или загрузки снимка.'
+    source.setAttribute('aria-label',shot.reference+' · '+shot.title+' (в новой вкладке)')
     el('pairProblem').hidden=true
     for(const key of keys){
       const img=el(key+'Frame')
-      img.alt=shot.title+' · '+(key==='before'?'original model':'current model')
+      img.alt=shot.title+' · '+(key==='before'?'исходная модель':'текущая модель')
       img.src=file(shot.id,key)
     }
     if(linkActive)history.replaceState(history.state,'','#buildings/'+site.id+'/'+shot.id)
@@ -150,7 +150,7 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     if(dialog.open)list.children[index].scrollIntoView({block:'nearest'})
     el('siteName').textContent=site.name
     el('siteDetail').textContent=site.detail+' · OSM '+site.id
-    el('markBuilding').innerHTML=icon('area',17)+(site.id===currentID()?'Use this view':'Comment on building')
+    el('markBuilding').innerHTML=icon('area',17)+(site.id===currentID()?'Выбрать ракурс':'Оставить заметку')
     el('markBuilding').disabled=!!geometryError('area',site.outline)
     const solo=site.shots.length===1
     el('priorFrame').hidden=el('nextFrame').hidden=solo
@@ -162,7 +162,7 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     if(!rows.length)return
     group=rows
     linkActive=deep
-    el('buildingTitle').textContent=heading?heading:group.length===sites.length?'Building comparisons':group.length===1?'Building comparison':'Buildings in this area'
+    el('buildingTitle').textContent=heading?heading:group.length===sites.length?'Сравнение зданий':group.length===1?'Сравнение моделей':'Здания на участке'
     el('priorBuilding').disabled=el('nextBuilding').disabled=group.length<2
     buildings.disabled=group.length===1
     buildings.replaceChildren(...rows.map(s=>new Option(s.name,String(s.id))))
@@ -241,10 +241,10 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     if(!button)return
     button.hidden=!rows.length
     if(!rows.length)return
-    const heading=rows.length===1?'Compare building':'Compare '+rows.length+' buildings'
+    const heading=rows.length===1?'Сравнить модели':'Сравнить здания · '+rows.length
     const key=rows[0].shots[0].id
     if(button.dataset.preview!==key || button.dataset.count!==String(rows.length)){
-      button.innerHTML='<img src="'+file(key)+'" alt=""><span>'+heading+'<small>Before and current models</small></span>'+icon('right',18)
+      button.innerHTML='<img src="'+file(key)+'" alt=""><span>'+heading+'<small>Исходная и текущая модели</small></span>'+icon('right',18)
       button.dataset.preview=key
       button.dataset.count=rows.length
     }
@@ -259,7 +259,7 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     return matches.get(feature)
   }
   return {deepLink,open,forReview,
-    showGroup:rows=>open(rows,null,null,false,'Review buildings'),
+    showGroup:rows=>open(rows,null,null,false,'Здания из заметок'),
     at:(button,id)=>bind(button,byID.has(id)?[byID.get(id)]:[]),
     area:(button,points,props)=>bind(button,within(sites,points),props.sourceWayId,props.comparison)
   }

@@ -1,5 +1,6 @@
 // Geographic viewpoints and their visual sources. The game builds the geometry
 // locally. An external site is opened only if the player selects its link.
+import {placeLabel} from './ru.js'
 import {icon} from './icons.js'
 const el=id=>document.getElementById(id)
 export function referenceViews({origin,scale}){
@@ -42,22 +43,22 @@ export function streetViews({player,data,travel,events}){
    const index=(i+views.length)%views.length,p=views[index]
    if(!travel(p))return
    current=index
-   el('refName').textContent=p.name
+   el('refName').textContent=placeLabel(p.name)
    el('refIndex').textContent=(index+1)+' / '+views.length
    const source=el('refLink')
    source.href=p.url
-   source.innerHTML=p.provider+' '+p.year+icon('external')
-   source.setAttribute('aria-label','Open '+p.name+' panorama on '+p.provider+' in a new tab')
+   source.innerHTML=placeLabel(p.provider)+' '+p.year+icon('external')
+   source.setAttribute('aria-label','Открыть панораму «'+placeLabel(p.name)+'» в новой вкладке ('+placeLabel(p.provider)+')')
    strip.hidden=false
  }
  for(const [i,p] of views.entries()){
    const row=document.createElement('div'),button=document.createElement('button'),source=document.createElement('a')
    row.className='viewRow'
-   button.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span>'+p.name+'<small>'+p.detail+'</small></span>'+icon('next')
+   button.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span>'+placeLabel(p.name)+'<small>'+placeLabel(p.detail)+'</small></span>'+icon('next')
    button.onclick=()=>view(i)
-   button.title='Go to the model of '+p.name
+   button.title='Перейти к зданию «'+placeLabel(p.name)+'»'
    source.href=p.url;source.rel='noopener noreferrer';source.target='_blank'
-   source.setAttribute('aria-label',p.name+' on '+p.provider+' in '+p.year+' (opens a new tab)')
+   source.setAttribute('aria-label',placeLabel(p.name)+' · '+placeLabel(p.provider)+' · '+p.year+' (в новой вкладке)')
    source.innerHTML=p.year+icon('external')
    row.append(button,source)
    el('viewList').append(row)

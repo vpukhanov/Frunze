@@ -1,5 +1,74 @@
 import {xy,lonLat,inside,center,bounds,altitude,boundary,useSurvey,signedArea,distance} from './geo.js'
 
+// Keep the original survey identifier in sourceProp when saving a pin.
+const objectNames={
+  'Co-op gate':'Ворота ГСК',
+  'Timber pole':'Деревянный столб',
+  'Crossing':'Переход',
+  'Signal':'Светофор',
+  'Mast':'Мачта',
+  'Parking':'Парковка',
+  'Rail':'Ограждение',
+  'Fence':'Забор',
+  'Park fence':'Ограда парка',
+  'Cross rail':'Ограждение у перехода',
+  'Hoard':'Щит',
+  'Blue works fence':'Синяя ограда стройки',
+  'Twin light':'Двойной фонарь',
+  'Lamp':'Фонарь',
+  'Dunayka footbridge':'Пешеходный мост через Дунайку',
+  'River culvert':'Водопропускная труба',
+  'Dyadkovo stop':'Остановка «Дядьково»',
+  'Stop sign':'Знак остановки',
+  'Bin':'Урна',
+  'Leskova stop':'Остановка «Улица Лескова»',
+  'Bench':'Скамейка',
+  'Climbing frame':'Детская горка',
+  'Swings':'Качели',
+  'Trolley return':'Навес для тележек',
+  'Dumpster':'Контейнер',
+  'Parasol':'Зонт',
+  'Cypress':'Кипарис',
+  'Lot light':'Фонарь парковки',
+  'Flag':'Флаг',
+  'Manhole':'Люк',
+  'Drain':'Ливнёвка',
+  'Bondarny gate':'Ворота в Бондарном переулке',
+  'Washer kiosk':'Автомат омывателя',
+  'Permit panel':'Информационный щит',
+  'Yard railing':'Дворовое ограждение',
+  'Lane sheet':'Листовое ограждение',
+  'Line post':'Опора линии',
+  'Nursery rail':'Ограда детского сада',
+  'Blue entrance gate':'Синие ворота',
+  'Screened bin':'Огороженные контейнеры',
+  'Works store':'Склад стройматериалов',
+  'Stacked shutters':'Штабель щитов',
+  'Stacked slabs':'Стопка плит',
+  'Bent grass':'Трава',
+  'Rosebay':'Иван-чай',
+  'Dyadkovo LED':'Табло «Дядьково»',
+  'Leskova LED':'Табло «Улица Лескова»',
+  'Bus':'Автобус',
+  'Wagon':'Универсал',
+  'Saloon':'Седан',
+  'Crossover':'Кроссовер',
+  'Courier':'Фургон',
+  'Compact':'Компакт',
+  'City':'Малолитражка',
+  'SUV':'Внедорожник',
+  'Estate':'Универсал',
+  'Liftback':'Лифтбек',
+  'Distant car':'Автомобиль',
+  'Distant wagon':'Универсал'
+}
+export function objectLabel(name) {
+  if(name.startsWith('Garage'))return 'Гараж '+name.slice(6).replace('_','-')
+  if(name.startsWith('Billboard'))return 'Рекламный щит '+name.slice(9)
+  if(name.startsWith('Dunayka plants'))return 'Растительность у Дунайки '+name.split(' ').at(-1)
+  return objectNames[name] || name
+}
+
 // Street references follow src/reference.js. The links are only opened on request.
 const panoramas = [
   [99779099,39.91245,57.580425,76,12], [94511643,39.912992,57.579963,42,17],
@@ -22,12 +91,12 @@ export function panorama(id) {
       ll:[x,y],'panorama[direction]':[h,p],'panorama[full]':true,'panorama[point]':[x,y],
       'panorama[span]':close?'28.829135,23.701239':'98.072,60',z:17
     })
-  return {url,provider:google?'Google':'Yandex',year}
+  return {url,provider:google?'Google':'Яндекс',year}
 }
 
 const latin='a b v g d e e zh z i y k l m n o p r s t u f kh ts ch sh shch _ y _ e yu ya'.split(' ')
 const letters=Object.fromEntries(Array.from('абвгдеёжзийклмнопрстуфхцчшщъыьэюя',(ch,i)=>[ch,latin[i]]))
-function normal(text) {
+export function normal(text) {
   return text.toLowerCase().replace(/ьи/g,'yi').replace(/ья/g,'ya')
     .replace(/[а-яё]/g,l=>letters[l]).replace(/['’_]/g,'').replace(/[^a-z0-9]+/g,' ')
     .replace(/\b(avenue|ave)\b/g,'prospekt').replace(/\b(street|st)\b/g,'ulitsa')
@@ -74,7 +143,7 @@ export function makeAtlas(osm,world) {
       const street=model?.street || t['addr:street'] || ''
       const address=[street,number].filter(Boolean).join(', ')
       const name=model?.name || t.name
-      const title=address || name || 'Building '+w.id
+      const title=address || name || 'Здание '+w.id
       Object.assign(way,{building:true,number,street,name,title,model,pos:center(path,model?.holes),size:Math.abs(signedArea(path))})
       buildings.push(way)
       entries.push(way)
@@ -122,4 +191,3 @@ export function makeAtlas(osm,world) {
   }
   return {buildings,points,entries,ways,world,props,extent,at,nearest,info}
 }
-

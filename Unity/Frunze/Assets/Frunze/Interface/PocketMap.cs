@@ -53,7 +53,7 @@ namespace Frunze
                     busStop.localRotation=Quaternion.Euler(0,0,-a);
                 }
             }
-            if(scale)scale.SetText("{0:0} m",Mathf.Round(zoom));
+            if(scale)scale.SetText(GameText.Text("{0:0} m"),Mathf.Round(zoom));
         }
     }
 }
