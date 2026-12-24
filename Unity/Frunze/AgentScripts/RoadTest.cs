@@ -148,7 +148,7 @@ public static class RoadTest
                     Follow(drive,r,ref arcs,ref worst);
                     Check(!drive.Departure.Active && drive.Departure.Finished,"No arrival "+index);
                     var lane=Avenue(drive,game.district.Data);
-                    Check(lane<1.05f && drive.Position.y> -171,"Missed the avenue "+index+" by "+lane);
+                    Check(lane<.5f && drive.Position.y> -171,"Missed the avenue "+index+" by "+lane);
                     maxLane=Max(maxLane,lane);
                     metres+=r.orders.Length*(double)r.step;
                     reached++;

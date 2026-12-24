@@ -20,12 +20,25 @@ from mathutils import Vector
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
-from bake import TARGETS, FOCUS, BORDER, ROOT, kit, mesh_loops, shops, GLASS
+from bake import TARGETS, FOCUS, BORDER, ROOT, kit, shops, GLASS
+import packets
 
 SOURCE=ROOT/'Unity/Frunze/Assets/Frunze/Architecture'
 # Every envelope is required. The first two releases also have a dedicated
 # near layer. Future ways may add trim and/or panes independently.
-CATALOGS={'Envelopes':TARGETS,'Joinery':FOCUS|BORDER|shops.WAYS,'Storefronts':GLASS}
+PLATFORM={169317857,95867642,94511645,94687310,837349635}
+CATALOGS={'Envelopes':TARGETS,'Joinery':FOCUS|BORDER|shops.WAYS,'Storefronts':GLASS,
+          'Platform':PLATFORM}
+
+
+def catalog_path(folder,name):
+    if name=='Platform':return folder.parent/'Survey/Architecture.frmesh'
+    return folder/(name+'.frmesh')
+
+
+def available(name):
+    return PLATFORM if name=='Platform' else TARGETS
+
 ADDRESSES={95867660:'Frunze 53',94511646:'Frunze 51',95867646:'Frunze 51 к2',
            95867668:'Frunze 51 к3',94511642:'Ilyinskaya 30',103101946:'Ilyinskaya 19',
            95867619:'ТП 848',95867635:'Service shed',938592047:'Poultry kiosk',
@@ -41,6 +54,8 @@ ADDRESSES.update({99779099:'Frunze 45',94511643:'Frunze 47',95867670:'Frunze 49'
                   169317900:'Leskova 21',109972592:'Ilyinsky Lane 21',
                   95867627:'Ilyinsky Lane 25',920041902:'Leskova · construction',
                   95867607:'Yaroslavskaya 33А',95867625:'Dunayka · wastewater'})
+ADDRESSES.update({169317857:'Frunze 43/30 · ТЦ Лес',95867642:'Frunze 45А · Камелия',
+                  94511645:'Leskova 28',94687310:'Frunze 41',837349635:'Frunze 54Б'})
 # Each position comes from the installed Unity scene. Use the rendered
 # gallery order so camera numbers stay aligned with the side-by-side index.
 def read_views():
@@ -52,7 +67,7 @@ def read_views():
                        text,re.MULTILINE)
     if not entries or len(entries)!=len(poses) or {key for key,_ in entries}!=set(poses):
         raise ValueError('Refresh review/poses.csv and views.js from the same camera catalog.')
-    if any(len(row)!=5 for row in poses.values()):
+    if any(len(row)!=6 for row in poses.values()):
         raise ValueError('Incomplete inspection pose')
     return [(title,*poses[key]) for key,title in entries]
 
@@ -148,11 +163,11 @@ def viewpoints(scene):
     scene.render.resolution_x=1440
     scene.render.resolution_y=900
     scene.render.resolution_percentage=100
-    for i,(title,east,north,z,yaw,pitch) in enumerate(VIEWS,1):
+    for i,(title,east,north,z,yaw,pitch,fov) in enumerate(VIEWS,1):
         name=f'{i:02} · {title}'
         data=bpy.data.cameras.new(name)
         data.sensor_fit='VERTICAL'
-        data.angle=radians(62)
+        data.angle=radians(fov)
         data.display_size=.3
         data.clip_start=.06
         data.clip_end=1200
@@ -183,13 +198,13 @@ def create(folder,path):
         group=bpy.data.collections.new(catalog)
         scene.collection.children.link(group)
         keys=set()
-        for data in mesh_loops(folder/(catalog+'.frmesh')):
+        for data in packets.mesh_loops(catalog_path(folder,catalog),available(catalog)):
             if data[0] in keys:raise ValueError(f'Duplicate {catalog} way {data[0]}')
             keys.add(data[0])
             for tag in map(int,np.unique(data[3][:,3])):
                 if tag not in materials:materials[tag]=material(tag,folder)
             objects.append(unpack(group,catalog,data,materials))
-        if not CATALOGS[catalog]<=keys<=TARGETS:
+        if not CATALOGS[catalog]<=keys<=available(catalog):
             raise ValueError(f'Incomplete set of buildings in {catalog}')
     bpy.context.view_layer.update()
     for ob in objects:
@@ -230,11 +245,16 @@ def check(folder,out):
             key=int(obj['asset'])
             if key in objects:raise ValueError(f'Duplicate {catalog} way {key}')
             objects[key]=obj
-        if not CATALOGS[catalog]<=objects.keys()<=TARGETS:
+        if not CATALOGS[catalog]<=objects.keys()<=available(catalog):
             raise ValueError(f'Missing or unrecognised OSM keys in {catalog}')
-        path=folder/(catalog+'.frmesh')
+        path=catalog_path(folder,catalog)
         stream=io.BytesIO()
-        for data in mesh_loops(path):
+        for data in packets.mesh_loops(path):
+            # The base city holds all 149 buildings. Pass through the others
+            # verbatim even if a platform object has been edited.
+            if catalog=='Platform' and data[0] not in PLATFORM:
+                stream.write(source_packet(*data))
+                continue
             if data[0] not in objects:raise ValueError(f'Missing {catalog} way {data[0]}')
             obj=objects.pop(data[0])
             original=source_packet(*data)
@@ -247,11 +267,15 @@ def check(folder,out):
                 changes.append(obj.name)
                 stream.write(current)
         if objects:raise ValueError(f'Missing source ways in {catalog}')
-        results[path.name]=stream.getvalue()
+        name=('Survey/'+path.name) if catalog=='Platform' else path.name
+        results[name]=stream.getvalue()
+        if not changes and results[name]!=gzip.decompress(path.read_bytes()):
+            raise ValueError(f'Unchanged packets differ in {path.name}')
     print('Changed packets',changes)
     if out:
         out.mkdir(parents=True)
         for filename,raw in results.items():
+            (out/filename).parent.mkdir(parents=True,exist_ok=True)
             with (out/filename).open('xb') as file:
                 with gzip.GzipFile(fileobj=file,mode='wb',filename='',mtime=0) as compressed:
                     compressed.write(raw)

@@ -743,9 +743,12 @@ ENTRIES = {
     TOWER: ((3, .508, .78), (11, .568, .78)),
     LANE: ((1, .5, 1.329),),
 }
-RED_BAYS = {11: ((.446, 6.731),), 18: ((.381, 4.572), (.875, 4.182))}
+# The second curve belongs above the inside-corner entrance. Align with
+# flower_backdrop.py and the two 21 April views along Leskova Street.
+RED_BAYS = {11: ((.446, 6.731),), 15: ((.5, 5.86),), 18: ((.381, 4.572),)}
 OPEN_FLOORS = {2, 3, 5, 6, 9, 10, 13, 14, 16}
-ADDITIONAL_OPEN = {11: {1, 4, 7, 8, 11, 12, 15}, 18: {1, 4, 7, 11, 15}}
+ADDITIONAL_OPEN = {11: {1, 4, 7, 8, 11, 12, 15}, 15: {1, 4, 7, 8, 11, 12, 15},
+                   18: {1, 4, 7, 11, 15}}
 
 
 def _tune_housing(b, p, col, offsets, keep):
@@ -780,11 +783,11 @@ def _tune_housing(b, p, col, offsets, keep):
             width = dist(*b['outline'][k:k+2])
             face = (abs(y) < .025) & (x > 0) & (x < width)
             paint(face & ink('dbb460'), 'ded7c7')
-        for k in (11, 18):
+        for k in RED_BAYS:
             a, e = (b['outline']*2)[k:k+2]
             L = dist(a, e)
             x, y = _local(b, k, centres[:, :2])
-            # Pale court walls turn into the two banks of curved, open
+            # Pale court walls turn into three banks of curved, open
             # balconies at the gate. Keep the already cut rear doors.
             face = (abs(y) < .06) & (x > 0) & (x < L)
             paint(face & ink('dbb460'), 'dbd2bd')
@@ -932,7 +935,7 @@ def _court_lights(b, p, uv, col, norm, offsets, starts, tri, kit):
 
 
 def _round_court(s, d, b, k):
-    """Independent curved slabs, pale aprons, rust-red undersides and steel
+    """Curved slabs, two apron colours, rust-red undersides and steel
     rails on the face towards the gate. Keep each floor within the original
     1.23 m projection. A few upper bays retain later glazing.
     """
@@ -947,7 +950,8 @@ def _round_court(s, d, b, k):
         for i in range(1, 18):
             z = .63+2.954*i
             is_open = i in OPEN_FLOORS or i in ADDITIONAL_OPEN[k]
-            apron = rng.choice(('e0d9c3', 'dfd6bd', 'd8ceb5', 'd7cdb4'))
+            apron = rng.choice(('bf745e', 'c87d66', 'bf755e', 'c77960') if i>=8 else
+                               ('e0d9c3', 'dfd6bd', 'd8ceb5', 'd7cdb4'))
             s.face([(*point, z-.179) for point in reversed(profile)], '963e2c', 6)
             s.face([(*point, z) for point in profile], '857d70', 5)
             for j, (v, end) in enumerate(zip(profile, profile[1:])):
@@ -1119,7 +1123,7 @@ def _tower_end(s,d,b):
                 strip(d,L*.872+i*1.859,-.385,3.578,.066,47.212,.091,'dcd9ca',FRAME)
         else:
             x=L*.5+(-2.19 if k==15 else 2.19)
-            for j in range(17):
+            for j in range(1 if k==15 else 17):
                 z=1.37+j*2.954
                 square_frame(d,x,-.041,z-.077,1.299,1.547,.053,.084,'dfdbcf')
 
@@ -1137,7 +1141,7 @@ def _fittings(s, d, b):
     if key == TOWER:
         _tower_end(s, d, b)
         _inner_entry(s, d, b)
-        for k in (11, 18):
+        for k in RED_BAYS:
             _round_court(s, d, b, k)
     _housing_roof(s, d, b)
 

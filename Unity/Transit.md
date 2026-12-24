@@ -10,7 +10,7 @@ Choose [Dyadkovo to Leskova](https://vpukhanov.github.io/Frunze/#ride) or [Lesko
 
 When the doors open, the view changes to a window seat. Use the mouse, right stick or a swipe to look around. Press **C**, use **Y** or tap the seat control to switch sides. Press **E** to step off again before the doors close. The minimap and distance display show where you will get off. At the next stop the doors open and you step onto the pavement automatically. The driver continues the route.
 
-Each carriageway has two mapped stops. These single-stop trips cover 267 m and 433 m. Only the departure side offers a ride within the mapped area. The two links above lead to different shelters. If you see **Stop blocked**, a vehicle you left near a platform prevents access. Move it clear of the approach and departure lanes to restore the service. You can return to the departure point with **R** or the D-pad down button while travelling. If you turn off traffic in the settings, the trip ends at that point too.
+Each carriageway has two mapped stops. These single-stop trips cover 418 m and 433 m. Only the departure side offers a ride within the mapped area. The two links above lead to different shelters. If you see **Stop blocked**, a vehicle you left near a platform prevents access. Move it clear of the approach and departure lanes to restore the service. You can return to the departure point with **R** or the D-pad down button while travelling. If you turn off traffic in the settings, the trip ends at that point too.
 
 ![A passenger steps through the centre doors at Leskova](Images/Stop.jpg)
 
@@ -24,11 +24,11 @@ The yellow bus on the rotating map points to a stop on your carriageway. You can
 
 ![The bus cabin looking along Frunze Avenue](Images/BusCabin.jpg)
 
-## Where the game route differs
+## Where to find both Leskova stops
 
-Three of the four stop markers lie inside the walkable district. The [centre-bound Leskova stop](https://yandex.ru/maps/16/yaroslavl/stops/stop__10079991/) at 57.58113039, 39.91182443 is about 67 m outside the northern edge. The [14 April 2025 panorama](https://yandex.ru/maps/16/yaroslavl/?ll=39.911676%2C57.581077&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311824245_653423353_23_1744634806&panorama%5Bpoint%5D=39.911676%2C57.581077&panorama%5Bdirection%5D=56.4%2C4&z=18) shows the shelter there. [OSM stop 542902941](https://www.openstreetmap.org/node/542902941) marks the same stretch of road.
+All four stops are inside the playable boundary. The [centre-bound Leskova stop](https://yandex.ru/maps/16/yaroslavl/stops/stop__10079991/) at 57.58113039, 39.91182443 sits beyond the junction. The [northward extension](../tools/leskova_stop.md) adds its pavement, shelter and pedestrian approaches. An earlier build ended the trip 152 m short, on the near side of the lights.
 
-To allow a playable trip in both directions, the centre-bound service uses a game stop about 152 m southeast of the real one. The [real verge at this position](https://yandex.ru/maps/16/yaroslavl/?ll=39.912992%2C57.579963&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311832093_653435724_23_1744634747&panorama%5Bpoint%5D=39.912992%2C57.579963&panorama%5Bdirection%5D=86.1%2C4&z=18) has no shelter. The opposite [outbound Leskova stop](https://yandex.ru/maps/16/yaroslavl/stops/stop__10079992/) lies inside the district. Its game shelter is about 9 m from the listed pin. Travel distances, headways and passenger numbers describe this simulation.
+Start at [the northern landing](https://vpukhanov.github.io/Frunze/#leskova) to look around. For the return trip, board at the [other platform](https://vpukhanov.github.io/Frunze/#ride-back) south of the junction on the opposite carriageway. At a fresh start the player boarded after roughly 7 s towards Leskova or 9.4 s towards Dyadkovo. An existing session has a running service clock, so the next bus may take longer.
 
 ## Service and traffic
 
@@ -43,6 +43,7 @@ The two southbound shelters show the next bus, estimated seconds to arrival and 
 * In this survey each direction has three lanes with ten vehicles each. Five buses share each outer lane with cars. Vehicle slots retain their indices when a player takes one. Service continues with the remaining fleet. The timetable starts with the first walk, independently of time spent looking at the welcome panorama.
 * Buses signal, ease towards the kerb, decelerate and stop tangent to the platform. They lower the body by 57 mm while the axles stay on the road. The doors move inward. A typical exchange moves one or two people each way in staggered groups. Each bus remembers the appearances of the riders it takes to the next stop. Walkers leaving the bus continue down the pavement, loop behind the shelter and can later join another queue.
 * Each simulation step is at most 50 ms. Vehicles plan together before any of them move. Following uses bumper clearance and the speed of the vehicle ahead. A parked obstruction can cause a small lateral shift or a signalled lane change. The manoeuvre checks the sweep of the body and space in the neighbouring lanes. A car left in front of a queue may require the lead vehicle to ease back at walking speed. A vehicle or person behind it can prevent that movement.
+* The signals run on a simulated 54 s cycle. The avenue gets 32 s of green. Crossing the avenue has an 11 s walk interval with a central refuge. The six walking paths at three crossings use separate lanes in opposite directions. Vehicle queues, pedestrian occupancy and lights all affect when a scheduled bus arrives. Actual cycle timings and departures are unknown.
 * A bus bypasses an obstructed bay when it can safely pass. If the landing is blocked, the bus waits briefly and can leave without exchanging passengers. A person on the pavement can watch from close by. Standing directly in a doorway, blocking all lanes or deliberately holding a vehicle in the path can interrupt service. Vehicles use the mapped carriageways and wrap beyond the main walk. They do not plan routes through side streets.
 
 ## Rendering
@@ -91,24 +92,24 @@ unity command --project-path "$PWD" script run --file AgentScripts/SeatTest.cs -
 unity command --project-path "$PWD" script run --file AgentScripts/SeatTest.cs --entry SeatTest.Aisle
 ```
 
-In the isolated Unity 6000.7.1f1 Apple Silicon Editor, the six-minute test with the expanded survey counted the following events. Three buses were still at their stops when the test ended.
+In the isolated Unity 6000.7.1f1 Apple Silicon Editor, the six-minute test with the expanded survey counted the following events. Two buses were still at their stops when the test ended.
 
 | Survey order | Arrivals | Departures | Boarded | Alighted |
 | --- | ---: | ---: | ---: | ---: |
-| Дядьковская, opening side | 13 | 12 | 20 | 20 |
-| Дядьковская, opposite side | 9 | 8 | 13 | 13 |
-| Улица Лескова, first side | 8 | 8 | 13 | 13 |
-| Улица Лескова, second side | 12 | 11 | 19 | 20 |
-| Total | 42 | 39 | 65 | 66 |
+| Дядьковская towards the centre | 11 | 11 | 18 | 18 |
+| Дядьковская outbound | 8 | 8 | 13 | 13 |
+| Улица Лескова outbound | 9 | 8 | 13 | 15 |
+| Улица Лескова towards the centre | 11 | 10 | 16 | 18 |
+| Total | 39 | 37 | 60 | 64 |
 
-* The longest interval between arrivals was 53.3 seconds. Stops lasted 9.2 to 9.9 seconds. At 10, 15, 24, 30, 45, 60, 90 and 120 Hz the first bus reached its berth in 5.80 to 5.83 seconds. Peak normal braking was 1.55 m/s².
-* Across 63,157 passenger position samples, the closest pair stayed 0.83 m apart. The four standing-observer tests measured a minimum of 0.68 m after giving the queue a second to adjust. The smallest longitudinal bumper gap in normal service was 1.95 m.
-* Six obstructed-road trials covered angled parking, a parked bus, two parked cars and a driver waiting for 60 seconds before exiting in each lane. Rectangles sampled every 100 ms had at least 0.22 m of parked clearance and 0.19 m between moving vehicles. The longest continuous wait was 15.8 seconds. These trials assume initially separate vehicles and a passable road.
+* The longest interval between arrivals was 57.3 seconds. Stops lasted 9.2 to 9.9 seconds. At 10, 15, 24, 30, 45, 60, 90 and 120 Hz the first bus reached its berth in 5.80 to 5.83 seconds. Peak normal braking was 1.55 m/s².
+* Across 62,920 passenger position samples, the closest pair stayed 0.83 m apart. The four standing-observer tests measured a minimum of 0.68 m after giving the queue a second to adjust. The smallest longitudinal bumper gap in normal service was 1.95 m.
+* Six obstructed-road trials covered angled parking, a parked bus, two parked cars and a driver waiting for 60 seconds before exiting in each lane. Rectangles sampled every 100 ms had at least 0.22 m of parked clearance and 0.42 m between moving vehicles. The longest continuous wait was 19.9 seconds. These trials assume initially separate vehicles and a passable road.
 * The test took all 60 vehicles in four orders. It checked the front and rear links of all remaining vehicles after each claim, for 7,080 checks. Each empty route ran for another two minutes.
 * `ArrivalTest` compares each displayed estimate with the next recorded arrival during six minutes of play. The 95th percentile error in unobstructed service was 0.90 seconds. It also checks the suspended, delayed and diverted states.
 * `SeatTest` samples the six resident rigs on a sloping deck. In 1,014 frames the lower shoe stayed within 5 mm of the support plane and the largest vertex difference from the target seat pose was under 0.01 mm. Tracking riders at 15, 30, 60 and 120 Hz also checked model identity, seat continuity and clearance to rails and the driver screen.
 
-## Editor performance and lifecycle
+## Earlier Editor performance and lifecycle checks
 
 A temporary timer around `Traffic.Draw` in its normal `LateUpdate` measured simulation, pose updates and draw submission on an Apple M3 Ultra. A 1280 × 720 camera watched the starting stop at 60 simulation steps per second. A main-thread Unity ProfilerRecorder counted managed allocation events. Two test arrays registered two events. The table excludes later rendering, skinning and GPU work. Allocation counts are events without a byte total.
 

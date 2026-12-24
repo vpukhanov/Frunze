@@ -12,6 +12,10 @@ using Frunze.Architecture;
 
 public static class ArchitectureReview
 {
+    // For the platform comparisons copy the 1.4.0 Survey/Architecture.frmesh
+    // to Assets/BeforeLeskova.frmesh in this scratch project only.
+    public static Task<object> Platforms()=>Review(false,platforms:true);
+    public static Task<object> Tower()=>Review(false,areas:true,tower:true);
     public static Task<object> Areas()=>Review(false,false,true);
     public static Task<object> Pairs()=>Review(false);
     public static Task<object> Timings()=>Review(true);
@@ -21,7 +25,7 @@ public static class ArchitectureReview
     public static Task<object> Shops()=>Review(false,true);
     public static Task<object> ShopTimings()=>Review(true,true);
 
-    static async Task<object> Review(bool timing,bool shops=false,bool areas=false)
+    static async Task<object> Review(bool timing,bool shops=false,bool areas=false,bool platforms=false,bool tower=false)
     {
         var scene=SceneManager.GetActiveScene();
         if(scene.path!="Assets/Scenes/Frunze.unity" || scene.isDirty ||
@@ -32,6 +36,10 @@ public static class ArchitectureReview
         var source=AssetDatabase.LoadAssetAtPath<MeshCatalog>("Assets/Frunze/Survey/Architecture.frmesh")
             .entries.ToDictionary(p=>p.key);
         var fitted=d.architecture.entries.ToDictionary(p=>p.key);
+        var baseline=platforms?AssetDatabase.LoadAssetAtPath<MeshCatalog>("Assets/BeforeLeskova.frmesh")
+            .entries.ToDictionary(p=>p.key):source;
+        var corner=new System.Collections.Generic.HashSet<string>{
+            "169317857","95867642","94511645","94687310","837349635"};
         var material=d.GetComponent<BuildingLight>().envelope;
         var buildings=d.GetComponentsInChildren<Address>(true).ToDictionary(a=>a.wayId.ToString());
         var commercial=new System.Collections.Generic.HashSet<string>{
@@ -40,12 +48,13 @@ public static class ArchitectureReview
         {
             foreach(var item in buildings)
             {
+                if(platforms && !corner.Contains(item.Key))continue;
                 var a=item.Value;
                 bool keep=current || (shops && !commercial.Contains(item.Key));
-                var part=(keep?fitted:source)[item.Key];
+                var part=(keep?fitted:baseline)[item.Key];
                 a.transform.localPosition=part.anchor;
                 a.GetComponent<MeshFilter>().sharedMesh=part.mesh;
-                a.GetComponent<MeshRenderer>().sharedMaterial=(shops || current)?material:d.surfaces;
+                a.GetComponent<MeshRenderer>().sharedMaterial=(platforms || shops || current)?material:d.surfaces;
                 var trim=a.transform.Find("Joinery and fittings");
                 bool show=keep && part.mesh!=source[item.Key].mesh;
                 if(trim) trim.gameObject.SetActive(show);
@@ -72,10 +81,10 @@ public static class ArchitectureReview
             var rows=BuildingView.All.Select(item=>{
                 float eye=d.Terrain.Feet(new Vector2(item.x,item.z))+1.67f+item.lift;
                 return System.FormattableString.Invariant(
-                    $"{item.key},{item.x:R},{item.z:R},{eye:R},{item.heading:R},{item.pitch:R}");
+                    $"{item.key},{item.x:R},{item.z:R},{eye:R},{item.heading:R},{item.pitch:R},{item.verticalFov:R}");
             });
             File.WriteAllLines(Path.Combine(dir,"poses.csv"),
-                new[]{"key,east,north,eye,heading,pitch"}.Concat(rows));
+                new[]{"key,east,north,eye,heading,pitch,verticalFov"}.Concat(rows));
         }
         var timings=new System.Collections.Generic.List<object>();
         int pairs=0;
@@ -108,7 +117,7 @@ public static class ArchitectureReview
             timings.Add(new {name,samples=n,sourceMs=Median(samples[0]),fittedMs=Median(samples[1])});
         }
 
-        async Task View(string name,float x,float z,float heading,float pitch,float aboveGround=0,float? level=null)
+        async Task View(string name,float x,float z,float heading,float pitch,float aboveGround=0,float? level=null,float verticalFov=62)
         {
             // Advance between viewpoints to clear the street preview's
             // instanced submissions. Set all camera fields after the tick.
@@ -121,7 +130,7 @@ public static class ArchitectureReview
                 await Task.Yield();
             }
             camera.targetTexture=target;
-            camera.fieldOfView=62;
+            camera.fieldOfView=verticalFov;
             camera.transform.SetPositionAndRotation(new Vector3(x,level??(d.Terrain.Feet(new Vector2(x,z))+1.67f+aboveGround),z),
                 Quaternion.Euler(-pitch,heading,0));
             if(timing){
@@ -150,9 +159,9 @@ public static class ArchitectureReview
         {
             if(timing)street.preview=false;
             else if(preview){street.preview=false;street.PreviewParkedCars(true);}
-            var group=areas?BuildingView.Group.North:shops?BuildingView.Group.Shops:BuildingView.Group.First;
+            var group=platforms?BuildingView.Group.Platform:areas?BuildingView.Group.North:shops?BuildingView.Group.Shops:BuildingView.Group.First;
             foreach(var item in BuildingView.All)
-                if(item.group==group)await View(item.key,item.x,item.z,item.heading,item.pitch,item.lift);
+                if(item.group==group && (!tower || item.key=="base21" || item.key=="tall21"))await View(item.key,item.x,item.z,item.heading,item.pitch,item.lift,verticalFov:item.verticalFov);
             // Extra diagnostics without a stop in the public tour.
             if(group==BuildingView.Group.First)
             {

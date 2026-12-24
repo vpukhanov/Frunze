@@ -30,10 +30,13 @@ assert.deepEqual(annex,[[39.91741488,57.57637875],[39.91912498,57.57491068],[39.
 const road=world.connections.yaroslavskaya
 assert.deepEqual(road.slice(4),annex.slice(0,3).reverse())
 assert.deepEqual(road.slice(0,4),[[39.91717987,57.57629327],[39.91896387,57.57475586],[39.91937539,57.57490393],[39.92171899,57.57634588]])
-const wanted=[...original.slice(0,2),...road.slice(0,5).map(([x,y])=>[y,x]),...original.slice(2)]
+const platform=world.connections.leskova
+assert.deepEqual(platform,[[39.91160424,57.58035716],[39.91311808,57.58085169],[39.9122496,57.58161888],[39.91073576,57.58112435]])
+const wanted=[...original.slice(0,2),...road.slice(0,5).map(([x,y])=>[y,x]),...original.slice(2),
+ ...[1,2,3,0].map(i=>platform[i].slice().reverse())]
 assert.deepEqual(wanted,world.bounds)
 assert.equal(world.limits.length,world.solids.length)
-const elevations=[100.544,95.675,94.629,90.638,91.855,94.453,93.734,89.536,98.162]
+const elevations=[100.544,95.675,94.629,90.638,91.855,94.453,93.734,89.536,98.162,99.804,100.474,100.143,99.351]
 let area=0
 for(const [i,[x,y]] of world.area.entries()){
  const [X,Y]=world.area[(i+1)%world.area.length];area+=.5*(x*Y-y*X)
@@ -41,7 +44,11 @@ for(const [i,[x,y]] of world.area.entries()){
  close(world.origin[1]+x/world.scale[0],wanted[i][1],1e-8)
  close(datum+ground(x,y),elevations[i],.007)
 }
-close(area,471404.86,.01)
+close(area,482005.04,.01)
+assert.equal(world.props.Signal.length,6)
+const [stopX,stopY]=world.props['Leskova stop'][1]
+close(stopX,-69.263,.005)
+close(stopY,346.941,.005)
 assert.ok(world.stage.length===world.river.length && world.stage.length>300)
 for(const [i,z] of world.stage.entries()){
  const [a,,,b]=world.river[i]

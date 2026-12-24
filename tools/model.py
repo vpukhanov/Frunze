@@ -86,7 +86,9 @@ class Form:
   return ob
 def palette_setup():
  pal={}
- for i,title in enumerate(['Flat','Asphalt','Pavers','Lawn','Gravel','Precast','Masonry','Zinc','Bark','Dust','Leaves','Lettering','Window','Enamel','Glazing','Birch','Light','Grass','Distant','Metal','Paint','Body','Tinted roof','Precast panels']+['Limb '+str(v) for v in range(8)]+['Water']):
+ surfaces=['Flat','Asphalt','Pavers','Lawn','Gravel','Precast','Masonry','Zinc','Bark','Dust','Leaves','Lettering','Window','Enamel','Glazing','Birch','Light','Grass','Distant','Metal','Paint','Body','Tinted roof','Precast panels']+['Limb '+str(v) for v in range(8)]+['Water']
+ lamps=['Signal red','Signal amber','Signal green','Wait','Walk','Distant windows']
+ for i,title in list(enumerate(surfaces))+list(enumerate(lamps,96)):
   mat=bpy.data.materials.new('FR · '+title)
   mat['layer']=i
   mat.use_nodes=True
@@ -107,6 +109,14 @@ def palette_setup():
    mix.inputs[0].default_value=1.
    links.new((img if i==10 else ink).outputs[0],mix.inputs[1])
    links.new(ob.outputs['Color'],mix.inputs[2]);links.new(mix.outputs[0],shader.inputs[0])
+  if 96<=i<=100:
+   # A static green approach for the Blender preview.
+   mix=n.new('ShaderNodeMixRGB')
+   mix.blend_type='MULTIPLY'
+   mix.inputs[0].default_value=1.
+   value=1.0 if i in (98,99) else .051
+   mix.inputs[2].default_value=(value,value,value,1)
+   links.new(ink.outputs[0],mix.inputs[1]);links.new(mix.outputs[0],shader.inputs[0])
   if i in (14,12,13,21,32):shader.inputs['Roughness'].default_value=.19
   if "layer_nodes" in globals():layer_nodes(mat,i,shader)
   pal[i]=mat

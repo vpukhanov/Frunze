@@ -1,0 +1,29 @@
+# ТЦ Лес · проспект Фрунзе 43/30
+
+[Way 169317857](https://www.openstreetmap.org/way/169317857) retains its identity. The [centre’s directory](https://leskov.shop/) and street images establish an occupied retail centre with three levels visible above grade. The model is an exterior. All surfaces, lettering and graphics are built in Blender using the existing project palette and Manrope Bold. No source photographs or tenant artwork are packaged.
+
+## Observations
+
+* **High confidence.** The Yandex panoramas of 14 April 2025 establish the light and charcoal bands, blank second-storey avenue wall, five upper windows on Frunze, two rows of eight on Leskova, and the tall rear corner service room. The views are [NW approach](https://yandex.ru/maps/16/yaroslavl/?ll=39.911130%2C57.581535&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311820989_653418267_23_1744634811&panorama%5Bpoint%5D=39.911130%2C57.581535&panorama%5Bdirection%5D=74.2%2C4&z=18), [opposite carriageway](https://yandex.ru/maps/16/yaroslavl/?ll=39.911116%2C57.581072&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311820905_653423413_23_1744637370&panorama%5Bpoint%5D=39.911116%2C57.581072&panorama%5Bdirection%5D=40.9%2C4&z=18), [corner entrance](https://yandex.ru/maps/16/yaroslavl/?ll=39.911404%2C57.581306&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311822622_653420814_23_1744634808&panorama%5Bpoint%5D=39.911404%2C57.581306&panorama%5Bdirection%5D=103.5%2C4&z=18), [northbound stop](https://yandex.ru/maps/16/yaroslavl/?ll=39.911676%2C57.581077&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311824245_653423353_23_1744634806&panorama%5Bpoint%5D=39.911676%2C57.581077&panorama%5Bdirection%5D=4.3%2C4&z=18), [SE approach](https://yandex.ru/maps/16/yaroslavl/?ll=39.911957%2C57.580841&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311825919_653425984_23_1744634803&panorama%5Bpoint%5D=39.911957%2C57.580841&panorama%5Bdirection%5D=6.0%2C4&z=18).
+* **High confidence.** [Centre gallery](https://yandex.com/maps/org/les/46388217441/gallery/) and [М.Косметик](https://yandex.com/maps/org/m_kosmetik/151458685980/gallery/) show a recessed automatic entrance between pink and red panels, charcoal pier, small street plaque and long pink fascia. [Arena](https://yandex.com/maps/org/arena/173102720903/gallery/) confirms its door is on the return beside a white-framed display. [Чижик](https://yandex.ru/maps/org/chizhik/138304032367/gallery/) shows the separate NW yellow door, double white door and plain service door. These gallery entries date from June 2025 through June 2026, including uploads on 26 June 2026. Upload dates give an upper bound on capture dates. The December retail uploads checked were promotional or indoor views.
+* **Moderate confidence.** The operator’s [corner](https://leskov.shop/assets/images/les-photo-01.png), [avenue](https://leskov.shop/assets/images/les-photo-02.png) and [entrances](https://leskov.shop/assets/images/les-photo-06.png) images were served with 10 August 2026 file dates. The site identifies photographic retouching. For the red Leskova fascia, projecting shop entrance, lettering, pane spacing and door details, the street views and gallery photographs take precedence. The three condenser positions and glazing divisions are approximate.
+* **Estimated.** The [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) survey dated 22 May 2025 supports a broad pale roof and rear service volume. The two SE stacks triangulate near (35.0,16.7) and (36.4,18.9) in the new front frame, within about 1 m. Their heights, duct routes, low plant, back wall openings and unseen roof finishes are inferred. Reflections use the district glass finish. Banner artwork and lettering are simplified.
+
+## Survey and fit
+
+World coordinates are east and north in metres. The first ring is the previous project outline. The second is the replacement returned by `les43_footprint()`.
+
+```text
+[[-46.701,394.629], [-63.746,421.202], [-83.333,408.695], [-66.288,382.122]]
+[[-44.558,395.716], [-64.859,427.364], [-89.605,411.491], [-69.305,379.842]]
+```
+
+The model uses the existing avenue axis. A least-squares fit of visible corner bearings from the five panorama positions, allowing for camera heading offsets, gave about 37.6 × 29.7 m. Rounded to 37.60 × 29.40 m against the aerial view and entrance offsets. Allow about 1–2 m uncertainty along the obscured western and rear edges. Grade, pavement and traffic remain with the district generator.
+
+* Facing along edge 2 toward the southeast, the front frame starts at (−89.605,411.491). Positive local y goes inside. Set thresholds on the +0.128 m pavement. Main roof membrane, parapet top and highest stack are at +11.443 m, +11.806 m and +15.097 m above the base.
+* Arena projects 1.54 m from u = 16.00 to 23.16. Its four corners are approximately (−82.263,397.192), (−78.397,391.165), (−77.101,391.997) and (−80.967,398.023). The graphics reach 1.594 m. The canopy spans u = 15.66 to 26.36 with maximum projection 1.871 m. Its lower edge is 2.82 m above the paving, 2.786 m at the two small lights.
+* The NW canopies project up to 1.169 m with the same headroom. Elsewhere below 2.77 m, fixtures extend at most 0.08 m. The main vestibule recedes 1.43 m. The NW metal delivery plate, paving and forecourt are ground details.
+
+## Isolated verification
+
+Blender 5.3.1 with the district Form exporter produced one asset, 9,741 triangles including the four standard foundation faces, 21,593 exported vertices and 156,738 bytes at gzip level 3. The callback ignored the other 148 original IDs. All positions and UVs were finite, indices valid, normals nonzero and triangles nondegenerate. Sampling 80,256 elevation rays and 17,220 overhead rays found continuous walls and upward-facing roof coverage. Ten isolated views checked the two street approaches, northbound stop, door and canopy details, NW elevation and overhead silhouette.

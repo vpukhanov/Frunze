@@ -1,5 +1,8 @@
 """Offline checks for the Unity Web export and single-page packager."""
+import hashlib
+import json
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -66,6 +69,8 @@ class WebExport(unittest.TestCase):
             out=root/'public'
             stage(source,out)
             self.assertFalse((out/'local-only').exists())
+            self.assertEqual((out/files['loader.js']).read_bytes(),b'placeholder')
+            self.assertNotIn('frunze-parts',(out/'index.html').read_text())
             gallery=out/'buildings'
             self.assertIn('../#view=',(gallery/'index.html').read_text())
             self.assertEqual(len(list(gallery.glob('*-before.jpg'))),len(list(gallery.glob('*-after.jpg'))))
@@ -96,13 +101,29 @@ class WebExport(unittest.TestCase):
             self.assertIn('else launchFrunze(canvas,',page)
             self.assertIn('frunze-parts',page)
             self.assertFalse((multipart/files['data.unityweb']).exists())
+            self.assertFalse((multipart/files['loader.js']).exists())
+            loader,=(multipart/'Build').glob('*.loader.js')
+            self.assertIn('Build/'+loader.name,page)
+            self.assertEqual(loader.name,hashlib.sha256(loader.read_bytes()).hexdigest()[:32]+'.loader.js')
+            self.assertIn('launch.frunzeChunks = true',loader.read_text())
+            self.assertNotIn('/* UNITY_LOADER */',loader.read_text())
             keys=sorted((multipart/'Build').glob('*.data.*.unityweb'))
             self.assertEqual(len(keys),3)
             self.assertEqual(b''.join(file.read_bytes() for file in keys),b'placeholder')
+            parts=json.loads(re.search(r'id="frunze-parts">([^<]+)</script>',page)[1])
+            self.assertEqual(parts,[dict(name='Build/'+f.name,size=f.stat().st_size,
+                                         sha256=hashlib.sha256(f.read_bytes()).hexdigest()) for f in keys])
             rebuilt=root/'combined.html'
             bundle(multipart,rebuilt)
             self.assertNotIn('frunze-parts',rebuilt.read_text())
             self.assertIn('else createUnityInstance(canvas,',rebuilt.read_text())
+            self.assertIn(loader.read_text(),rebuilt.read_text())
+            self.assertIn('createUnityInstance.frunzeChunks',rebuilt.read_text())
+            missing=keys[1].rename(root/'saved')
+            with self.assertRaisesRegex(ValueError,'Damaged data part'):
+                bundle(multipart,root/'missing.html')
+            self.assertFalse((root/'missing.html').exists())
+            missing.rename(keys[1])
             keys[1].write_bytes(b'edit')
             with self.assertRaisesRegex(ValueError,'Damaged data part'):
                 bundle(multipart,root/'damaged.html')

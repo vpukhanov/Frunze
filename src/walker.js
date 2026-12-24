@@ -70,8 +70,8 @@ export function collisions(world,ground=()=>0){
  for(const shape of world.channels||[])store(shape,false,0,false,0,true)
  for(const shape of world.walls)store(shape,true,.06)
  for(const [x,y,h] of world.trees)if(h>2.9)store([[x,y]],false,.019*h,false,h)
- const clutter={'Signal':.11,'Crossing':.08,'Stop sign':.11,'Bin':.24,'Flag':.09,'Parking':.08,'Dumpster':.72,'Lot light':.15}
- for(const k in clutter)for(const [x,y] of world.props[k]||[])store([[x,y]],false,clutter[k],false,({'Signal':5.1,'Flag':8.75,'Lot light':10.7,'Bin':.84,'Dumpster':1.58})[k]||3.25)
+ const clutter={'Signal':.19,'Crossing':.08,'Stop sign':.11,'Bin':.24,'Flag':.09,'Parking':.08,'Dumpster':.72,'Lot light':.15}
+ for(const k in clutter)for(const [x,y] of world.props[k]||[])store([[x,y]],false,clutter[k],false,({'Signal':7.14,'Flag':8.75,'Lot light':10.7,'Bin':.84,'Dumpster':1.58})[k]||3.25)
  const nearby=(x,y)=>cells.get(Math.floor(x/10)*4096+Math.floor(y/10))||[]
  function ceiling(b,x,y){
    if(b.boundary)return Infinity

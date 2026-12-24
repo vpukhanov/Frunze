@@ -239,7 +239,8 @@ public static class DrivingTest
         const float dt=1f/60;
         bool second=false;
         int frame=0;
-        float stopped=0;
+        float stopped=0,red=0,gap=float.PositiveInfinity;
+        bool sawSignal=false,released=false;
         for(;frame<4800;frame++)
         {
             float remaining=Vector2.Distance(d.Position,target);
@@ -248,6 +249,21 @@ public static class DrivingTest
             float turn=remaining<8?0:Clamp(error*.068f,-.4f,.4f);
             bool brake=remaining<4.1f+d.Speed*d.Speed/17.7f;
             if(d.Speed<.3f && !d.AtStop && remaining>4.1f)brake=false;
+            var light=Get(d,"Approach");
+            string aspect=Get(light,"aspect").ToString();
+            if(aspect=="Red" || aspect=="Prepare" || aspect=="Amber")
+            {
+                sawSignal=true;
+                float distance=(float)Get(light,"distance");
+                if(distance<1.4f+d.Speed*d.Speed/20.8f)brake=true;
+                if(distance<1.7f && d.Speed<.1f)
+                {
+                    red+=dt;
+                    gap=Min(gap,distance);
+                    if(aspect!="Amber")Check((int)Get(light,"seconds")>0,"Missing signal countdown");
+                }
+            }
+            if(red>0 && aspect=="Green")released=true;
             d.Advance(dt,new Vector2(turn,brake?0:1),false,brake);
             tick(d.Position,0,dt);
             if(d.Serving)second=true;
@@ -258,7 +274,8 @@ public static class DrivingTest
         var metres=Vector2.Distance(d.Position,last);
         Check(second && !d.Serving && metres>230,"Route terminated at "+d.Position+" remaining "+Vector2.Distance(target,d.Position)+" heading "+d.Heading+" held "+stopped+" at stop "+d.AtStop);
         Check((int)Get(at,"boarded")>0 && (int)Get(at,"alighted")>0,"Empty second stop");
-        return new{first,metres,seconds=frame*dt,stopped,second=d.Position.ToString()};
+        Check(sawSignal && red>0 && released && gap>.1f,"Signal stop and restart "+red+" s gap "+gap);
+        return new{first,metres,seconds=frame*dt,stopped,red,gap,released,second=d.Position.ToString()};
     }
 
     public static object View()=>DriveService(true);

@@ -6,6 +6,7 @@ exec(compile((P/'motors.py').read_text(),'motors.py','exec'))
 exec(compile((P/'vehicles.py').read_text(),'vehicles.py','exec'))
 exec(compile((P/'studio.py').read_text(),'studio.py','exec'))
 exec(compile((P/'stage_mesh.py').read_text(),'stage_mesh.py','exec'))
+exec(compile((P/'skyline.py').read_text(),'skyline.py','exec'))
 if (P/'people.py').exists():exec(compile((P/'people.py').read_text(),'people.py','exec'))
 if (P/'props.py').exists():exec(compile((P/'props.py').read_text(),'props.py','exec'))
 exec(compile((P/'washer.py').read_text(),'washer.py','exec'))
@@ -14,7 +15,7 @@ exec(compile((P/'garages.py').read_text(),'garages.py','exec'))
 exec(compile((P/'cooperative.py').read_text(),'cooperative.py','exec'))
 exec(compile((P/'industrial.py').read_text(),'industrial.py','exec'))
 designers=[]
-for file,func in [('lane22','lane_building'),('avenue_blocks','avenue_building'),('courtyard_blocks','courtyard_building'),('retail_blocks','retail_building'),('north_skyline','north_building'),('west_skyline','west_building'),('east_skyline','east_building'),('dunayka','dunayka_building')]:
+for file,func in [('house41','house41_building'),('les28','les28_building'),('les43','les43_building'),('les_flower','flower_building'),('lane22','lane_building'),('avenue_blocks','avenue_building'),('flower_backdrop','backdrop_building'),('courtyard_blocks','courtyard_building'),('retail_blocks','retail_building'),('volga54','volga54_building'),('north_skyline','north_building'),('west_skyline','west_building'),('east_skyline','east_building'),('dunayka','dunayka_building')]:
  path=P/(file+'.py')
  if path.exists():
   exec(compile(path.read_text(),path.name,'exec'))

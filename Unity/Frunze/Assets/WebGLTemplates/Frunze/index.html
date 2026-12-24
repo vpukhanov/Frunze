@@ -80,7 +80,7 @@ else createUnityInstance(canvas,{
   }
   function visit(){
     const fragment=location.hash.slice(1);
-    if(fragment.length<=96&&/^(drive|lot|shinko|bus|ride|ride-back|bridge|workshop|court|frunze53|residents|view=[a-z0-9]{1,30}|review=[0-9.,-]+)$/.test(fragment))
+    if(fragment.length<=96&&/^(drive|lot|shinko|bus|ride|ride-back|leskova|bridge|workshop|court|frunze53|residents|view=[a-z0-9]{1,30}|review=[0-9.,-]+)$/.test(fragment))
       player.SendMessage("Exploration","VisitMap",fragment);
   }
   addEventListener("hashchange",visit);

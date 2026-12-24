@@ -12,7 +12,7 @@ The Python standard library is enough. The server binds only to 127.0.0.1 on thi
 
 ## Compare the expansion
 
-Choose [**Added land**](http://127.0.0.1:48377/#coverage) at the lower left. Teal shows the marked Dunayka extension (37,121 m²). Amber marks another 5,801 m² for the paved connection from Yaroslavskaya Street to Frunze Avenue. The dashed line marks the old edge and the solid purple outline is the playable perimeter. This view temporarily hides reviews. Choose **Done** or press **Esc** to restore them. Select **Mapped area** for the current coordinates and area change. The comparison uses the compiled survey, so deleting or moving a comment never removes playable land.
+Choose [**Added land**](http://127.0.0.1:48377/#coverage) at the lower left. Teal shows the marked Dunayka extension (37,121 m²). Amber marks another 5,801 m² for the paved connection from Yaroslavskaya Street to Frunze Avenue. Blue adds 10,600 m² for the city-bound Leskova stop and its street approaches. The dashed line marks the old edge and the solid purple outline is the playable perimeter. This view temporarily hides reviews. Choose **Done** or press **Esc** to restore them. Select **Mapped area** for the current coordinates and area change. The comparison uses the compiled survey, so deleting or moving a comment never removes playable land.
 
 ## Verify a group of reviews
 
@@ -24,11 +24,11 @@ Choose **Compare** at the top of the results. The viewer follows the filtered re
 
 ## Compare the buildings
 
-Choose **Buildings** or press **B** to browse [all 35 fitted buildings](http://127.0.0.1:48377/#buildings). The comparison uses paired renders from the game. Reload the page after a rebuild to see newly added views. The server only offers complete before and after pairs. Drag the divider to see the original on the left and the current model on the right. Use up and down to change buildings and left and right to switch angles. When the divider has focus, left and right move it. On phones, use the selectors above and below the picture.
+Choose **Buildings** or press **B** to browse [all 40 detailed building footprints](http://127.0.0.1:48377/#buildings). The comparison uses paired renders from the game. Reload the page after a rebuild to see newly added views. The server only offers complete before and after pairs. Drag the divider to see the original on the left and the current model on the right. Use up and down to change buildings and left and right to switch angles. When the divider has focus, left and right move it. On phones, use the selectors above and below the picture.
 
 * **Inspect an area.** Open a saved polygon and choose **Compare buildings** to see the fitted models it intersects, including partially covered wings. Dragging the corners updates the selection. The button also appears when you inspect one of those buildings or mark a pin on it.
 * **Flag a detail.** Choose a view and press **Comment on building**. This starts a separate local note that follows the model footprint. Add your comment and choose **Save review**. The note stores the OSM way and comparison ID. Open that note again and choose **Use this view** to change its reference. Save to keep the new angle.
-* **Check the location.** Choose **On map** to inspect the footprint, or **In game** to open the local Unity player at that exact camera. The game’s **B** key toggles the 91-view tour. Use **[** and **]** or the on-screen arrows to move between stops. For example, [Ilyinsky Lane 25](http://127.0.0.1:48375/#view=packages) starts at the parcel shops.
+* **Check the location.** Choose **On map** to inspect the footprint, or **In game** to open the local Unity player at that exact camera. The game’s **B** key toggles the 101-view tour. Use **[** and **]** or the on-screen arrows to move between stops. For example, [Ilyinsky Lane 25](http://127.0.0.1:48375/#view=packages) starts at the parcel shops.
 * **Check the reference.** The link beside **In game** follows the selected angle. It opens a photograph, panorama, listing or aerial map in a new tab. The two comparison images are game renders. Photo dates indicate upload or publication. The real camera can be in a different position, and hidden elevations and some fittings are estimates. Switching views does not contact those sites.
 * **Link to a view.** A link such as [Leskova construction site](http://127.0.0.1:48377/#buildings/920041902/skeleton) contains a public building and view identifier. It contains no annotations. Opening and closing the comparison leaves the current edit untouched.
 
@@ -40,7 +40,7 @@ Choose **Buildings** or press **B** to browse [all 35 fitted buildings](http://1
 4. Write a comment, choose priority and status, then **Save review**. The editor shows the amount of new land and recognizes extensions already present in the game. Use **Copy reference** to request the terrain, structures and route update in Codex. Reload this map after the build. The label **Included in this map** and copied instructions then reflect the current coverage, even for older reviews.
 5. Select a saved mark or open **Reviews**. Drag its pin or corners, use **+** on an edge to insert a corner, or enter precise values under **Pin coordinates** or **Edit corners**. Save changes when finished. On smaller screens, scroll within the lower panel to reach extra controls.
 
-The purple line follows the current game survey in `assets/world.json.gz`. The two additions bring the playable area to 0.47140 km². The coordinate display uses latitude first. The saved GeoJSON uses longitude first. Local distances and areas use the project’s metre grid, most accurate near the district.
+The purple line follows the current game survey in `assets/world.json.gz`. The three additions bring the playable area to 0.482 km². The coordinate display uses latitude first. The saved GeoJSON uses longitude first. Local distances and areas use the project’s metre grid, most accurate near the district.
 
 | Key | Action |
 | --- | --- |
@@ -54,7 +54,9 @@ The purple line follows the current game survey in `assets/world.json.gz`. The t
 
 ## Visit a review in Unity
 
-Run **Play Frunze.command** from the neighbouring **Frunze Web** folder to start the optional [local Unity player](http://127.0.0.1:48375/). Select a saved pin or inspect any location within the playable outline and choose **Visit in game**. The game finds nearby clear ground. **Fly over area in game** opens a saved polygon from above. This link appears once the playable outline covers the entire polygon. Save edits before visiting the updated shape.
+Run **Play Frunze.command** from the neighbouring **Frunze Web** folder to start the optional [local Unity player](http://127.0.0.1:48375/). Select a saved pin or inspect any location within the playable outline and choose **Visit in game**. The game finds nearby clear ground.
+
+**Fly over area in game** opens a saved polygon from above. If an area comment crosses the boundary, **Fly over mapped part** opens a viewpoint inside the overlap when one is available. The label shows the mapped percentage and how much remains outside. The full outline stays on the review map. An **Extension** gets a game link once its entire outline is playable. Save edits before visiting the updated shape.
 
 The review server checks the local player’s health on request. The location stays in the browser fragment as latitude, longitude and viewing radius. It carries no comment text, status, priority or ID. The review map works independently when the game is closed.
 

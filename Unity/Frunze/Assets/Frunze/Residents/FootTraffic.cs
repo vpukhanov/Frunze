@@ -33,10 +33,15 @@ namespace Frunze
                 }
         }
 
-        public bool Clear(Vector2 p)
+        internal bool Open(Vector2 p)
         {
             if(obstacles.Driver.HasValue && obstacles.Driver.Value.Near(p,.43f))return false;
-            if(!obstacles.Clear(p,.03f))return false;
+            return obstacles.Clear(p,.03f);
+        }
+
+        public bool Clear(Vector2 p)
+        {
+            if(!Open(p))return false;
             foreach(var lane in lanes)
                 if(lane.area.Contains(p) &&
                    MapGeometry.DistanceVector(p,lane.a,lane.b).sqrMagnitude<RoadMargin*RoadMargin)return false;
@@ -69,8 +74,14 @@ namespace Frunze
                 foreach(var w in paths)
                 {
                     float distance=(eye-w.position).sqrMagnitude;
-                    if(distance>165*165)continue;
+                    if(distance>165*165 && w.crossing==null)continue;
                     w.clock+=step;
+                    if(w.crossing!=null)
+                    {
+                        w.crossing.Plan(w,this,tracking,observer);
+                        Move(w,paths,step);
+                        continue;
+                    }
                     w.think-=step;
                     if(w.think<=0)
                     {
@@ -201,7 +212,7 @@ namespace Frunze
             bool blocked=false;
             if(w.velocity.sqrMagnitude>.0001f)
             {
-                blocked=!Clear(next);
+                blocked=w.crossing!=null?!Open(next):!Clear(next);
                 if(tracking && !sidestep)blocked|=Crowded(w,next,observer,.76f);
                 foreach(var other in paths)
                     if(other!=w && Crowded(w,next,other.position,.69f)){blocked=true;break;}

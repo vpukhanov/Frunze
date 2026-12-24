@@ -1,4 +1,4 @@
-import {boundary,xy,lonLat,round,valid,format,center,coords,geometry,geometryError,signedArea,areaText,addedArea,distance,clamp,gameFragment,mapGrowth} from './geo.js'
+import {boundary,xy,lonLat,round,valid,format,center,coords,geometry,geometryError,signedArea,areaText,addedArea,distance,clamp,gameFragment,partialFlyover,mapGrowth} from './geo.js'
 import {makeAtlas,places,panorama} from './atlas.js'
 import {ReviewStore,Conflict,uid,same,fields,prompt,importFeatures} from './store.js'
 import {View} from './view.js'
@@ -33,10 +33,20 @@ function message(text,feature=null) {
   clearTimeout(timer)
   timer=setTimeout(()=>el('toast').hidden=true,feature?6500:3400)
 }
-function openGame(points) {
-  const fragment=gameFragment(points)
-  return fragment?'<a href="/game'+fragment+'" target="_blank" rel="noopener noreferrer" class="openGame">'+
-    (points.length>1?'Fly over area in game':'Visit in game')+icon('external',16)+'</a>':''
+function openGame(points,kind) {
+  const complete=gameFragment(points)
+  const partial=kind==='area' && !complete && partialFlyover(points)
+  const fragment=complete || partial?.fragment
+  if(!fragment)return ''
+  const title=partial?'Fly over mapped part':points.length>1?'Fly over area in game':'Visit in game'
+  let coverage=''
+  if(partial){
+    const percent=100*(1-partial.outside/partial.area)
+    const amount=percent>=99.95?'Over 99.9':percent<.05?'Under 0.1':percent.toFixed(1)
+    coverage='<p class="hint" id="partialCoverage">'+amount+'% mapped · '+areaText(partial.outside)+' outside the playable area</p>'
+  }
+  return coverage+'<a href="/game'+fragment+'" target="_blank" rel="noopener noreferrer" class="openGame"'+
+    (partial?' aria-describedby="partialCoverage"':'')+'>'+title+icon('external',16)+'</a>'
 }
 function reference(feature) {
   const kind=feature.properties.kind,points=coords(feature)
@@ -122,10 +132,12 @@ function compareCoverage(on) {
   b.setAttribute('aria-pressed',String(active))
   b.title=active?'Restore saved reviews':'Compare the current map with the original four corners'
   el('formerKey').hidden=!active
-  const split=active && state.growth.roads>0
+  const split=active && (state.growth.roads>0 || state.growth.landing>0)
   el('expansionKeys').hidden=!split
   if(split) {
-    el('addedReview').textContent=areaText(state.growth.added-state.growth.roads)
+    el('addedReview').textContent=areaText(state.growth.marked)
+    el('landingKey').hidden=!state.growth.landing
+    el('addedLanding').textContent=areaText(state.growth.landing)
     el('addedRoad').textContent=areaText(state.growth.roads)
   }
   if(active || location.hash==='#coverage')
@@ -353,7 +365,7 @@ function editorHTML(d) {
       <p class="hint">${pin?'Drag the pin to move it.':'Drag a corner to move it. Select + on an edge to add a corner.'}</p>
       <button id="undoEdit" hidden class="smallButton">${icon('undo',16)} Undo move</button>
       <div id="error" role="alert" class="error" hidden></div>
-      ${d.original?`<hr>${openGame(coords(d.original))}<button class="wide secondary" id="copyRef">${icon('copy',17)} Copy reference for Codex</button>
+      ${d.original?`<hr>${openGame(coords(d.original),d.kind)}<button class="wide secondary" id="copyRef">${icon('copy',17)} Copy reference for Codex</button>
         <div class="row between savedMeta"><span class="mono">#${escape(d.id.slice(0,8))}</span><small>Saved ${escape(date(d.props.updatedAt))}</small></div>`:''}
     </div>
     <div class="panelFoot row">
@@ -715,7 +727,9 @@ el('position').onclick=()=>copy(el('position').textContent,'Coordinates copied')
 el('areaInfo').onclick=()=>modal('Mapped area',
   '<p>The current playable area in Yaroslavl covers '+(Math.abs(signedArea(boundary.map(xy)))/1e6).toFixed(5)+' km². The purple line follows the game build.</p>'+
   (state.growth?'<p>Expanded from '+areaText(state.growth.start)+' by <b>'+areaText(state.growth.added)+'</b> (+'+state.growth.percent.toFixed(2)+'%). Use <b>Added land</b> on the map to compare the two outlines.</p>':'')+
-  (state.growth?.roads?'<p>The Dunayka extension adds <b>'+areaText(state.growth.added-state.growth.roads)+'</b>. The extra <b>'+areaText(state.growth.roads)+'</b> in amber connects Yaroslavskaya Street to Frunze Avenue so cars can leave the workshop on paved roads.</p>':'')+
+  (state.growth?.marked?'<p>The marked Dunayka extension adds <b>'+areaText(state.growth.marked)+'</b>.</p>':'')+
+  (state.growth?.roads?'<p>The amber strip adds <b>'+areaText(state.growth.roads)+'</b> to connect the workshop to Frunze Avenue along Yaroslavskaya Street.</p>':'')+
+  (state.growth?.landing?'<p>The blue area adds <b>'+areaText(state.growth.landing)+'</b> for the city-bound Leskova stop, the crossing and the paved paths beside it.</p>':'')+
   '<p>Latitude, longitude · WGS84</p>'+boundary.map(p=>'<code>'+format(p)+'</code>').join(''),'Fit area',()=>view.fit())
 el('help').onclick=()=>modal('Reviewing Frunze',`
   <p>Pan by dragging. Zoom with the wheel, pinch or + and −. Select a building to inspect its model, add a pin or trace its footprint.</p>

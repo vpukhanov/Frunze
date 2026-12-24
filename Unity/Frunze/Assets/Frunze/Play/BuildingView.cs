@@ -9,12 +9,12 @@ namespace Frunze
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public readonly struct BuildingView
     {
-        public enum Group { First,Shops,North }
+        public enum Group { First,Shops,North,Platform }
         public readonly Group group;
         public readonly string key,name,detail;
-        public readonly float x,z,heading,pitch,lift;
+        public readonly float x,z,heading,pitch,lift,verticalFov;
 
-        BuildingView(Group group,string key,string name,string detail,float x,float z,float heading,float pitch,float lift=0)
+        BuildingView(Group group,string key,string name,string detail,float x,float z,float heading,float pitch,float lift=0,float verticalFov=62)
         {
             this.group=group;
             this.key=key;
@@ -25,6 +25,7 @@ namespace Frunze
             this.heading=heading;
             this.pitch=pitch;
             this.lift=lift;
+            this.verticalFov=verticalFov;
         }
 
         public Survey.Stop Stop=>new Survey.Stop {
@@ -131,6 +132,16 @@ namespace Frunze
             new(Group.North,"bay","Yaroslavskaya 33A","Bay",446.891f,-230.26f,47.35f,1.72f),
             new(Group.North,"shinkoin","Yaroslavskaya 33A","Workshop interior",448.481f,-228.803f,41.74f,-1f),
             new(Group.North,"pump","Dunayka","Pump station",391.992f,-174.85f,171.79f,-3.12f),
+            new(Group.Platform,"lescentre","Frunze 43/30","Shopping centre",-75.15f,348.8f,11.8f,-14.32f,17f,42f),
+            new(Group.Platform,"lesdoors","Frunze 43/30","Storefront",-75.8f,369.92f,26.64f,12.52f,0f,60f),
+            new(Group.Platform,"flowers","Frunze 45А","Flower shop",-43.9f,335.27f,63.98f,3.78f,0f,49f),
+            new(Group.Platform,"ramp45","Frunze 45А","Access ramp",-31.88f,333.63f,38.54f,-8.76f,0.66f,51f),
+            new(Group.Platform,"les28","Leskova 28","Bay windows",-6.69f,334.6f,358.31f,2.84f,10.2f,33.4f),
+            new(Group.Platform,"lifts28","Leskova 28","Stair towers",-19.7f,337.1f,8.76f,-26.69f,68f,40.3f),
+            new(Group.Platform,"rose41","Frunze 41","Stepped balconies",-124.9f,349.85f,13.2f,2.8f,14.9f,28f),
+            new(Group.Platform,"crown41","Frunze 41","Rooftop",-114.9f,346.6f,6.72f,-22.93f,76f,33f),
+            new(Group.Platform,"volga54","Frunze 54Б","Avenue side",-104.3f,324.1f,290f,5.2f,20.2f,65.5f),
+            new(Group.Platform,"end54","Frunze 54Б","South end",-83.12f,287.4f,307.61f,10.65f,5f,43.5f),
         };
     }
 }

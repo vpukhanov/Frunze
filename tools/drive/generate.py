@@ -32,7 +32,7 @@ BODIES = {
     'Crossover': (2.235, .915, 1.34), 'Compact': (2.022, .866, 1.223),
     'Courier': (2.368, .915, 1.45),
 }
-RADII = {'Signal': .11, 'Crossing': .08, 'Parking': .08, 'Stop sign': .11,
+RADII = {'Signal': .19, 'Crossing': .08, 'Parking': .08, 'Stop sign': .11,
          'Bin': .24, 'Flag': .09, 'Dumpster': .72, 'Lot light': .15}
 
 
@@ -113,6 +113,12 @@ def geometry(folder, data):
         for owner, name, opened, radius, pts in obstacles:
             print(owner, name, opened, radius, len(pts),
                   ' '.join(f'{x} {y}' for x, y in pts), file=out)
+        # Keep the continuous, directed polylines alongside the coarse
+        # distance field. A pixel can straddle the bend between two lanes.
+        print(len(data['routes']), file=out)
+        for lane in data['routes']:
+            pts = points(lane)
+            print(len(pts), ' '.join(f'{x} {y}' for x, y in pts), file=out)
     return rim, shapes, initial
 
 

@@ -15,4 +15,6 @@ The [30 November 2024 installation photo](https://r76.su/news/9013) shows the fo
 
 **Game placement.** In version 1.2 the northbound Leskova shelter was moved onto a [verge in the playable area](https://yandex.ru/maps/16/yaroslavl/?ll=39.912992%2C57.579963&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311832093_653435724_23_1744634747&panorama%5Bpoint%5D=39.912992%2C57.579963&panorama%5Bdirection%5D=86.1%2C4&z=18). The Yandex stop marker lies 152.2 m northwest of that game point and 66.7 m beyond the 1.2 boundary. Stop markers are approximate. The other three game positions lie within 10 m of their markers.
 
+In version 1.5, the [Leskova extension](leskova_stop.md) reaches the actual centre-bound stop on the far side of the junction. The new canopy is about two metres from the stop marker. The former substitute platform was removed.
+
 The panel map uses the game’s own roads, routes and platforms. The stop lettering and display hardware are original geometry. Dark steel channels and reflective edges represent the glazing in the opaque street material. The bench and case fit the original movement boundaries. No photographs, branding or real timetables are embedded.

@@ -40,6 +40,7 @@ namespace Frunze
         Vector2 center;
         bool oldFine,oldAir;
         Traffic flow;
+        Band signals;
         VehicleView vehicleView;
         internal Driving driver;
 #if UNITY_EDITOR
@@ -81,6 +82,7 @@ namespace Frunze
             Prepared=0;
             fleetPrepared=Parked!=null;
             scenery.Clear();
+            signals=null;
             var remoteGarage=Lane("Distant bay",160,700,false);
             var remoteCar=Lane("Distant car",92,388,false);
             var remoteWagon=Lane("Distant wagon",92,388,false);
@@ -97,6 +99,7 @@ namespace Frunze
                 bool tilt=garage || car || graded.Contains(key);
                 float full=(key=="Rosebay" || key=="Bent grass") ? 84 : key.StartsWith("Dunayka plants ",System.StringComparison.Ordinal) ? 104 : tree ? 88 : car ? 92 : garage ? 160 : key.Contains("light") ? 452 : 272;
                 var near=Lane(key,0,full);
+                if(key=="Signal")signals=near;
                 var distant=tree?Lane("Grove"+key.Substring(4),full,key=="Tree4"?192:510) : null;
                 foreach(var row in group.items)
                 {
@@ -136,6 +139,7 @@ namespace Frunze
             driver?.fleet.Connect(flow);
             locals?.Dispose();
             locals=new Residents(district);
+            locals.AtLights(district.Data,flow);
             meadow?.Dispose();
             meadow=new Meadow(district,flow.OnPlatform);
         }
@@ -152,7 +156,7 @@ namespace Frunze
             {
                 var batch=band.batch;
                 batch.Clear();
-                float range=(fine?1.11f:.8f)*(air?1.29f:1);
+                float range=DesktopQuality.ViewRange(fine,air);
                 float hi=band.end*range,lo=band.begin*range;
                 if(!fine)
                 {
@@ -167,6 +171,31 @@ namespace Frunze
                 }
                 PropsVisible+=batch.Count;
             }
+        }
+
+        void SignalLamps(Material mat)
+        {
+            if(signals==null)return;
+            bool changed=false;
+            var items=signals.items;
+            for(int i=0;i<items.Count;i++)
+            {
+                var item=items[i];
+                var phase=flow.Lamps(item.p,Mathf.Abs(item.matrix.m22)<.7f);
+                if(phase==item.color)continue;
+                item.color=phase;
+                items[i]=item;
+                changed=true;
+            }
+            if(changed)
+            {
+                var batch=signals.batch;
+                batch.Clear();
+                float range=signals.end*DesktopQuality.ViewRange(fine,oldAir);
+                foreach(var item in items)
+                    if((item.p-center).sqrMagnitude<range*range)batch.Add(item.matrix,item.color);
+            }
+            signals.batch.Submit(mat);
         }
 
         #if UNITY_EDITOR
@@ -199,7 +228,7 @@ namespace Frunze
             bool air=clearance>30;
             if((center-p).sqrMagnitude>81 || fine!=oldFine || air!=oldAir) Refresh(p,air);
             var mat=district.surfaces;
-            foreach(var band in scenery) band.batch.Submit(mat);
+            foreach(var band in scenery)if(band!=signals)band.batch.Submit(mat);
             float dt=playing && !Frozen?Mathf.Min(.15f,Time.deltaTime):0;
             var parked=Parked;
             if(parked!=null)vehicleView??=new VehicleView(district);
@@ -207,8 +236,10 @@ namespace Frunze
             ParkedVisible=parked?.Draw(p,air,fine,mat,driver?.Motion??default,vehicleView)??0;
             flow.nearVehicles=vehicleView;
             flow.ShowPassengers=people && playing;
+            flow.WalkersVisible=people;
             if(!traffic)flow.Hide();
             CarsVisible=traffic?flow.Draw(p,clearance,dt,mat):0;
+            SignalLamps(mat);
             vehicleView?.Submit(mat);
             if(!people)locals.Hide();
             PeopleVisible=people?locals.Draw(p,clearance,dt,mat,fine,playing):0;

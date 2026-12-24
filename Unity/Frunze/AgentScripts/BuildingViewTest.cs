@@ -45,7 +45,7 @@ public static class BuildingViewTest
             Check(delta<.025f,b.key+" drift "+delta);
             Check(map.Inside(p) && map.Clear(player.Point,0,player.Feet,player.Flight!=Pack.Off),"Clear "+b.key);
             Check(Mathf.Abs(Mathf.DeltaAngle(player.Yaw,b.heading))<.01f && Mathf.Abs(player.Pitch-b.pitch)<.01f,"Aim "+b.key);
-            Check(Mathf.Abs(j.lens.Lens.FieldOfView-62)<.1f,"Lens "+b.key);
+            Check(b.verticalFov>=15 && b.verticalFov<=88 && Mathf.Abs(j.lens.Lens.FieldOfView-b.verticalFov)<.1f,"Lens "+b.key);
             if(player.Flight!=Pack.Off)air++;else ground++;
             for(int t=0;t<18;t++)player.Advance(1/30f,Vector2.zero,false,0);
             float held=Vector3.Distance(player.Eye,target);

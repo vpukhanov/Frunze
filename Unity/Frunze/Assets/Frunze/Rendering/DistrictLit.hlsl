@@ -69,6 +69,10 @@ half4 DistrictColor(Interpolator i) : SV_Target {
     float3 c=tint;
     float2 st=wp.xy;
     float4 fieldInfo=SAMPLE_TEXTURE2D(_Field,sampler_Field,st/1120.+.5);
+    // The survey field ends at ±560 m. Outside that square, the last
+    // texel must not drag a road shadow or tyre mark out to the horizon.
+    float radial=max(abs(st.x),abs(st.y));
+    fieldInfo=lerp(fieldInfo,float4(1.,1.,.55,1.),smoothstep(552.,559.5,radial));
     float localZ=wp.z-(SAMPLE_TEXTURE2D(_Elevation,sampler_Elevation,wp.xy*_ElevationUV.x+_ElevationUV.y).r*255.-133.)*.16;
     float occlude=lerp(1.,fieldInfo.r,1.-smoothstep(.04,4.5,localZ));
     float shine=0.,reflection=0.;
@@ -175,6 +179,26 @@ half4 DistrictColor(Interpolator i) : SV_Target {
             joint=seam(s/float2(.30,.30),.017);
             c*=float3(1.073,1.013,.912)*(.949+FHash(floor(s/.30))*.083);
         }
+        // Continuous, weathered concrete on the long Leskova apron.
+        // The expansion joints run across the path. Keep the kerb and
+        // the narrow return to the flower shop in the walking surface.
+        if(st.y>312. && st.x< -35. && st.y<379.){
+            float2 q=st-float2(-69.263,346.941);
+            float2 bay=float2(dot(q,float2(-.54059,.84129)),dot(q,float2(.84129,.54059)));
+            if(bay.x> -26.6 && bay.x<23.4 && bay.y> -8.23 && bay.y<3.58){
+                float mottled=.36*FNoise(q*.21)+.4*FNoise(q*1.16)+.24*FNoise(q*5.7);
+                float aggregate=.226+grain*.39+age*.221+mottled*.135;
+                float border=1.-smoothstep(.14,.46,bay.y+7.76+.11*mottled);
+                float wash=FNoise(q*.364)*.46+FNoise(q*.091)*.54;
+                float band=floor((bay.x+.6)/4.18);
+                float grout=abs(frac((bay.x+.6)/4.18)-.5);
+                joint=(1.-smoothstep(.0,.005+fwidth(grout)*.54,grout))*(1.-smoothstep(7.,30.,dist));
+                c=aggregate*lerp(float3(.96,.94,.903),float3(1.054,1.008,.939),wash);
+                c*=.955+.085*FHash(float2(band,0))-.112*border;
+                float dirt=1.-smoothstep(.35,.89,length(q-float2(-.74,3.33))+.24*mottled);
+                c=lerp(c,float3(.276,.233,.151)*(.8+mottled*.45),dirt);
+            }
+        }
         c*=1.-joint*.134;
         if(bump>.001)n=grooves(wp,grainNormal(wp,1,n,s/3.65,.53*bump),-.0045*joint*bump);
     }else if(kind==3){
@@ -188,6 +212,18 @@ half4 DistrictColor(Interpolator i) : SV_Target {
         c=lerp(c,surface(3,st*.27)*.815,dirt);
         c*=.905+FNoise(st*.534)*.175;
         c*=.961+.029*FNoise(st*5.1)+.123*(FNoise(st*1.18)-.5);
+        // The four far-field masks share a 24 m overlap. Use local
+        // coordinates at a fixed mip so a tile seam cannot change the LOD.
+        float2 high=step(float2(0.,0.),st);
+        float2 uvFar=(st-(high*1000.-500.))/1024.+.5;
+        float3 outer=SAMPLE_TEXTURE2D_ARRAY_LOD(_Layers,sampler_Layers,uvFar,
+                         12.+high.x+2.*high.y,0).rgb;
+        float deep=smoothstep(.8,1.,min(outer.r,min(outer.g,outer.b)));
+        float shade=.45+.06*(broad-.5);
+        c=lerp(c,float3(.545,.533,.516),smoothstep(.13,.87,outer.g));
+        c=lerp(c,float3(.963,.982,1.)*shade,smoothstep(.17,.83,outer.r));
+        c*=1.-outer.b*.386;
+        c=lerp(c,float3(.235,.375,.386),deep);
         if(bump>.001)n=grainNormal(wp,2,n,st/3.9,.43*bump);
     }else if(kind==4){
         float lightSand=FNoise(st*.215)*.14+FNoise(st*.67)*.09;
@@ -233,6 +269,18 @@ half4 DistrictColor(Interpolator i) : SV_Target {
         }
         shine=.065;
         if(bump>.001)n=grainNormal(wp,6,n,tc*.37,.59*bump);
+    }else if(kind==101){
+        // A single face carries a full elevation. Filter window edges by
+        // their pixel footprint and converge to mean glass coverage at range.
+        float2 cell=abs(frac(tc)-.5);
+        float2 spread=clamp(fwidth(tc)*.54,.012,.49);
+        float2 pane=1.-smoothstep(float2(.268,.273)-spread,float2(.268,.273)+spread,cell);
+        float glitter=FHash(floor(tc)+floor(st*.011));
+        float3 glass=float3(.216,.256,.286)+glitter*.159;
+        float cover=pane.x*pane.y;
+        float farWindow=smoothstep(.22,.88,max(spread.x,spread.y)*2.);
+        c=lerp(c,lerp(glass,float3(.313,.356,.394),farWindow),lerp(cover,.293,farWindow));
+        c*=.88+.12*smoothstep(.0,2.2,localZ);
     }else if(kind==8||kind==15){
         float bark=gray(surface(7,tc*float2(1.83,.51)));
         if(kind==15){
@@ -276,6 +324,15 @@ half4 DistrictColor(Interpolator i) : SV_Target {
     }else if(kind==20){
         float chip=gray(surface(0,st*.46));
         c*=.72+.47*chip;
+        if(st.x> -104. && st.x< -17. && st.y>239. && st.y<326.){
+            // Fine wear runs along the tyres through the Leskova zebras.
+            float across=dot(st,float2(.84129,.54059));
+            float rut=abs(frac((across+.35)/1.73)-.5);
+            float worn=.43*FNoise(st*.77)+.35*FNoise(st*4.95)+.22*FNoise(st*21.);
+            float bare=smoothstep(.399,.787,worn+.122*(1.-smoothstep(.05,.32,rut)));
+            float road=.352+(gray(surface(0,st*.11))-.32)*.47;
+            c=lerp(c,float3(.99,.99,1.01)*road,.16+bare*.78);
+        }
     }
     float lambert=dot(sun,n);
     float diffuse=max(0.,lambert);
@@ -300,6 +357,7 @@ half4 DistrictColor(Interpolator i) : SV_Target {
     float3 fog=lerp(float3(.724,.802,.858),float3(1.,.904,.727),forward*.94);
     c=lerp(c,fog,clamp(distanceFog*(.94+.28*forward),0.,1.));
     c+=sunny*pow(max(.0,dot(-eye,sun)),12.)*.085*_Warmth;
+    UNITY_BRANCH if(radial>810.)c=lerp(c,SkyRadiance(-eye),smoothstep(810.,961.,radial));
     return half4(FrunzeRadiance(c),1.);
 }
 #endif

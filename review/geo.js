@@ -7,7 +7,9 @@ export const boundary = [
   [39.90546,57.57835], [39.91082,57.57398], [39.91717987,57.57629327],
   [39.91896387,57.57475586], [39.91937539,57.57490393],
   [39.92171899,57.57634588], [39.9216252,57.57641328],
-  [39.92069,57.57757], [39.91697,57.58211]
+  [39.92069,57.57757], [39.91697,57.58211],
+  [39.91311808,57.58085169], [39.9122496,57.58161888],
+  [39.91073576,57.58112435], [39.91160424,57.58035716]
 ]
 export function useSurvey(world) {
   if(!world?.bounds) return
@@ -44,8 +46,11 @@ export function mapGrowth(world) {
     if(addedArea(points,current)>.1 || addedArea(points,original)<.01)return []
     return [{name,points,area:addedArea(points,original)}]
   })
-  const roads=links.reduce((a,b)=>a+b.area,0)
-  return {original,current,start,total,added,links,roads,percent:added/start*100}
+  const sum=rows=>rows.reduce((a,b)=>a+b.area,0)
+  const landing=sum(links.filter(link=>link.name==='leskova'))
+  const roads=sum(links)-landing
+  const marked=added-roads-landing
+  return {original,current,start,total,added,links,roads,landing,marked,percent:added/start*100}
 }
 // A fragment is local to the browser. Keep comments and review IDs out of
 // both the URL and the game. Polygon radius selects the aerial camera height.
@@ -53,9 +58,52 @@ export function gameFragment(points) {
   if(!points.length || !points.every(valid))return null
   const c=center(points)
   if(!inside(c,boundary) || (points.length>1 && addedArea(points)>.01))return null
+  return cameraFragment(c,points)
+}
+function cameraFragment(c,points) {
   const p=xy(c)
   const radius=points.reduce((r,q)=>Math.max(r,distance(p,xy(q))),0)
-  return '#review='+c[1].toFixed(8)+','+c[0].toFixed(8)+','+radius.toFixed(1)
+  return '#review='+c[1].toFixed(8)+','+c[0].toFixed(8)+','+Math.min(2000,radius).toFixed(1)
+}
+
+// For area comments only. A proposed extension must stay distinct from a
+// playable location until the whole extension is included in the survey.
+export function partialFlyover(points) {
+  if(points.length<3 || !points.every(valid))return null
+  const area=Math.abs(signedArea(points.map(xy))), outside=addedArea(points)
+  if(outside<=.01 || area-outside<=.01)return null
+  const c=center(points)
+  const visit=target=>({fragment:cameraFragment(target,points),outside,area})
+  if(inside(c,points) && inside(c,boundary))return visit(c)
+
+  // The label may be on the unbuilt side of a long or concave polygon.
+  // Intersect horizontal spans to find a point well inside both shapes.
+  // Use a fixed number of slices even for very large imported outlines.
+  function spans(ring,y) {
+    const xs=[]
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const [a,b]=ring[j],[u,v]=ring[i]
+      if((b>y)!==(v>y))xs.push(a+(u-a)*(y-b)/(v-b))
+    }
+    return xs.sort((a,b)=>a-b)
+  }
+  const [,s,,n]=bounds(points),[,south,,north]=bounds(boundary)
+  const low=Math.max(s,south), high=Math.min(n,north)
+  let target,width=0
+  for(let row=0;row<33;row++) {
+    const y=low+(row+.5)*(high-low)/33
+    const a=spans(points,y), b=spans(boundary,y)
+    for(let i=0;i+1<a.length;i+=2)for(let j=0;j+1<b.length;j+=2) {
+      const left=Math.max(a[i],b[j]), right=Math.min(a[i+1],b[j+1])
+      if(right-left<=width)continue
+      const candidate=round([(left+right)/2,y])
+      if(inside(candidate,boundary) && inside(candidate,points)){
+        width=right-left
+        target=candidate
+      }
+    }
+  }
+  return target?visit(target):null
 }
 export function bounds(points) {
   let x=Infinity,y=x,X=-x,Y=-x

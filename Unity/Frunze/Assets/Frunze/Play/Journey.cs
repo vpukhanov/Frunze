@@ -52,6 +52,7 @@ namespace Frunze
         Page back=Page.Welcome;
         float titleTime,lastEdge=-10;
         bool reached,queueOnArrival;
+        DesktopQuality desktop;
         int changedFrame=-1;
         public bool JustChanged=>Time.frameCount==changedFrame;
         public Vector2 Move {get;set;}
@@ -76,6 +77,7 @@ namespace Frunze
             Player.Landed+=()=>Play(Cue.Landing);
             touch=Application.isMobilePlatform;
             bool lean=touch || Application.platform==RuntimePlatform.WebGLPlayer;
+            if(DesktopQuality.Mac)desktop=new DesktopQuality(transform);
             street.fine=!lean;
             SetDetail(street.fine);
             CursorFree();
@@ -92,6 +94,7 @@ namespace Frunze
         {
             CursorFree();
         }
+        void OnDestroy()=>desktop?.Release();
 
         void Mode(Pack next)
         {
@@ -271,6 +274,7 @@ namespace Frunze
                 rp.msaaSampleCount=detailed?4:1;
             }
             #endif
+            desktop?.Select(detailed);
             street.fine=detailed;
             district.Detail(detailed);
             if(street.observer)street.observer.allowMSAA=detailed;
@@ -341,6 +345,11 @@ namespace Frunze
             if(address=="drive"){Drive.FindCar();return;}
             if(address=="lot"){Drive.FindInLot();return;}
             if(address=="shinko"){Drive.FindAtWorkshop();return;}
+            if(address=="leskova")
+            {
+                Travel(new Survey.Stop{x=-67.49f,y=333.82f,heading=351,pitch=1,name="Leskova  ·  City-bound stop"});
+                return;
+            }
             if(address=="bus" || address=="ride" || address=="ride-back")
             {
                 Travel(address=="ride-back"
@@ -439,13 +448,14 @@ namespace Frunze
             }
             else if(Riding)eyes.SetPositionAndRotation(Trip.CameraPoint,Trip.CameraAim);
             else eyes.SetPositionAndRotation(Player.Eye,Player.Aim);
-            float fov=Driving?Drive.Fov:Riding?fieldOfView+8:(Building>=0?62:fieldOfView)+(Player.Boosting?Player.Flight!=Pack.Off?5:2:0);
+            float fov=Driving?Drive.Fov:Riding?fieldOfView+8:(Building>=0?BuildingView.All[Building].verticalFov:fieldOfView)+(Player.Boosting?Player.Flight!=Pack.Off?5:2:0);
             lens.Lens.FieldOfView=cut?fov:Mathf.Lerp(lens.Lens.FieldOfView,fov,1-Mathf.Exp(-dt*6.8f));
             if(cut)lens.PreviousStateIsValid=false;
         }
 
         void Update()
         {
+            desktop?.Resize();
             float dt=Mathf.Min(.117f,Time.deltaTime);
             if(!Started){TitlePose(dt);return;}
             if(!Exploring)return;

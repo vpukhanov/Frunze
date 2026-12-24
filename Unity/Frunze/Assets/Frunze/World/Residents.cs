@@ -17,6 +17,7 @@ namespace Frunze
             public bool idle, toCorner;
             public Vector2? corner;
             public Walker partner;
+            public Crosswalk crossing;
             public ResidentRig.Footing footing;
         }
 
@@ -195,6 +196,21 @@ namespace Frunze
                 }
         }
 
+        internal void AtLights(Survey data,Traffic flow)
+        {
+            if(data.crossings==null)return;
+            for(int i=0;i<data.crossings.Length;i++)
+            {
+                var p=data.crossings[i].p;
+                if(p.Length!=8)continue;
+                var route=new Crosswalk(flow,p,i);
+                var w=Add(route.From,route.To,37+i,0);
+                if(w==null)continue;
+                w.crossing=route;
+                w.pace=1.44f+.146f*Repeat(.671f*i+.03f,1);
+            }
+        }
+
         internal bool Near(Vector2 point,float radius)
         {
             foreach(var w in paths)if((w.position-point).sqrMagnitude<radius*radius)return true;
@@ -210,6 +226,7 @@ namespace Frunze
         public void Hide()
         {
             while(used>0)rigs[--used].Hide();
+            foreach(var w in paths)w.crossing?.Hide(w);
             movement.ResetObserver();
         }
 

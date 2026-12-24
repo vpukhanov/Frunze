@@ -30,6 +30,12 @@ function setIcon(btn,k,info){
 }
 async function start() {
  const data=await load()
+ const border=data.world.area
+ const twiceArea=border.reduce((sum,[x,y],i)=>{
+  const [east,north]=border[(i+1)%border.length]
+  return sum+x*north-east*y
+ },0)
+ el('districtArea').textContent=(Math.abs(twiceArea)/2e6).toFixed(3)+' km²'
  el('loadingText').textContent='Setting the light'
  await sleepFrame()
  const world=district(canvas,data,settings)

@@ -22,6 +22,11 @@ function addPart(name, encoded) {
 }
 const frunzeURLs = [];
 function localResource(name, type) {
+  if (name === 'data' && createUnityInstance.frunzeChunks) {
+    const chunks = frunzeFiles[name];
+    delete frunzeFiles[name];
+    return chunks;
+  }
   const url = URL.createObjectURL(new Blob(frunzeFiles[name], {type}));
   frunzeURLs.push(url);
   delete frunzeFiles[name];
@@ -95,7 +100,7 @@ def bundle(site, destination):
                 if part['name'] != filename:
                     raise ValueError('Unexpected data part path')
                 path = site / filename
-                if path.is_symlink() or path.stat().st_size != part['size'] or (
+                if path.is_symlink() or not path.is_file() or path.stat().st_size != part['size'] or (
                         hashlib.sha256(path.read_bytes()).hexdigest() != part['sha256']):
                     raise ValueError(f'Damaged data part {filename}')
                 paths.append(path)

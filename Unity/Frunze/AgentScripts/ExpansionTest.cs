@@ -17,8 +17,8 @@ public static class ExpansionTest
         var c=p.Obstacles;
         var s=d.Data;
         var hull=s.bounds.p;
-        Require(hull.Length==9 && s.landmarks.Length==10 && s.views.Length==16,"Wrong survey in scene");
-        var original=new[]{hull[0],hull[1],hull[hull.Length-2],hull[hull.Length-1]};
+        Require(hull.Length==13 && s.landmarks.Length==10 && s.views.Length==16,"Wrong survey in scene");
+        var original=new[]{hull[0],hull[1],hull[7],hull[8]};
         double Area(Vector2[] ring)
         {
             double twice=0;
@@ -27,7 +27,7 @@ public static class ExpansionTest
             return Math.Abs(twice)*.5;
         }
         double area=Area(hull),gain=area-Area(original);
-        Require(Math.Abs(area-471405)<1 && Math.Abs(gain-42922)<1,"Check coverage "+area+" / "+gain);
+        Require(Math.Abs(area-482005)<1 && Math.Abs(gain-53522)<1,"Check coverage "+area+" / "+gain);
         // The workshop must have a paved connection across the former edge.
         var road=new[]{new Vector2(480,-223.64f),new Vector2(377.771f,-341.183f),
             new Vector2(360.924f,-352.353f),new Vector2(351.525f,-335.514f),

@@ -1,5 +1,5 @@
 // Static distribution for large Unity data files. Fetch a small number
-// of parts at once and give the standard decompressor one complete Blob.
+// of parts at once and give the standard decompressor an ordered stream.
 // Every URL is relative to this release. An interrupted request retries
 // only its own part. No service worker or account is required.
 async function launchFrunze(canvas, settings, progress) {
@@ -7,7 +7,7 @@ async function launchFrunze(canvas, settings, progress) {
   const total = parts.reduce((sum, part) => sum + part.size, 0);
   const data = new Array(parts.length);
   const stop = new AbortController();
-  let queued = 0, finished = 0, url;
+  let queued = 0, finished = 0;
   const checksum = async bytes => {
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
@@ -27,7 +27,7 @@ async function launchFrunze(canvas, settings, progress) {
       if (bytes.byteLength !== part.size) throw new Error("Incomplete data part");
       if (globalThis.crypto?.subtle && await checksum(bytes) !== part.sha256)
         throw new Error("Incorrect data part");
-      return new Blob([bytes]);
+      return new Uint8Array(bytes);
     } finally {
       clearTimeout(timer);
       stop.signal.removeEventListener("abort", cancel);
@@ -51,12 +51,10 @@ async function launchFrunze(canvas, settings, progress) {
   }
   try {
     await Promise.all(Array.from({length: Math.min(4, parts.length)}, worker));
-    url = URL.createObjectURL(new Blob(data, {type:"application/octet-stream"}));
-    data.length = 0;
-    settings.dataUrl = url;
+    settings.dataUrl = data;
     return await createUnityInstance(canvas, settings, n => progress(.68 + .32*n));
   } finally {
     stop.abort();
-    if (url) URL.revokeObjectURL(url);
+    data.length = 0;
   }
 }

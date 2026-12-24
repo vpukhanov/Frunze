@@ -106,6 +106,9 @@ export function district(canvas,data,options) {
  paint.material.polygonOffset=true;paint.material.polygonOffsetFactor=-1;paint.material.polygonOffsetUnits=-2
  ground.renderOrder=-2;paint.renderOrder=-1
  scene.add(ground,paint)
+ for(const [key,mesh] of Object.entries(data.kit)){
+  if(key.startsWith('District beyond '))scene.add(new T.Mesh(mesh,material))
+ }
  const updateProps=nearObjects(scene,material,data)
  const herbs=meadow(data,material);herbs.mesh.renderOrder=3
  scene.add(herbs.mesh)

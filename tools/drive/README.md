@@ -23,10 +23,12 @@ The first sync writes the positions, walls and channels into the Unity survey. T
 * [exits.txt](exits.txt) stores one line per bay with the index, model, start east and north, angle, half wheelbase, step length, target east and north, arrival angle and a string of commands. Angles increase from east towards north in radians. Digits 0–4 are forward and 5–9 are reverse. Each group runs from right lock through straight to left lock. These paths are specific to the Frunze survey. Update the grid span, obstacles, lane direction, join threshold and vehicle dimensions if the district or fleet changes.
 * [ExitGuide.cs](../../Unity/Frunze/Assets/Frunze/Play/ExitGuide.cs) reconstructs the selected line on demand. It follows the nearest part of a short window along the route. The game runs no path search while the player is driving.
 
+The 0.4 m grid guides the search. For final alignment, the solver projects the unrounded car centre onto the directed segments in the selected carriageway. It accepts forward approaches within 42 cm and 6.8° of the local tangent. The Unity integration check allows 50 cm after simulating every steering input.
+
 ## Verifying the result in Unity
 
 In fresh Play mode use the [scene helper](../../Unity/README.md#rebuilding-the-scene) with `run_scene_tool RoadTest Shortcuts` and `run_scene_tool RoadTest Run`. The second test disables traffic and pedestrians temporarily. It approaches and enters each car, drives with the same throttle, braking and steering controls as the player, checks the guidance and arrival, then uses the normal recovery and exit actions. It fails on a collision, excessive deviation, incorrect gear prompt or wrong-way finish.
 
-All 500 departures passed over 63,341 segments and 100.91 km of rear-axle travel. The largest measured deviation at a segment boundary was 4.91 cm. Every car finished within one metre of its lane centre. The median plan used 17 groups of steering and gear inputs. The separate shortcut test drove the crossover 43.38 m through the gate with people and traffic enabled.
+All 500 departures passed over 62,822 segments and 100.07 km of rear-axle travel. The largest measured deviation at a segment boundary was 4.91 cm. Every car finished within 43 cm of its lane centre. The median plan used 17 groups of steering and gear inputs. The separate shortcut test drove the crossover 43.38 m through the gate with people and traffic enabled.
 
 These are game routes. Some cross dirt aprons, parking lots and unmarked verges. Their purpose is to establish a way out of the game geometry. They carry no real-world access or road-rule information.

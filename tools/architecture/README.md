@@ -1,6 +1,6 @@
 # Frunze architecture
 
-[Compare 91 views online](https://vpukhanov.github.io/Frunze/buildings/) · [Offline gallery](review/index.html) · [Start at the shops](review/index.html#restaurant) · [Editable Blender file](Buildings.blend) · [Game assets](../../Unity/Frunze/Assets/Frunze/Architecture)
+[Compare 101 views online](https://vpukhanov.github.io/Frunze/buildings/) · [Offline gallery](review/index.html) · [Start at the shops](review/index.html#restaurant) · [Editable Blender file](Buildings.blend) · [Game assets](../../Unity/Frunze/Assets/Frunze/Architecture)
 
 Open `review/index.html` locally with its neighbouring `views.js` and JPEG pairs. The [map review tool](../../review/README.md#compare-the-buildings) uses the same catalog, grouped by OSM way in `review/sites.js` at the project root. Drag across each frame or tab to the image and use the arrow keys. The pairs use the same camera and sun on the expanded survey. They isolate the architecture changes, so other work on the streets, trees and people may differ in the final game.
 
@@ -20,7 +20,22 @@ The [source notes](shops_evidence.md) and [washer cabinet study](washer_evidence
 
 ## Northern blocks and the Dunayka
 
-The remaining 52 comparisons use the combined installation. All 35 buildings have an envelope and individual close detail. Nine also have transparent glazing. Frunze 51 belongs to both the original and northern groups, so the new group fits the same building once. Each gallery entry has a **Play this view** link into the game. All 91 positions are inside the playable perimeter. The game uses 56 on-foot and 35 hover positions. The gallery follows the modelling batches and the in-game tour follows the streets. The [pose table](review/poses.csv) and [camera definitions](../../Unity/Frunze/Assets/Frunze/Play/BuildingView.cs) share the same view IDs.
+The next 52 comparisons use the combined installation. All 35 buildings have an envelope and individual close detail. Nine also have transparent glazing. Frunze 51 belongs to both the original and northern groups, so the new group fits the same building once. Each gallery entry has a **Play this view** link into the game. All 101 positions are inside the playable perimeter. The game uses 58 on-foot and 43 hover positions. The gallery follows the modelling batches and the in-game tour follows the streets. The [pose table](review/poses.csv) and [camera definitions](../../Unity/Frunze/Assets/Frunze/Play/BuildingView.cs) share the same view IDs.
+
+### Leskova junction
+
+The last ten comparisons cover five buildings in the base model. They share the close detail, street materials and camera coordinates of the rest of the district. The earlier Leskova 21 pair also has a revised tower and courtyard.
+
+| Address and survey | Two views in the gallery |
+| --- | --- |
+| [Frunze 43/30, ТЦ Лес](../les43_references.md) | [Roof](review/index.html#lescentre) · [Doors](review/index.html#lesdoors) |
+| [Frunze 45А, Камелия](../les_flower_references.md) | [Florist](review/index.html#flowers) · [Ramp](review/index.html#ramp45) |
+| [Leskova 28](../les28_references.md) | [Balconies](review/index.html#les28) · [Lift rooms](review/index.html#lifts28) |
+| [Frunze 41](../house41_references.md) | [Street](review/index.html#rose41) · [Roof](review/index.html#crown41) |
+| [Frunze 54Б](../volga54_references.md) | [Long elevation](review/index.html#volga54) · [End wall](review/index.html#end54) |
+| [Leskova 21](../flower_backdrop_references.md) | [Tower](review/index.html#tall21) · [Entry](review/index.html#base21) |
+
+The [junction notes](../leskova_stop.md) locate the crossing and landing. For the ten base comparisons, the earlier version of `Architecture.frmesh` is required as `Assets/BeforeLeskova.frmesh` in a disposable Editor copy. Use `ArchitectureReview.Platforms` for those five addresses and `ArchitectureReview.Tower` for Leskova 21. The camera transform and lens are identical on both sides of each pair.
 
 | Area | Guide | Start here |
 | --- | --- | --- |
@@ -103,7 +118,7 @@ The following commands run from the repository root. Use Blender 5.3.1 for the m
 
 ### Edit a specific building in Blender
 
-Start with a copy of [Buildings.blend](Buildings.blend). The **Inspection views** collection includes the 91 review cameras in the same order as the [comparison viewer](review/index.html). Each uses the same survey coordinates, 62° vertical field of view and 1440 × 900 framing. Choose a camera in the Outliner, then use **View → Cameras → Set Active Object as Camera** in the 3D viewport. These viewpoints omit streets, vegetation and other buildings to keep the fittings accessible.
+Start with a copy of [Buildings.blend](Buildings.blend). The **Inspection views** collection includes the 101 review cameras in the same order as the [comparison viewer](review/index.html). Each uses the survey coordinates and vertical field of view stored in the pose table with 1440 × 900 framing. The ten new street views range from 28° to 65.5°. Earlier views use 62°. Choose a camera in the Outliner, then use **View → Cameras → Set Active Object as Camera** in the 3D viewport. These viewpoints omit streets, vegetation and other buildings to keep the fittings accessible.
 
 The following commands create a fresh copy from the installed mesh files if those have changed. The second command checks that the newly saved file has the same geometry as the source.
 

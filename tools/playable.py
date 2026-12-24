@@ -16,14 +16,19 @@ EXTENSIONS = {
     ]
 }
 
-# A short connection from the workshop to the northbound lanes. The
-# reviewed Dunayka polygon ends on the verge and misses both road centres.
+# Narrow transport links keep the full survey separable from the two
+# connectors. The workshop needs its road centres. The physical Leskova
+# stop sits 67 m beyond the original avenue edge.
 # Keep this road fit separate so consumers can reproduce the marked area.
 ROAD_LINKS = {
     'yaroslavskaya': [
         (39.91717987,57.57629327),(39.91896387,57.57475586),
         (39.91937539,57.57490393),(39.92171899,57.57634588),
         *reversed(EXTENSIONS['dunayka'][:3])
+    ],
+    'leskova': [
+        (39.91160424,57.58035716),(39.91311808,57.58085169),
+        (39.9122496,57.58161888),(39.91073576,57.58112435)
     ]
 }
 

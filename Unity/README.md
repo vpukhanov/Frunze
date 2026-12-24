@@ -6,6 +6,8 @@
 
 Use **Start exploring** for the avenue or **Drive** to appear beside a parked vehicle. Walk up to a vehicle, face it and use **E**. Parked cars retain their location until a new session. When a moving vehicle is in view, use E to signal it. Wait for a safe stop and use E beside the vehicle to get in. You can request the seat during boarding. Stay close to the door to take over when the doors close. Use the normal movement controls to drive it away. Leaving a vehicle at speed starts a controlled stop. Press E again while stopping to cancel the exit. The player looks for a free place beside the vehicle and stays in the seat when both exits are blocked.
 
+The [native Mac build](Mac.md) opens at Full quality. The Web player uses the same map and controls with its own graphics settings.
+
 ## Controls
 
 | Action | Keyboard and mouse | Gamepad |
@@ -37,7 +39,7 @@ Touch devices use the left stick to move, the right side to look and contextual 
 
 ### Building tour
 
-Choose **Building tour** from Street references or press **B**. The arrows move through 91 viewpoints on 35 buildings. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://vpukhanov.github.io/Frunze/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
+Choose **Building tour** from Street references or press **B**. The arrows move through 101 viewpoints on 40 building footprints. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://vpukhanov.github.io/Frunze/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
 
 ### Finding the exit
 
@@ -62,11 +64,12 @@ At parking speeds, watch below the speedometer for **Front** or **Rear**. This i
 The world streams from local assets. The Unity project has no linked Unity Cloud project, no player accounts and no game telemetry. The browser downloads the player from the host. Opening a map provider or street panorama is a separate user action. The project does not load the local review database when you play.
 
 * **Vehicles.** Nine original Blender car models have a near model with glass, cabin, lamps, stamped panels and wheels, a street model and a distant silhouette. The active car uses a steering and wheelbase model, surface grade, traction, forward gears, reverse, braking, collision probes and camera clearance. Before the walk starts, the collision map replaces each generic parking space with the scaled footprint of the car there. Moving it updates walking obstacles and routes. The service brake, horn, doors, engine, road and impact sounds are synthesised locally.
-* **Passengers.** An original seven-part Blender bus serves the [line 49 segment](Transit.md#riding-a-bus). Two of the four shelters display a countdown. The centre-bound Leskova stop was moved 152 m to keep the route inside the boundary. Each direction has a separate departure stop. A yellow symbol on the minimap marks the arrival platform. The route ends before the edge of the district.
+* **Passengers.** An original seven-part Blender bus serves the [line 49 segment](Transit.md#riding-a-bus). Two of the four shelters display a countdown. The city-bound Leskova bus now crosses the junction to its [surveyed stop](../tools/leskova_stop.md). Each direction has a separate departure stop. A yellow symbol on the minimap marks the arrival platform. The route ends before the edge of the district.
+* **Signals.** The Leskova and Dyadkovo junctions have separate traffic and pedestrian phases. Follow the changing lights when driving. Scheduled buses wait at red before approaching the platform.
 * **Buses.** [Four scheduled stops](Transit.md) use walkable platforms, opening doors, boarding queues and returning vehicles. Follow the bus symbol on the minimap, pull up in the correct direction and hold the brake for parking assistance. The doors remain open until the passengers clear the steps. The simulated people and timetable illustrate street activity. They do not represent a live transit feed.
 * **Residents.** The [resident system](Frunze/Assets/Frunze/Residents/README.md) combines articulated near pedestrians with cheaper distant models. They are fictional adults.
 * **Buildings.** [Thirty-five fitted buildings](../tools/architecture/README.md) have separate close detail. The shopfronts let you see into furnished rooms. Courtyard paths and asphalt aprons connect 50 residential approaches and the west path at Ilyinsky Lane 21 to the street network. Building footprints are solid. The walk focuses on streets, courtyards, bridge approaches and accessible roofs.
-* **Scale.** The playable district covers 471,405 m². The [source ledger](../SOURCES.md) covers map attribution, terrain processing, photographs and estimates.
+* **Scale.** The playable district covers 482,005 m². The [source ledger](../SOURCES.md) covers map attribution, terrain processing, photographs and estimates.
 
 ![A liftback beside the service workshop](Images/Vehicle.jpg)
 

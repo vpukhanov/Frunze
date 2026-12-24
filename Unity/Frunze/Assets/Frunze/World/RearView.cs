@@ -35,9 +35,10 @@ namespace Frunze
             var options=reverseCamera.GetUniversalAdditionalCameraData();
             options.renderShadows=options.renderPostProcessing=false;
             options.requiresColorOption=options.requiresDepthOption=CameraOverrideOption.Off;
+            int height=DesktopQuality.Mac?320:160;
             for(int i=0;i<2;i++)
             {
-                buffers[i]=new RenderTexture(480,160,24,RenderTextureFormat.Default){
+                buffers[i]=new RenderTexture(3*height,height,24,RenderTextureFormat.Default){
                     name="Rear view "+i,hideFlags=HideFlags.HideAndDontSave,
                     antiAliasing=1,filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp
                 };
@@ -82,7 +83,8 @@ namespace Frunze
             float now=Time.unscaledTime;
             if(now<nextFrame)return;
             // Cap the extra draw rate and disable it entirely outside the cab.
-            nextFrame=now+(backing?(fine?.064f:.1f):fine?.1f:.167f);
+            nextFrame=now+(DesktopQuality.Mac && fine ? (backing?.032f:.048f)
+                :backing?(fine?.064f:.1f):fine?.1f:.167f);
             Vector3 p=seat.matrix.MultiplyPoint3x4(new Vector3(
                 -seat.spec.halfLength-.068f,seat.spec.Bus?2.123f:seat.spec.height*.807f,0));
             reverseCamera.transform.SetPositionAndRotation(p,seat.matrix.rotation*Quaternion.Euler(10,-90,0));

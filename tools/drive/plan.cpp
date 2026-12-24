@@ -82,6 +82,11 @@ vector<int> bins[Z * Z];
 vector<float> clearField(W), weight(W), cost(W);
 vector<unsigned char> target(W);
 vector<V> area;
+struct Segment {
+    V start, direction;
+    double length;
+};
+vector<vector<Segment>> lanes;
 template <class T> void load(const string &f, vector<T> &values) {
     ifstream in(f, ios::binary);
     in.read((char *)values.data(), values.size() * sizeof(T));
@@ -136,6 +141,27 @@ void init() {
             for (int ix = max(0, x0); ix <= min(Z - 1, x1); ix++)
                 bins[iy * Z + ix].push_back(j);
         shapes.push_back(std::move(s));
+    }
+    int laneCount = 0;
+    in >> laneCount;
+    assert(in && laneCount > 0 && laneCount <= 255);
+    lanes.resize(laneCount);
+    for (auto &lane : lanes) {
+        int points = 0;
+        V previous;
+        in >> points >> previous;
+        assert(in && points >= 2);
+        for (int i = 1; i < points; ++i) {
+            V next;
+            in >> next;
+            assert(in);
+            V span = next - previous;
+            double length = span.mag();
+            if (length > .01)
+                lane.push_back({previous, span * (1. / length), length});
+            previous = next;
+        }
+        assert(!lane.empty());
     }
     load("route/clear.bin", clearField);
     load("route/penalty.bin", weight);
@@ -231,8 +257,20 @@ struct Audit {
         auto m = target[n.v.p.cell()];
         if (!m || n.travel < 8 || n.sign != 1)
             return false;
-        auto d = axis(n.v.a).dot(V{.54, -.84165});
-        return (m == 1 ? d : -d) > .993;
+        // The grid is only a search hint. Require a forward arrival within
+        // half a metre of the real lane, including its local direction.
+        V heading = axis(n.v.a);
+        for (const auto &section : lanes.at(m - 1)) {
+            // A half-lock steering step can span 13 degrees on the short
+            // wheelbase. Allow either adjacent heading within 6.8 degrees.
+            if (heading.dot(section.direction) < .993)
+                continue;
+            V delta = n.v.p - section.start;
+            double along = clamp(delta.dot(section.direction), 0., section.length);
+            if ((delta - section.direction * along).mag() <= .42)
+                return true;
+        }
+        return false;
     }
     void add(Node t, double multiple) {
         auto k = key(t.v, t.sign);

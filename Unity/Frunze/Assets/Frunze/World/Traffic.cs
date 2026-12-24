@@ -20,6 +20,7 @@ namespace Frunze
             readonly Vector2[] points;
             readonly float[] lengths;
             public readonly List<TransitStop> stops=new();
+            public readonly List<Gate> gates=new(2);
             public readonly List<TransitLane.Block> blocks=new(8);
             public float Length=>lengths[lengths.Length-1];
 
@@ -72,6 +73,7 @@ namespace Frunze
             public int signal;
             public readonly int[] onboard=new int[2];
             public TransitLane pass;
+            public Gate held;
             public bool IsBus=>type==Bus;
             public TransitStop Berth=>target<0?null:path.stops[target];
             public bool Servicing=>Berth!=null && Berth.vehicle==this;
@@ -155,20 +157,23 @@ namespace Frunze
                         stops.Add(stop);
                     }
 
+            foreach(var group in data.groups)
+                if(group.key=="Signal")AttachSignals(group);
             platforms=new BusPlatform(stops,road);
             displays=PlatformDisplay.Locate(stops,district);
             foreach(var path in routes)
             {
                 path.stops.Sort((a,b)=>a.s.CompareTo(b.s));
-                // Time the first approach for the shelter nearest the opening
-                // landmark. The two directions run independently.
-                float origin=0,best=float.PositiveInfinity;
-                foreach(var stop in path.stops)
+                // Start a bus near the first boarding platform in travel
+                // order on *both* approaches. Near the opening landmark
+                // leave time for a short walk from the starting position.
+                float origin=0;
+                if(path.stops.Count>0)
                 {
-                    float dist=data.landmarks.Length==0?0:(stop.shelter-data.landmarks[0].Point).sqrMagnitude;
-                    if(dist>=best)continue;
-                    best=dist;
-                    origin=stop.s-(dist<40*40?26:80);
+                    var first=path.stops[0];
+                    bool near=data.landmarks.Length>0 &&
+                        (first.shelter-data.landmarks[0].Point).sqrMagnitude<40*40;
+                    origin=first.s-(near?26:48);
                 }
                 for(int n=0;n<3;n++)
                 {
@@ -203,12 +208,14 @@ namespace Frunze
         void StartService()
         {
             startTime=elapsed;
+            signalTime=0;
             requested=null;
             foreach(var stop in stops)stop.Reset();
             foreach(var v in cars)
             {
                 v.s=v.initial;
                 v.pass=default;
+                v.held=null;
                 v.pass.room=float.PositiveInfinity;
                 v.speed=v.cruise;
                 v.reverse=0;
@@ -366,7 +373,12 @@ namespace Frunze
                 float reach=Ahead(front,driver.Value,driverAxis,driverLength,driverWidth);
                 reserve=Max(reserve,TransitLane.TurningRoom(front)-reach);
             }
-            float available=Max(0,gap-1.95f-reserve);
+            FollowGap(v,front,gap-reserve,ref room,ref goal);
+        }
+
+        static void FollowGap(Car v,Car front,float gap,ref float room,ref float goal)
+        {
+            float available=Max(0,gap-1.95f);
             room=Min(room,available);
             // Account for reaction time and the leader's own stopping distance.
             float moving=Max(0,available-.83f*v.speed);
@@ -374,11 +386,33 @@ namespace Frunze
             goal=Min(goal,.82f*front.speed+available*.92f);
         }
 
+        static void StopAtBerth(Car v,float dt,ref float room,ref float goal)
+        {
+            if(v.Berth!=null)
+            {
+                float to=v.remaining;
+                room=Min(room,to);
+                // Target the speed at the *end* of the trapezoidal step.
+                // This keeps the last centimetres at the same deceleration.
+                goal=Min(goal,Max(0,Sqrt(2*BerthDeceleration*to)-BerthDeceleration*dt));
+            }
+        }
+
+        static void Integrate(Car v,float room,float goal,float dt,bool hail)
+        {
+            float rate=goal<v.speed?hail?StopRate:4.1f:v.IsBus?BusAcceleration:2.22f;
+            v.planned=MoveTowards(v.speed,goal,dt*rate);
+            v.advance=(v.speed+v.planned)*.5f*dt;
+            if(v.advance>=room){v.advance=room;v.planned=0;}
+        }
+
         void Plan(Car v,Vector2 eye,float agl,float dt)
         {
             v.advance=0;
             if(v.Servicing){v.planned=0;return;}
             float room=v.pass.room,goal=Min(v.cruise,Sqrt(6.4f*room));
+            ObserveSignals(v,Clock,dt,ref room,ref goal);
+            YieldAtCrossing(v,ref room,ref goal);
             if(v.pass.active && v.pass.tight)goal=Min(goal,4.2f);
             if(v.next!=v)Follow(v,v.next,ref room,ref goal);
             if(passing.Count>0)
@@ -399,14 +433,7 @@ namespace Frunze
                 room=Min(room,line);
                 goal=Min(goal,Sqrt(5.9f*line));
             }
-            if(v.Berth!=null)
-            {
-                float to=v.remaining;
-                room=Min(room,to);
-                // Target the speed at the *end* of the trapezoidal step.
-                // This keeps the last centimetres at the same deceleration.
-                goal=Min(goal,Max(0,Sqrt(2*BerthDeceleration*to)-BerthDeceleration*dt));
-            }
+            StopAtBerth(v,dt,ref room,ref goal);
             if(driver.HasValue || agl<3.5f && !OnFootway(v,eye))
             {
                 float gap=driver.HasValue?
@@ -423,10 +450,7 @@ namespace Frunze
                 room=Min(room,stoppingDistance);
                 goal=Min(goal,Max(0,Sqrt(2*StopRate*stoppingDistance)-StopRate*dt));
             }
-            float rate=goal<v.speed?v==requested?StopRate:4.1f:v.IsBus?BusAcceleration:2.22f;
-            v.planned=MoveTowards(v.speed,goal,dt*rate);
-            v.advance=(v.speed+v.planned)*.5f*dt;
-            if(v.advance>=room){v.advance=room;v.planned=0;}
+            Integrate(v,room,goal,dt,v==requested);
             if(v.pass.Backing)
             {
                 Vector2 tail=v.point-v.axis*(v.half+1.4f);
@@ -460,6 +484,7 @@ namespace Frunze
             for(int i=0;i<steps;i++)
             {
                 elapsed+=step;
+                signalTime+=step;
                 if(requested!=null && (elapsed>=releaseAt || requested.taken || requested.Servicing || driver.HasValue))
                     requested=null;
                 foreach(var stop in stops)stop.Advance(step,stop.DriverService?aboard:space);

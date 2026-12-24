@@ -84,6 +84,8 @@ namespace Frunze
         {
             velocityInk=velocity.color;
             buttons=GetComponentsInChildren<HudButton>(true);
+            foreach(var b in buttons)
+                if(b.command==Command.Quality && b.value==1 && b.label)b.label.text=DesktopQuality.HighLabel;
             game.Changed+=Present;
             game.Refresh+=Refresh;
             game.Message+=Notify;
@@ -225,7 +227,7 @@ namespace Frunze
                         case Command.Light:Active(b,b.value==game.district.afternoon);break;
                         case Command.Quality:Active(b,b.value==(game.street.fine?1:0));break;
                     }
-                if(performance)performance.text=game.street.fine?"Detailed":"Balanced";
+                if(performance)performance.text=game.street.fine?DesktopQuality.HighLabel:"Balanced";
                 if(skyName)skyName.text=new[]{"Morning","Afternoon","Evening"}[game.district.afternoon];
             }
             lastPosition=-1;
@@ -432,6 +434,36 @@ namespace Frunze
             rect.anchoredPosition=new Vector2(game.touch||serving?139:120,rect.anchoredPosition.y);
         }
 
+        void Instruments(Driving drive)
+        {
+            var light=drive.Approach;
+            Color tint=gold;
+            if(light.aspect==Traffic.Aspect.None)
+                flightState.text=drive.Serving?drive.Aligning?"DOCKING":drive.Closing?"CLOSING":"BOARDING":
+                    drive.AtStop?"BUS STOP":drive.Leaving?"PARKING":drive.Braking?"BRAKING":drive.Gear<0?"REVERSE":"DRIVE";
+            else
+            {
+                string text;
+                switch(light.aspect)
+                {
+                    case Traffic.Aspect.Green:
+                        tint=new Color32(115,245,180,255);
+                        text="GREEN {0:0} m";
+                        break;
+                    case Traffic.Aspect.Amber:text="AMBER {0:0} m";break;
+                    case Traffic.Aspect.Prepare:text="READY  {0:0} s";break;
+                    default:
+                        tint=new Color32(255,145,126,255);
+                        text="RED  {0:0} m";
+                        break;
+                }
+                bool stopped=light.aspect==Traffic.Aspect.Red && (light.distance<3 || Mathf.Abs(drive.Speed)<.6f);
+                if(stopped)text="RED   {0:0} s";
+                flightState.SetText(text,stopped || light.aspect==Traffic.Aspect.Prepare?light.seconds:Mathf.Round(light.distance));
+            }
+            flightState.color=speedIcon.color=tint;
+        }
+
         void LateUpdate()
         {
             SafeArea();
@@ -452,6 +484,7 @@ namespace Frunze
             bool route=game.Guide.Active;
             mouseGuide.SetActive(!offerTrip && !game.Riding && !game.touch && !game.Driving && !game.Drive.Available && !route && game.Comparison<0 && game.Building<0 && !aircraft && time-started<8 && Actor.Distance<8);
             compass.Turn(Actor.Yaw);
+            if(!game.Driving)flightState.color=speedIcon.color=gold;
             if(game.Riding || queue)
             {
                 var trip=game.Trip;
@@ -476,8 +509,7 @@ namespace Frunze
             else if(game.Driving)
             {
                 var drive=game.Drive;
-                flightState.text=drive.Serving?drive.Aligning?"DOCKING":drive.Closing?"CLOSING":"BOARDING":
-                    drive.AtStop?"BUS STOP":drive.Leaving?"PARKING":drive.Braking?"BRAKING":drive.Gear<0?"REVERSE":"DRIVE";
+                Instruments(drive);
                 altitude.SetText("{0:0} km/h",Mathf.Round(Mathf.Abs(drive.Speed)*3.6f));
                 velocity.color=drive.NearObstacle?(drive.ParkingClearance<.55f?new Color32(255,134,112,255):gold):velocityInk;
                 if(drive.Serving)velocity.SetText("{0:0} on  {1:0} off",drive.On,drive.Off);

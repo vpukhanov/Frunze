@@ -154,6 +154,10 @@ void main(){
  vec3 c=tint;
  vec2 st=wp.xy;
  vec4 fieldInfo=texture2D(field,st/1120.+.5);
+ // The survey field ends at ±560 m. Outside that square, the last
+ // texel must not drag a road shadow or tyre mark out to the horizon.
+ float radial=max(abs(st.x),abs(st.y));
+ fieldInfo=mix(fieldInfo,vec4(1.,1.,.55,1.),smoothstep(552.,559.5,radial));
  float localZ=wp.z-(texture2D(heightTex,wp.xy*heightUV.x+heightUV.y).r*255.-133.)*.16;
  float occlude=mix(1.,fieldInfo.r,1.-smoothstep(.04,4.5,localZ));
  float shine=0.,reflection=0.;
@@ -275,6 +279,17 @@ void main(){
   c=mix(c,surface(3,st*.27)*.815,dirt);
   c*=.905+noise(st*.534)*.175;
   c*=.961+.029*noise(st*5.1)+.123*(noise(st*1.18)-.5);
+     // The four far-field masks share a 24 m overlap. Use local
+     // coordinates at a fixed mip so a tile seam cannot change the LOD.
+     vec2 high=step(vec2(0.,0.),st);
+     vec2 uvFar=(st-(high*1000.-500.))/1024.+.5;
+     vec3 outer=textureLod(paint,vec3(uvFar,12.+high.x+2.*high.y),0.).rgb;
+     float deep=smoothstep(.8,1.,min(outer.r,min(outer.g,outer.b)));
+     float shade=.45+.06*(broad-.5);
+     c=mix(c,vec3(.545,.533,.516),smoothstep(.13,.87,outer.g));
+     c=mix(c,vec3(.963,.982,1.)*shade,smoothstep(.17,.83,outer.r));
+     c*=1.-outer.b*.386;
+     c=mix(c,vec3(.235,.375,.386),deep);
   if(bump>.001)n=grainNormal(2,n,st/3.9,.43*bump);
  }else if(kind==4){
   float lightSand=noise(st*.215)*.14+noise(st*.67)*.09;
@@ -320,6 +335,18 @@ void main(){
   }
   shine=.065;
   if(bump>.001)n=grainNormal(6,n,tc*.37,.59*bump);
+ }else if(kind==101){
+     // A single face carries a full elevation. Filter window edges by
+     // their pixel footprint and converge to mean glass coverage at range.
+     vec2 cell=abs(fract(tc)-.5);
+     vec2 spread=clamp(fwidth(tc)*.54,vec2(.012),vec2(.49));
+     vec2 pane=1.-smoothstep(vec2(.268,.273)-spread,vec2(.268,.273)+spread,cell);
+     float glitter=hash(floor(tc)+floor(st*.011));
+     vec3 glass=vec3(.216,.256,.286)+glitter*.159;
+     float cover=pane.x*pane.y;
+     float farWindow=smoothstep(.22,.88,max(spread.x,spread.y)*2.);
+     c=mix(c,mix(glass,vec3(.313,.356,.394),farWindow),mix(cover,.293,farWindow));
+     c*=.88+.12*smoothstep(.0,2.2,localZ);
  }else if(kind==8||kind==15){
   float bark=gray(surface(7,tc*vec2(1.83,.51)));
   if(kind==15){
@@ -346,6 +373,9 @@ void main(){
   c=c*.93+.039;
   float yard=.5+.5*sin(tc.x*4.4+noise(floor(st*.1))*2.);
   c+=vec3(.045,.062,.058)*yard*(1.-smoothstep(.5,2.7,tc.y));
+ }else if(kind>=96 && kind<=100){
+  if(kind==98 || kind==99) self=.74;
+  else c*=.09;
  }else if(kind==16){
   self=.74;
  }else if(kind==17){
@@ -385,6 +415,7 @@ void main(){
  vec3 fog=mix(vec3(.724,.802,.858),vec3(1.,.904,.727),forward*.94);
  c=mix(c,fog,clamp(distanceFog*(.94+.28*forward),0.,1.));
  c+=sunny*pow(max(.0,dot(-eye,sun)),12.)*.085*warmth;
+ if(radial>810.)c=mix(c,skyAt(-eye),smoothstep(810.,961.,radial));
  gl_FragColor=vec4(c,1.);
 }`
 

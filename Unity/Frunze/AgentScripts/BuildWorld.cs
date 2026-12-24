@@ -151,6 +151,12 @@ public static class BuildWorld
             Draw(Child(a,item.key),item,mark?d.markings:d.surfaces,false,!mark);
         }
         Draw(Child(c,"Trolley and power lines"),d.street.entries.Single(i=>i.key=="Wires"),d.surfaces,true,false);
+        // Decorative context has no physics or selectable address. Grouping
+        // whole blocks lets Unity cull the far side of the survey per view.
+        var rim=Child(distant,"District beyond the walk").transform;
+        foreach(var item in d.street.entries)
+            if(item.key.StartsWith("District beyond ",System.StringComparison.Ordinal))
+                Draw(Child(rim,item.key),item,d.surfaces,false,false);
         var start=survey.landmarks[0];
         var pos=Survey.World(start.Point,pavement.Feet(start.Point)+1.67f);
         Camera.main.transform.SetPositionAndRotation(pos,Quaternion.Euler(-start.pitch,start.heading,0));

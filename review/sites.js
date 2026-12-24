@@ -38,5 +38,14 @@ const sites = [
   [95867625, "Dunayka · Pump station", "Round service building", "pump"]
 ]
 
-export const byWay = new Map(sites.map(([id,name,detail,views])=>
+// These five meshes come directly from the main survey catalog.
+export const platformSites = [
+  [169317857, "Frunze 43/30", "ТЦ Лес", "lescentre lesdoors"],
+  [95867642, "Frunze 45А", "Камелия", "flowers ramp45"],
+  [94511645, "Leskova 28", "Four stair towers", "les28 lifts28"],
+  [94687310, "Frunze 41", "Three stepped sections", "rose41 crown41"],
+  [837349635, "Frunze 54Б", "Волга парк", "volga54 end54"]
+]
+
+export const byWay = new Map(sites.concat(platformSites).map(([id,name,detail,views])=>
   [id,{id,name,detail,views:views.split(' ')}]))

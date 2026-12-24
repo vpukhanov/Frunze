@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
-import {boundary,xy,lonLat,round,inside,geometry,geometryError,signedArea,altitude,addedArea,center,gameFragment,mapGrowth} from './geo.js'
+import {boundary,xy,lonLat,round,inside,geometry,geometryError,signedArea,altitude,addedArea,center,gameFragment,partialFlyover,mapGrowth} from './geo.js'
 import {makeAtlas,places,panorama} from './atlas.js'
 import {importFeatures} from './store.js'
 
@@ -13,21 +13,29 @@ const atlas=makeAtlas(osm,world)
 assert.deepEqual(offline,boundary,'Update the OSM-only fallback after changing playable coverage')
 const near=(a,b,tolerance=1e-5)=>assert(Math.abs(a-b)<tolerance,a+' ≠ '+b)
 const area=Math.abs(signedArea(boundary.map(xy)))
-near(area,471404.86,1)
+near(area,482004.82,1)
 const change=mapGrowth(world)
 near(change.total,area)
 near(change.start,428482.83,.5)
-near(change.added,42922.03,.5)
-near(change.percent,10.0172,.01)
-assert.deepEqual(change.links.map(l=>l.name),['yaroslavskaya'])
+near(change.added,53522.00,.5)
+near(change.percent,12.4911,.01)
+assert.deepEqual(change.links.map(l=>l.name),['yaroslavskaya','leskova'])
 near(change.roads,5801.06,.25)
-near(change.added-change.roads,37120.97,.5)
+near(change.marked,37120.97,.5)
+near(change.landing,10600,.25)
+const north=lonLat([-69.263,346.941])
+assert(inside(north,boundary) && inside(north,world.connections.leskova))
+assert(!inside(north,change.original))
+for(const apron of [[-71,381],[-27,335],[-34,347]]){
+  assert(inside(lonLat(apron),boundary) && inside(lonLat(apron),world.connections.leskova))
+}
+near(addedArea(world.connections.leskova),0,.1)
 assert.equal(mapGrowth({...world,connections:null}).roads,0)
 assert.equal(mapGrowth({survey:world.bounds,bounds:world.bounds}),null)
 assert.equal(mapGrowth({bounds:world.bounds}),null)
 assert.equal(mapGrowth({survey:world.survey,bounds:world.bounds.map(([y,x])=>[y,x+.001])}),null)
 const extension=world.extensions.dunayka,connector=world.connections.yaroslavskaya
-const previous=[...boundary.slice(0,2),...extension.slice(0,3),...boundary.slice(-2)]
+const previous=[...boundary.slice(0,2),...extension.slice(0,3),...change.original.slice(-2)]
 near(addedArea(previous),0,.1)
 near(addedArea(connector),0,.1)
 near(addedArea(connector,previous),5801.06,.25)
@@ -40,8 +48,27 @@ assert.match(gameFragment(extension),/^#review=57\.57\d{6},39\.9\d{7},\d{3}\.\d$
 assert.equal(gameFragment([[39.91951,57.57658]]),'#review=57.57658000,39.91951000,0.0')
 assert.equal(gameFragment([[39.925,57.574]]),null)
 assert.equal(gameFragment([...extension.slice(0,3),[39.925,57.579]]),null)
+assert.equal(partialFlyover(extension),null)
+assert.equal(partialFlyover([[39.925,57.574]]),null)
+assert.equal(partialFlyover([[520,230],[560,100],[610,220]].map(lonLat)),null)
+for(const [vertices,central] of [
+  [[[100,210],[320,210],[320,440],[100,440]],true],
+  [[[160,320],[590,320],[590,445],[160,445]],false]
+]){
+  const ring=vertices.map(lonLat), copy=structuredClone(ring)
+  assert.equal(inside(center(ring),boundary),central)
+  assert.equal(gameFragment(ring),null,'An extension still needs full coverage')
+  const preview=partialFlyover(ring)
+  assert.deepEqual(ring,copy)
+  assert(preview.outside>0 && preview.outside<preview.area)
+  assert.match(preview.fragment,/^#review=\d+\.\d{8},\d+\.\d{8},\d+\.\d$/)
+  const [lat,lon,radius]=preview.fragment.slice(8).split(',').map(Number)
+  assert(inside([lon,lat],boundary) && inside([lon,lat],ring))
+  assert(radius>0 && radius<=2000)
+  assert.equal(partialFlyover(ring.reverse()).fragment,preview.fragment)
+}
 near(addedArea(extension.slice().reverse()),0)
-near(addedArea([boundary[0],boundary[1],...boundary.slice(-2)]),0,.1)
+near(addedArea([boundary[0],boundary[1],...change.original.slice(-2)]),0,.1)
 const notch=[[223,-245],[236,-245],[236,-230],[223,-230]].map(lonLat)
 near(addedArea(notch),195)
 const crossing=extension.concat([extension[0]])
@@ -53,7 +80,7 @@ assert(inside([39.913,57.578],boundary))
 for(const [i,point] of boundary.entries()) {
   assert.deepEqual(lonLat(xy(point)),point)
   const h=altitude(world.relief,xy(point))
-  near(h,[100.54,95.67,94.63,90.64,91.86,94.45,93.73,89.54,98.16][i],.01)
+  near(h,[100.54,95.67,94.63,90.64,91.86,94.45,93.73,89.54,98.16,99.80,100.47,100.14,99.35][i],.01)
 }
 assert.equal(altitude(world.relief,[0,5000]),null)
 const square=[[-600,-600],[600,-600],[600,600],[-600,600]].map(lonLat)
@@ -98,6 +125,12 @@ const {listSites,within,intersects,reviewGroup}=await import('./buildings.js')
 const sites=listSites(atlas)
 const anchorFile=new URL('../Unity/Frunze/Assets/Frunze/Architecture/Anchors.csv',import.meta.url)
 const ids=readFileSync(anchorFile,'utf8').trim().split('\n').slice(1).map(line=>Number(line.split(',')[0]))
+const {platformSites}=await import('./sites.js')
+for (const [id] of platformSites) {
+  assert(world.buildings.some(model=>model.id===id),id)
+  assert(!ids.includes(id),id)
+  ids.push(id)
+}
 assert.deepEqual(sites.map(s=>s.id).sort(),ids.sort())
 const [first,second,third]=sites
 const requested=second.views.at(-1)
@@ -139,9 +172,10 @@ const rows=readFileSync(new URL('../tools/architecture/review/poses.csv',import.
 assert.deepEqual(rows.map(r=>r[0]),stops,'Every player stop has a matching Blender view')
 const marks=[...readFileSync(cameraFile,'utf8').matchAll(/new\(Group\.\w+,"([a-z0-9]+)","[^"]*","[^"]*",([-+.f\d,]+)\)/g)]
 assert.equal(marks.length,stops.length)
-for(const [i,[key,x,y,h,heading,pitch]] of rows.entries()){
-  const [east,north,yaw,tilt,lift=0]=marks[i][2].replaceAll('f','').split(',').map(Number)
-  assert.deepEqual([+x,+y,+heading,+pitch],[east,north,yaw,tilt],key)
+for(const [i,[key,x,y,h,heading,pitch,fov]] of rows.entries()){
+  const [east,north,yaw,tilt,lift=0,viewAngle=62]=marks[i][2].replaceAll('f','').split(',').map(Number)
+  assert.deepEqual([+x,+y,+heading,+pitch,+fov],[east,north,yaw,tilt,viewAngle],key)
+  assert(+fov>=15 && +fov<=88,key)
   assert(inside(lonLat([east,north]),boundary),key+' must be in the walkable district')
   // Unity adds the measured kerb (one byte at 0.502 mm per step).
   const kerb=+h-(altitude(world.relief,[east,north])-world.relief.datum+1.67+lift)

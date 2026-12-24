@@ -35,6 +35,16 @@ namespace Frunze
         public float Heading=>Active?Repeat(Car.yaw+90,360):player.Yaw;
         public float Maximum=>Bus?20.8f:Car?.spec.key=="Courier"?25f:31f;
         public float Odometer {get;private set;}
+        internal Traffic.Reading Approach
+        {
+            get
+            {
+                if(!Active || Gear<0 || Serving || AtStop || Leaving)return default;
+                var direction=Survey.Direction(Car.yaw);
+                var nose=Car.point+direction*(Car.spec.halfLength*Car.scale.x);
+                return fleet.ActiveFlow?.AheadLight(nose,direction)??default;
+            }
+        }
         public Vector3 CameraPoint {get;private set;}
         public Quaternion CameraAim {get;private set;}
         public float Fov=>game.fieldOfView+(Cabin?9:Hood?5:0)+Min(6,Abs(Speed)*.29f);

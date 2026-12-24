@@ -50,6 +50,16 @@ def service_yard(world):
         world['limits'][ids[0]]=height
 
 
+# Bent parking row by Камелия. Heights, vehicle models and colours come
+# from the existing fleet. Keep two vacancies between the front and end.
+FLOWER_BAYS=[
+    (-32.04,313.69,-.37),(-31.06,316.52,2.76),(-29.96,319.43,-.41),
+    (-28.74,322.39,2.72),(-27.47,325.35,-.41),
+    (-23.67,332.49,-1.014),(-21.12,334.13,2.131),
+    (-15.46,337.71,-1.010),(-12.78,339.48,-1.013)
+]
+
+
 def prepare(world):
     """Keep every vehicle inside the walkable area and clear of street objects.
     Reuse empty painted slots at Lenta for stranded vehicles near the rim.
@@ -94,7 +104,7 @@ def prepare(world):
     fixed.extend(LineString(line).buffer(.061) for line in world['walls'])
     fixed.extend(Polygon(p) for p in world['channels'])
     fixed.extend(Point(x,y).buffer(.019*h) for x,y,h,*_ in world['trees'] if h>2.9)
-    for key,r in {'Signal':.11,'Crossing':.08,'Stop sign':.11,'Bin':.24,
+    for key,r in {'Signal':.19,'Crossing':.08,'Stop sign':.11,'Bin':.24,
                   'Flag':.09,'Parking':.08,'Dumpster':.72,'Lot light':.15}.items():
         fixed.extend(Point(x,y).buffer(r) for x,y,*_ in world['props'].get(key,[]))
     obstacles=STRtree(fixed)
@@ -121,7 +131,23 @@ def prepare(world):
                 if len(occupied.query(sweep,predicate='intersects')):continue
                 if not safe.contains(sweep):continue
                 slots.append((x,y,a,q))
-    changed=0
+    # Use displaced cars first so the identities and counts stay stable.
+    # Prefer the light and dark finishes in the summer street photographs.
+    near=[item for item in blocked if item[1][4] in
+          ('edece9','e4e0d6','e5e7e2','d9e1e1','31373f','48535e','474744','252d39')]
+    if len(near)<len(FLOWER_BAYS): raise ValueError('Missing cars at the flower shop')
+    stays=[]
+    for pos,(x,y,a) in zip(near,FLOWER_BAYS):
+        i,car=pos
+        q=Polygon(rect(x,y,a))
+        if not safe.contains(q) or len(occupied.query(q.buffer(.29),predicate='intersects')):
+            raise ValueError(f'Obstructed flower shop bay at {x}, {y}')
+        if any(q.distance(p)<.48 for p in stays):raise ValueError('Tight flower shop bay')
+        stays.append(q)
+        blocked.remove(pos)
+        world['solids'][i]=rect(x,y,a)
+        car[:3]=x,y,a
+    changed=len(stays)
     for i,car in blocked:
         x,y,a=car[:3]
         if not slots:raise ValueError('No more clear parking bays')

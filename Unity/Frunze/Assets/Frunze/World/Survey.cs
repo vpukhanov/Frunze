@@ -13,7 +13,7 @@ namespace Frunze
         public Vector2 scale;
         public Grid relief;
         public Shape bounds, coop;
-        public Shape[] routes, walks, roads, solids, walls, channels;
+        public Shape[] routes, walks, crossings, roads, solids, walls, channels;
         public Building[] buildings;
         public Group[] groups;
         public Stop[] landmarks, views;

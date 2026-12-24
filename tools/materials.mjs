@@ -7,5 +7,5 @@ for (const n of names) {
   await sharp(base+'/'+n+'_Diffuse.jpg').resize(768).webp({quality:88}).toFile('assets/'+n+'.webp')
 }
 await sharp(base+'/kloofendal_48d_partly_cloudy_puresky.jpg').resize(4096).jpeg({quality:92}).toFile('assets/sky.jpg')
-await writeFile('assets/materials.json',JSON.stringify(names))
+await writeFile('assets/materials.json',JSON.stringify(names.concat(['outskirts0','outskirts1','outskirts2','outskirts3'])))
 

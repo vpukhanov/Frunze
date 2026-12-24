@@ -323,7 +323,7 @@ namespace Frunze
         {
             foreach(var pair in near)pair.Value.Clear();
             farCar.Clear();farVan.Clear();
-            float range=(fine?1.11f:.8f)*(air?1.29f:1);
+            float range=DesktopQuality.ViewRange(fine,air);
             float full=92*range*(fine?1:.64f),end=388*range;
             int count=0;
             foreach(var car in stalls)

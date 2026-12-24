@@ -1,11 +1,11 @@
 """Generate a local east/north site plan. Run from the Frunze directory."""
 from geo import *
 from playable import ROAD_LINKS
-# The road connection is inside the existing 70 m placement margin.
-# Preserve the seeded garages, parking and vegetation around the old limits.
+# Keep seeded placements inside their original margins. Both road links
+# lie inside the 156 m survey margin. Extend paths explicitly below.
 playable_bounds,playable_area=bounds,area
 _,area,_=compile_outline(xy,road_links=False)
-assert area.buffer(70).contains(playable_area)
+assert area.buffer(156).contains(playable_area)
 import ilyinsky
 from lane22 import replace_lane_blocks, lane_yard
 from avenue_blocks import avenue_colliders,avenue_footprint,av_contacts
@@ -513,14 +513,21 @@ for sign in (-1,1):
 # Low culvert mouth with a continuous headwall to close the upstream cut.
 prop('River culvert',359.566,-310.756,-.0435)
 solid(orientbox(359.566,-310.756,-.0435,8.22,.6),.82)
-for x,y,k in [(154,-6,0),(183,-143,0),(-50,222,1),(-6,209,1)]:
+# Seed the existing vegetation from its original unplanted verge. Apply
+# the new platform after the random passes so the local change does not
+# reshuffle tree species, car liveries and distant courtyard plantings.
+legacy_verge=orientbox(*stop_alignment(-6,209),18,5.7).difference(road)
+for x,y,k in [(154,-6,0),(183,-143,0),(-50,222,1),(-70.330,348.632,1)]:
  X,Y,a=stop_alignment(x,y)
+ centre=k and x< -65
+ if centre:X,Y=shift(X,Y,a,2.0,2.5)
  prop('Leskova stop' if k else 'Dyadkovo stop',X,Y,a)
  wall(LineString([pt(X,Y,a,s,r) for s,r in [(-2.6,-.8),(-2.6,.8),(2.6,.8),(2.6,-.8)]]))
  solid(orientbox(X,Y,a,3.5,.7),2.85)
- prop('Stop sign',*shift(X,Y,a,-3.6,-1),a+pi/2)
- prop('Bin',*shift(X,Y,a,3.63,.49),a)
- if x!=154:side=side.union(orientbox(X,Y,a,18,5.7).difference(road))
+ prop('Stop sign',*shift(X,Y,a,20.3 if centre else -3.6,-5.72 if centre else -1),a+pi/2)
+ prop('Bin',*shift(X,Y,a,-3.94 if centre else 3.63,-.34 if centre else .49),a)
+ if centre:leskova_centre=(X,Y,a)
+ elif x!=154:side=side.union(orientbox(X,Y,a,18,5.7).difference(road))
 for x,y,a in [(-15,21,.54),(28,253,-1),(266,-86,.55),(322,-16,.55),(66,-27,-1.0)]:
  prop('Parking',x,y,a)
 for x,y,a in [(36,220,.55),(54,185,-1),(65,170,-1),(149,61,-1),(119,86,-1),(94,131,2.15),(184,15,-1),(208,-20,-1),(255,-68,.56),(215,94,.55),(230,82,.55),(247,69,.55),(294,28,-1),(341.9,-98.8,.56),(331.4,-118.45,2.12),(299.9,-120,.41),(315.6,-40,.56),(352,-17,-1),(92,253,.54),(207,291,-1),(192,280,-1),(124,202,2.1),(255,176,-1),(63,-51,1.6)]:
@@ -595,7 +602,7 @@ for j in range(-320,0,16):
 forests+=[ways[45983338][0].buffer(39),ways[99779133][0].buffer(42),Polygon([(-567,-73),(-495,-8),(-401,-83),(-266,-354),(-477,-383),(-620,-268)]),Polygon([(-742,118),(-553,38),(-620,-140),(-772,-264)]),Polygon([(-374,127),(-198,235),(-108,249),(-122,291),(-319,180)])]
 clearing=Polygon([(396,-173),(407,-157),(413,-128),(431,-111),(478,-82),(517,-68),(551,-106),(534,-179),(464,-220),(438,-211),(414,-185)])
 F=multi(forests).intersection(region).difference(multi([water,channel,clearing]))
-unsafe=multi([side,dirt,road,B.buffer(2.35),projecting.buffer(.65),G.buffer(.4),multi(play),water,channel,playground,bridge_walk.buffer(1.96)]).buffer(.74)
+unsafe=multi([side.union(legacy_verge),dirt,road,B.buffer(2.35),projecting.buffer(.65),G.buffer(.4),multi(play),water,channel,playground,bridge_walk.buffer(1.96)]).buffer(.74)
 # Keep the two open shop forecourts and the central pedestrian crossings unobstructed.
 sightlines=multi([Polygon(p) for p in [[(-43,263),(-7,242),(18,274),(-8,303)],[(93,-80),(124,-82),(135,-61),(95,-48)],[(-221,193),(-162,188),(-183,158),(-218,163)]]]+[Point(x,y).buffer(4.1) for x,y in [(159.9,-18.2),(179,159),(-210,-74),(106,-205),(-89,-347),(301,-65),(250,-150)]])
 # Broad clearing and the parallel surfaced walks are visible on the aerial.
@@ -789,6 +796,20 @@ def service_yard():
  grit=dirt.union(rear.difference(B)).difference(newroad.union(walk))
  return newroad,walk,grit
 road,side,dirt=service_yard()
+# Fit only the ground at Leskova after the seeded district passes.
+from leskova_stop import northern_avenue, thresholds, vestibule
+road,side,dirt,B=northern_avenue(leskova_centre,ways,road,side,dirt,B,blocks,trees,
+                                props,paint,roadmap,prop,fence,solid,stripe,orientbox)
+# Update the detail margin only after seeded parking and vegetation have
+# been located. A chase camera can extend beyond the surveyed boundary.
+for b in blocks:
+ if b['near']:continue
+ footprint=Polygon(b['outline'],b['holes'])
+ if footprint.distance(playable_area)>=32:continue
+ b['near']=True
+ tag='b'+str(b['id'])
+ if tag not in limits:solid(footprint,tag)
+vestibule(blocks,solids,limits,solid)
 # Link the paid lot to the real lane with a continuous paved apron.
 driveway=bondarny.pad(36.08,-2.6,7.75,8.52)
 road=road.union(driveway)
@@ -802,6 +823,9 @@ truck_pad=truck_pad.difference(B)
 road=road.union(truck_pad)
 side=side.difference(truck_pad)
 dirt=dirt.difference(truck_pad)
+from outskirts import plan as beyond
+surroundings,far_mask,road,side,dirt,water=beyond(
+  xy,playable_area,region,blocks,road,side,dirt,water,multi([G,channel,playmat]),trees)
 paved=multi([side,road,dirt,playmat,water,channel])
 ground=box(-970,-970,970,970).difference(paved)
 def surfaces(g):
@@ -824,7 +848,7 @@ import scipy.ndimage as ndi
 def dist(g):
  return ndi.distance_transform_edt(np.asarray(raster(g))<128).astype('float32')*(1120/3072)
 def blur(g,f):return np.array(raster(g).filter(ImageFilter.GaussianBlur(f)),dtype='f')/255
-occlusion=(1-.56*np.exp(-dist(B.union(G).union(storage))*.62))*(1-.64*blur(C,2.6))*(1-.25*blur(C.buffer(1),5))
+occlusion=(1-.56*np.exp(-dist(B.union(G).union(storage).union(far_mask))*.62))*(1-.64*blur(C,2.6))*(1-.25*blur(C.buffer(1),5))
 mask=Image.new('L',(3072,3072))
 d=ImageDraw.Draw(mask)
 for x,y,h,*_ in trees:
@@ -866,7 +890,7 @@ audit()
 routes=[coords(linemerge([ways[i][0] for i in [1192602497,60117747]]).simplify(.18))] + [coords(linemerge([ways[i][0] for i in [1192602491,1192602492,142592857,1192602493]]).simplify(.18))]
 # Straight walking segments with clear turning space for the local pedestrians
 blocked=multi([Polygon(p) for p in solids]+[LineString(p).buffer(.1) for p in barriers]+[Point(x,y).buffer(.29) for x,y,h,*_ in trees if h>2.9]+[Point(x,y).buffer(.29) for k in ('Bin','Signal','Crossing','Stop sign','Parking','Flag') for x,y,*_ in props[k]])
-free=side.buffer(-.28).difference(blocked.buffer(.39)).intersection(apron)
+free=side.buffer(-.28).difference(blocked.buffer(.39)).intersection(apron.union(playable_area))
 promenades=[]
 def add_track(l):
  for e in lines(l.intersection(free)):
@@ -902,11 +926,13 @@ def save(d,p):
  with gzip.open(p,'wt',encoding='utf8',compresslevel=8) as f:json.dump(d,f,separators=(',',':'),ensure_ascii=False)
 from heightfield import create_relief,sampler
 from ground import ground_mesh
+out['surroundings']=surroundings
 create_relief(out)
 # Frunze 49 and 51 have level thresholds across a gently sloping court.
 # Resolve tread, rail and pier heights after the building datums are fitted.
 sample_ground=sampler(out['relief'])
 for block in blocks:
+ for shape,cap in thresholds(block,sample_ground):solid(shape,cap,.01)
  for loop,cap in av_contacts(block,sample_ground):solid(Polygon(loop),cap)
 ground_mesh(out)
 save(out,'assets/world.json.gz')

@@ -377,6 +377,9 @@ def shelter_led(name):
  return f
 
 def street(k):
+ if k=='Signal':
+  import runpy
+  return runpy.run_path(str(ROOT/'tools/junctions.py'))['mast'](Form)
  if k=='Bondarny gate':
   import runpy
   return runpy.run_path(str(ROOT/'tools/bondarny.py'))['slide_gate'](Form)
@@ -426,19 +429,13 @@ def street(k):
    f.tube((0,0,h-.56),(d*s,0,h+.47),.046,steel,0,6)
    f.box(d*s,0,h+.44,.86,.37,.151,coal)
    f.box(d*s,0,h+.4,.73,.31,.052,'dfdfcb')
- elif k in ['Parking','Crossing','Stop sign','Signal','Flag']:
-  h={'Signal':4.9,'Flag':8.7}.get(k,3.16)
+ elif k in ['Parking','Crossing','Stop sign','Flag']:
+  h={'Flag':8.7}.get(k,3.16)
   # The face is thinner than the pole. End the pole at the lower bracket
   # so its tip never crosses the parking, crossing or stop pictogram.
-  top=h if k in ('Signal','Flag') else h-(.925 if k=='Crossing' else .75)
+  top=h if k=='Flag' else h-(.925 if k=='Crossing' else .75)
   f.tube((0,0,-.045),(0,0,top),.062,steel,0,7)
-  if k=='Signal':
-   f.box(0,0,2.83,.47,.367,1.414,'252829')
-   for j,c in enumerate(['55312d','554333','43d396']):
-    z=4.013-j*.456
-    f.tube((0,-.176,z),(0,-.25,z),.166,c,0 if j<2 else 16,12,caps=True)
-    f.box(0,-.285,z+.172,.385,.254,.045,coal)
-  elif k=='Flag':
+  if k=='Flag':
    f.box(.846,0,h-3.69,1.664,.05,3.66,'354baf')
    f.panel(.846,-.033,h-2.25,1.63,.59,white,11,1)
   else:
@@ -706,6 +703,7 @@ def library():
    for k in range(10):f.tube(at(k/10),at((k+1)/10),.022,'353939',0,5)
    f.tube((*a,elevation(*a)+h-.063),(*a,elevation(*a)+h+.063),.167,'373839',0,9)
   assets['Wires']=f
+ assets.update(skyline())
  return assets
 def place(stage,coll,kit):
  # Separate linked instances share their prototype mesh data and stay editable.
@@ -733,3 +731,6 @@ def place(stage,coll,kit):
  for x,y,h,i,a in world['trees']:
   instance('Grove'+str(i),(x,y,a,h*.1,white),plants)
  terrain_objects(coll('07  Survey terrain'))
+ far=coll('08  Distant skyline')
+ for k in kit:
+  if k.startswith('District beyond '):far.objects.link(bpy.data.objects.new(k,kit[k].data))

@@ -101,7 +101,7 @@ namespace Frunze
                 float radius=0,height=3.25f;
                 switch(g.key)
                 {
-                    case "Signal": radius=.11f; height=5.1f; break;
+                    case "Signal": radius=.19f; height=7.14f; break;
                     case "Crossing": case "Parking": radius=.08f; break;
                     case "Stop sign": radius=.11f; break;
                     case "Bin": radius=.24f; height=.84f; break;

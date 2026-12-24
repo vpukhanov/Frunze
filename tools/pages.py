@@ -92,6 +92,18 @@ def write_parts(page, source, out, name):
     return page.replace(marker, block + marker)
 
 
+def stream_loader(page, source, out, name):
+    """Wrap the unmodified Unity loader for this publication only."""
+    template = Path(__file__).with_name('web_loader.js').read_text()
+    loader = (source / name).read_text()
+    if template.count('/* UNITY_LOADER */') != 1 or page.count(name) != 1:
+        raise ValueError('Unexpected Unity loader template')
+    body = template.replace('/* UNITY_LOADER */', loader + '\n').encode()
+    target = 'Build/' + hashlib.sha256(body).hexdigest()[:32] + '.loader.js'
+    (out / target).write_bytes(body)
+    return page.replace(name, target)
+
+
 def stage_gallery(out):
     """Include public, matched Unity renders only. Never copy the local review desk."""
     directory = ROOT / 'tools/architecture/review'
@@ -162,9 +174,12 @@ def stage(source, out):
     page = page.replace('</style>', 'footer a{color:inherit;text-underline-offset:.2em}</style>')
     page = page.replace('Open the local launcher in a browser', 'Reload the page in a browser')
     (out / 'Build').mkdir(parents=True)
+    split = (source / data).stat().st_size > SPLIT_AT
     for name in files:
-        if name == data and (source / name).stat().st_size > SPLIT_AT:
+        if split and name == data:
             page = write_parts(page, source, out, name)
+        elif split and name.endswith('.loader.js'):
+            page = stream_loader(page, source, out, name)
         else:
             shutil.copyfile(source / name, out / name)
     (out / 'licenses').mkdir()

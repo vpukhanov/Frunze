@@ -87,6 +87,9 @@ namespace Frunze
             right=new Vector2(forward.y,-forward.x);
             center=path.At(s)+forward*Setback;
             shelter=point;
+            // The northbound Leskova bay has deeper paving between the
+            // kerb and the glass. Bend only the back of the return loop.
+            float extra=Max(0,Vector2.Dot(point-center,right)-10.65f);
             kerb=Clamp(.5f*width,5,7.1f);
             offset=kerb-1.53f;
             // The next two commuters approach from further down the avenue.
@@ -114,9 +117,9 @@ namespace Frunze
                     new Vector2(Exit,kerb+.61f),new Vector2(-2.95f,8.04f),
                     new Vector2(-5.24f-.55f*i,8.23f+.26f*i),new Vector2(-13.32f-i,9.38f),
                     new Vector2(-16.21f-1.83f*i,9.46f),new Vector2(-17.42f-1.83f*i,10.39f),
-                    new Vector2(-16.42f-1.83f*i,11.31f),new Vector2(-8.75f,11.36f+.19f*i),
-                    new Vector2(-5.55f,12.67f+.49f*i),new Vector2(-2,12.79f+.54f*i),
-                    new Vector2(5.15f,12.79f+.53f*i),new Vector2(9.26f+1.64f*i,11.58f+.11f*i),
+                    new Vector2(-16.42f-1.83f*i,11.31f),new Vector2(-8.75f,11.36f+.19f*i+.4f*extra),
+                    new Vector2(-5.55f,12.67f+.49f*i+extra),new Vector2(-2,12.79f+.54f*i+extra),
+                    new Vector2(5.15f,12.79f+.53f*i+extra),new Vector2(9.26f+1.64f*i,11.58f+.11f*i+.44f*extra),
                     new Vector2(11.92f+1.96f*i,10.84f),new Vector2(11.77f+1.96f*i,9.27f),
                     new Vector2(9.82f+1.97f*i,8.44f+.65f*i),
                     new Vector2(8.47f+1.94f*i,7.91f+1.08f*i),toward);

@@ -154,6 +154,7 @@ def departures():
 
 
 def survey():
+    from leskova_stop import crossings
     # Shared definitions keep landmarks and street camera comparisons in sync.
     data = json.loads(subprocess.check_output(["node","--input-type=module","-e",
         """import {landmarks} from './src/walker.js';
@@ -163,7 +164,8 @@ def survey():
     data.update(dict(
         lat=w['origin'][0], lon=w['origin'][1], scale=v2(w['scale']),
         relief=w['relief'], bounds=line(w["area"]), coop=line(w['coop']),
-        routes=[line(p) for p in w["routes"]], walks=[line(p) for p in w["promenades"]],
+        routes=[line(p) for p in w["routes"]], crossings=[line(p) for p in crossings()],
+        walks=[line(p) for p in w["promenades"]],
         roads=[dict(line(p),label=name,width=width) for width,p,name in w['roads'] if name],
         buildings=[dict(id=b['id'],title=(b['name'] or ' '.join([b['street'],b['address']]).strip() or b['kind']),
                     near=b['near'],levels=b['levels'],baseHeight=b['base'],walkDeck=b.get('walkDeck',0),
