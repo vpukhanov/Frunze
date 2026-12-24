@@ -20,6 +20,12 @@ The yellow bus on the rotating map points to a stop on your carriageway. You can
 
 ![The bus cabin looking along Frunze Avenue](Images/BusCabin.jpg)
 
+## Where the game route differs
+
+Three of the four stop markers lie inside the walkable district. The [centre-bound Leskova stop](https://yandex.ru/maps/16/yaroslavl/stops/stop__10079991/) at 57.58113039, 39.91182443 is about 67 m outside the northern edge. The [14 April 2025 panorama](https://yandex.ru/maps/16/yaroslavl/?ll=39.911676%2C57.581077&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311824245_653423353_23_1744634806&panorama%5Bpoint%5D=39.911676%2C57.581077&panorama%5Bdirection%5D=56.4%2C4&z=18) shows the shelter there. [OSM stop 542902941](https://www.openstreetmap.org/node/542902941) marks the same stretch of road.
+
+To allow a playable trip in both directions, the centre-bound service uses a game stop about 152 m southeast of the real one. The [real verge at this position](https://yandex.ru/maps/16/yaroslavl/?ll=39.912992%2C57.579963&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311832093_653435724_23_1744634747&panorama%5Bpoint%5D=39.912992%2C57.579963&panorama%5Bdirection%5D=86.1%2C4&z=18) has no shelter. The opposite [outbound Leskova stop](https://yandex.ru/maps/16/yaroslavl/stops/stop__10079992/) lies inside the district. Its game shelter is about 9 m from the listed pin. Travel distances, headways and passenger numbers describe this simulation.
+
 ## Service and traffic
 
 The simulation projects the two Дядьковская and two Улица Лескова shelters onto the two directional carriageways in the active survey. It uses the adjacent road width to place each stop. The starting stop already has a wide paved area. Three narrower sites have a graded boarding area over the grass verge. Locations come from the [district survey](../SOURCES.md) and [frontage notes](../tools/frontage_references.md). Platform dimensions, vehicle frequency, destinations and passenger movements are illustrative. There is no connection to a live timetable.

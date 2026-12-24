@@ -51,7 +51,7 @@ At Ilyinsky Lane 25, the eastern end of the row reaches beyond the playable edge
 
 The 2025 [Leskova panoramas](tools/architecture/leskova_evidence.md) inform the inset bay, sign positions, sheet-metal hoarding and unfinished forecourt. In [frontages.py](tools/frontages.py), measured points on the reconstructed stairs anchor paths and aprons. Widths, surfaces, kerb positions and the distribution of gravel are estimated from the street and overhead references. Terrain checks against the interpolated raster measure consistency within the game. The source DEM cannot resolve individual steps or kerbs.
 
-The yellow city bus is an original approximation. [Exterior reference](https://fotobus.msk.ru/photo/3808141/) and [saloon reference](https://fotobus.msk.ru/photo/3029153/) informed its door layout, blue seats and yellow rails. The instruments, working mirrors, displays, drivers and passenger poses are generated for the game. The four-stop [service](Unity/Transit.md) is illustrative. The window and body reflections use captures of the rendered district.
+The yellow city bus is an original approximation. [Exterior reference](https://fotobus.msk.ru/photo/3808141/) and [saloon reference](https://fotobus.msk.ru/photo/3029153/) informed its door layout, blue seats and yellow rails. The instruments, working mirrors, displays, drivers and passenger poses are generated for the game. The four-stop [service](Unity/Transit.md#where-the-game-route-differs) is illustrative. For a round trip within the playable district, the centre-bound Leskova stop is 152 m southeast of the real stop. The window and body reflections use captures of the rendered district.
 
 ## Materials, type and sound
 
