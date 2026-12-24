@@ -97,7 +97,8 @@ let group
 for(const [id,label] of scenes){
  const section={avenue:'Avenue, apartments and courtyards',restaurant:'Five commercial sites',
   roza:'Northern Frunze Avenue',garden99:'Lebedevskaya',tp849:'Leskova and Ilyinsky Lane',
-  building:'Leskova construction site',yard:'Dunayka and Yaroslavskaya'}[id]
+  building:'Leskova construction site',yard:'Dunayka and Yaroslavskaya',
+  lescentre:'Leskova bus stop'}[id]
  if(section){
   group=document.createElement('optgroup')
   group.label=section

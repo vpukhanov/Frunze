@@ -73,7 +73,7 @@ globalThis.frunzeViews = [
  ["entry23","Leskova 23 · Eastern stairs","A closer look at the address plate, framed entrance and the first tread in relation to the pavement."],
  ["west23","Leskova 23 · Western wing","The shorter wing has different end and balcony treatments. The model retains the joint between the two buildings."],
  ["street23","Leskova 23 · Street","Compare the massing, vertical recesses and banding of the paired wings from the street."],
- ["tall21","Leskova 21 · Tower","The 17-storey block has a different treatment on the tall central stack and the warmer end panels. Glazing and depth vary between stacks."],
+ ["tall21","Leskova 21 · Tower","Look for the salmon and cream panels between the balconies of the 17-storey tower. The window frames and balcony recesses vary from floor to floor."],
  ["base21","Leskova 21 · Entrance","The façade continues down to the walkway, with an address plate, canopy and stepped entrance."],
  ["lane21","Ilyinsky Lane 21 · Elevation","The west face has two columns of windows and narrow loggias. Above the seven residential rows, the roof pitch and chimney positions are estimates."],
  ["laneentry","Ilyinsky Lane 21 · Front door","The lane entrance sits between bronze loggias. Each has five panes across the front and two around the corner. The steps and door fittings are approximate."],
@@ -91,11 +91,31 @@ globalThis.frunzeViews = [
  ["bay","Yaroslavskaya 33А · Bay","The diagonal brace, grated ramp, cable and floodlights follow the yard photograph. Machinery is visible through the open doorway."],
  ["shinkoin","Yaroslavskaya 33А · Workshop interior","The inward-opening steel leaf leaves the left side clear above the mesh ramp. The dot-matrix sign and lower diagonal brace follow a close-up of the garage bay."],
  ["shinko","Yaroslavskaya 33А · Street","The street face keeps the faded three-part sign and barred window from the 2025 panorama."],
- ["pump","Dunayka · Round utility building","The map shows a round plan and the overhead view shows a dark roof. The concrete wall sections and service fittings are inferred."]
+ ["pump","Dunayka · Round utility building","The map shows a round plan and the overhead view shows a dark roof. The concrete wall sections and service fittings are inferred."],
+ ["lescentre","Frunze 43/30 · Shopping centre","Compare the footprint and two different rhythms of upper windows. The striped centre faces the avenue and wraps around onto Leskova."],
+ ["lesdoors","Frunze 43/30 · Storefront","Look along the shopfront towards the corner pier. The entrance sits behind it under a pair of red sign bands."],
+ ["flowers","Frunze 45А · Flower shop","The pale cladding frames a deep display window. Look through it for the flower buckets and the shelf behind the glass."],
+ ["ramp45","Frunze 45А · Access ramp","Three steps and a sloping ramp meet at the door. The bin stands beside the low masonry wall."],
+ ["les28","Leskova 28 · Bay windows","Four groups of yellow bay windows break up the long elevation. The bare end wall has two ochre panels separated by a strip of pale brick."],
+ ["lifts28","Leskova 28 · Stair towers","Follow the four lift enclosures down the roof. The courtyard panorama helps place each stairwell against the back wall."],
+ ["rose41","Frunze 41 · Stepped balconies","Look above the shop floor for eleven rows of inset windows and salmon balconies. The three sections step back along the avenue."],
+ ["crown41","Frunze 41 · Rooftop","Three taller enclosures mark the stairs. The roof plan follows the aerial view. The smaller vents are estimates."],
+ ["volga54","Frunze 54Б · Avenue side","See how alternating bays of white and red cladding line up over the shop windows on Frunze Avenue."],
+ ["end54","Frunze 54Б · South end","Three columns of windows face the junction. The low grey plinth and railing follow the corner of the building."]
 ]
 
 // Opened only on request. Dates on photographs refer to publication or upload.
 globalThis.frunzeReferences = {
+  lescentre: ["Street panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.911116%2C57.581072&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311820905_653423413_23_1744637370&panorama%5Bpoint%5D=39.911116%2C57.581072&panorama%5Bdirection%5D=40.9%2C4&z=18"],
+  lesdoors: ["Street panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.911404%2C57.581306&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311822622_653420814_23_1744634808&panorama%5Bpoint%5D=39.911404%2C57.581306&panorama%5Bdirection%5D=103.5%2C4&z=18"],
+  flowers: ["Street panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.911676%2C57.581077&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311824245_653423353_23_1744634806&panorama%5Bpoint%5D=39.911676%2C57.581077&panorama%5Bdirection%5D=94.0%2C4&z=18"],
+  ramp45: ["Entrance photo", "https://avatars.mds.yandex.net/get-altay/11299266/2a00000190b3b3bea3af20454bf85f7e616e/XXL_height"],
+  les28: ["Street panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.913616%2C57.581095&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311835818_653423157_23_1745242917&panorama%5Bpoint%5D=39.913616%2C57.581095&panorama%5Bdirection%5D=325.9%2C4&z=18"],
+  lifts28: ["Courtyard panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.912559%2C57.582686&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311829512_653405490_23_1692356530&panorama%5Bpoint%5D=39.912559%2C57.582686&panorama%5Bdirection%5D=145.5%2C4&z=18"],
+  rose41: ["Street panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.910285%2C57.581759&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311815948_653415779_23_1744637362&panorama%5Bpoint%5D=39.910285%2C57.581759&panorama%5Bdirection%5D=73.7%2C4&z=18"],
+  crown41: ["Aerial map", "https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center=39.911354,57.582350&level=19"],
+  volga54: ["Street panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.910847%2C57.581709&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311819298_653416333_23_1588945929&panorama%5Bpoint%5D=39.910847%2C57.581709&panorama%5Bdirection%5D=236.6%2C3.620962&z=18"],
+  end54: ["Street panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.910742%2C57.580929&panorama%5Bfull%5D=true&panorama%5Bid%5D=1311818670_653425000_23_1745243136&panorama%5Bpoint%5D=39.910742%2C57.580929&panorama%5Bdirection%5D=310.1%2C10&z=18"],
   avenue: ["2025 panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.916921%2C57.576658&panorama%5Bdirection%5D=67.88%2C16.99&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=39.916921%2C57.576658&z=17"],
   entry: ["House gallery", "https://yandex.ru/maps/16/yaroslavl/house/prospekt_frunze_53/Z0AYfwZnT0YAQFttfXl2d3VkYA==/gallery/?ll=39.917636%2C57.576974&photos%5Bid%5D=IZ3lDuiFCbdgckdLZP-O4w&photos%5Buri%5D=ymapsbm1%3A%2F%2Fgeo%3Fdata%3DIgoNqasfQhXSTmZC&tab=gallery&z=16"],
   pickup: ["Shop panorama", "https://yandex.ru/maps/16/yaroslavl/?ll=39.917479%2C57.576191&panorama%5Bdirection%5D=20.725390%2C6.667579&panorama%5Bfull%5D=true&panorama%5Bpoint%5D=39.917479%2C57.576191&panorama%5Bspan%5D=62.427329%2C26.838843&z=17"],
