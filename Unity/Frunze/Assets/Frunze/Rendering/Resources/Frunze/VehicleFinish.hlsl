@@ -7,6 +7,7 @@ TEXTURE2D_ARRAY(_Views); SAMPLER(sampler_Views);
 #ifndef MOTOR_WINDOW
     #include "Dashboard.hlsl"
 #endif
+TEXTURE2D(_Service); SAMPLER(sampler_Service);
 TEXTURE2D(_Signs); SAMPLER(sampler_Signs);
 TEXTURE2D(_Plates); SAMPLER(sampler_Plates);
 
@@ -82,6 +83,21 @@ Interpolator VehicleVertex(Vertex input)
     }
     #endif
     if(k==89)o.tint.x=frac(paint.w)*1000.;
+    // Destinations occupy two strips of 128 pixels. The internal stop
+    // display uses two shorter strips. UVs are authored for the upper row.
+    if(k==95)o.uv.y-=.25*motor.x;
+    if(k==96)o.uv.y-=.125*motor.w;
+    if(k==99)o.uv=float2(p.z,p.y+.868*p.x);
+    if(k==101 && paint.w<0)k=105;
+    if(k==102 || k==103)
+    {
+        // Prefix 49 and the stable registration index survive transfers
+        // between the timetable, manual driving and a parked vehicle.
+        float column=clamp(floor((input.uv.x*1024.-784.)/24.),0.,4.);
+        float serial=fmod(floor(paint.w+.0001),128.);
+        float digit=column<1.?4.:column<2.?9.:fmod(floor(serial/(column<3.?100.:column<4.?10.:1.)),10.);
+        o.uv.x+=(digit-column)*(24./1024.);
+    }
     if(k==92)
     {
         // Screen-relative, heading-up GPS. Keep the map UV in full precision.
@@ -174,6 +190,17 @@ half4 MotorColor(Interpolator input) : SV_Target
     float3 c=input.tint;
     float alpha=1.;
     #if defined(MOTOR_WINDOW)
+        if(k==105)return half4(0,0,0,0);
+        if(k==101)
+        {
+            // Each outward-facing film applies to its own side only.
+            // Seeing the far face through two windows would double the type.
+            float4 print=SAMPLE_TEXTURE2D(_Service,sampler_Service,input.uv);
+            print.a*=step(0.,dot(input.normalWS,_WorldSpaceCameraPos-pos));
+            float3 sky=VehicleEnvironment(r,pos.xzy,1.1);
+            float3 vinyl=lerp(print.rgb*(.672+.226*saturate(dot(n,sun))),sky,.072+.24*rim);
+            return half4(FrunzeRadiance(vinyl),print.a);
+        }
         if(k==90)
             return half4(FrunzeRadiance(float3(.335,.44,.49)),.016+.055*rim);
         float3 env=VehicleEnvironment(r,pos.xzy,.51);
@@ -203,6 +230,34 @@ half4 MotorColor(Interpolator input) : SV_Target
         else if(k==94)c=RearDisplay(input.uv);
         else if(k==89)c=Cluster(input.uv,input.tint.x);
         else if(k==92)c=RoadDisplay(input.uv,input.tint.xy);
+        else if((k>=95 && k<=98) || k==100)
+        {
+            float3 board=SAMPLE_TEXTURE2D(_Service,sampler_Service,input.uv).rgb;
+            if(k==98)c=board*(.29+.71*lighting);
+            else
+            {
+                float glow=smoothstep(.13,.42,max(board.r,board.g));
+                c=board*(.47+1.32*glow)+.017*lighting;
+            }
+        }
+        else if(k==102 || k==103 || k==104)
+        {
+            float mask=smoothstep(.106,.78,SAMPLE_TEXTURE2D(_Service,sampler_Service,input.uv).r);
+            if(k==102)c=lerp(float3(.11,.134,.143),float3(.89,.898,.861),mask);
+            else c=lerp(float3(.958,.758,.121),float3(.171,.194,.215),mask);
+            c*=lighting;
+        }
+        else if(k==99)
+        {
+            float2 p=input.uv*float2(26,24);
+            p.x+=.45*sin(p.y*1.083);
+            float2 d=abs(frac(p)-.5);
+            float print=1.-smoothstep(.185,.286,d.x+d.y);
+            float close=1.-smoothstep(1.6,6.5,dist);
+            float weave=.5+.5*sin(32.*p.x+23.*p.y);
+            c=lerp(c,c*float3(1.92,1.51,1.34),print*close);
+            c*=lighting*(.89+.07*weave*close);
+        }
         else if(k==11)
         {
             c=SAMPLE_TEXTURE2D(_Signs,sampler_Signs,input.uv).rgb;

@@ -159,9 +159,17 @@ namespace Frunze
                     float range=(fine?34:21)+(w.detail>0?1:0);
                     float high=(fine?14:8)+(w.detail==2?1:0);
                     var pos=Survey.World(w.position,floor+.002f);
-                    if(sq<range*range && (crossing?step<steps.Length:foot<sidewalk.Length))
+                    // Keep the whole transfer on the animated rig within
+                    // the distance used to draw seated occupants.
+                    bool cabin=stop.vehicle!=null && local.y<stop.kerb && sq<41*41;
+                    if((sq<range*range || cabin) && (crossing?step<steps.Length:foot<sidewalk.Length))
                     {
-                        w.detail=sq<high*high?2:1;
+                        if(cabin)
+                        {
+                            float reach=fine?14:8;
+                            w.detail=(stop.vehicle.point-eye).sqrMagnitude<reach*reach?2:1;
+                        }
+                        else w.detail=sq<high*high?2:1;
                         var mesh=models[w.model,w.detail-1]??=new ResidentMesh(w.model,w.detail==2).Create();
                         ResidentRig rig;
                         if(crossing)
@@ -170,8 +178,20 @@ namespace Frunze
                             rig=steps[step++]??=new ResidentRig(surface,material);
                         }
                         else rig=sidewalk[foot++]??=new ResidentRig(ground,material);
-                        float watch=r.waiting?SmoothStep(0,1,1.52f-Abs(Repeat(w.clock+3,16)-8)):0;
-                        rig.Show(mesh,w,pos,0,watch);
+                        float watch=r.waiting && !cabin?SmoothStep(0,1,1.52f-Abs(Repeat(w.clock+3,16)-8)):0;
+                        if(r.seatPhase>0 && stop.vehicle!=null)
+                        {
+                            // Anchor the feet in the aisle. The rig itself
+                            // covers the lateral distance to the seat.
+                            var bus=stop.vehicle;
+                            var attitude=ground.Grade(bus.point,bus.yaw);
+                            var basePoint=Survey.World(bus.point,ground.Ground(bus.point)+.004f)
+                                -attitude*Vector3.up*(BusBody.Kneel*stop.opening);
+                            pos=basePoint+attitude*BusBody.Aisle(r.seat);
+                            rig.Show(mesh,w,pos,0,0);
+                            rig.Settle(w,r.seatPhase,basePoint+attitude*BusBody.Seat(r.seat),attitude);
+                        }
+                        else rig.Show(mesh,w,pos,0,watch);
                     }
                     else
                     {

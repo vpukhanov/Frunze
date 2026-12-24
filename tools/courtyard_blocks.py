@@ -197,10 +197,13 @@ def ct_entry(f,x,num,depth=0,arch=False,ozon=False):
     """Street-level vestibule with doorbell, handrails and a numbered hood."""
     y=-depth
     if isinstance(f,ct_CollisionBuilder):
-        if f.roof_id=='b95867655':
+        if f.roof_id in ('b95867655','b109972592'):
+            # Collision heights are above bare grade. Under the No. 21
+            # flight that surface is 39–48 mm below the building datum.
+            lift=(.048,.044,.039) if f.roof_id=='b109972592' else (0,0,0)
             for j in range(3):
                 a=y-1.607+j*.2895+.333
-                f.rect(x,2.56-.076*j,a,a+.296 if j<2 else y+.04,.195+.15*j)
+                f.rect(x,2.56-.076*j,a,a+.296 if j<2 else y+.04,.195+.15*j+lift[j])
             for side in (-1,1):
                 f.rect(x+side*1.14,.085,y-1.55,y-.299,1.274)
         else:
@@ -765,91 +768,214 @@ def ct_leskova21(f,r,b):
     return f
 
 def ct_lane_roof(f,L,D,H):
-    """Low brown hipped roof with two masonry stacks above the centre ridge."""
+    """21, Ilyinsky Lane. Standing-seam hip and six banks of brick flues."""
     if isinstance(f,ct_CollisionBuilder):return
-    z=H+.196
-    c='735853'
-    ridge=H+2.374
-    a=(-.305,-.258,z)
-    b=(L+.305,-.258,z)
-    d=(L+.305,D+.258,z)
-    e=(-.305,D+.258,z)
+    z=H+.318
+    ridge=H+4.214
+    a=(-.442,-.442,z)
+    b=(L+.442,-.442,z)
+    d=(L+.442,D+.442,z)
+    e=(-.442,D+.442,z)
     u=(L*.5-3.39,D*.5,ridge)
     v=(L*.5+3.39,D*.5,ridge)
-    for face,col in [([a,b,v,u],c),([b,d,v],'745751'),([d,e,u,v],'705652'),([e,a,u],'795d55')]:
+    for face,col in [([a,b,v,u],'746967'),([b,d,v],'756964'),([d,e,u,v],'695e5d'),([e,a,u],'7d726d')]:
         f.face(face,col,19)
     for start,end in [(a,u),(b,v),(e,u),(d,v),(u,v)]:
-        f.tube(start,end,.071,'8a6e63',19,6)
-    for x in [u[0]+.587,v[0]-.587]:
-        f.box(x,D*.5,ridge-.428,.818,.771,1.347,'8b5140',6,31)
-        f.box(x,D*.5,ridge+.881,.933,.896,.118,'704638',6,31)
+        f.tube(start,end,.068,'897871',19,6)
+    # Long folded sheets terminate exactly at the hip or ridge.
+    for j in range(1,23):
+        x=L*j/23
+        reach=min(1,(min(x,L-x)+.442)/(L*.5-2.948))
         for s in [-1,1]:
-            f.box(x+s*.175,D*.5,ridge+.997,.248,.455,.026,'3d3230',0,31)
-    # Standing seams run down both long slopes.
-    for j in range(1,20):
-        x=L*j/20
-        u=min(1,(min(x,L-x)+.305)/(L*.5-3.085))
-        for s in [-1,1]:
-            f.tube((x,D*.5+s*(D*.5+.258),z),(x,D*.5+s*(D*.5+.258)*(1-u),z+u*(ridge-z)),.016,'876863',19,4)
+            y=D*.5+s*(D*.5+.442)
+            f.tube((x,y,z),(x,y-s*(D*.5+.442)*reach,z+reach*(ridge-z)),.014,'8b807b',19,4)
+    # The two end stacks are narrow in end view. The four others are
+    # broadside in that view, and stand either side of the two gables.
+    for s in (-1,1):
+        x=L*.5+s*2.936
+        for a,b,w,d,h in ((x-1.113,1.924,.734,2.047,4.593),(x,D-2.361,.734,2.047,4.593),
+                           (L*.5+s*(L*.5-1.09),D*.5,1.774,.718,4.822)):
+            f.box(a,b,H+.229,w,d,h-.229,'8d493e',6,31)
+            f.box(a,b,H+h-.055,w+.095,d+.095,.126,'7b473f',6,31)
+            for m in (-1,0,1):
+                X=a+m*w*.29 if w>d else a
+                Y=b+m*d*.29 if d>w else b
+                f.tube((X,Y,H+h+.05),(X,Y,H+h+.355),.122,'827568',19,7,caps=True)
+                f.tube((X,Y,H+h+.351),(X,Y,H+h+.368),.096,'38312e',0,7,caps=True)
+
+
+def ct_lane_loggia(f,r,x,side,half,leaves,H):
+    """Floor-to-ceiling bronze grids, with two lights around the outside corner."""
+    step=2.987
+    width=6.731-half
+    pitch=width/leaves
+    x+=side*(half+width*.5)
+    if isinstance(f,ct_CollisionBuilder):
+        f.rect(x,width,-1.137,.018,f.roof_id)
+        return
+    f.box(x,-.535,-.718,width,1.129,1.469,'625247',6,27)
+    f.box(x,-.55,.677,width+.039,1.172,.091,'827265',19,27)
+    f.box(x,-.55,.768,width,1.131,H-.77,'3f3735',19,27)
+    edge=x+side*width*.5
+    for j in range(leaves+1):
+        f.box(x+pitch*(j-leaves*.5),-1.117,.704,.066,.117,H-.582,'4a3935',19,27)
+    for i in (0,1):
+        f.box(edge,-.047-.532*i,.699,.102,.061,H-.553,'473b38',19,27)
+    upper=('55626b','585863','6c706d','637585','635f62','776f69','525864')
+    for j in range(7):
+        z=.748+step*j
+        for dz,h in ((-.034,.099),(.942,.064)):
+            f.box(x,-1.124,z+dz,width+.039,.084,h,'4e3b35',19,27)
+            f.box(edge,-.569,z+dz,.082,1.141,h,'514039',19,27)
+        sky=r.choice(upper)
+        for i in range(leaves):
+            u=x+pitch*(i-(leaves-1)*.5)
+            pale=(leaves==5 and (side,j,i) in ((-1,2,4),(-1,4,0),(-1,4,1),(-1,4,2),(1,1,2),(1,3,0),(1,5,4)))
+            c='a1a5a0' if pale else sky if r.random()<.43 else r.choice(upper)
+            f.panel(u,-1.137,z+.048,pitch-.048,.924,r.choice(('514c50','4a5056','48494f','605957')),14)
+            f.panel(u,-1.137,z+.978,pitch-.048,1.982,c,14)
+        for i in (0,1):
+            a=(edge+side*.016,-.042-.536*i)
+            v=(a[0],a[1]-.528)
+            start,end=(a,v) if side<0 else (v,a)
+            ct_wall_face(f,start,end,z+.048,.924,'504e4e',14)
+            ct_wall_face(f,start,end,z+.978,1.982,sky,14)
+    f.box(x,-.553,21.627,width+.042,1.205,.132,'53413a',19,27)
+    f.box(x,-.55,21.74,width,1.131,H-21.529,'876959',6,27)
+
+
+def ct_lane_gable(f,x,half,H,color,front,D):
+    """Close the projecting upper stair and the broader, paired rear bay."""
+    z=H+.318
+    rise=1.767 if front else 1.981
+    y=-1.329
+    over=half+.138
+    A=z+rise
+    f.face([(x-half,y,z),(x+half,y,z),(x,y,A-.064)],color,6,
+           [(0,z),(2*half,z),(half,A-.064)])
+    for s in (-1,1):
+        # The valley runs up to the point where the small ridge meets the hip.
+        q=x+s*over
+        p=(x,-1.722,A)
+        e=(q,-1.722,z)
+        R=(x,-.442+(D*.5+.442)*rise/3.896,A)
+        roof=[p,e,(q,-.442,z),R]
+        f.face(roof if s>0 else roof[::-1],'776b63',19)
+        # Sloped edge fascia and a soffit close the underside in porch views.
+        f.face([e,p,(x,-1.722,A-.171),(q,-1.722,z-.171)][::s],'dbd1c1',19)
+        f.face([(q,-1.722,z-.171),(x,-1.722,A-.171),(x,y,A-.171),(q,y,z-.171)][::s],
+               '978878',19)
+        for j in range(1,1+int(over/.61)):
+            u=j*.61/over
+            X=x+s*u*over
+            h=z+rise*(1-u)
+            f.tube((X,-1.714,h),(X,-.442+(D*.5+.442)*rise*(1-u)/3.896,h),.014,'8b807b',19,4)
+        f.tube(e,p,.043,'e1d5c7',19,5)
+        f.tube((q,-.442,z+.024),R,.047,'887a72',19,5)
+    f.tube(p,R,.057,'796d67',19,6)
+
+
+def ct_lane_cornice(f,L,H,half):
+    # Return the rail at the corners. On projecting bays it steps out to
+    # the advanced cornice, leaving the central gable clear of railings.
+    if isinstance(f,ct_CollisionBuilder):return
+    mid=L*.5
+    def rail(x1,x2,y):
+        n=max(1,round((x2-x1)/1.57))
+        for u in (H+.641,H+1.089):
+            f.box((x1+x2)*.5,y,u,x2-x1,.033,.034,'4f4843',19)
+        for j in range(n+1):
+            f.box(x1+(x2-x1)*j/n,y,H+.285,.035,.035,.828,'514b47',19)
+    if not half:
+        f.box(mid,-.212,H+.091,L,.461,.224,'c8bca5',5)
+        rail(-.298,L+.298,-.295)
+        return
+    for s in (-1,1):
+        def run(a,v,y):
+            x=mid+s*(a+v)*.5
+            f.box(x,(.013+y)*.5,H+.091,v-a,.013-y,.224,'d5c9b2',5)
+            f.box(x,y*.5,H+.311,v-a,-y,.028,'796c60',19)
+        run(6.947,mid+.442,-.442)
+        run(half+.069,6.947,-1.582)
+        rail(*sorted((mid+s*(mid+.298),mid+s*6.787)),-.295)
+        rail(*sorted((mid+s*6.787,mid+s*(half+.334))),-1.359)
+        for u in (H+.641,H+1.089):
+            f.box(mid+s*6.787,-.827,u,.034,1.066,.034,'4f4843',19)
+
 
 def ct_ilyinsky21(f,r,b):
-    n=7;t=2.987;H=n*t+1.283
-    beige='caa472';brown='70544a';grey='9b8f85'
-    ct_shell(f,b,H,beige,'51463e',6,.889)
+    """Seven visible storeys, one entrance on edge 1. The west face is different."""
+    t=2.987
+    H=7*t+1.283
+    D=ct_math.dist(b['outline'][0],b['outline'][1])
+    beige='d2af76'
+    brown='82604b'
+    f.frame()
+    f.roof(b['outline'],H,'605e5b')
     for k,L in ct_edges(f,b):
-        f.box(L*.5,-.151,H-.14,L+(.924 if k%2 else -.319),.623,.277,'b5aa96',5,59)
-        for z in [H+.31,H+.698]:
-            f.box(L*.5,.046,z,L,.038,.036,'433c36')
-        for q in range(int(L/2)+1):
-            f.box(q*2,.046,H,.032,.032,.72,'48413b')
-        for z in [1.19,1.99,2.81,3.54]:f.box(L*.5,-.004,z,L,.056,.127,'705649',6,27)
-        if k in [0,2]:
-            # Architectural end walls, chimney caps and high water table.
-            f.box(L*.5,.63,H,1.06,1.27,1.239,brown,6,31)
-            f.box(L*.5,.63,H+1.22,1.22,1.37,.092,ct_iron,19)
+        mid=L*.5
+        front=k==1
+        half=2.227 if front else 3.596 if k==3 else 0.
+        f.panel(mid,0,-1.15,L,H+1.458,beige,6)
+        f.panel(mid,-.013,-1.25,L,2.034,'615648',5)
+        f.box(mid,-.017,.753,L,.084,.084,'918679',19,27)
+        ct_lane_cornice(f,L,H,half)
+        for z in (.869,1.335,1.801,2.267,2.733,3.199,3.665):
+            runs=[(0,L)]
+            if half:
+                runs=[(0,mid-6.696),(mid+6.696,L)]
+                if z<2.88 and z+.249>1.39:
+                    runs=[(0,mid-9.042),(mid-7.478,mid-6.696),(mid+6.696,mid+7.478),(mid+9.042,L)]
+            for a,v in runs:f.box((a+v)*.5,-.006,z,v-a,.043,.249,'83644f',6,11)
+        f.box(mid,-.009,H-.818,L,.044,.152,'82624e',6,11)
+        if not half:
             ct_drain(f,L-.21,H)
             continue
-        front=k==1
-        for s in [-1,1]:
-            x=L*.5+s*4.261
-            if front:
-                f.box(x,-.407,.07,5.193,.822,H+.23,brown,6,27)
-                for j in range(n):
-                    z=.748+t*j
-                    f.panel(x,-.837,z,5.019,t-.11,'3b4350',14)
-                    for m in range(5):
-                        dx=x+(m-2)*.996
-                        g=r.choice(['576675','515766','717776','566776','59565a','6d6968','574e4a'])
-                        f.panel(dx,-.845,z+.922,.949,t-1.051,g,14)
-                        if r.random()<.41:
-                            f.panel(dx,-.858,z+1.019,.872,1.703,r.choice(['878787','827670','716e71','888180','888d8a']))
-                    for p in [-1.495,-.496,.496,1.495]:
-                        f.panel(x+p,-.875,z,.059,t-.082,'463737')
-                    f.panel(x,-.871,z+.879,5.087,.066,'463737')
-                    f.panel(x,-.872,z-.038,5.163,.086,'382f32')
-                f.box(x,-.317,H+.06,5.282,1.329,.141,'59514c',19)
-            else:
-                ct_bay(f,r,x,4.935,n,t,[brown,'825b4d'],1.035,'straight',first=0,glass_sides=True)
-            for j in range(n):
-                ct_window(f,r,L*.5+s*8.26,1.48+t*j,1.446,1.392)
-                if j and not front:ct_window(f,r,L*.5+s*1.023,1.573+t*j,1.003,1.391)
-            f.box(L*.5+s*1.239,-.616,-.056,.903,1.233,H+1.081,brown,6,27)
-        for j in range(1,n):
-            z=1.08+t*j
-            ct_window(f,r,L*.5,z,1.403,1.32,.167)
-            if j==n-1:f.panel(L*.5,-.262,z,1.464,2.622,'3f4a52',14)
-        for s in [-1,1]:
-            f.face([(L*.5,-1.515,H+1.849),(L*.5+s*1.978,-1.515,H+.133),(L*.5+s*1.978,6.202,H+.133),(L*.5,6.202,H+1.849)],'7d776f',19)
-            f.tube((L*.5,-1.525,H+1.84),(L*.5+s*1.98,-1.525,H+.125),.086,'e6e2d5',0,5)
-        f.face([(L*.5-1.918,-1.39,H),(L*.5+1.918,-1.39,H),(L*.5,-1.39,H+1.807)],brown,6)
-        f.box(L*.5,-.644,.002,3.315,1.322,3.14,brown,6,27)
-        ct_entry(f,L*.5,0,1.329)
+        for side in (-1,1):
+            ct_lane_loggia(f,r,mid,side,half,5 if front else 3,H)
+            for j in range(7):
+                ct_window(f,r,mid+side*8.26,1.48+t*j,1.446,1.392,trim=False,sill=False)
         if front:
-            ct_sign(f,L*.5+2.663,85,2.367,d=.957)
-            ct_lane_roof(f,L,ct_math.dist(b['outline'][0],b['outline'][1]),H)
-        for s in (-1,1):
-            f.face([(L*.5,-3.36,4.141),(L*.5+s*1.741,-3.36,3.008),(L*.5+s*1.741,-1.255,3.008),(L*.5,-1.255,4.141)],'56584f',19)
-            f.tube((L*.5,-3.362,4.145),(L*.5+s*1.745,-3.358,3.02),.066,'e1d5bd',0,5)
+            ct_lane_roof(f,L,D,H)
+            # A narrow buff stair panel with taller glazing just below the gable.
+            if isinstance(f,ct_CollisionBuilder):
+                f.rect(mid,2*half,-1.329,0,f.roof_id)
+                ct_entry(f,mid,0,1.329)
+                continue
+            f.box(mid,-.6645,-.87,2*half,1.329,4.125,brown,6,27)
+            for side in (-1,1):
+                f.box(mid+side*(half+.987)*.5,-.6645,3.255,half-.987,1.329,H-2.937,brown,6,27)
+            f.box(mid,-.601,3.255,1.974,1.202,H-2.937,beige,6,27)
+            for j in range(6):
+                ct_window(f,r,mid,3.584+t*j,1.548,2.647 if j==5 else 1.274,1.202,trim=False,sill=False)
+            ct_window(f,r,mid,21.696,1.483,.743,1.202,trim=False,sill=False)
+            ct_entry(f,mid,0,1.329)
+            # Re-seat the existing plate on the brick, clear of the glazed return.
+            f.box(mid+1.633,-1.353,1.703,1.04,.052,.282,'90918c',19,31)
+            f.panel(mid+1.633,-1.383,1.714,1.016,.26,ct_white,11,85)
+            for side in (-1,1):
+                roof=[(mid,-3.31,3.519),(mid+side*1.723,-3.31,3.016),
+                      (mid+side*1.723,-1.294,3.016),(mid,-1.294,3.519)]
+                f.face(roof[::side],'59524a',19)
+                f.tube(roof[0],roof[1],.058,'ded6c5',19,6)
+            f.face([(mid-1.692,-3.277,3.014),(mid-1.692,-2.993,3.014),
+                    (mid+1.692,-2.993,3.014),(mid+1.692,-3.277,3.014)],'70635a',19)
+            f.face([(mid-1.699,-3.274,3.014),(mid+1.699,-3.274,3.014),
+                    (mid,-3.274,3.501)],'70533f',6,[(0,0),(3.398,0),(1.699,.487)])
+        else:
+            # Two real stacks of paired windows and two small attic openings.
+            # The former duplicate porch and its six landing lights are absent.
+            f.box(mid,-.6645,-.921,half*2,1.329,H+1.239,'916c51',6,27)
+            for side in (-1,1):
+                u=mid+side*1.632
+                for j in range(7):
+                    ct_window(f,r,u,1.48+t*j,1.217,1.392,1.329,trim=False,sill=False)
+                ct_window(f,r,u,21.616,.614,.674,1.329,trim=False,sill=False)
+            f.panel(mid,-1.343,-1.147,half*2,1.93,'615648',5)
+            for z in (.866,1.332,1.798,2.264,2.73,3.196,3.662):
+                runs=[(-half,half)] if not 1.23<z<2.9 else [(-half,-2.308),(-.956,.956),(2.308,half)]
+                for a,v in runs:f.panel(mid+(a+v)*.5,-1.351,z,v-a,.209,'ceb186',6)
+        ct_lane_gable(f,mid,half,H,brown if front else '916c51',front,D)
     return f
 
 
@@ -1050,21 +1176,19 @@ def ct_nursery(f,r,b):
     return f
 
 def ct_utility(f,r,b):
-    H=3.787
-    ct_shell(f,b,H,'9a5a43','64544e',6,.44)
-    for k,L in ct_edges(f,b):
-        f.box(L*.5,.02,H-.196,L+.21,.51,.187,'737670',19,31)
-        if k==2:
-            for j in range(5):
-                x=(j+.5)*L/5
-                f.box(x,-.096,.146,3.083,.159,2.544,'565956',19,27)
-                f.panel(x,-.187,.211,2.948,2.4,'646c68',7)
-                f.panel(x,-.198,.19,.045,2.414,'363e38')
-                f.box(x,-.26,1.124,.23,.124,.092,'44473e')
-        elif L>6:
-            for j in range(3):
-                x=(j+.5)*L/3
-                f.panel(x,-.028,2.836,1.11,.498,'464e50',7)
+    # Carry the same low profiles and lettering into the browser. Resolve
+    # the architecture helpers in Blender, without changing the GIS import.
+    if isinstance(f,ct_CollisionBuilder):return f
+    import sys
+    from pathlib import Path
+    detail,height={95867666:('_yard',3.032),95867617:('_workshop',4.14),
+                   95867592:('_transformer',4.14)}[b['id']]
+    f.frame()
+    f.roof(b['outline'],height,'795d52' if b['id']==95867617 else '605e5b')
+    f.openings=[]
+    sys.path.insert(0,str(Path(__file__).resolve().parent/'architecture'))
+    try:ct_school_detail(f,ct_architecture('schools')[detail],b,height)
+    finally:sys.path.pop(0)
     return f
 
 def ct_school(f,r,b):
@@ -1226,42 +1350,15 @@ def ct_cottage(f,r,b):
     return f
 
 def ct_lane25(f,r,b):
-    """The north-west pickup frontage. See ilyinsky_references.md.
-    Shared shell for the lightweight game, the base scene and roof collision.
-    The Unity model replaces the five opaque bays with divided glass and rooms.
-    """
-    H=4.643
-    ct_shell(f,b,H,'d9bf8b','564738',6,.22)
-    for k,L in ct_edges(f,b):
-        if k==0:
-            assert 28.8<L<29.0
-            for i in range(6):
-                x=5.35+3.922*i
-                f.box(x,-.055,.143,1.054,.118,4.71,'50423b',6)
-                f.box(x,-.055,4.845,1.114,.21,.075,'514f4d',19)
-                if i==5:continue
-                x+=1.961
-                f.panel(x,-.021,.25,2.876,2.79,'36434a',14)
-                for t in (-1.405,-.903,.881,1.405):
-                    f.box(x+t,-.055,.241,.066,.064,2.84,'23272a',19,27)
-                for z in (.235,.813,2.444,3.016):
-                    f.box(x,-.051,z,2.81,.061,.062,'25272b',19,27)
-            for x,w,h in [(2.477,1.711,2.43),(27.09,1.148,2.28)]:
-                f.panel(x,-.022,.145,w,h,'252122',19)
-                f.panel(x,-.037,.224,w-.151,h-.16,'384049',14)
-                f.box(x-.182,-.067,.218,.061,.094,h-.076,'272726',19,27)
-            # Current storefront has three separate illuminated rail signs.
-            for x,c,w in [(2.39,'e9eafa',2.71),(3.985,'ce50b0',.524),
-                          (6.07,'dd3c98',2.183),(8.64,'e53e23',.922),(10.34,'e9e5dd',2.367)]:
-                f.box(x,-.162,3.106,w,.121,.447,c,19,27)
-        elif k==5:
-            for u in (.22,.706):
-                ct_window(f,r,L*u,1.057,1.29,1.42)
-            f.tube((.5,-.17,2.95),(6.94,-.17,2.95),.051,'e5b548',19,8)
-            f.tube((.5,-.17,.18),(.5,-.17,2.95),.051,'e5b548',19,8)
-        elif k==4:
-            f.panel(L*.77,-.037,.147,1.12,2.2,'554940',19)
-    return f
+    """Reuse the measured openings, signs and service wall in both builds."""
+    if isinstance(f,ct_CollisionBuilder):return f
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parent/'architecture'))
+    try:
+        return ct_architecture('pickup')['browser_mesh'](f,b)
+    finally:
+        sys.path.pop(0)
 
 
 def ct_pavilion(f,r,b):
@@ -1383,6 +1480,8 @@ ct_designs={
     95867673:ct_lebedevskaya24,
     95867595:ct_nursery,
     95867666:ct_utility,
+    95867617:ct_utility,
+    95867592:ct_utility,
     46769507:ct_school
 }
 def courtyard_building(data):

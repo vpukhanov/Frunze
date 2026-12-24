@@ -4,11 +4,15 @@ Choose **Start exploring**, look left towards the carriageway and walk towards t
 
 ## Riding a bus
 
+![Inside the saloon while the centre doors open](Images/OnBoard.jpg)
+
 Choose [Dyadkovo to Leskova](https://vpukhanov.github.io/Frunze/#ride) or [Leskova to Dyadkovo](https://vpukhanov.github.io/Frunze/#ride-back) to join the queue. In the street, look for **Ride to Leskova** or **Ride to Dyadkovo** beside a departure shelter. Press **T**, use the left trigger or tap that button. You can leave the queue with the same control or by walking away. Choose **E** instead if you want to drive.
 
 When the doors open, the view changes to a window seat. Use the mouse, right stick or a swipe to look around. Press **C**, use **Y** or tap the seat control to switch sides. Press **E** to step off again before the doors close. The minimap and distance display show where you will get off. At the next stop the doors open and you step onto the pavement automatically. The driver continues the route.
 
 Each carriageway has two mapped stops. These single-stop trips cover 267 m and 433 m. Only the departure side offers a ride within the mapped area. The two links above lead to different shelters. If you see **Stop blocked**, a vehicle you left near a platform prevents access. Move it clear of the approach and departure lanes to restore the service. You can return to the departure point with **R** or the D-pad down button while travelling. If you turn off traffic in the settings, the trip ends at that point too.
+
+![A passenger steps through the centre doors at Leskova](Images/Stop.jpg)
 
 ## Driving a bus
 
@@ -28,7 +32,13 @@ To allow a playable trip in both directions, the centre-bound service uses a gam
 
 ## Service and traffic
 
-The simulation projects the two Дядьковская and two Улица Лескова shelters onto the two directional carriageways in the active survey. It uses the adjacent road width to place each stop. The starting stop already has a wide paved area. Three narrower sites have a graded boarding area over the grass verge. Locations come from the [district survey](../SOURCES.md) and [frontage notes](../tools/frontage_references.md). Platform dimensions, vehicle frequency, destinations and passenger movements are illustrative. There is no connection to a live timetable.
+![A yellow line 49 bus leaves the platform on Frunze Avenue](Images/Line49.jpg)
+
+The [line 49 stop list](https://www.yargortrans.ru/config.php?rid=1095) places Дядьковская and Улица Лескова in sequence. Towards the centre the signs show **15-й микрорайон**. Heading back they show **Ул. Ярославская**. The playable trip covers just this stretch of the avenue. The fleet numbers, vehicles assigned to it and headways are fictional.
+
+The two southbound shelters show the next bus, estimated seconds to arrival and boarding status. The clock follows the selected time of day and elapsed game time. A blocked stop can show a diversion, a held bus can show a delay, and taking every bus in one direction suspends its service. Estimates use the bus's current speed and position, braking distance and planned time at intermediate stops. Traffic and obstructions can change the prediction. All of this runs locally. The game never queries a live transport service.
+
+[Four panoramas and installation photographs](../tools/shelter_references.md) inform the roof, lighting, seat, glazing and case. Matching the powered displays to the two southbound sites is an estimate. The starting stop already has a wide paved area. Three narrower sites have a graded boarding area over the grass verge. In the survey each stop uses the measured width of its adjacent carriageway.
 
 * In this survey each direction has three lanes with ten vehicles each. Five buses share each outer lane with cars. Vehicle slots retain their indices when a player takes one. Service continues with the remaining fleet. The timetable starts with the first walk, independently of time spent looking at the welcome panorama.
 * Buses signal, ease towards the kerb, decelerate and stop tangent to the platform. They lower the body by 57 mm while the axles stay on the road. The doors move inward. A typical exchange moves one or two people each way in staggered groups. Each bus remembers the appearances of the riders it takes to the next stop. Walkers leaving the bus continue down the pavement, loop behind the shelter and can later join another queue.
@@ -37,9 +47,11 @@ The simulation projects the two Дядьковская and two Улица Лес
 
 ## Rendering
 
-[BusBody](Frunze/Assets/Frunze/World/BusBody.cs) and [BusTrim](Frunze/Assets/Frunze/World/BusTrim.cs) adapt the project's [original bus](../tools/props.py) in memory. The near variant keeps the original roof, tyres, Cyrillic sign and plate artwork. [BusSaloon](Frunze/Assets/Frunze/World/BusSaloon.cs) adds a hollow passenger compartment, blue seats, rails and the driver's station. The seven shared meshes separate the body, door leaves, brake lights, indicators, axles and two sets of glazing. At 105 m the original closed bus takes over. The source mesh must remain readable.
+The [original Blender library](../models/Coachwork.blend) includes the bus. [city_bus.py](../tools/city_bus.py) builds its shell, destination panels, CNG roof, entrance partition, seats, handrails and running gear. [BusBody](Frunze/Assets/Frunze/World/BusBody.cs) instances seven shared meshes for the shell, four folding leaves, brake lamps, indicators, turning axles and two groups of glass. The closed, simplified bus takes over at 105 m. [bus_panels.py](../tools/bus_panels.py) draws the route lettering, amber cabin sign and platform glyphs. Run it alongside the vehicle bake after changing the stop names.
 
-[VehiclePassengers](Frunze/Assets/Frunze/World/VehiclePassengers.cs) seats nearby drivers and uses the bus's two passenger slots. Boarding and alighting update the visible seats as riders cross the steps. The simulation tracks a small sample of passengers. [RearView](Frunze/Assets/Frunze/World/RearView.cs) renders a single rear view into alternating 480 × 160 buffers while the cabin camera is active. The mirrors show sections of that shared view. The reversing display shows parking guides. At normal detail the view updates about ten times a second and more frequently in reverse.
+[VehiclePassengers](Frunze/Assets/Frunze/World/VehiclePassengers.cs) draws nearby drivers and two riders. When the bus stops, a standing rig takes over from each seated rider. They rise, step out between the rails and leave through the middle door. New riders pass the driver's screen, walk along the aisle, turn and settle into the vacated seats. The moving joints and the static [seated meshes](Frunze/Assets/Frunze/Residents/Seated.cs) share a pose and scale per outfit. The doors may close once both streams clear the threshold. The brake stays on until everyone is seated.
+
+[RearView](Frunze/Assets/Frunze/World/RearView.cs) renders a single rear view into alternating 480 × 160 buffers while the cabin camera is active. The mirrors show sections of that shared view. The reversing display shows parking guides. At normal detail the view updates about ten times a second and more frequently in reverse.
 
 [TransitRiders](Frunze/Assets/Frunze/World/TransitRiders.cs) reuses the [resident wardrobe and rig](Frunze/Assets/Frunze/Residents/README.md). Stride follows distance along rounded paths. Footfalls straddle the gap at the sill. A temporary plane fits the deck and pavement under the heel and toe as each shoe rolls. The same foot solver handles the rest of the path. Six pavement rigs and six step rigs are pooled on demand. Fine detail uses the closest mesh inside 14 m and articulated bodies to 34 m. Reduced detail uses 8 m and 21 m. The outer range uses the six instanced walkers up to 95 m. A one-metre margin reduces repeated detail changes.
 
@@ -60,15 +72,23 @@ The owner creates one `Traffic` per prepared `District`. Keep the observer camer
 | `Hide()`, `Dispose()` | Hide active rigs when traffic is off. Dispose before replacing traffic on a survey reload and on street teardown. Disposal is safe to repeat. |
 | `OnPlatform(point)` | Exclude these positions when generating meadow blades, alongside the pavement mask check. |
 
-The driving renderer can reuse `BusBody` for a claimed or parked vehicle. Call `Clear()`, then `Add(position, rotation, metres, braking, signal, clock)` for each body, followed by `Submit(material, glazing)`. The signed travel distance rotates the axles. Signal values are −1 for left, 0 for off and 1 for right. Dispose the shared model on teardown.
+The driving renderer reuses the same `BusBody` and `VehicleView` through takeover, free driving and parking. Clear the batches, add each pose with its fleet number, destination, door position, travel, brake and signal state, then submit both paint and glazing. Signed travel turns the axles. The driver’s timetable object receives the actual parking position and grade at each stop so both doors use the same support plane.
 
 ## Checking the service
 
-Use a development copy of the project with the Frunze scene open. From its project root in Play Mode or Edit Mode, run the two in-memory tests. Both exercise private traffic simulations.
+Use a development copy of the project with the Frunze scene open. From its project root in Play Mode or Edit Mode, run these in-memory tests. They exercise private traffic simulations.
 
 ```sh
 unity command --project-path "$PWD" script run --file AgentScripts/TrafficTest.cs --entry TrafficTest.Run
 unity command --project-path "$PWD" script run --file AgentScripts/TransitTest.cs --entry TransitTest.Run
+unity command --project-path "$PWD" script run --file AgentScripts/ArrivalTest.cs --entry ArrivalTest.Run
+```
+
+Run the seat checks in Play mode.
+
+```sh
+unity command --project-path "$PWD" script run --file AgentScripts/SeatTest.cs --entry SeatTest.Rig
+unity command --project-path "$PWD" script run --file AgentScripts/SeatTest.cs --entry SeatTest.Aisle
 ```
 
 In the isolated Unity 6000.7.1f1 Apple Silicon Editor, the six-minute test with the expanded survey counted the following events. Three buses were still at their stops when the test ended.
@@ -81,11 +101,12 @@ In the isolated Unity 6000.7.1f1 Apple Silicon Editor, the six-minute test with 
 | Улица Лескова, second side | 12 | 11 | 19 | 20 |
 | Total | 42 | 39 | 65 | 66 |
 
-* The longest observed interval between arrivals was 53.4 seconds. Stops lasted 9.2 to 10.0 seconds. At 10, 15, 24, 30, 45, 60, 90 and 120 Hz, the first bus reached its berth in 5.80 to 5.83 seconds. Peak normal braking was 1.55 m/s².
-* Across 61,014 passenger position samples, the closest pair at a platform stayed 0.83 m apart. The four standing-observer tests measured a minimum of 0.648 m after giving the queue one second to adjust. The smallest longitudinal bumper gap in normal service was 1.95 m.
-* Six obstructed-road trials included angled parking, a parked bus, two parked cars and a driver waiting for 60 seconds before exiting in each lane. Oriented rectangles checked every 100 ms showed at least 0.22 m clearance from parked vehicles and 0.20 m between moving vehicles. The longest continuous wait after a driver exited was 10.1 seconds. These sampled cases assume initially separate vehicles and a passable road.
-* In both Editor modes the test took all 60 vehicles in four different orders. It checked the front and rear links of all remaining vehicles after each claim, for a total of 7,080 checks per mode. Every emptied route ran for another two minutes without a stranded bus at a stop.
-* A separate temporary test transformed the actual outsole vertices by the moving shoe joints during the first exchange at each stop. At 15, 24, 30, 45, 60 and 90 Hz the 95th percentile absolute error during flat-foot stance was at most 8 mm against the sampled pavement and deck planes. The largest downward crossing of the deck plane during the complete stride was 17 mm at 15 Hz. This measurement excludes individual raised tread strips.
+* The longest interval between arrivals was 53.3 seconds. Stops lasted 9.2 to 9.9 seconds. At 10, 15, 24, 30, 45, 60, 90 and 120 Hz the first bus reached its berth in 5.80 to 5.83 seconds. Peak normal braking was 1.55 m/s².
+* Across 63,157 passenger position samples, the closest pair stayed 0.83 m apart. The four standing-observer tests measured a minimum of 0.68 m after giving the queue a second to adjust. The smallest longitudinal bumper gap in normal service was 1.95 m.
+* Six obstructed-road trials covered angled parking, a parked bus, two parked cars and a driver waiting for 60 seconds before exiting in each lane. Rectangles sampled every 100 ms had at least 0.22 m of parked clearance and 0.19 m between moving vehicles. The longest continuous wait was 15.8 seconds. These trials assume initially separate vehicles and a passable road.
+* The test took all 60 vehicles in four orders. It checked the front and rear links of all remaining vehicles after each claim, for 7,080 checks. Each empty route ran for another two minutes.
+* `ArrivalTest` compares each displayed estimate with the next recorded arrival during six minutes of play. The 95th percentile error in unobstructed service was 0.90 seconds. It also checks the suspended, delayed and diverted states.
+* `SeatTest` samples the six resident rigs on a sloping deck. In 1,014 frames the lower shoe stayed within 5 mm of the support plane and the largest vertex difference from the target seat pose was under 0.01 mm. Tracking riders at 15, 30, 60 and 120 Hz also checked model identity, seat continuity and clearance to rails and the driver screen.
 
 ## Editor performance and lifecycle
 

@@ -14,12 +14,12 @@ namespace Frunze
             public StreetBatch opaque,clear;
         }
         readonly Dictionary<string,Model> models=new();
-        readonly Mesh shade,bus;
+        readonly Mesh shade;
         readonly StreetBatch ground;
         readonly Material paint,glazing,shadeMaterial;
-        BusBody coach;
-        public Material CoachPaint=>paint;
-        public Material CoachGlass=>glazing;
+        public readonly BusBody Coach;
+        public Material Signage=>paint;
+        TransitStop driverStop;
         float near2;
         static readonly int Readings=Shader.PropertyToID("_Readings"),Solar=Shader.PropertyToID("_Solar"),Warmth=Shader.PropertyToID("_Warmth"),
             Detail=Shader.PropertyToID("_Detail"),Haze=Shader.PropertyToID("_Haze");
@@ -48,13 +48,18 @@ namespace Frunze
             paint.SetTexture("_Dials",Resources.Load<Texture2D>("Frunze/Dials"));
             paint.SetTexture("_Chart",district.map);
             glazing=Create("Cabin");
+            var signage=Resources.Load<Texture2D>("Frunze/Line49");
+            if(!signage || signage.width!=1024 || signage.height!=512)
+                throw new System.InvalidOperationException("Missing line 49 destination atlas");
+            paint.SetTexture("_Service",signage);
+            glazing.SetTexture("_Service",signage);
             shadeMaterial=Create("Contact");
             shade=new Mesh{name="Tyre contact",hideFlags=HideFlags.DontSave};
             shade.vertices=new[]{new Vector3(-1.11f,.038f,-1.61f),new Vector3(-1.11f,.038f,1.61f),
                 new Vector3(1.11f,.038f,1.61f),new Vector3(1.11f,.038f,-1.61f)};
             shade.triangles=new[]{0,1,2,0,2,3};
             ground=new StreetBatch(shade,false);
-            bus=district.street.Get("Bus");
+            Coach=new BusBody(district.street);
             foreach(var part in district.street.entries)
             {
                 if(!part.key.StartsWith("Drive ",System.StringComparison.Ordinal))continue;
@@ -71,6 +76,7 @@ namespace Frunze
             paint.SetVector(Readings,drive?.Instruments??default);
             Mirrors(drive,fine);
             occupied=showPeople;
+            cabinHigh2=fine?14*14:8*8;
             foreach(var batch in seated)batch?.Clear();
             float reach=altitude>24?0:fine?22.5f:13.5f;
             near2=reach*reach;
@@ -80,7 +86,8 @@ namespace Frunze
                 model.clear.Clear();
             }
             ground.Clear();
-            coach?.Clear();
+            driverStop=drive?.ServiceStop;
+            Coach.Clear();
         }
 
         public void Contact(VehicleSpec spec,in Matrix4x4 transform,float d)
@@ -99,9 +106,9 @@ namespace Frunze
             Contact(spec,transform,d);
             if(spec.Bus)
             {
-                if((d>105*105 && !driver) || !bus.isReadable)return false;
-                coach??=new BusBody(bus);
-                coach.Add(transform.GetColumn(3),transform.rotation,-motor.x*.493f,motor.w>.875f,opened:opening,steering:motor.y,inside:inside,speed:speed);
+                if(d>BusBody.DetailRange*BusBody.DetailRange && !driver)return false;
+                Coach.Add(transform.GetColumn(3),transform.rotation,-motor.x*.493f,(int)tint.w,
+                    driver?driverStop:null,motor.w>.875f,opened:opening,steering:motor.y,inside:inside,speed:speed);
                 return true;
             }
             if((!driver && d>=near2) || !models.TryGetValue(spec.key,out var model))return false;
@@ -131,14 +138,13 @@ namespace Frunze
                 model.opaque.Submit(paint);
                 model.clear.Submit(glazing);
             }
-            coach?.Submit(paint,glazing);
+            Coach.Submit(paint,glazing);
             foreach(var batch in seated)batch?.Submit(source);
         }
 
         public void Dispose()
         {
             ReleaseMirrors();
-            coach?.Dispose();
             static void Release(Object item)
             {
                 if(!item)return;

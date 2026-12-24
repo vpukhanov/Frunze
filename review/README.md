@@ -14,13 +14,22 @@ The Python standard library is enough. The server binds only to 127.0.0.1 on thi
 
 Choose [**Added land**](http://127.0.0.1:48377/#coverage) at the lower left. Teal shows land added to the original four-corner survey. The dashed line marks the old edge and the solid purple outline is the playable perimeter. This view temporarily hides reviews. Choose **Done** or press **Esc** to restore them. Select **Mapped area** for the current coordinates and area change. The comparison uses the compiled survey, so deleting or moving a comment never removes playable land.
 
+## Verify a group of reviews
+
+Open [Unresolved reviews](http://127.0.0.1:48377/#reviews/active) to see open and in-progress notes, with high priority first. [All reviews](http://127.0.0.1:48377/#reviews) also shows resolved notes. Neither link contains review text or coordinates. Reloading with a draft restores the draft first.
+
+Look for the thumbnail, building names and number of available views under each comment. Search by address, building name, OSM way, comment or review ID. The filters select whole reviews. For example, finding a building inside a saved area keeps the other buildings in that area together.
+
+Choose **Compare** at the top of the results. The viewer follows the filtered reviews in order, skips duplicate buildings and starts at the saved angle when available. It covers fitted models with comparison images. Unmatched notes still appear in the list. To check just one outline, open the individual review instead. Browsing keeps the original notes and their statuses intact.
+
 ## Compare the buildings
 
 Choose **Buildings** or press **B** to browse [all 35 fitted buildings](http://127.0.0.1:48377/#buildings). The comparison uses paired renders from the game. Reload the page after a rebuild to see newly added views. The server only offers complete before and after pairs. Drag the divider to see the original on the left and the current model on the right. Use up and down to change buildings and left and right to switch angles. When the divider has focus, left and right move it. On phones, use the selectors above and below the picture.
 
 * **Inspect an area.** Open a saved polygon and choose **Compare buildings** to see the fitted models it intersects, including partially covered wings. Dragging the corners updates the selection. The button also appears when you inspect one of those buildings or mark a pin on it.
 * **Flag a detail.** Choose a view and press **Comment on building**. This starts a separate local note that follows the model footprint. Add your comment and choose **Save review**. The note stores the OSM way and comparison ID. Open that note again and choose **Use this view** to change its reference. Save to keep the new angle.
-* **Check the location.** Choose **On map** to inspect the footprint, or **In game** to open the local Unity player at that exact camera. The game’s **B** key toggles the 91-view tour. Use **[** and **]** or the on-screen arrows to move between stops. For example, [Ilyinsky Lane 25](http://127.0.0.1:48375/#view=packages) starts at the parcel shops. A source link opens a street photo, panorama, listing or aerial reference. Several façades and unobserved sides are estimates.
+* **Check the location.** Choose **On map** to inspect the footprint, or **In game** to open the local Unity player at that exact camera. The game’s **B** key toggles the 91-view tour. Use **[** and **]** or the on-screen arrows to move between stops. For example, [Ilyinsky Lane 25](http://127.0.0.1:48375/#view=packages) starts at the parcel shops.
+* **Check the reference.** The link beside **In game** follows the selected angle. It opens a photograph, panorama, listing or aerial map in a new tab. The two comparison images are game renders. Photo dates indicate upload or publication. The real camera can be in a different position, and hidden elevations and some fittings are estimates. Switching views does not contact those sites.
 * **Link to a view.** A link such as [Leskova construction site](http://127.0.0.1:48377/#buildings/920041902/skeleton) contains a public building and view identifier. It contains no annotations. Opening and closing the comparison leaves the current edit untouched.
 
 ## Mark a location
@@ -59,7 +68,7 @@ The map never sends a message or changes game files. [The data guide](data/READM
 
 ## Local storage and backups
 
-Save submits a note to the server. The server stores [feedback.geojson](data/feedback.geojson) on disk, checks for concurrent edits, and replaces the file atomically. Other tabs update automatically. If someone edits the same note, choose **Load latest** or **Save as new** to preserve both versions. During a disconnect, restart the server and retry saving. The browser keeps an unsaved draft in tab session storage across reloads when available. Save before closing your tab.
+Save submits a note to the server. The server stores `review/data/feedback.geojson` in the [local review folder](data/README.md), checks for concurrent edits, and replaces the file atomically. Other tabs update automatically. If someone edits the same note, choose **Load latest** or **Save as new** to preserve both versions. During a disconnect, restart the server and retry saving. The browser keeps an unsaved draft in tab session storage across reloads when available. Save before closing your tab.
 
 **⋯ → Export GeoJSON** downloads all saved reviews. **Import GeoJSON** merges new feature IDs after confirmation and skips existing IDs. It accepts Point and simple Polygon features in WGS84 near Frunze, individually or in a FeatureCollection. A polygon must have one closed ring without crossings or holes. A missing kind defaults to pin or area. Use `properties.kind` equal to `extension` for playable extensions. Reviews are limited to 5,000 features, 10,000 vertices per polygon, 10,000 characters per comment and 8 MiB total. The review file is ignored by Git.
 

@@ -29,6 +29,10 @@ namespace Frunze
         public bool Departing=>closing>=0;
         public int arrivals,departures,boarded,alighted;
         float elapsed,closing,held;
+        const float MinimumTransfer=7.4f,CloseAndLeave=1.75f;
+        internal const float NominalDwell=MinimumTransfer+CloseAndLeave;
+        internal float SecondsToLeave=>closing>=0?Max(0,CloseAndLeave-closing):
+            Max(0,MinimumTransfer-elapsed)+CloseAndLeave;
         public const int RiderCount=6;
         readonly Rider[] spare=new Rider[2],approaching=new Rider[2];
         readonly Track[] incoming=new Track[2],queueing=new Track[2];
@@ -98,11 +102,15 @@ namespace Frunze
                 incoming[i]=new Track(new Vector2(19+3.7f*i,9.34f+.92f*i),
                     new Vector2(12+2*i,9.02f+.64f*i),toward);
                 queueing[i]=new Track(toward,new Vector2(4.18f+1.9f*i,7.41f+.12f*i),queue);
+                // Pass to the right of the driver's screen. Use the roots
+                // of the seat animations for both ends of the aisle walk.
+                var stand=Cabin(BusBody.Aisle(i));
                 boarding[i]=new Track(queue,
-                    new Vector2(Entry,kerb+.67f),new Vector2(Entry,offset+.51f),
-                    new Vector2(Entry-.23f,offset-.04f),new Vector2(Entry-1.66f,offset-.16f));
-                leaving[i]=new Track(new Vector2(Exit-1.7f,offset-.12f),
-                    new Vector2(Exit-.18f,offset-.06f),new Vector2(Exit,offset+.59f),
+                    new Vector2(Entry,kerb+.67f),new Vector2(Entry,offset+.46f),
+                    new Vector2(Entry-.19f,offset+.292f),new Vector2(1.56f,offset+.291f),
+                    new Vector2(1.046f,offset+.013f),stand);
+                leaving[i]=new Track(stand,
+                    new Vector2(Exit+(i==0?-.09f:.094f),offset+.025f),new Vector2(Exit,offset+.59f),
                     new Vector2(Exit,kerb+.61f),new Vector2(-2.95f,8.04f),
                     new Vector2(-5.24f-.55f*i,8.23f+.26f*i),new Vector2(-13.32f-i,9.38f),
                     new Vector2(-16.21f-1.83f*i,9.46f),new Vector2(-17.42f-1.83f*i,10.39f),
@@ -115,6 +123,7 @@ namespace Frunze
             }
         }
 
+        Vector2 Cabin(Vector3 mark)=>new(mark.x-Setback,offset-mark.z);
         public Vector2 World(Vector2 p)=>center+forward*p.x+right*p.y;
         public Vector2 Local(Vector2 p)=>new(Vector2.Dot(p-center,forward),Vector2.Dot(p-center,right));
 
@@ -159,6 +168,19 @@ namespace Frunze
             }
         }
 
+        // People may be sitting down as the doors close. Protect the
+        // doorway throughout and keep the brake set until the final seat.
+        bool Crossing
+        {
+            get
+            {
+                for(int i=0;i<2;i++)
+                    if(active[i] && (passengers[i].local.y>offset+.45f ||
+                       spare[i].local.y<kerb+.4f))return true;
+                return false;
+            }
+        }
+
         public void Release(bool taken)
         {
             for(int i=0;i<2;i++)
@@ -183,9 +205,11 @@ namespace Frunze
             if(space.DoorBlocked(this,Entry,Exit))return false;
             if(!space.Vehicles)return true;
             // Clear the landing and both streams of people before dispatch.
+            float entrance=boarding[slot].DistanceAt(kerb-.19f);
+            float exit=leaving[slot].DistanceAt(kerb-.19f);
             for(float d=0;d<5;d+=.45f)
-                if(space.Blocked(World(boarding[slot].At(d)),.5f) ||
-                   space.Blocked(World(leaving[slot].At(d+1.6f)),.5f))return false;
+                if(space.Blocked(World(boarding[slot].At(Max(0,entrance-d))),.5f) ||
+                   space.Blocked(World(leaving[slot].At(exit+d)),.5f))return false;
             return true;
         }
 
@@ -202,11 +226,12 @@ namespace Frunze
                 if(closing<0)
                 {
                     opening=SmoothStep(0,1,(elapsed-.42f)/.82f);
-                    // Vary ridership. Stagger departures through the middle
-                    // door and keep the front landing clear for boarding.
+                    // The two riders rise together. Their seats are at
+                    // different distances from the middle door. Stagger
+                    // the front queue and let them use the vacated seats.
                     for(int i=0;i<2;i++)
                     {
-                        if(active[i] || elapsed<.85f+1.65f*i || elapsed>4.7f)continue;
+                        if(active[i] || elapsed<.85f || elapsed>4.7f)continue;
                         if(i==1 && (arrivals+number)%3==0)continue;
                         var outgoing=passengers[i];
                         if(!outgoing.waiting || !Clear(i,space))continue;
@@ -214,17 +239,17 @@ namespace Frunze
                         var alighter=spare[i];
                         alighter.Set(this,vehicle.onboard[i],leaving[i].At(0),1.41f*arrivals+i);
                         alighter.walker.facing=alighter.walker.yaw=Survey.Yaw(forward);
-                        alighter.Transfer(leaving[i],1.39f-.055f*i,kerb);
-                        outgoing.Transfer(boarding[i],1.27f,kerb);
+                        alighter.Transfer(this,leaving[i],1.39f-.055f*i,i,false);
+                        outgoing.Transfer(this,boarding[i],1.54f,i,true);
                         vehicle.onboard[i]=outgoing.walker.model;
                     }
-                    if(elapsed>=7.4f && !Busy)closing=0;
+                    if(elapsed>=MinimumTransfer && !Crossing)closing=0;
                 }
                 else
                 {
                     closing+=dt;
                     opening=SmoothStep(1,0,(closing-.4f)/.84f);
-                    if(closing>=1.75f)Release(false);
+                    if(closing>=CloseAndLeave && !Busy)Release(false);
                 }
             }
 
@@ -239,7 +264,7 @@ namespace Frunze
                 bool inside=b.local.y<kerb+.25f;
                 b.Update(this,dt,space);
                 if(inside && b.local.y>=kerb+.25f)alighted++;
-                if(a.visible && a.waiting)
+                if(a.visible && a.seatPhase>=1)
                 {
                     a.visible=false;
                     boarded++;
@@ -298,7 +323,11 @@ namespace Frunze
 
         internal sealed class Rider
         {
-            static readonly float[] Scale={1.024f,.954f,1.025f,.93f,1,.969f};
+            const float Sidestep=1.38f;
+            public float seatPhase;
+            public int seat;
+            bool entering;
+            float hold;
             public readonly Walker walker=new();
             public Vector2 local;
             public bool visible,waiting;
@@ -317,7 +346,9 @@ namespace Frunze
                 dodge=Vector2.zero;
                 walker.position=stop.World(point);
                 walker.model=id;
-                walker.scale=Scale[id];
+                seatPhase=hold=0;
+                entering=false;
+                walker.scale=ResidentMesh.Size(id);
                 walker.clock=time;
                 walker.motion=walker.look=walker.turn=walker.direction=0;
                 walker.cycle=Repeat(.17f*time,1);
@@ -335,13 +366,22 @@ namespace Frunze
                 waiting=false;
             }
 
-            public void Transfer(Track line,float rate,float kerb)
+            public void Transfer(TransitStop stop,Track line,float rate,int slot,bool boarding)
             {
                 Follow(line,rate);
+                seat=slot;
+                entering=boarding;
+                hold=slot*(boarding?1.58f:.22f);
+                seatPhase=boarding?0:1;
+                if(!boarding)
+                {
+                    local=stop.Cabin(BusBody.Seat(seat));
+                    walker.position=stop.World(local);
+                }
                 // Centre the double-support phase over the 25 cm gap. The
                 // first footprint is on the kerb, the next on the low floor
                 // or vice versa. The shoe centre is 60 mm ahead of the ankle.
-                sill=line.DistanceAt(kerb-.123f);
+                sill=line.DistanceAt(stop.kerb-.123f);
             }
 
             public void Join(Track line)
@@ -356,6 +396,28 @@ namespace Frunze
                 var w=walker;
                 w.clock+=dt;
                 var last=w.position;
+                if(hold>0)
+                {
+                    hold=Max(0,hold-dt);
+                    w.motion=0;
+                    return;
+                }
+                bool turnAtSeat=entering && waiting;
+                if((turnAtSeat && Abs(DeltaAngle(w.yaw,Survey.Yaw(stop.forward)))<1) ||
+                   (!entering && seatPhase>0))
+                {
+                    seatPhase=MoveTowards(seatPhase,entering?1:0,dt/Sidestep);
+                    float side=SmoothStep(0,1,seatPhase/.71f);
+                    float bend=SmoothStep(0,1,(seatPhase-.36f)/.64f);
+                    var a=stop.Cabin(BusBody.Aisle(seat));
+                    var b=stop.Cabin(BusBody.Seat(seat));
+                    local=new Vector2(Lerp(a.x,b.x,bend),Lerp(a.y,b.y,side));
+                    w.position=stop.World(local);
+                    w.motion=w.turn=w.direction=0;
+                    w.facing=w.yaw=Survey.Yaw(stop.forward);
+                    w.look=MoveTowards(w.look,0,dt*92);
+                    return;
+                }
                 if(!waiting)
                 {
                     float rate=pace*(local.y<stop.kerb+.45f?.92f:1);
@@ -369,7 +431,8 @@ namespace Frunze
                     }
                 }
                 var p=stop.World(local);
-                Vector2 heading=waiting?-stop.right-stop.forward*.36f:
+                Vector2 heading=entering && (waiting || distance>track.Length-.26f)?stop.forward:
+                    waiting?-stop.right-stop.forward*.36f:
                     stop.World(track.At(distance+.24f))-stop.World(track.At(distance-.08f));
                 float margin=Vector2.Dot(heading,stop.right)>0?.09f:.50f;
                 var goal=local.y>stop.kerb+margin?space.Separate(stop,this,p,dodge,heading):Vector2.zero;

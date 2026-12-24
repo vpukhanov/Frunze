@@ -449,12 +449,22 @@ namespace Frunze
             if(game.Riding || queue)
             {
                 var trip=game.Trip;
-                flightState.text=queue?"WAITING":trip.Boarding?"BOARDING":trip.Arriving?"ARRIVING":"NEXT STOP";
+                var arrival=trip.Arrival;
+                flightState.text=queue?arrival.state switch
+                {
+                    Traffic.Phase.Ready=>"ARRIVING",
+                    Traffic.Phase.Boarding=>"BOARDING",
+                    Traffic.Phase.Closing=>"DEPARTING",
+                    Traffic.Phase.Delayed=>"DELAYED",
+                    _=>"49 WAITING"
+                }:trip.Boarding?"BOARDING":trip.Arriving?"ARRIVING":"NEXT STOP";
                 altitude.text=trip.Name;
                 velocity.color=velocityInk;
-                if(queue)velocity.SetText("Bus  {0:0} m",Mathf.Round(trip.Approach));
-                else velocity.SetText("{0:0} m left",Mathf.Round(trip.Remaining));
-                float amount=queue?1-Mathf.Clamp01(trip.Approach/420):1-trip.Remaining/Mathf.Max(.1f,trip.Length);
+                if(!queue)velocity.SetText("{0:0} m left",Mathf.Round(trip.Remaining));
+                else if(arrival.state==Traffic.Phase.Running)
+                    velocity.SetText("~{0:0}s  {1:0} m",arrival.seconds,Mathf.Round(arrival.metres));
+                else velocity.SetText("Bus  {0:0} m",Mathf.Round(arrival.metres));
+                float amount=queue?1-Mathf.Clamp01(arrival.metres/420):1-trip.Remaining/Mathf.Max(.1f,trip.Length);
                 altitudeBar.anchorMax=new Vector2(.06f+.94f*amount,1);
             }
             else if(game.Driving)

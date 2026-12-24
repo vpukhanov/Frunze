@@ -119,29 +119,6 @@ def _housing(b, p, uv, col, norm, offsets, starts, tri, base, kit):
         x, y = _local(b, 15, centres[:, :2])
         L = dist(*b['outline'][15:17])
         retire_window((abs(x-L*.5) < .08) & (abs(y) < .2) & (z < 2.0))
-    if key == LANE:
-        # Remove the two strips hidden in the centre piers of the source.
-        # At the apex a high light replaces a blue overlay on a short window.
-        retire_window(abs(h - 1.391) < .0003)
-        keep[colour('3f4a52') & (tags == 14)] = False
-        windows = (tags == 12) & (abs(h - 1.32) < .0004)
-        for i in np.flatnonzero(windows):
-            axis = (other[i] - corner[i])[:2] / w[i]
-            ids = np.arange(offsets[i-1], offsets[i+1])
-            p[ids, :2] += .167 * np.array((-axis[1], axis[0]))
-            if z[i] > 18:
-                ids = ids[p[ids, 2] > z[i]+1]
-                p[ids, 2] += 1.302
-        # Remove the old projecting sills on those six windows per side.
-        for i in np.flatnonzero(windows):
-            j = i+1
-            while j < len(first) and (colour_sill[j] or not keep[j]):
-                keep[j] = False
-                j += 1
-        # Thin horizontal decorative strips cross the ground floor lights.
-        # Replace them with stopped bands between the real window returns.
-        keep[colour('705649') & (tags == 6)] = False
-
     _tune_housing(b, p, col, offsets, keep)
 
     # The same opening algorithm treats tiled panel faces as structural
@@ -764,7 +741,7 @@ ENTRIES = {
     LONG: ((17, .5, 0), (21, .5, 0), (25, .5, 0), (29, .5, 0)),
     SHORT: ((9, .5, 0), (13, .5, 0)),
     TOWER: ((3, .508, .78), (11, .568, .78)),
-    LANE: ((1, .5, 1.329), (3, .5, 1.329)),
+    LANE: ((1, .5, 1.329),),
 }
 RED_BAYS = {11: ((.446, 6.731),), 18: ((.381, 4.572), (.875, 4.182))}
 OPEN_FLOORS = {2, 3, 5, 6, 9, 10, 13, 14, 16}
@@ -818,23 +795,6 @@ def _tune_housing(b, p, col, offsets, keep):
                 # Thin shelf caps, lights in the side returns, old closed
                 # panels and front glass will be rebuilt on the rounded slab.
                 keep[region & (h < 3.05)] = False
-    elif key == LANE:
-        # Set the front curtain wall into the brown cheek walls. Its brick
-        # back must move farther than the glass, including the roller blinds.
-        L = dist(*b['outline'][1:3])
-        x, y = _local(b, 1, p[:, :2])
-        a, e = b['outline'][1:3]
-        tangent = (np.asarray(e)-a)/L
-        inward = tangent[::-1]*(-1, 1)
-        centre = np.abs(np.abs(x-L*.5)-4.261)
-        cheeks = (centre < 2.637) & (y < -.802) & (y > -.82)
-        cheeks &= np.repeat(ink('70544a'), sizes)
-        p[cheeks, :2] += inward*.146
-        screens = (centre < 2.608) & (y < -.829) & (y > -.89)
-        screens &= np.isin(col[:, 3], [0, 14])
-        p[screens, :2] += inward*.103
-        shades = np.repeat((c[:, 3] == 0) & (abs(h-1.703) < .003), sizes)
-        col[shades, 3] = ENAMEL
 
     # Attach tower plates to the front fascia of their extended hoods.
     for k, frac, depth in ENTRIES[key]:
@@ -1034,8 +994,7 @@ def _bay_profiles(s, d, b):
         if abs(a[2]-end[2]) > .001 or w < .39:
             continue
         screen = ((wing and k in (12, 14) and 1.737 < h < 1.752)
-                  or (tower and k == 12 and 1.781 < h < 1.802)
-                  or (b['id'] == LANE and k in (12, 14) and 1.813 < h < 1.827))
+                  or (tower and k == 12 and 1.781 < h < 1.802))
         metal = wing and k in (7, GALVANISED) and 1.123 < h < 1.135
         curve = tower and k == 6 and 1.118 < h < 1.126
         grille = k == 7 and ((abs(h-.353) < .003 and wing) or (tower and abs(h-.272) < .003))
@@ -1224,119 +1183,88 @@ def _housing_roof(s, d, b):
 
 
 def _lane(s, d, b):
-    """Ilyinsky Lane 21. Five light strips between bronze cover plates,
-    stopped masonry bands and a standing-seam hip at the top."""
+    """Fittings on the surveyed bronze loggias, folded roof and east entrance."""
     H = 22.192
     for k in range(4):
-        L = span(s, b, k)
-        span(d, b, k)
+        L = span(d, b, k)
         mid = L*.5
-        # Low dark bands terminate at the two outer ground-floor windows.
-        for z in (1.19, 1.99, 2.81, 3.54):
-            runs = [(0, L)]
-            if k % 2 and z in (1.99, 2.81):
-                runs = [(0, mid-8.991), (mid-7.529, mid+7.529), (mid+8.991, L)]
-            for a, v in runs:
-                strip(s, (a+v)*.5, -.009, z, v-a, .125, .055, '785848', 6)
-        # Folded fascia has an actual metal kerb, dark line underneath,
-        # spaced footplates to the roof railing and a small edge gutter.
-        strip(d, mid, -.462, H-.103, L+.38, .065, .056, '978875', 19)
-        strip(d, mid, -.427, H+.115, L+.422, .102, .127, '776e61', 19)
-        for j in range(int(L/2)+1):
-            strip(d, j*2, .046, H+.132, .095, .066, .103, '685e52', 19)
-        if k % 2 == 0:
-            # Retain the clean, almost entirely blank buff end elevations.
-            for x in (.232, L-.21):
-                for level in (1.28, 4.09, 8.21, 12.38, 16.5, 20.78):
-                    if x > L*.5:
-                        strip(d, x, -.047, level, .112, .066, .108, '71685b', 19)
-                        d.tube((x, -.188, level+.033), (x, -.211, level+.033),
-                               .017, '9a8d73', 19, 6, caps=True)
-            # Cover the projecting end-wall chimney rather than cutting
-            # across the roof railing.
-            for side in (-1, 1):
-                strip(d, mid+side*.429, .67, H+1.31, .057, .203, .871, '685d51', 19)
-            strip(d, mid, .67, H+1.523, 1.213, .059, 1.34, '756354', 19)
+        if k in (0, 2):
+            strip(d, mid, -.44, H+.106, L+.81, .081, .044, '9a8973', 19)
+            for level in (1.28, 4.09, 8.21, 12.38, 16.5, 20.78):
+                strip(d, L-.21, -.047, level, .112, .066, .108, '71685b', 19)
+                d.tube((L-.21, -.188, level+.033), (L-.21, -.211, level+.033),
+                       .017, '9a8d73', 19, 6, caps=True)
             continue
-        # Seal the dark cavity behind the central gable and carry the
-        # brown piers into its white verge. Vertical rail on the upper light.
-        strip(s, mid, -.617, H-.516, 1.682, .614, 1.295, '735548', 6)
-        strip(s, mid, -.652, H-.084, 3.917, .16, 1.712, '684f45', 6)
-        strip(d, mid, -1.392, H-.066, 3.922, .068, .082, 'ddd5c7', 19)
-        strip(d, mid, -.016, 20.345, 1.403, .086, .113, 'a19888', 19)
+        front = k == 1
+        half, leaves = (2.227, 5) if front else (3.596, 3)
+        width = 6.731-half
+        pitch = width/leaves
         for side in (-1, 1):
-            u = mid+side*1.232
-            for j in range(6):
-                strip(d, u, -1.246, 3.731+j*2.987, .899, .038, .039, '624b3e', 19)
-            # Tie the sloping canopy back to the porch with a closed
-            # gable and flashing. The front no longer shows a sky gap.
-            for j in range(1, 6):
-                dx = side*j*1.733/6
-                dz = 4.15-abs(dx)*1.132/1.741
-                d.tube((mid+dx, -3.376, dz), (mid+dx, -1.246, dz),
-                       .016, '8d8073', 19, 5)
-            strip(d, mid+1.73*side, -2.316, 2.986, .061, .088, 2.212, 'd7ceba', 19)
-        s.face([(mid-1.681, -3.318, 3.027), (mid+1.681, -3.318, 3.027),
-                (mid, -3.318, 4.086)], '725142', 6)
-        for j in range(9):
-            u = .344*(j-4)
-            strip(d, mid+u, -3.343, 3.073, .019, .956-.608*abs(u), .043, '8c6857', 19)
-        for j in range(5):
-            strip(d, mid, -3.365, 3.368+.049*j, .379-.033*j, .026, .032, '47392d', 19)
-        if k != 1:
-            continue
-        for side in (-1, 1):
-            x = mid+side*4.261
-            # The front glazing is 0.73 m in front of the brick. The deep
-            # bronze uprights are visible as return surfaces in side view.
-            for j in range(6):
-                u = x+(j-2.5)*.996
-                s.box(u, -.784, .687, .087, .169, 21.121, '4f403c', 19, 11)
-                d.box(u, -.871, .736, .032, .028, 21.042, '776254', 19, 11)
-                if j in (0, 5):
-                    strip(s, u+(-.071 if j == 0 else .071), -.389, .066, .083,
-                          22.307, .863, '71554a', 6)
+            x = mid+side*(half+width*.5)
+            edge = x+side*width*.5
+            # Corner light turns onto the unglazed outer bay. Give the
+            # exterior beads a separate profile from the structural grid.
+            strip(d, edge+side*.045, -.582, .702, .036, 21.008, .027, '856951', 19)
+            for i in range(leaves+1):
+                strip(d, x+pitch*(i-leaves*.5), -1.177, .713,
+                      .029, 21.021, .023, '846653', 19)
             for j in range(7):
                 z = .748+2.987*j
-                for v, rise in ((z-.059, .112), (z+.867, .073)):
-                    s.box(x, -.782, v, 5.136, .134, rise, '57443d', 19, 49)
-                    d.box(x, -.847, v+.022, 5.119, .032, .026, '806858', 19, 17)
-                # Selective tilt-window frames, latch covers, silicone edges.
-                for i in (-2, 0, 2):
-                    u = x+i*.996
-                    square_frame(d, u, -.781, z+.965, .931, 1.84, .027, .057, '66544c')
-                    if (i+2*j+(1 if side < 0 else 0)) % 3 == 0:
-                        strip(d, u+.408, -.822, z+1.718, .017, .113, .041, '988879', 19)
-                if j in (1, 3, 4):
-                    for i in range(9):
-                        d.panel(x+.996*side, -.769, z+2.477+.039*i, .834, .021, '96877a', ENAMEL)
-            strip(s, x, -.386, .034, 5.194, .305, .978, '584841', 6)
-            strip(d, x, -.861, .697, 5.235, .054, .173, '7c6856', 19)
-            strip(d, x, -.858, H-.396, 5.225, .1, .198, '5d493c', 19)
+                for v in (z-.022, z+.965):
+                    strip(d, x, -1.167, v, width, .018, .026, '8d7059', 19)
+                    strip(d, edge+side*.044, -.579, v, .018, .018, 1.118, '7f6351', 19)
+                for i in range(0, leaves, 2):
+                    u = x+pitch*(i-(leaves-1)*.5)
+                    square_frame(d, u, -1.15, z+1.012, pitch-.063, 1.921, .023, .043, '614e45')
+                    if (j+i+side) % 3 == 0:
+                        strip(d, u+pitch*.5-.073, -1.175, z+1.76,
+                              .016, .119, .021, '9a8774', 19)
+            strip(d, x, -1.583, H+.118, width+.25, .076, .044, '8b7a68', 19)
+            strip(d, mid+side*(mid+6.946)*.5, -.442, H+.118,
+                  mid-6.56, .076, .044, '8b7a68', 19)
+            if not front:
+                square_frame(d, mid+side*1.632, -1.266, 21.619, .613, .675,
+                             .039, .089, '837367')
+                continue
+            # A lower, shallower porch pediment than the main roof gable.
+            for i in range(1, 6):
+                dx = side*i*1.723/6
+                dz = 3.516-abs(dx)*.503/1.723
+                d.tube((mid+dx, -3.31, dz), (mid+dx, -1.306, dz), .012, '756859', 19, 5)
+            strip(d, mid+side*1.714, -2.31, 2.96, .058, .072, 2.05, 'd7ceba', 19)
+        if front:
+            strip(d, mid, -3.278, 2.981, 3.452, .059, .061, '6b5c4e', 19)
+            strip(d, mid, -1.139, 19.804, 1.548, .064, .117, 'cdc6b3', 19)
+            strip(d, mid, -1.269, H+.306, 1.996, .029, .138, '916e51', 19)
 
     L = span(d, b, 1)
     D = dist(*b['outline'][:2])
-    # Two chimney caps and their sheet flashings at the main ridge.
+    # Abutment metal wraps each chimney following the local roof slope.
+    # Flue caps are in the base mesh so their silhouette persists at range.
     for side in (-1, 1):
-        x, y = L*.5+side*2.803, D*.5
-        strip(d, x, y, H+2.292, .949, .129, .913, '614940', 19)
-        for sign in (-1, 1):
-            for end in (-1, 1):
-                strip(d, x+sign*.364, y+end*.326, H+3.362,
-                      .041, .238, .041, '5b534b', 19)
-            d.face([(x-.576, y, H+3.782), (x+.576, y, H+3.782),
-                    (x+.576, y+sign*.582, H+3.571), (x-.576, y+sign*.582, H+3.571)],
-                   '775c52', 19)
-    # The hips have sheets running in the other direction from the long
-    # slopes. Shorten each seam where it meets the diagonal.
-    for j in range(1, 16):
-        y = D*j/16
-        fraction = (min(y, D-y)+.258)/(D*.5+.258)
-        for sign in (-1, 1):
-            x = L*.5+sign*(L*.5+.305)
-            x1 = x-sign*(L*.5-3.085)*fraction
-            d.tube((x, y, H+.196), (x1, y, H+.196+2.178*fraction),
-                   .016, '8c7161', 19, 4)
+        x = L*.5+side*2.936
+        for u, v, w, depth, along in ((x-1.113, 1.924, .734, 2.047, True),
+                                       (x, D-2.361, .734, 2.047, True),
+                                       (L*.5+side*(L*.5-1.09), D*.5, 1.774, .718, False)):
+            def pt(a, e):
+                q = u+a*(w*.5+.037)
+                r = v+e*(depth*.5+.037)
+                slope = ((min(r, D-r)+.442)/(D*.5+.442) if along
+                         else (min(q, L-q)+.442)/(L*.5-2.948))
+                return q, r, H+.318+slope*3.896
+            corners = [pt(-1, -1), pt(1, -1), pt(1, 1), pt(-1, 1)]
+            for a, vtx in zip(corners, corners[1:]+corners[:1]):
+                def upper(p):
+                    return p[0], p[1], p[2]+.179
+                d.face([a, vtx, upper(vtx), upper(a)], '685650', 19)
+                d.tube(upper(a), upper(vtx), .023, '86685f', 19, 5)
+    for j in range(1, 17):
+        y = D*j/17
+        fraction = (min(y, D-y)+.442)/(D*.5+.442)
+        for side in (-1, 1):
+            x = L*.5+side*(L*.5+.442)
+            x1 = x-side*(L*.5-2.948)*fraction
+            d.tube((x, y, H+.318), (x1, y, H+.318+3.896*fraction), .014, '8b807b', 19, 4)
 
 
 ROOF_HUTS = ((-147, 183, 7.4, -1.08), (-213, 146, 7.5, 0),

@@ -35,7 +35,7 @@ namespace Frunze
             "Crossover" => new(key,2.235f,.915f,1.75f,1.34f,.36f),
             "Compact"   => new(key,2.022f,.866f,1.514f,1.223f,.31f),
             "Courier"   => new(key,2.368f,.915f,2.088f,1.45f,.35f),
-            "Bus"       => new(key,5.37f,1.25f,3.27f,3.175f,.493f),
+            "Bus"       => new(key,5.37f,1.25f,3.385f,3.175f,.493f),
             _ => default
         };
 

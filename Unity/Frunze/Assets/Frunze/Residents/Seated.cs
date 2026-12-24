@@ -7,9 +7,13 @@ namespace Frunze
     /// The resulting mesh uses a normal instanced draw, without a live rig.</summary>
     internal sealed partial class ResidentMesh
     {
-        public Mesh Seated(bool driver)
+        static readonly float[] scale={1.024f,.954f,1.025f,.93f,1,.969f};
+        public static float Size(int id)=>scale[id];
+        static readonly Matrix4x4[][] poses=new Matrix4x4[12][];
+        internal static Matrix4x4[] SeatPose(int style,bool driver=false)
         {
-            var mesh=Create();
+            int index=style+(driver?6:0);
+            if(poses[index]!=null)return poses[index];
             var pose=new Matrix4x4[(int)Joint.Count];
             void Bone(Joint joint,Vector3 bind,Vector3 pivot,Quaternion q)
             {
@@ -25,8 +29,12 @@ namespace Frunze
             {
                 float s=i*2-1;
                 var pelvis=new Vector3(0,0,s*.089f);
-                var femur=Quaternion.Euler(0,-s*3.3f,driver?85:84+style%4);
-                var shin=Quaternion.Euler(0,0,driver?24:6-4*i+style%3);
+                float leg=driver?24:6-4*i+style%3;
+                // Keep the sole on the deck for each resident's stature.
+                float drop=(BusBody.Seat(0).y-BusBody.Floor-.002f)/Size(style)-.085f;
+                float angle=Acos(Clamp(drop/.42f-Cos(leg*Deg2Rad),-1,1))*Rad2Deg;
+                var femur=Quaternion.Euler(0,-s*3.3f,driver?85:angle);
+                var shin=Quaternion.Euler(0,0,leg);
                 var knee=pelvis+femur*Vector3.down*.42f;
                 var ankle=knee+shin*Vector3.down*.42f;
                 Bone(Joint.Thigh+i,hip+pelvis,pelvis,femur);
@@ -46,6 +54,13 @@ namespace Frunze
                 Bone(Joint.Forearm+i,elbow,bend,lower);
                 Bone(Joint.Hand+i,wrist,end,lower*Quaternion.Euler(0,0,driver?-12:9));
             }
+            return poses[index]=pose;
+        }
+
+        public Mesh Seated(bool driver)
+        {
+            var mesh=Create();
+            var pose=SeatPose(style,driver);
             var points=mesh.vertices;
             var normals=mesh.normals;
             for(int i=0;i<points.Length;i++)

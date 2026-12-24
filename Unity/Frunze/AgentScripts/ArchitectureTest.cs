@@ -145,10 +145,40 @@ public static class ArchitectureTest
         Roof(364446968,-31.77f,-5.58f);
         Roof(894952980,86,-57);
         Roof(894952980,101.43f,-61.77f);
-        Roof(1495438872,127,-109.7f);
+        float clinic=Roof(1495438872,127,-109.7f);
+        float stair=Roof(1495438872,127.4f,-112.2f);
+        Check(stair>clinic+1.2f,"Frunze 56Г upper landing");
         Roof(1495438872,134.52f,-112.4f);
-        Roof(481261831,0,-277);
-        Roof(481261831,37.44f,-249.01f);
+        // The loading yard cuts into the former rectangular perimeter. In
+        // the market's local plan u runs along the façade, v into the shop.
+        const int market=481261831;
+        var marketOffset=Survey.Plan(source["481261831"].anchor-anchors["481261831"]);
+        var along=new Vector2(-51.84f,81.301f).normalized;
+        Vector2 Plan(float u,float v)=>new Vector2(62.693f,-289.975f)+along*u+new Vector2(-along.y,along.x)*v;
+        float Landing(float u,float v)
+        {
+            var point=Plan(u,v);
+            return Roof(market,point.x,point.y);
+        }
+        Roof(market,0,-277);
+        Roof(market,37.44f,-249.01f);
+        float hall=Landing(41.88f,21.82f);
+        Check(Mathf.Abs(hall-Landing(73.11f,4f)-5.246f)<.025f,"Лента lower frontage");
+        Check(Mathf.Abs(hall-Landing(11.61f,86.8f)-5.80f)<.025f,"Лента rear annex");
+        Check(Landing(44.23f,75.07f)>hall+2 && Landing(58.27f,74.41f)>hall+2,"Лента plant");
+        int apron=0;
+        for(int i=0;i<105;i++)for(int j=0;j<18;j++)
+        {
+            var p=Plan(15.63f+i*.48f,83.389f+j*.48f)+marketOffset;
+            Check(map.Clear(p,.024f)&&!map.RoofSpan(market,p,out _,out _),"Loading yard blocked at "+p);
+            apron++;
+        }
+        foreach(float station in new[]{5.62f,12.18f,18.74f,31.37f,37.93f,44.49f})
+        {
+            var near=Plan(66.22f-station,82.48f)+marketOffset;
+            var far=Plan(66.22f-station,83.269f)+marketOffset;
+            Check(!map.Clear(near)&&map.Clear(far),"Dock edge at "+station);
+        }
         // Interior points of each additional footprint, away from boundary walls.
         Roof(94511643,37.08f,261.34f);
         Roof(94511646,205.15f,20.05f);
@@ -180,7 +210,7 @@ public static class ArchitectureTest
         Check(!clear.blocked && clear.ceiling-feet>=2.22f && clear.ceiling-feet<4.8f,"workshop canopy clearance");
         return new{playing=Application.isPlaying, buildings=source.Count,shells,trimmed,glazed,solid,triangles,extras,glassTriangles,
             headroom=clear.ceiling-feet,
-            landings,split,detail=fabric.GetFloat("_Detail"),sun=d.afternoon,deck=((Texture2D)fabric.GetTexture("_Deck")).format.ToString()};
+            landings,apron,split,detail=fabric.GetFloat("_Detail"),sun=d.afternoon,deck=((Texture2D)fabric.GetTexture("_Deck")).format.ToString()};
     }
 
     // Measured bottom step centres for checking how a fresh terrain bake
@@ -236,7 +266,8 @@ public static class ArchitectureTest
             result.Add(new{way,east=mm(p.x),north=mm(p.y),tread=mm(tread),rise=mm(tread-ground),
                 clear});
         }
-        Door(95867627,0,27.09f,.24f,.173f);
+        Door(95867627,0,26.208f,.24f,.173f);
+        Door(95867627,0,14.077f,.24f,.173f);
         Door(95867607,2,6.095f,1.31f,.081f);
         Door(118481774,3,15.218f,.108f,.081f);
         Door(118481774,3,2.664f,.196f,.087f);
@@ -244,11 +275,11 @@ public static class ArchitectureTest
         Door(894952980,1,6.23f,1.36f,.168f);
         Door(894952980,0,9.163f,.367f,.145f);
         Door(894952980,0,21.035f,.386f,.177f);
-        Door(1495438872,1,3.959f,.36f,.14f);
-        Door(1495438872,1,10.705f,.36f,.14f);
-        Door(1495438872,3,2.2775f,.31f,.131f);
-        Door(1495438872,5,2.628f,.36f,.14f);
-        Door(1495438872,6,4.76f,.36f,.14f);
+        Door(1495438872,1,3.959f,.36f,.239f);
+        Door(1495438872,1,10.705f,.36f,.239f);
+        Door(1495438872,3,2.2775f,.31f,.234f);
+        Door(1495438872,5,2.628f,.36f,.239f);
+        Door(1495438872,6,4.76f,.36f,.219f);
         Door(1495438872,8,6.627f,.327f,.169f);
         foreach(var x in new[]{41.349f,44.924f,55.073f})Door(481261831,2,x,1.584f,.179f);
         return result;

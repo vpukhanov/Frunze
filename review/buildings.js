@@ -1,10 +1,13 @@
-import {bounds,center,geometryError,inside,lonLat,round,xy} from './geo.js'
+import {bounds,center,coords,geometryError,inside,lonLat,round,xy} from './geo.js'
 import {byWay} from './sites.js'
 import {icon} from './icons.js'
 
 const el=id=>document.getElementById(id)
 const slug=id=>/^[a-z0-9]{1,30}$/.test(id)
-const catalog=new Map((globalThis.frunzeViews||[]).filter(([id])=>slug(id)).map(([id,title,note])=>[id,{id,title,note}]))
+const catalog=new Map((globalThis.frunzeViews||[]).filter(([id])=>slug(id)).map(([id,title,note])=>{
+  const [reference,url]=globalThis.frunzeReferences[id]
+  return [id,{id,title,note,reference,url}]
+}))
 const file=(key,side='after')=>'/frames/'+key+'-'+side+'.jpg'
 const wrap=(n,len)=>(n%len+len)%len
 
@@ -51,6 +54,20 @@ export function within(sites,points) {
   return sites.filter(s=>intersects(a,s.way.model,box))
 }
 
+// The review list is already ranked by priority. Preserve that order when
+// several notes include the same building. A saved camera takes precedence
+// over the default view for that building.
+export function reviewGroup(rows) {
+  const result=new Map()
+  for(const {sites,feature} of rows)for(const s of sites){
+    const p=feature.properties
+    const old=result.get(s.id)
+    const camera=s.id===p.sourceWayId && s.views.includes(p.comparison) ? p.comparison : undefined
+    if(!old||(camera&&!old.camera))result.set(s.id,{...s,camera})
+  }
+  return [...result.values()]
+}
+
 export function installComparisons(atlas,{onMap,onMark,currentID}) {
   const sites=listSites(atlas)
   const dialog=el('buildings'), opener=el('showBuildings')
@@ -86,7 +103,7 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
         </div>
         <p id="siteNote" aria-live="polite"></p>
         <div class="pairActions">
-          <button id="locateBuilding" class="secondary">${icon('focus',17)}On map</button>
+          <button id="locateBuilding" class="secondary" aria-label="On map" title="On map">${icon('focus',17)}<span>On map</span></button>
           <a id="visitBuilding" rel="noreferrer" target="_blank">In game ${icon('external',15)}</a>
           <a id="siteSource" rel="noreferrer" target="_blank"></a>
           <button id="markBuilding" class="primary">${icon('area',17)}Comment on building</button>
@@ -109,6 +126,13 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     views.value=shot.id
     el('visitBuilding').href='/game#view='+shot.id
     el('siteNote').textContent=shot.note
+    const source=el('siteSource')
+    source.href=shot.url
+    source.replaceChildren(shot.reference)
+    source.insertAdjacentHTML('beforeend',icon('external',15))
+    source.title='Open the real-world reference on '+new URL(shot.url).hostname+
+      '. Photo dates refer to publication or upload.'
+    source.setAttribute('aria-label',shot.reference+' for '+shot.title+' (opens in a new tab)')
     el('pairProblem').hidden=true
     for(const key of keys){
       const img=el(key+'Frame')
@@ -126,24 +150,19 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     if(dialog.open)list.children[index].scrollIntoView({block:'nearest'})
     el('siteName').textContent=site.name
     el('siteDetail').textContent=site.detail+' · OSM '+site.id
-    const source=el('siteSource')
-    const [x,y]=site.point
-    source.href=site.url||'https://www.arcgis.com/apps/mapviewer/index.html?basemap=satellite&center='+x+','+y+'&level=19'
-    source.replaceChildren(site.source||'Aerial reference')
-    source.insertAdjacentHTML('beforeend',icon('external',15))
     el('markBuilding').innerHTML=icon('area',17)+(site.id===currentID()?'Use this view':'Comment on building')
     el('markBuilding').disabled=!!geometryError('area',site.outline)
     const solo=site.shots.length===1
     el('priorFrame').hidden=el('nextFrame').hidden=solo
     views.disabled=solo
     views.replaceChildren(...site.shots.map((s,i)=>new Option((solo?'':(i+1)+'  ·  ')+s.title.split(' · ').at(-1),s.id)))
-    openFrame(Math.max(0,site.shots.findIndex(s=>s.id===frameID)))
+    openFrame(Math.max(0,site.shots.findIndex(s=>s.id===(frameID??site.camera))))
   }
-  function open(rows=sites,id=null,frameID=null,deep=false) {
+  function open(rows=sites,id=null,frameID=null,deep=false,heading='') {
     if(!rows.length)return
     group=rows
     linkActive=deep
-    el('buildingTitle').textContent=group.length===sites.length?'Building comparisons':group.length===1?'Building comparison':'Buildings in this area'
+    el('buildingTitle').textContent=heading?heading:group.length===sites.length?'Building comparisons':group.length===1?'Building comparison':'Buildings in this area'
     el('priorBuilding').disabled=el('nextBuilding').disabled=group.length<2
     buildings.disabled=group.length===1
     buildings.replaceChildren(...rows.map(s=>new Option(s.name,String(s.id))))
@@ -153,7 +172,7 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
       item.dataset.way=s.id
       // These names and labels come from the fitted-building catalog.
       const img=document.createElement('img')
-      img.loading='lazy';img.alt='';img.src=file(s.shots[0].id)
+      img.loading='lazy';img.alt='';img.src=file(s.camera??s.shots[0].id)
       const title=document.createElement('span'),sub=document.createElement('small')
       title.textContent=s.name;sub.textContent=s.detail
       title.append(sub);item.append(img,title)
@@ -231,7 +250,16 @@ export function installComparisons(atlas,{onMap,onMark,currentID}) {
     }
     button.onclick=()=>open(rows,id,frame)
   }
-  return {deepLink,open,
+  const matches=new WeakMap()
+  function forReview(feature){
+    if(!matches.has(feature)){
+      const sitesHere=within(sites,coords(feature))
+      matches.set(feature,sitesHere)
+    }
+    return matches.get(feature)
+  }
+  return {deepLink,open,forReview,
+    showGroup:rows=>open(rows,null,null,false,'Review buildings'),
     at:(button,id)=>bind(button,byID.has(id)?[byID.get(id)]:[]),
     area:(button,points,props)=>bind(button,within(sites,points),props.sourceWayId,props.comparison)
   }

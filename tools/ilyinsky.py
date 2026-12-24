@@ -11,12 +11,15 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 NUMBER = 95867627
-WIDTH, DEPTH, RETURN, WING = 28.90, 18.02, 4.38, 6.15
+WIDTH, DEPTH, RETURN, WING = 28.18, 17.48, 4.18, 5.94
 ANGLE = radians(208)
 
 
 def pickup(x, y):
     """Left to right facing the display windows, then into the building."""
+    # Anchor the western end at the footpath. In the previous local
+    # coordinates the eastern wall moves 0.72 m towards this fixed end.
+    x += .72
     return (round(262.70 + cos(ANGLE) * x - sin(ANGLE) * y, 3),
             round(421.47 + sin(ANGLE) * x + cos(ANGLE) * y, 3))
 
@@ -25,7 +28,7 @@ def replace_house(ways):
     corners = [(0, 0), (WIDTH, 0), (WIDTH, WING), (WIDTH - RETURN, WING),
                (WIDTH - RETURN, DEPTH), (0, DEPTH)]
     outline = Polygon([pickup(x, y) for x, y in corners])
-    assert outline.exterior.is_ccw and 460 < outline.area < 475
+    assert outline.exterior.is_ccw and 441 < outline.area < 448
     ways[NUMBER] = outline, {**ways[NUMBER][1], 'building': 'commercial',
                              'name': 'Пункты выдачи · Ильинский, 25'}
 
@@ -68,21 +71,27 @@ def locale(ways, buildings, stalls, road, side, dirt, props, trees, prop, fence,
     go = path([(241.9, 367.41), (235.27, 381.27), (238.54, 386.7),
                (241.98, 391.25), (236.34, 401.85), (234.7, 406.3)], 1.45)
     shop = mapped(NUMBER)
-    stoop = frontage(-1.3, WIDTH+1.3, -1.62, .2)
-    apron = frontage(-1.31, WIDTH+1.3, -9.2, -1.56)
+    stoop = frontage(-1.12, WIDTH+1.3, -1.44, .2)
+    apron = frontage(-1.13, WIDTH+1.3, -8.62, -1.39)
     gravel = Polygon([(213,417.8),(216.8,414.1),(233.2,405.4),
-                      pickup(WIDTH+1.24,-1.35),pickup(-1.3,-1.35),(267.5,428.7),
+                      pickup(WIDTH+1.24,-1.35),pickup(-1.12,-1.35),(267.5,428.7),
                       (257.9,438.65),(237,443.8),(218.6,445.6),(203.95,437.4)])
+    # Close the tiny triangular turf gaps at both ends of the junction.
+    gravel=gravel.union(frontage(WIDTH+1.02,WIDTH+3.26,-1.55,-.42))
     # Tie the northern end of the passage to the raised threshold instead
     # of leaving a floating band of paving where the old cottage stood.
-    raised = unary_union([stoop, shop.buffer(1.13,join_style=2),
+    raised = unary_union([stoop, frontage(WIDTH+.88, WIDTH+1.67, 1.44, 3.05),
+                          shop.buffer(1.13,join_style=2),
                           foot([(268.1,372.6),(269.11,370.79),(271.01,368.96),(274.57,365.75),(277.21,362.04)],1.76),
-                          foot([(239.6,402.19),(235.64,405.23),pickup(28,-1.06)]),
+                          foot([(239.6,402.19),(235.64,405.23),pickup(WIDTH-.90,-1.06)]),
                           foot([(190.35,354.36),(181.4,365.3),(172.1,386.7),(179.8,393.52)],1.38),
                           foot([(240.4,364.63),(241.66,373.04),(239.5,380.75),
                                 (239.55,386.12),(236.1,392.99),(231.9,399.5),
                                 (233.45,405.3),(237.6,408.44)],1.53)])
-    above = raised.difference(buildings)
+    # Cut back the diagonal path to the straight kerb. Otherwise its
+    # tip protrudes into the block paving by the service door.
+    above = raised.difference(buildings).difference(
+        frontage(-1.13, WIDTH+1.3, -8.62, -1.44))
     large = gravel.union(apron)
     side = side.difference(large.union(drive)).union(above).difference(buildings).buffer(0)
     road = road.union(drive).union(apron).difference(side.union(buildings)).buffer(0)
@@ -115,8 +124,9 @@ def locale(ways, buildings, stalls, road, side, dirt, props, trees, prop, fence,
           (299.2,372.81),(308.99,353.28),(312.19,348.73)],'Lane sheet',
          Point(299.29,372.78).buffer(3.04))
     rail([(272.7,405.45),(264.52,401.43),(248.26,392),(243.88,391.37)],'Lane sheet')
-    rail([(265.87,420.34),(271.64,407.58)],'Lane sheet',
-         Point(269.21,412.95).buffer(1.46))
+    # The July shop photograph looks down the side path to the yellow
+    # supply. The solid temporary fence across that view has been cleared.
+    # Retain the sheet fence behind the site and across the lane.
 
     # Paired distribution lines on concrete supports. The original row of
     # generic light fittings on the lane misses the wire and the road edge.
@@ -142,7 +152,7 @@ def locale(ways, buildings, stalls, road, side, dirt, props, trees, prop, fence,
         if any(abs(x-a)<5 and abs(y-b)<5 and hypot(x-a,y-b)<max(1.4,min(4.3,(height+c)*.17))
                for a,b,c,*_ in trees):return
         trees.append([round(x,2),round(y,2),round(height,2),kind,round(rng.random()*6.28,2)])
-    for x,y,h in [(266.76,426.72,13.8),(269.4,429.96,12.7),(243.68,400.17,8.36),
+    for x,y,h in [(266.76,426.72,13.8),(269.4,429.96,12.7),(242.33,398.51,8.36),
                   (266.6,400.4,11.58),(246.04,393.41,8.96),(235.02,392.64,7.78)]:
         plant(x,y,h,0)
     for x,y,n,r in [(257.44,387.9,71,15),(254.6,357.65,28,11),(245.89,378.51,23,8.2),
@@ -154,6 +164,8 @@ def locale(ways, buildings, stalls, road, side, dirt, props, trees, prop, fence,
             low=i%4!=0
             plant(x+cos(a)*l,y+sin(a)*l,rng.uniform(1.,2.65) if low else rng.uniform(6,13.3),
                   4 if low else rng.choice([1,0,1,3]))
+    # One low shrub flanks the west path.
+    plant(*pickup(34.50,.41),1.62,4)
     print('Ilyinsky Lane:',round(shop.area,1),'m²,',len(trees)-before,
           'additional plants,',round(sum(w.length for w in walls),1),'m of yard rail and sheeting')
     return road,side,dirt

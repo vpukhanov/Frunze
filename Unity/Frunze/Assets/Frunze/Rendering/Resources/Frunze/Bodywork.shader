@@ -7,6 +7,7 @@ Shader "Frunze/Bodywork"
         [NoScaleOffset] _Signs ("Destination boards", 2D) = "white" {}
         [NoScaleOffset] _Plates ("Plate designs", 2D) = "white" {}
         [NoScaleOffset] _Dials ("Instrument panel", 2D) = "black" {}
+        [NoScaleOffset] _Service ("City bus displays", 2D) = "black" {}
         [NoScaleOffset] _Chart ("District map", 2D) = "black" {}
         [NoScaleOffset] _Rear ("Mirror camera", 2D) = "black" {}
         _RearOn ("Live mirror", Float) = 0

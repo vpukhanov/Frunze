@@ -147,6 +147,10 @@ half4 ArchitectureColor(Interpolator i) : SV_Target
         // The commercial buildings have pale, reflective membranes.
         // The earlier housing decks use dark bitumen. Keep their tones.
         if(i.tint.b>i.tint.r+.047) c=c*1.35+float3(.28,.282,.263);
+        // The long shed on Leskova uses a warmer bituminous covering.
+        // A colour ratio survives the contact bake and uses the same felt map.
+        if(k==39 && i.tint.r>i.tint.b*1.39 && i.tint.g>i.tint.b*1.06)
+            c*=float3(1.188,.959,.878);
         c*=ao;
         roughGloss=.079*ao;
     }else if(k>=44 && k<=59){

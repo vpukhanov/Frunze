@@ -2,11 +2,12 @@
 from geo import *
 import ilyinsky
 from lane22 import replace_lane_blocks, lane_yard
-from avenue_blocks import avenue_colliders,avenue_footprint
+from avenue_blocks import avenue_colliders,avenue_footprint,av_contacts
 from retail_blocks import retail_colliders
 from courtyard_blocks import courtyard_colliders
 from west_skyline import west_additions
 from motors import car_model
+from lenta import Market
 from washer import WASHER_POSE,WASHER_HULL,WASHER_TOP
 from shapely.geometry.polygon import orient
 from shapely.affinity import rotate,translate
@@ -93,11 +94,18 @@ for i,(g,t) in ways.items():
  if n<3 and g.distance(original)>140 and g.distance(area)>70:continue
  for f in polys(g):
   if f.area<4:continue
+  if i==481261831:
+   # Keep the OSM perimeter for its plaza. Recess the loading yard
+   # in the building, contact mask and the player's collision ring.
+   market=Market(coords(f.exterior)[:-1])
+   f=Polygon(market.p)
   bodies.append(f)
   if f.intersects(apron):solid(avenue_footprint(i,f),1.18 if i==938592049 else 'b'+str(i))
   blocks.append(dict(id=i,outline=coords(f.exterior)[:-1],holes=[coords(w)[:-1] for w in f.interiors],levels=n,kind=t.get('building','retail'),address=t.get('addr:housenumber',''),street=t.get('addr:street',''),name=t.get('name',''),near=f.distance(area)<32))
   if f.intersects(apron):
    block=blocks[-1]
+   # Keep the loading lane and building on the original levelled slab.
+   if i==481261831:block['gradePad']=market.p[1:5]
    # Ground steps are already in retail_colliders. Keep the unusually
    # high pharmacy landing out of the independent roof / awning index.
    if i==99779099:block['walkDeck']=2.358
@@ -540,7 +548,10 @@ solid(orientbox(135.85,-104.1,0,1.48,2.32),1.77)
 for x,y,a in [(106,-69,.0),(111,-69,.0),(116,-69,.0),(120.5,-72,0)]:
  prop('Parasol',x,y,a)
  solid(orientbox(x,y,a,3.0,3.41),3.08)
-for x,y in [(104,-59),(106.9,-58),(110,-57),(113,-56),(116,-55),(119,-54),(112,-52),(115,-51),(118,-50),(120,-49)]:
+# The café photographs show two rows of thuja inside the grass verge.
+# Keep the front paving and the diagonal Lenta access lane free of trunks.
+for x,y in [(107.1,-59.75),(109,-59.31),(110.9,-58.87),(112.8,-58.43),(114.7,-57.99),(116.6,-57.55),
+            (107.7,-54.85),(109.7,-54.38),(111.7,-53.91),(113.7,-53.44)]:
  prop('Cypress',x,y,rand(0,6.28),rand(.85,1.18))
  solid(Point(x,y).buffer(.27,quad_segs=2),2.3)
 for x,y in lot_lights:
@@ -582,6 +593,9 @@ sightlines=multi([Polygon(p) for p in [[(-43,263),(-7,242),(18,274),(-8,303)],[(
 sightlines=sightlines.union(multi([clearing.buffer(-8),Point(379,-154).buffer(2),
                                   Point(421,-182).buffer(3),Point(465,-220).buffer(3),
                                   Polygon([(266,12),(326,50),(310,88),(264,89),(253,39)])]))
+# Keep the west path at Ilyinsky Lane 21 free of low shrubs even though
+# the rear wall has windows, with no projecting stair to reserve this space.
+sightlines=sightlines.union(Point(257.73,351.62).buffer(2.27))
 R.seed(7739)
 prepare(unsafe);prepare(F);prepare(region);prepare(apron)
 occupied={}
@@ -730,11 +744,49 @@ road,side,dirt=access(road,side,dirt,B,playmat,trees,unsafe,roadmap,props)
 road,side,dirt=ilyinsky.locale(ways,B,C,road,side,dirt,props,trees,prop,fence,solid,roadmap,co_wires)
 B=replace_lane_blocks(ways,blocks,solids,limits,trees,area,B)
 road,side,dirt=forecourt.edges(road,side,dirt,B,trees,blocks,C)
+import school_courts
+road,side,dirt=school_courts.approach(blocks,road,side,dirt,B,C,trees,props,barriers,prop,solid,fence)
 from works import placement as place_works
 dirt,storage,work_tracks=place_works(ways[467638778][0],blocks,prop,solid,trees,road,side,dirt,orientbox)
 side=side.difference(playmat).buffer(0)
 side=lane_yard(side,road,dirt,B,area,trees)
 dirt=dirt.difference(side.union(playmat))
+# The 56И approach is open all the way to the left pair of shutters.
+# A short grass island survives opposite the right pair. The pale yard
+# wraps around the end to a clearing behind the adjoining lower store.
+def service_yard():
+ a,b=next(item['outline'] for item in blocks if item['id']==364446968)[:2]
+ ang=atan2(b[1]-a[1],b[0]-a[0])
+ def pad(*uv):return Polygon([shift(*a,ang,u,v) for u,v in uv])
+ skirt=pad((-5.4,-4),(-5.4,15.6),(27.73,15.6),(27.73,-5.43))
+ fore=pad((-4,-2),(-3,-16.21),(7.5,-16.2),(10.58,-13.9),(10.74,-12),
+          (10.49,-9.63),(11.67,-7.58),(13.35,-7.26),(18.53,-7.97),
+          (20.16,-11.33),(22.7,-6.37),(22.53,1.24),(-.27,1.24))
+ rear=pad((-4.32,-2.76),(-4.52,5.16),(-4.18,10.63),(-.29,11.4),
+          (-.51,16.43),(4.78,17.14),(8.26,20.73),(12.75,21.21),
+          (19.18,20.75),(22.44,20.01),(24.88,17.01),(25.41,14.42),
+          (27.7,11.97),(28.12,7.61),(26.01,3.91),(25.16,2.51),
+          (24.71,-2.36),(7.36,-1.79))
+ # Shift the three crowns interrupting the rear lane to its wooded edge.
+ edge=[shift(*a,ang,u,v) for u,v in ((1.18,17.93),(7.16,22.49),(19.72,23.23))]
+ for t in trees:
+  if edge and contains_xy(rear,t[0],t[1]):
+   q=min(edge,key=lambda p:math.dist(t[:2],p))
+   edge.remove(q)
+   t[:2]=v(q)
+ newroad=road.union(fore.difference(B))
+ walk=side.difference(skirt)
+ grit=dirt.union(rear.difference(B)).difference(newroad.union(walk))
+ return newroad,walk,grit
+road,side,dirt=service_yard()
+# The truck apron reaches the returned wall and the service road across
+# the back. Preserve the traffic, parking and promenade survey above.
+truck_pad=Polygon([market.xy(x,y) for x,y in ((.18,81.2),(96.47,81.2),(96.47,101.84),
+                  (87,102.2),(73,103.25),(64,102.6),(51,106.18),(9,106.2),(.18,104.1))])
+truck_pad=truck_pad.difference(B)
+road=road.union(truck_pad)
+side=side.difference(truck_pad)
+dirt=dirt.difference(truck_pad)
 paved=multi([side,road,dirt,playmat,water,channel])
 ground=box(-970,-970,970,970).difference(paved)
 def surfaces(g):
@@ -813,6 +865,11 @@ for w0,path,nm in roadmap:
  if nm=='улица Лескова':
   for off in [-6.3,6.3]:add_track(parallel(LineString(path),off))
 print('Walk cycles',len(promenades))
+# Southbound shelters have the dark sign band. The overlay reuses their
+# precise transforms without creating another stop, barrier or boarding point.
+for stem in ('Dyadkovo','Leskova'):
+ for row in props[stem+' stop']:
+  if cos(row[2])<0:props[stem+' LED'].append(row.copy())
 wires=list(co_wires)
 for k in ['Twin light','Lamp']:
  coords_light=sorted([tuple(v[:2]) for v in props[k]],key=lambda p:-p[1])
@@ -828,9 +885,14 @@ for k in ['Twin light','Lamp']:
 out=dict(coop=coords(ways[77467155][0].exterior)[:-1],limits=limits,promenades=promenades,wires=wires,area=coords(area.exterior)[:-1],bounds=bounds,origin=[lat,lon],scale=[sx,sy],survey=[list(reversed(k)) for k in SURVEY],extensions=EXTENSIONS,bridge=coords(bridge),river=river,channels=channels,water=pack(water.union(river_surface)),surface=[surfaces(q) for q in [ground,road.difference(channel),side.difference(channel),dirt.difference(channel),playmat,water]],buildings=blocks,solids=solids,walls=barriers,trees=trees,props=props,roads=roadmap,paint=paint,routes=routes,forest=pack(F),parking=pack(multi(lots)),garagePlots=pack(G.buffer(.35).buffer(-.35)))
 def save(d,p):
  with gzip.open(p,'wt',encoding='utf8',compresslevel=8) as f:json.dump(d,f,separators=(',',':'),ensure_ascii=False)
-from heightfield import create_relief
+from heightfield import create_relief,sampler
 from ground import ground_mesh
 create_relief(out)
+# Frunze 49 and 51 have level thresholds across a gently sloping court.
+# Resolve tread, rail and pier heights after the building datums are fitted.
+sample_ground=sampler(out['relief'])
+for block in blocks:
+ for loop,cap in av_contacts(block,sample_ground):solid(Polygon(loop),cap)
 ground_mesh(out)
 save(out,'assets/world.json.gz')
 print('Buildings',len(blocks),'Garage bays',len(garages),'Trees and shrubs',len(trees),'Parked cars',len(carboxes),'Crossings',len(crosses))

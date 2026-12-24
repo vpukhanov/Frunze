@@ -11,7 +11,7 @@ from shapely.geometry import Point, Polygon, LineString
 from shapely.ops import unary_union
 from shapely import prepare
 
-from frontages import ENTRIES
+from frontages import ENTRIES, SIDE_PATHS
 from fleet import MODELS, prepare as prepare_fleet, rect
 
 
@@ -29,6 +29,8 @@ def test(w):
     for way, entries in ENTRIES.items():
         for x,y,u,v,_,_ in entries:
             steps.append((way,Point(x+.71*u,y+.71*v)))
+    links=[(way,Point(x+.71*u,y+.71*v))
+           for way,paths in SIDE_PATHS.items() for x,y,u,v,_,_ in paths]
     # Use the same pavement, carriageway and compacted earth channels as
     # the walk. Close rounding seams before allowing for a pedestrian.
     region=Polygon(w["area"])
@@ -48,12 +50,12 @@ def test(w):
         network=max(clear.geoms,key=lambda a:a.area)
         prepare(network)
         failures=[]
-        for way,p in steps:
+        for way,p in steps+links:
             if not network.contains(p) or parking.distance(p)<.65:
                 failures.append((way,round(p.x,2),round(p.y,2)))
         if failures:
             raise ValueError((label,"disconnected or obstructed approaches",failures))
-        print(f"{label} · {len(steps)} steps on the same paved network, {len(lots)} cars, "
+        print(f"{label} · {len(steps)} steps and {len(links)} side path on the same paved network, {len(lots)} cars, "
               f"closest parked body {min(parking.distance(p) for _,p in steps):.2f} m")
 
 

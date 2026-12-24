@@ -103,7 +103,6 @@ ENTRIES = {
     # Ilyinsky 21
     109972592: [
         (276.58, 361.70, 0.882, 0.472, 3.2, STANDARD),
-        (257.73, 351.62, -0.881, -0.472, 4.05, STANDARD),
     ],
     # Leskova 21
     169317900: [
@@ -192,9 +191,13 @@ def ribbons(groups):
     for w,p in groups:
         yield LineString(p).buffer(w*.5,quad_segs=3,join_style=2,mitre_limit=2)
 
+# The west path at Ilyinsky Lane 21 ends at a blank wall. Keep its paving
+# and plant clearance independently of the single front entrance.
+SIDE_PATHS = {109972592: [(257.73, 351.62, -0.881, -0.472, 4.05, STANDARD)]}
+
 def tread_paths():
     for osm,items in ENTRIES.items():
-        for x,y,u,v,length,width in items:
+        for x,y,u,v,length,width in items+SIDE_PATHS.get(osm,[]):
             if length:
                 yield osm,width,[(x-u*.6,y-v*.6),(x+u*length,y+v*length)]
 

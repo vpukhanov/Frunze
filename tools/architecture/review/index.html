@@ -35,6 +35,10 @@
   #right{right:14px;left:auto}
   footer{margin-top:13px;font-size:14px}
   figcaption{max-width:70ch;flex:1;min-width:min(240px,90vw)}
+  #source{display:inline-flex;align-items:center;gap:5px;margin-inline-start:7px;padding:0 0 1px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#92ada1;font-weight:600;white-space:nowrap}
+  #source:hover{text-decoration-color:currentColor}
+  #source span{font-size:15px;color:#226c52}
+  a:focus-visible{outline:3px solid #dc872f;outline-offset:3px}
   #walk{text-decoration:none;display:inline-flex;align-items:center;min-height:37px;gap:.55em;border-radius:6px;padding:6px 14px;background:var(--accent);color:white;font-weight:600}
   #walk:hover{background:#12493c}#walk span{color:var(--handle);font-size:16px}
   .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -73,7 +77,7 @@
       <input id="slider" type="range" min="0" max="100" value="42" aria-label="Share of original image" aria-describedby="help">
     </div>
     <footer>
-      <figcaption aria-live="polite"></figcaption>
+      <figcaption aria-live="polite"><span id="note"></span> <a id="source" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span></a></figcaption>
       <div class="actions"><div class="switch" role="group" aria-label="Comparison mode">
         <button type="button" data-pos="100">Before</button>
         <button type="button" data-pos="50">Compare</button>
@@ -82,7 +86,7 @@
       <a id="walk" target="_blank" rel="noopener noreferrer">Play this view <span aria-hidden="true">↗</span></a></div>
     </footer>
   </figure>
-  <p id="help">Drag the divider or focus the image and use the arrow keys. Both renders use the same Unity camera, terrain and sun. Play this view opens the game at the same spot. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+  <p id="help">Drag the divider or focus the image and use the arrow keys. Both renders use the same Unity camera, terrain and sun. The source link opens the real location in a new tab. Photo dates refer to publication or upload. Play this view opens the game at the same spot. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
 </main>
 <script src="views.js"></script>
 <script>
@@ -118,7 +122,14 @@ function load(index){
  q('#current').alt='Upgraded '+name
  q('#old').src=id+'-before.jpg'
  q('#old').alt='Original '+name
- q('figcaption').textContent=caption
+ q('#note').textContent=caption
+ const [label,url]=globalThis.frunzeReferences[id]
+ const link=q('#source')
+ link.href=url
+ link.replaceChildren(document.createTextNode(label),Object.assign(document.createElement('span'),{textContent:'↗'}))
+ link.lastElementChild.setAttribute('aria-hidden','true')
+ link.setAttribute('aria-label',label+' for '+name+' (opens in a new tab)')
+ link.title='Open the real-world reference on '+new URL(url).hostname
  q('#walk').href='https://vpukhanov.github.io/Frunze/#view='+encodeURIComponent(id)
  if(location.hash!=='#'+id && (location.hash||index!==0)) location.hash=id
 }

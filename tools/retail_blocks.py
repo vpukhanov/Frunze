@@ -127,16 +127,11 @@ def rt_lenta_crest(f,x,z):
   [(.01,0,.257,1),(.735,0,.982,1),(.25,.414,.75,.622)],
   [(.367,0,.637,1),(.02,.785,.983,1)],[(.23,.23,.768,.418)]]
  for j in range(5):
-  at=x-7.1+j*3.16
+  at=x-7.16+j*2.929
   shape=profiles[j]+[((a,b),(c,b),(c,d),(a,d)) for a,b,c,d in rects[j]]
-  for q in shape:rt_channel(f,[(at+u*2.907,z+v*3.01) for u,v in q],-.214,.274,yellow)
-  for X in [at+.58,at+2.28]:
-   f.box(X,.195,z-.68,.083,.089,3.392,'57533e')
-   f.tube((X,.18,z+2.42),(X,2.21,z-.77),.04,'757873',19,5)
- f.box(x+.64,.119,z+.426,16.25,.087,.078,'635f4d')
- f.box(x+.64,.12,z+2.12,16.25,.086,.064,'686553')
+  for q in shape:rt_channel(f,[(at+u*2.694,z+v*3.003) for u,v in q],-.194,.34,yellow)
  # Petals, blue seed head and two coloured leaves.
- X=x-9.035;Z=z+2.41
+ X=x-8.557;Z=z+2.383
  for k in range(15):
   a=k*2*pi/15
   f.tube((X+cos(a)*1.067,-.205,Z+sin(a)*1.067),(X+cos(a)*1.067,.053,Z+sin(a)*1.067),.325,yellow,0,10,caps=True)
@@ -189,145 +184,158 @@ def rt_pickup(f,C):
      f.face([(u+du,-.419,v+dv),(a+du,-.419,b+dv),(a-du,-.419,b-dv),(u-du,-.419,v-dv)],'f5f4ee',16)
 
 def rt_lenta(data):
- f=Form();p=data['outline'];H=10.93
+ from runpy import run_path
+ from pathlib import Path
+ site=run_path(str(Path(__file__).resolve().with_name('lenta.py')))['Market'](data['outline'])
+ f=Form();p=site.p;H=site.hall
  gold='eaaa26';blue='223f8c';navy='20377e';bright='f9bc30'
- rt_shell(f,p,H,'b9b4aa','beb6a0','7b7975')
- for i in range(4):
+ def cap(L,h):
+  f.box(L/2,.08,h-.332,L+.015,.21,.336,'beb6a0',19)
+  f.box(L/2,.06,h-.025,L+.077,.316,.073,'beb6a0',19)
+ for ring,z in site.decks():f.roof(ring,z,'b9b4aa')
+ for i in range(len(p)):
   L=rt_edge(f,p,i)
-  if i!=2:
-   # Service flanks and the loading yard behind the sales floor.
-   f.panel(L/2,-.01,.1,L,H-.1,gold,19)
-   f.panel(L/2,-.036,.15,L,3.83,blue,19)
-   for k in range(1,13):
+  f.box(L/2,.07,-.66,L,.14,.833,'7b7975',5,27)
+ for i,u,L,h,z in site.walls():
+  f.frame(*site.origin(i,u))
+  cap(L,h)
+  f.panel(L/2,-.01,z or .1,L,h-(z or .1),gold,19)
+  if not z:f.panel(L/2,-.036,.15,L,3.83,blue,19)
+  for k in range(1,14):
+   if z<.14+k*.822<h-.024:
     f.panel(L/2,-.057,.14+k*.822,L,.023,'a57c31' if k>4 else '202f60')
-   for j in range(1,9):rt_pipe(f,j*L/9,H-.04,'b8b4a6')
-   bays=[.143,.794] if i!=0 else [.202,.271,.34,.534,.603,.672]
-   for j,fraction in enumerate(bays):
-    x=L*fraction
-    if i==0:
-     f.box(x,-.155,.222,4.44,.31,4.261,'343b40')
-     f.box(x,-.283,.738,3.77,.337,3.562,'919a9e',19)
-     f.box(x,-.58,4.48,4.41,1.28,.167,'8f9899',19)
-     f.box(x,-.36,.195,4.22,.699,.559,'585655',5)
-     for k in range(11):f.panel(x,-.462,.84+k*.339,3.755,.026,'4e5559')
-     for s in [-1,1]:
-      f.box(x+1.93*s,-.46,.269,.249,.46,3.998,'35383a')
-      f.box(x+1.63*s,-.734,.174,.181,.187,.701,'e9b436')
-    else:
-     f.box(x,-.127,.13,1.87,.227,2.59,'252e42')
-     for s in [-1,1]:
-      f.panel(x+.416*s,-.255,.16,.812,2.46,'737785',19)
-      f.box(x+.11*s,-.309,1.1,.048,.072,.35,'acb3ac')
-     f.box(x,-.481,2.722,2.263,1.034,.135,'293a67',19)
-     f.box(x,-.395,0,2.12,.99,.198,'9a9791',5)
-   for j in [.238,.428,.588,.828]:
-    x=L*j
+  for x in site.pipes(i):
+   if u<x<u+L:rt_pipe(f,x-u,h-.04,'b8b4a6')
+  if z:continue
+  if i==6:
+   for x in site.bays:
+    f.box(x,-.155,.222,4.44,.31,4.261,'343b40')
+    f.box(x,-.283,.738,3.77,.337,3.562,'919a9e',19)
+    f.box(x,-.58,4.48,4.41,1.28,.167,'8f9899',19)
+    f.box(x,-.36,.195,4.22,.699,.559,'585655',5)
+    for k in range(11):f.panel(x,-.462,.84+k*.339,3.755,.026,'4e5559')
+    for s in [-1,1]:
+     f.box(x+1.93*s,-.46,.269,.249,.46,3.998,'35383a')
+     f.box(x+1.63*s,-.734,.174,.181,.187,.701,'e9b436')
+  if i in (1,3) and h==H:
+   for fraction in (.143,.794):
+    x=site.lengths[i]*fraction-u
+    f.box(x,-.127,.13,1.87,.227,2.59,'252e42')
+    for s in [-1,1]:
+     f.panel(x+.416*s,-.255,.16,.812,2.46,'737785',19)
+     f.box(x+.11*s,-.309,1.1,.048,.072,.35,'acb3ac')
+    f.box(x,-.481,2.722,2.263,1.034,.135,'293a67',19)
+    f.box(x,-.395,0,2.12,.99,.198,'9a9791',5)
+  if i in (1,3,6):
+   for j in [.238,.386 if i==6 else .428,.588,.828]:
+    x=site.lengths[i]*j-u
+    if not 1<x<L-1:continue
     f.box(x,-.137,6.386,1.311,.278,.913,'6c6457',19)
     for k in range(6):f.panel(x,-.29,6.456+k*.132,1.267,.057,'3e4446')
-   continue
-  C=L*.5
-  # A tiled golden band wraps the façade. The raised central part covers a recessed entry.
-  f.panel(C,-.012,6.01,L,H-6.01,gold,19)
-  f.panel(C,-.033,5.877,63.65,H-5.877,blue,19)
-  for k in range(1,6):f.panel(C,-.051,5.91+k*.81,L,.016,'775e49')
-  # Upper ribbon glazing above the entrance.
-  rt_window(f,C,-.12,6.029,15.69,3.374,10,[.702,1.52,2.32],'89979b','343d45',.063)
-  for s in [-1,1]:
-   x=C+s*41.13
-   f.tube((x,-.02,8.505),(x,-.334,8.505),1.891,navy,0,42,caps=True)
-   for j in range(31):
-    a=.34+(2*pi-.64)*j/31;b=.34+(2*pi-.64)*(j+1)/31
-    f.tube((x+1.504*sin(a),-.411,8.505+1.504*cos(a)),(x+1.504*sin(b),-.411,8.505+1.504*cos(b)),.055,'f8f3ce',0,5)
-   rt_channel(f,[(x-.39,9.651),(x+.38,9.945),(x-.44,10.318)],-.43,.12,'f6e8b6')
-   rt_sign(f,x,-.409,7.726,2.411,1.61,68,navy,.084)
-  # Two independently framed adverts seen either side of the upper ribbon.
-  for s in [-1,1]:
-   X=C+s*22.525
-   f.box(X,-.102,6.314,16.996,.157,4.014,'4d5263',19,27)
-   f.panel(X,-.193,6.393,16.814,3.847,'f1c437' if s>0 else '21356e')
-   if s>0:
-    rt_sign(f,X-3.958,-.304,8.06,8.28,1.537,69,'f1c437')
-    rt_sign(f,X-3.958,-.302,6.782,8.28,1.23,70,'f1c437')
-    rt_sign(f,X+3.322,-.323,6.821,5.59,2.972,71,blue)
-    f.tube((X+6.51,-.258,8.188),(X+6.51,-.419,8.188),1.221,'ffcd38',0,19,caps=True)
-    f.tube((X+6.51,-.42,8.188),(X+6.51,-.47,8.188),.666,blue,0,17,caps=True)
-   else:
-    rt_sign(f,X-2.83,-.28,6.855,10.47,2.921,1,blue)
-    for j in range(5):
-     x=X+2.87+j*1.04
-     f.panel(x,-.285,6.54,.911,2.32+.68*sin(j*4),['ce3b35','d8ba85','96b777','e7dca7','fbfbf4'][j])
-     f.panel(x,-.295,7.244,.773,.752,'284c87')
-  rt_lenta_crest(f,C,H+.58)
-  # Continuous sill and wings around the walk-in vestibule.
-  for s in [-1,1]:
-   w=L*.5-18.24
-   rt_grid(f,C+s*(18.24+w*.5),-.241,.14,w,6.19,gold,.82,.81,.019,'986d20')
-   w=L*.5-26.62
-   rt_grid(f,C+s*(26.62+w*.5),-.264,.14,w,3.73,blue,.83,.81,.016,'152757')
-   rt_grid(f,C+s*13.16,-.225,.139,10.215,3.705,navy,.743,.787,.021,'192745')
-   f.box(C+s*8.342,.498,.115,.879,1.647,3.738,navy,19)
-   f.box(C+s*8.334,.499,.038,.932,1.657,.47,'655f58',5)
-   for j in range(4):f.box(C+s*8.319,.504,.527+.788*j,.958,1.708,.021,'1b2443')
-   # Blue framing wraps around the side returns.
-   f.box(C+s*18.34,-.747,.12,.251,1.4,3.758,bright,19)
-   f.box(C+s*18.34,-.743,3.878,.25,1.388,2.481,gold,19)
-   f.box(C+s*8.58,-.449,.062,.659,.575,.776,'acaea6',19)
-   f.box(C+s*8.58,-.453,.819,.657,.58,.091,'585a59')
-  rt_pickup(f,C)
-  # Projecting canopy. The tiny rise over the centre is visible from the parking court.
-  strips=46
-  for k in range(strips):
-   u=-18.24+36.48/strips*k
-   v=-18.24+36.48/strips*(k+1)
-   U=6.334+.323*(1-(u/18.241)**2);V=6.334+.323*(1-(v/18.241)**2)
-   a=3.806
-   y=-1.441
-   f.face([(C+u,y+.008,a),(C+v,y+.008,a),(C+v,y+.008,V),(C+u,y+.008,U)],'9d731e')
-   for j in range(4):
-    f.face([(C+u+.008,y,a+(U-a)*j/4+.009),(C+v-.008,y,a+(V-a)*j/4+.009),
-      (C+v-.008,y,a+(V-a)*(j+1)/4-.009),(C+u+.008,y,a+(U-a)*(j+1)/4-.009)],gold,19)
-   f.face([(C+u,y,U),(C+v,y,V),(C+v,.05,V),(C+u,.05,U)],'93896d',19)
-  f.box(C,.061,3.71,36.48,3.02,.119,'a9a596',19)
-  rt_letters(f,'ВХОД',C,-1.561,4.869,1.612,.626,'223e7a','233668',.128)
-  rt_sign(f,C-22.084,-.438,4.733,2.206,.96,66,gold)
-  rt_sign(f,C+21.38,-.438,4.733,3.753,.96,65,gold)
-  rt_sign(f,C+32.029,-.438,4.733,2.708,.96,67,gold)
-  for j in range(-5,6):
-   x=C+j*1.55
-   f.tube((x,-.502,3.646),(x,-.502,3.734),.129,'fffadf',16,9,caps=True)
-  f.box(C,.153,.015,16.028,3.333,.164,'8d8981',5)
-  rt_grid(f,C,1.34,3.002,15.965,.762,navy,.76,.75,.025,'141c3b')
-  rt_window(f,C,1.298,2.394,15.848,.612,13,(),'687070','223c78',.067)
-  u=C-7.924
-  for j,w in enumerate((2.116,1.202,2.391,4.43,2.391,1.202,2.116)):
-   x=u+w*.5
-   if j in (0,6):rt_doors(f,x,1.083,.182,w,2.173,'233979',True)
-   elif j in (2,4):
-    rt_window(f,x,1.051,.212,w,2.171,2,(),'718080','234791',.076)
-    f.box(x,.951,2.316,w*2,.113,.087,'819094',19)
-    f.box(x,.864,2.305,.222,.102,.066,'252e32')
-   else:rt_window(f,x,1.174,.209,w,2.183,3 if j==3 else 1,(),'637077','263e81',.062)
-   u+=w
-  f.box(C,-.246,.178,11.095,2.343,.018,'928d84',19)
-  for sign in (-1,1):f.box(C+sign*1.451,-.246,.196,.482,2.333,.006,'544f4a',0,16)
-  for j in range(23):f.box(C,-1.354+j*.099,.196,11.014,.013,.009,'706c64',19,16)
-  # The line of floodlights and exposed roof plant remain visible from above.
-  for j in range(-9,10):
-   x=C+j*4.817
-   f.box(x,-.224,H-.107,.061,.585,.064,'747067')
-   f.box(x,-.486,H-.195,.357,.238,.125,'434849')
-   f.box(x,-.49,H-.211,.285,.163,.034,'eceddd',16)
-  for y in [18.6,45.34,72.9]:
-   f.box(C,y,H-.31,88.26,.423,.234,'aca89d',19)
-   for j in range(4):
-    x=9.28+25.56*j
-    f.box(x,y+.02,H-.25,4.29,2.379,.307,'817f78',19)
-    f.box(x,y+.02,H+.041,4.19,2.276,.103,'cdcbc1',19)
-    for r in [-1.1,0,1.1]:f.box(x+r,y,H+.102,.037,2.275,.064,'97958b')
-  for j in range(6):rt_roof_unit(f,55.2+3.21*(j%2),79.19+2.469*(j//2),H-.31,1.35)
-  for x in [6,65,76,83]:
-   for y in [6.37,74.7,85.66]:rt_exhaust(f,x,y,H-.31)
-  for j in range(19):f.box(C,j*4.79+2,H-.307,L-.486,.034,.018,'99968e')
+ L=site.width
+ f.frame(*site.origin(2,0,site.setback))
+ cap(L,H)
+ C=L*.5
+ # A tiled golden band wraps the façade. The raised central part covers a recessed entry.
+ f.panel(C,-.012,6.01,L,H-6.01,gold,19)
+ f.panel(C,-.033,5.877,63.65,H-5.877,blue,19)
+ for k in range(1,7):f.panel(C,-.051,6.05+k*.81,L,.016,'775e49')
+ # Upper ribbon glazing above the entrance.
+ rt_window(f,C,-.12,6.701,15.827,3.393,9,[1.081,2.252],'89979b','343d45',.063)
+ for s in [-1,1]:
+  x=C+s*(C-4.11)
+  f.tube((x,-.02,8.712),(x,-.334,8.712),1.891,navy,0,42,caps=True)
+  for j in range(31):
+   a=.34+(2*pi-.64)*j/31;b=.34+(2*pi-.64)*(j+1)/31
+   f.tube((x+1.504*sin(a),-.411,8.712+1.504*cos(a)),(x+1.504*sin(b),-.411,8.712+1.504*cos(b)),.055,'f8f3ce',0,5)
+  rt_channel(f,[(x-.39,9.858),(x+.38,10.152),(x-.44,10.525)],-.43,.12,'f6e8b6')
+  rt_sign(f,x,-.409,7.933,2.411,1.61,68,navy,.084)
+ for pos in (L-1.871,L-.785):
+  f.box(pos,-.336,6.491,.945,.582,.527,'bbbab3',19)
+  f.tube((pos,-.623,6.746),(pos,-.655,6.746),.216,'41484b',19,12,caps=True)
+ # Two independently framed adverts seen either side of the upper ribbon.
+ for s in [-1,1]:
+  X=C+s*22.486
+  f.box(X,-.137,6.771,16.854,.106,4.327,'4a5660',19,27)
+  f.panel(X,-.208,6.843,16.707,4.178,'f1c437' if s>0 else '21356e')
+  if s>0:
+   f.panel(X-3.958,-.219,8.51,8.28,1.537,white,11,69)
+   f.panel(X-3.958,-.219,7.232,8.28,1.23,white,11,70)
+   f.panel(X+3.322,-.219,7.271,5.59,2.972,white,11,71)
+   f.tube((X+6.51,-.209,8.638),(X+6.51,-.227,8.638),1.221,'ffcd38',0,19,caps=True)
+   f.tube((X+6.51,-.228,8.638),(X+6.51,-.239,8.638),.666,blue,0,17,caps=True)
+  else:
+   f.panel(X-2.83,-.219,7.305,10.47,2.921,white,11,1)
+   for j in range(5):
+    x=X+2.87+j*1.04
+    f.panel(x,-.221,6.99,.911,2.32+.68*sin(j*4),['ce3b35','d8ba85','96b777','e7dca7','fbfbf4'][j])
+    f.panel(x,-.232,7.694,.773,.752,'284c87')
+ rt_lenta_crest(f,C,H+.763)
+ site.braces(f)
+ for j in range(-9,10):
+  x=C+j*4.817
+  f.box(x,-.224,H-.107,.061,.585,.064,'747067')
+  f.box(x,-.486,H-.195,.357,.238,.125,'434849')
+  f.box(x,-.49,H-.211,.285,.163,.034,'eceddd',16)
+ f.frame(*site.origin(2))
+ f.box(C,.128,5.991,L,.178,.343,'a7987c',19)
+ for s in (-1,1):
+  f.box(C+s*(C+18.24)/2,-.081,6.321,C-18.24,.421,.071,'c29a5d',19)
+ # Continuous sill and wings around the walk-in vestibule.
+ for s in [-1,1]:
+  w=L*.5-18.24
+  rt_grid(f,C+s*(18.24+w*.5),-.241,.14,w,6.19,gold,.82,.81,.019,'986d20')
+  w=L*.5-26.62
+  rt_grid(f,C+s*(26.62+w*.5),-.264,.14,w,3.73,blue,.83,.81,.016,'152757')
+  rt_grid(f,C+s*13.16,-.225,.139,10.215,3.705,navy,.743,.787,.021,'192745')
+  f.box(C+s*8.342,.498,.115,.879,1.647,3.738,navy,19)
+  f.box(C+s*8.334,.499,.038,.932,1.657,.47,'655f58',5)
+  for j in range(4):f.box(C+s*8.319,.504,.527+.788*j,.958,1.708,.021,'1b2443')
+  # Blue framing wraps around the side returns.
+  f.box(C+s*18.34,-.747,.12,.251,1.4,3.758,bright,19)
+  f.box(C+s*18.34,-.743,3.878,.25,1.388,2.481,gold,19)
+  f.box(C+s*8.58,-.449,.062,.659,.575,.776,'acaea6',19)
+  f.box(C+s*8.58,-.453,.819,.657,.58,.091,'585a59')
+ rt_pickup(f,C)
+ # Projecting canopy. The tiny rise over the centre is visible from the parking court.
+ strips=46
+ for k in range(strips):
+  u=-18.24+36.48/strips*k
+  v=-18.24+36.48/strips*(k+1)
+  U=6.334+.323*(1-(u/18.241)**2);V=6.334+.323*(1-(v/18.241)**2)
+  a=3.806
+  y=-1.441
+  f.face([(C+u,y+.008,a),(C+v,y+.008,a),(C+v,y+.008,V),(C+u,y+.008,U)],'9d731e')
+  for j in range(4):
+   f.face([(C+u+.008,y,a+(U-a)*j/4+.009),(C+v-.008,y,a+(V-a)*j/4+.009),
+     (C+v-.008,y,a+(V-a)*(j+1)/4-.009),(C+u+.008,y,a+(U-a)*(j+1)/4-.009)],gold,19)
+  f.face([(C+u,y,U),(C+v,y,V),(C+v,.05,V),(C+u,.05,U)],'93896d',19)
+  f.face([(C+v,.05,5.983),(C+u,.05,5.983),(C+u,.05,U),(C+v,.05,V)],'998462',19)
+ f.box(C,.061,3.71,36.48,3.02,.119,'a9a596',19)
+ rt_letters(f,'ВХОД',C,-1.561,4.869,1.612,.626,'223e7a','233668',.128)
+ rt_sign(f,C-22.084,-.438,4.733,2.206,.96,66,gold)
+ rt_sign(f,C+21.38,-.438,4.733,3.753,.96,65,gold)
+ rt_sign(f,C+32.029,-.438,4.733,2.708,.96,67,gold)
+ for j in range(-5,6):
+  x=C+j*1.55
+  f.tube((x,-.502,3.646),(x,-.502,3.734),.129,'fffadf',16,9,caps=True)
+ f.box(C,.153,.015,16.028,3.333,.164,'8d8981',5)
+ rt_grid(f,C,1.34,3.002,15.965,.762,navy,.76,.75,.025,'141c3b')
+ rt_window(f,C,1.298,2.394,15.848,.612,13,(),'687070','223c78',.067)
+ u=C-7.924
+ for j,w in enumerate((2.116,1.202,2.391,4.43,2.391,1.202,2.116)):
+  x=u+w*.5
+  if j in (0,6):rt_doors(f,x,1.083,.182,w,2.173,'233979',True)
+  elif j in (2,4):
+   rt_window(f,x,1.051,.212,w,2.171,2,(),'718080','234791',.076)
+   f.box(x,.951,2.316,w*2,.113,.087,'819094',19)
+   f.box(x,.864,2.305,.222,.102,.066,'252e32')
+  else:rt_window(f,x,1.174,.209,w,2.183,3 if j==3 else 1,(),'637077','263e81',.062)
+  u+=w
+ f.box(C,-.246,.178,11.095,2.343,.018,'928d84',19)
+ for sign in (-1,1):f.box(C+sign*1.451,-.246,.196,.482,2.333,.006,'544f4a',0,16)
+ for j in range(23):f.box(C,-1.354+j*.099,.196,11.014,.013,.009,'706c64',19,16)
+ site.plant(f)
  return f
 
 def rt_medical(data):
@@ -796,15 +804,18 @@ def rt_45(data):
  return f
 
 def rt_service(data):
- # Only the footprint and roof are well established. Adaptable infill, no shop claim.
+ # 56И. Single low sheet plane, SW return and a lower adjoining rear roof.
+ # The gutter direction, clear heights and entrances remain estimates.
  f=Form();p=data['outline']
- h=3.544;rise=.995
+ low=3.604
+ rise=.325
  for i in range(4):
   L=rt_edge(f,p,i);C=L*.5
+  h=low+(rise if i==2 else 0)
   f.panel(C,0,-.561,L,h+.568,'acab9b',6)
   f.box(C,-.047,-.314,L+.019,.098,.797,'625f56',5)
   if i in (1,3):
-   f.face([(0,0,h),(L,0,h),(C,0,h+rise)],'a4abb0',19)
+   f.face([(0,0,h),(L,0,h),(L if i==1 else 0,0,h+rise)],'a4abb0',19)
    if i==1:
     f.box(C-2.61,-.161,.062,1.357,.334,2.325,'373e45',19)
     f.panel(C-2.61,-.339,.163,1.195,2.131,'52616c',19)
@@ -812,13 +823,12 @@ def rt_service(data):
     f.box(C-2.62,-.488,2.464,1.576,1.092,.127,'5f7481',19)
     rt_window(f,C+.944,-.123,1.552,2.612,1.205,3,[],'727e85','62717c')
    else:
-    for k in (2.373,7.791):
-     f.panel(k,-.03,2.369,1.499,.673,'393e41')
-     for j in range(8):f.panel(k,-.048,2.416+j*.071,1.368,.033,'777979')
+    f.panel(7.791,-.03,2.369,1.499,.673,'393e41')
+    for j in range(8):f.panel(7.791,-.048,2.416+j*.071,1.368,.033,'777979')
   else:
-   for x in [.282,L-.316]:rt_pipe(f,x,h+.01,'788994',-.245)
-   f.box(C,-.201,h-.151,L+.327,.336,.225,'667f90',19)
+   f.box(C,-.19,h-.153,L+.327,.336,.188,'84959b',19)
    if i==0:
+    for x in [.282,L-.316]:rt_pipe(f,x,h+.01,'788994',-.245)
     for x in [2.994,7.845,12.708,17.598]:
      f.box(x,-.099,.033,4.014,.219,3.289,'464a4b',19)
      f.panel(x,-.213,.15,3.729,3.043,'818b90',19)
@@ -827,15 +837,37 @@ def rt_service(data):
      f.box(x,-.297,3.288,.493,.388,.134,'424647')
      f.panel(x,-.5,3.296,.432,.097,'dedecd')
    else:
-    for j in range(5):rt_window(f,2.548+j*4.276,-.088,2.321,2.215,.717,3,[],'6b7e8a','72838e')
- L=rt_edge(f,p,0);width=math.dist(p[1],p[2])
- for s in [-1,1]:
-  y=width/2+s*(width/2+.263)
-  f.face([(-.24,y,h),(L+.24,y,h),(L+.24,width/2,h+rise),(-.24,width/2,h+rise)],'7f98aa',19)
-  for j in range(39):
-   f.tube((j*.575,y,h),(j*.575,width/2,h+rise),.021,'8399ab',19,4)
- f.box(L/2,width/2,h+rise-.019,L+.607,.244,.107,'617a90',19)
- for x in [2.592,14.104]:rt_exhaust(f,x,width*.55,h+rise-.271,.775,.157)
+    for j in range(3):rt_window(f,2.548+j*4.276,-.088,2.321,2.215,.717,3,[],'6b7e8a','72838e')
+ L=rt_edge(f,p,0);W=math.dist(p[1],p[2])
+ def z(y):return low+rise*y/W
+ def cover(a,b,c,d,h,k,col):
+  f.face([(a,c,h),(b,c,h),(b,d,k),(a,d,k)],col,19)
+  for y,t in [(c,h),(d,k)]:
+   f.box((a+b)/2,y,t-.085,b-a,.083,.089,'7a878d',19)
+  for x in (a,b):
+   f.tube((x,c,h-.041),(x,d,k-.041),.053,'7a878d',19,6)
+  n=round((b-a)/.576)
+  for j in range(1,n):
+   x=a+(b-a)*j/n
+   f.tube((x,c,h),(x,d,k),.019,'9eacb3',19,4)
+ a,c=-3.676,4.543
+ f.box((a+.09)/2,(W+c)/2,-.55,.09-a,W-c,z(c)+.55,'a8a69b',6,13)
+ f.box((a+.09)/2,(W+c)/2,-.17,.14-a,W-c+.089,.61,'777469',5,13)
+ f.face([(a,W,z(c)),(a,c,z(c)),(a,W,z(W))],'a4abb0',19)
+ f.panel((a+.03)/2,W,z(c),.03-a,z(W)-z(c),'a4abb0',19,reverse=True)
+ f.box(4.102,W+2.054,-.65,6.32,4.252,3.262,'aaa699',19,14)
+ f.box(4.102,W+2.054,-.34,6.388,4.313,.662,'746f63',5,14)
+ for x in (.943,7.261):
+  pts=[(x,W-.011,2.569),(x,W+4.184,2.569),(x,W+4.184,2.642),(x,W-.011,2.854)]
+  f.face(pts if x>4 else pts[::-1],'8c8e88',19)
+  f.tube((x,W,2.776),(x,W+4.319,2.559),.081,'797d77',19,6,caps=True)
+ for j in range(10):
+  f.box(.96+j*.698,W+4.212,.251,.046,.075,2.379,'83857e',19)
+ cover(-.24,L+.24,-.55,W+.54,z(-.55),z(W+.54),'95a5ad')
+ cover(-3.894,-.24,4.267,W+.54,z(4.267),z(W+.54),'90a0a7')
+ cover(.781,7.424,W-.018,W+4.401,2.874,2.648,'a6a397')
+ x,y=10.224,W-.857
+ rt_exhaust(f,x,y,z(y)-.039,.669,.152)
  return f
 
 def retail_building(data):
@@ -895,21 +927,23 @@ def retail_colliders(b):
    bay(2,C+s*8.334,.932,.342,3.853)
    bay(2,C+s*8.58,.659,.743,.91)
   bay(2,C,16.028,1.514,.179)
-  for fraction in (.202,.271,.34,.534,.603,.672):
-   x=length(0)*fraction
-   bay(0,x,4.44,.31,4.483)
-   bay(0,x,3.77,.462,4.3)
-   bay(0,x,4.22,.71,.754)
+  from lenta import Market
+  site=Market(p)
+  p=site.p
+  for x in site.bays:
+   bay(6,x,4.44,.31,4.483)
+   bay(6,x,3.77,.462,4.3)
+   bay(6,x,4.22,.71,.754)
    for s in (-1,1):
-    bay(0,x+s*1.93,.249,.69,4.267)
-    bay(0,x+s*1.63,.181,.828,.875,.526)
+    bay(6,x+s*1.93,.249,.69,4.267)
+    bay(6,x+s*1.63,.181,.828,.875,.526)
   for i in (1,3):
    for fraction in (.143,.794):
     x=length(i)*fraction
     bay(i,x,1.87,.255,2.72)
     bay(i,x,2.12,.89,.198)
-  for i in (0,1,3):
-   for j in range(1,9):drain(i,j*length(i)/9)
+  for i in (0,1,3,4,5,6,7):
+   for x in site.pipes(i):drain(i,x)
  elif key==894952980:
   if abs(length(0)-34)>2:p=[[67,-68],[101,-68],[101,-51],[67,-51]]
   L=length(1);w=.229*L;C=.252*L+.5*w
@@ -1014,7 +1048,9 @@ def retail_colliders(b):
   for x in (2.994,7.845,12.708,17.598):bay(0,x,4.014,.226,3.322)
   bay(1,length(1)*.5-2.61,1.357,.328,2.387)
   bay(1,length(1)*.5+.944,2.677,.219,2.757)
-  for i in (0,2):
-   for x in (.282,length(i)-.316):drain(i,x,.245)
+  for x in (.282,length(0)-.316):drain(0,x,.245)
+  # Lower rear store and the later return at the southwest end.
+  bay(2,length(2)-4.102,6.388,4.216)
+  bay(3,(length(3)-4.543)*.5,length(3)-4.543,3.717)
  return rings
 

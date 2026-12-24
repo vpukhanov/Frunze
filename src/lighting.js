@@ -175,6 +175,31 @@ void main(){
   float track=fract((abs(cross)-6.3)/3.48);
   float wear=smoothstep(.08,.25,abs(track-.5))*smoothstep(5.,7.,abs(cross))*(1.-smoothstep(16.,19.,abs(cross)));
   c=(base-.045*wear)*vec3(.988,.993,1.01);
+  // The parcel centre forecourt is laid in running bond, with a
+  // single band of headers separating the pavers from the gravel.
+  // The local axes follow the angled shopfront.
+  if(st.y>392. && st.x>221. && st.x<270.){
+      vec2 delta=st-vec2(262.7,421.47);
+      vec2 block=vec2(dot(delta,vec2(-.882948,-.469472)),
+                          dot(delta,vec2(.469472,-.882948)));
+      if(block.x> -.43 && block.x<30.24 && block.y> -8.65 && block.y< -1.33){
+          float rim=min(min(block.x+.41,30.2-block.x),block.y+8.62);
+          float face=rim<.24?1.:0.;
+          vec2 courses=mix(block,block.yx,face)/vec2(.24,.12);
+          vec2 footprint=fwidth(courses);
+          float close=1.-smoothstep(.36,1.24,max(footprint.x,footprint.y));
+          courses.x+=.5*fract(.5*floor(courses.y))*2.;
+          vec2 offset=abs(fract(courses+.5)-.5);
+          vec2 lines=1.-smoothstep(vec2(.0,.0),vec2(.027,.052)+.52*footprint,offset);
+          float joint=max(lines.x,lines.y)*close;
+          float shift=(hash(floor(courses))-.49)*close;
+          float dirt=noise(st*.75);
+          float edge=1.-smoothstep(.04,.78,rim+.38*dirt);
+          c=(.618+.096*shift-.097*joint-.063*face-.064*edge
+             +.34*grain+.21*micro+.078*(dirt-.5))*vec3(1.05,1.008,.965);
+          if(bump>.001)n=grooves(n,(shift*.0028-.0036*joint)*bump*close);
+      }
+  }
   // The 51 к4 forecourt is dusty and worn through to the hard surface.
   // Local x follows the wall. Positive y runs past the posts into the yard.
   // Keep the surveyed grade under the parked vehicles. See tools/architecture/shops_evidence.md.

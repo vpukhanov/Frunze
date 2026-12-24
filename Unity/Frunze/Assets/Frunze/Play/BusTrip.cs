@@ -24,6 +24,7 @@ namespace Frunze
         public bool Waiting {get; private set;}
         public float Speed=>Coach?.speed??0;
         public float Approach=>Waiting?line.NearestArrival(origin):0;
+        internal Traffic.Arrival Arrival=>Waiting?line.Forecast(origin):default;
         public bool CanStepOut=>Active && Coach.Servicing && Coach.Berth.opening>.9f && !Coach.Berth.Departing;
         public bool Boarding=>Active && Coach.Servicing && Coach.Berth==origin;
         public bool Arriving=>Active && Coach.Servicing && Coach.Berth==destination;
@@ -138,7 +139,7 @@ namespace Frunze
         }
 
         // Aim from the headrest, just below the eye line of the standing
-        // passengers. Seats are taken from the BusSaloon row spacing.
+        // passengers. Seats are taken from the Blender seat rows.
         void Pose(float moved)
         {
             float kneel=Coach.Servicing?BusBody.Kneel*Coach.Berth.opening:0;

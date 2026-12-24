@@ -49,7 +49,7 @@ def create_relief(world):
  # Even on a slope the walls and roof planes are always horizontal.
  base=surface.copy(); accumulated=np.zeros_like(base);weights=np.zeros_like(base)
  for b in world['buildings']:
-  shape=Polygon(b['outline'])
+  shape=Polygon(b.get('gradePad',b['outline']))
   if not shape.is_valid:shape=shape.buffer(0)
   x0,y0,x1,y1=shape.bounds
   spread=24 if b['id']==481261831 else 18 if b['id']==99779099 else 15
@@ -105,7 +105,7 @@ def create_relief(world):
  # Second pass ties the visible base precisely to the median rendered foundation.
  ht=sampler(result)
  for b in world['buildings']:
-  values=[ht(*p) for p in b['outline']]
+  values=[ht(*p) for p in b.get('gradePad',b['outline'])]
   b['base']=round(float(np.median(values)),3)
   b['low']=round(float(min(values)),3)
   b['high']=round(float(max(values)),3)

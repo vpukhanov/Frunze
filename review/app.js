@@ -4,7 +4,7 @@ import {ReviewStore,Conflict,uid,same,fields,prompt,importFeatures} from './stor
 import {View} from './view.js'
 import {paint,drawing,current,handleAt,featureAt,snap} from './overlay.js'
 import {icon,putIcons} from './icons.js'
-import {installComparisons} from './buildings.js'
+import {installComparisons,reviewGroup} from './buildings.js'
 import {byWay} from './sites.js'
 
 const el=id=>document.getElementById(id)
@@ -135,7 +135,7 @@ document.querySelector('[data-layer="boundary"]').addEventListener('change',e=>{
 window.addEventListener('hashchange',()=>{
   if(!view)return
   compareCoverage(location.hash==='#coverage')
-  comparisons?.deepLink()
+  if(!reviewLink())comparisons?.deepLink()
 })
 function reset(mode='pan') {
   Object.assign(state,{page:'',mode,draft:null,drawing:[],inspection:null,hover:null})
@@ -552,15 +552,24 @@ function inspect(point,place,zoom=false,prop=null) {
   view.fitted=false
   view.refresh()
 }
+function reviewLink(){
+  if(!['#reviews','#reviews/active'].includes(location.hash))return false
+  // On reload, a recovered edit takes precedence over a shortcut.
+  if(!dirty() && !store.busy){
+    Object.assign(filters,{q:'',kind:'',status:location.hash==='#reviews/active'?'active':''})
+    reviews()
+  }
+  return true
+}
 function reviews() {
   reset()
   openPanel('list',`<div class="panelHead row"><h2>Reviews</h2>${btn('fitList','fit','Fit shown reviews')}${btn('close','close','Close reviews')}</div>
-    <div id="filters">
-      <div class="searchFilter">${icon('search',17)}<input id="filter" type="search" placeholder="Find a comment or ID" aria-label="Find a comment or ID" value="${escape(filters.q)}"></div>
+    <div class="scroll" id="reviewMatches"><div id="filters">
+      <div class="searchFilter">${icon('search',17)}<input id="filter" type="search" placeholder="Comment, building or ID" aria-label="Find a comment, building or ID" value="${escape(filters.q)}"></div>
       <div class="row"><select aria-label="Filter by type" id="kindFilter">${opts({'':'All types',...fields.kind},filters.kind)}</select>
-      <select aria-label="Filter by status" id="statusFilter">${opts({'':'All statuses',...fields.status},filters.status)}</select></div>
+      <select aria-label="Filter by status" id="statusFilter">${opts({'':'All statuses',active:'Unresolved',...fields.status},filters.status)}</select></div>
     </div>
-    <div id="list" class="scroll"></div>
+    <div id="list"></div></div>
     <div class="panelFoot row"><button class="secondary" id="copyPrompt">${icon('copy',16)} Copy prompt for Codex</button></div>`)
   el('close').onclick=()=>reset()
   el('copyPrompt').onclick=()=>copy(prompt,'Prompt copied')
@@ -569,27 +578,52 @@ function reviews() {
   renderList()
 }
 function renderList() {
+  const query=filters.q.toLowerCase().trim()
   const rows=store.features.filter(f=>{
     const p=f.properties
-    return (!filters.status||p.status===filters.status) && (!filters.kind||p.kind===filters.kind) &&
-      [f.id,p.comment,p.location?.address,p.footprintName].join(' ').toLowerCase().includes(filters.q.toLowerCase().trim())
+    if(filters.kind&&p.kind!==filters.kind)return false
+    if(filters.status==='active')return p.status!=='resolved'
+    return !filters.status||p.status===filters.status
+  }).map(feature=>({feature,sites:comparisons?.forReview(feature)??[]})).filter(({feature,sites})=>{
+    if(!query)return true
+    const p=feature.properties
+    return [feature.id,p.comment,p.location?.address,p.footprintName,...sites.flatMap(s=>[s.name,s.detail,s.id])]
+      .some(word=>String(word??'').toLowerCase().includes(query))
   })
   const rank=p=>(p.status==='resolved'?10:0)+(p.priority==='high'?0:1)
-  rows.sort((a,b)=>rank(a.properties)-rank(b.properties)||Date.parse(b.properties.updatedAt)-Date.parse(a.properties.updatedAt))
+  rows.sort(({feature:a},{feature:b})=>rank(a.properties)-rank(b.properties)||Date.parse(b.properties.updatedAt)-Date.parse(a.properties.updatedAt))
   el('fitList').disabled=!rows.length
-  el('fitList').onclick=()=>view.fit(rows.flatMap(coords))
+  el('fitList').onclick=()=>view.fit(rows.flatMap(r=>coords(r.feature)))
   el('filters').hidden=!store.features.length
-  el('list').innerHTML=rows.map(f=>{
+  const group=reviewGroup(rows)
+  const count=(n,word)=>n+' '+word+(n===1?'':'s')
+  const batch=group.length?`<button id="compareList" aria-haspopup="dialog">
+    ${icon('building',18)}<span>Compare ${count(group.length,'building')}</span>${icon('right',18)}
+  </button>`:''
+  const cards=rows.map(({feature:f,sites})=>{
     const p=f.properties
     const addition=p.kind==='extension'?addedArea(coords(f)):null
     const label=addition===null?'No comment':addition<.01?'Included in this map':areaText(addition)+' to add'
+    const s=sites.find(site=>site.id===p.sourceWayId)??sites[0]
+    const camera=s&&(s.views.includes(p.comparison)?p.comparison:s.views[0])
+    const names=sites.map(site=>site.name)
+    const caption=names.slice(0,2).join(', ')+(names.length>2?' + '+(names.length-2)+' more':'')
+    const shots=new Set(sites.flatMap(site=>site.views)).size
+    const detail=sites.length>1?count(sites.length,'building'):s?.name
+    const models=s?`<span class="modelSummary">
+      <img src="/frames/${camera}-after.jpg" alt="" loading="lazy">
+      <span>${escape(detail)} · ${count(shots,'view')}<small>${escape(sites.length>1?caption:s.detail)}</small></span>
+    </span>`:''
     return `<button class="reviewRow" data-id="${escape(f.id)}">
       <span class="row">${typeBadge(p.kind)}${p.priority==='high'?'<span class="high">'+icon('flag',13)+' High</span>':''}<small class="status ${p.status}">${fields.status[p.status]}</small></span>
       <strong>${escape(p.comment||p.footprintName||p.location?.address||label)}</strong>
+      ${models}
       <span class="row between"><small class="mono">#${escape(f.id.slice(0,8))}</small><small>${escape(date(p.updatedAt))}</small></span>
     </button>`
   }).join('') || (store.features.length?'<p class="empty">No matching reviews</p>':
     '<div class="empty">'+icon('reviews',32)+'<h3>No reviews yet</h3><p>Add a pin, draw an area or mark an extension.</p><button id="first" class="secondary">'+icon('pin',17)+' Add a pin</button></div>')
+  el('list').innerHTML=batch+cards
+  if(group.length)el('compareList').onclick=()=>comparisons.showGroup(group)
   for(const b of el('list').querySelectorAll('[data-id]')) b.onclick=()=>openFeature(store.find(b.dataset.id))
   if(el('first'))el('first').onclick=()=>start('pin')
 }
@@ -783,7 +817,7 @@ async function init() {
     tools()
     restore()
     if(location.hash==='#coverage')compareCoverage(true)
-    else comparisons?.deepLink()
+    else if(!reviewLink())comparisons?.deepLink()
   }catch(err){
     el('loading').hidden=false
     el('loading').textContent='Map unavailable · '+err.message+'. Check local assets and reload.'

@@ -13,6 +13,7 @@ namespace Frunze
         static readonly int[] Models={1,4,2,0,6,1,7,5,1};
         const int PerLane=10, Bus=3;
         internal const float LaneWidth=3.41f;
+        const float BusAcceleration=1.48f,BerthDeceleration=1.55f;
 
         internal sealed class Path
         {
@@ -89,11 +90,11 @@ namespace Frunze
         readonly List<TransitStop> stops=new();
         readonly StreetBatch[] batches=new StreetBatch[Types.Length];
         readonly Pavement road;
-        readonly Mesh originalBus;
         readonly Journey journey;
         readonly TransitRiders riders;
         readonly BusPlatform platforms;
-        BusBody coach;
+        readonly List<PlatformDisplay> displays;
+        float startTime;
         internal VehicleView nearVehicles;
         float elapsed;
         bool disposed,hidden,show=true,firstWalk;
@@ -126,7 +127,6 @@ namespace Frunze
         {
             district.ReadSurvey();
             road=district.Terrain;
-            originalBus=district.street.Get("Bus");
             journey=Application.isPlaying?Object.FindAnyObjectByType<Journey>():null;
             firstWalk=journey && journey.district==district && !journey.Started;
             riders=new TransitRiders(district);
@@ -156,6 +156,7 @@ namespace Frunze
                     }
 
             platforms=new BusPlatform(stops,road);
+            displays=PlatformDisplay.Locate(stops,district);
             foreach(var path in routes)
             {
                 path.stops.Sort((a,b)=>a.s.CompareTo(b.s));
@@ -201,6 +202,7 @@ namespace Frunze
 
         void StartService()
         {
+            startTime=elapsed;
             requested=null;
             foreach(var stop in stops)stop.Reset();
             foreach(var v in cars)
@@ -226,7 +228,7 @@ namespace Frunze
                     v.remaining=best;
                     if(v.target>=0)
                     {
-                        v.speed=Min(v.speed,Sqrt(3.1f*best));
+                        v.speed=Min(v.speed,Sqrt(2*BerthDeceleration*best));
                         if(best<v.path.Length/5)
                         {
                             v.onboard[0]=v.Berth.LocalStyle(5);
@@ -403,7 +405,7 @@ namespace Frunze
                 room=Min(room,to);
                 // Target the speed at the *end* of the trapezoidal step.
                 // This keeps the last centimetres at the same deceleration.
-                goal=Min(goal,Max(0,Sqrt(3.1f*to)-1.55f*dt));
+                goal=Min(goal,Max(0,Sqrt(2*BerthDeceleration*to)-BerthDeceleration*dt));
             }
             if(driver.HasValue || agl<3.5f && !OnFootway(v,eye))
             {
@@ -421,7 +423,7 @@ namespace Frunze
                 room=Min(room,stoppingDistance);
                 goal=Min(goal,Max(0,Sqrt(2*StopRate*stoppingDistance)-StopRate*dt));
             }
-            float rate=goal<v.speed?v==requested?StopRate:4.1f:v.IsBus?1.48f:2.22f;
+            float rate=goal<v.speed?v==requested?StopRate:4.1f:v.IsBus?BusAcceleration:2.22f;
             v.planned=MoveTowards(v.speed,goal,dt*rate);
             v.advance=(v.speed+v.planned)*.5f*dt;
             if(v.advance>=room){v.advance=room;v.planned=0;}
@@ -555,7 +557,6 @@ namespace Frunze
             if(live)platforms.Show(material);
             if(passengerFrame!=Time.frameCount)Advance(eye,agl,dt);
             foreach(var batch in batches)batch.Clear();
-            coach?.Clear();
             int count=0;
             float radius=agl>26?520:330;
             Car riding=journey?journey.Trip?.Coach:null;
@@ -583,10 +584,9 @@ namespace Frunze
                         if(nearVehicles.Add(spec,pose,tint,motor,dist,speed:v.speed)){count++;continue;}
                     }
                 }
-                if(live && v.IsBus && dist<105*105 && originalBus.isReadable)
+                if(live && v.IsBus && nearVehicles!=null && dist<BusBody.DetailRange*BusBody.DetailRange)
                 {
-                    coach??=new BusBody(originalBus);
-                    coach.Add(v,p,rot,elapsed,v==riding);
+                    nearVehicles.Coach.Add(v,p,rot,elapsed,v==riding);
                 }
                 else
                 {
@@ -597,7 +597,9 @@ namespace Frunze
                 count++;
             }
             foreach(var batch in batches)batch.Submit(material);
-            coach?.Submit(nearVehicles?.CoachPaint??material,nearVehicles?.CoachGlass);
+            if(live && nearVehicles!=null)
+                foreach(var display in displays)
+                    display.Show(this,eye,elapsed-startTime,journey?journey.district.afternoon:1,nearVehicles.Signage);
             if(show && live)riders.Draw(stops,eye,agl,material);
             else riders.Hide();
             return count;
@@ -611,7 +613,7 @@ namespace Frunze
             disposed=true;
             riders.Dispose();
             platforms.Dispose();
-            coach?.Dispose();
+            foreach(var display in displays)display.Dispose();
         }
     }
 }

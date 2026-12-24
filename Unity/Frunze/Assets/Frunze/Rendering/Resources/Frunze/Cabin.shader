@@ -3,6 +3,7 @@ Shader "Frunze/Cabin"
     Properties
     {
         [NoScaleOffset] _Horizon ("Sky", 2D) = "white" {}
+        [NoScaleOffset] _Service ("City bus displays", 2D) = "black" {}
         [NoScaleOffset] _Views ("Street panorama strips", 2DArray) = "" {}
         [NoScaleOffset] _Plates ("Plate designs", 2D) = "white" {}
         _Solar ("Sun vector", Vector) = (-.71,.855,-.49,0)

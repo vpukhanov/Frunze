@@ -1,24 +1,38 @@
 # Frunze · Yaroslavl
 
-[**Play Frunze in your browser**](https://vpukhanov.github.io/Frunze/) · [Compare buildings](https://vpukhanov.github.io/Frunze/buildings/) · [Offline download](https://github.com/vpukhanov/Frunze/releases/latest) · [Start beside a car](https://vpukhanov.github.io/Frunze/#drive) · [Visit the bus stop](https://vpukhanov.github.io/Frunze/#bus) · [Ride a bus](https://vpukhanov.github.io/Frunze/#ride) · [Cross the Dunayka](https://vpukhanov.github.io/Frunze/#bridge)
+[**Play in your browser**](https://vpukhanov.github.io/Frunze/) · [Compare buildings](https://vpukhanov.github.io/Frunze/buildings/) · [Download for offline play](https://github.com/vpukhanov/Frunze/releases/latest)
 
-Explore **0.4656 km²** of Yaroslavl around Prospekt Frunze. Walk along the avenue, take a car out of the service yard or fly over the rooftops. The seven-sided boundary includes the footbridge and an extra 37,121 m² east of the original walk. One game unit is one metre.
+Walk, fly or drive through **0.4656 km² of Yaroslavl** around Prospekt Frunze. The seven-sided district includes the Dunayka footbridge and 37,121 m² of land beyond the original four corners. One game unit equals one metre.
 
-![Driving in the service yard](Unity/Images/Driving.jpg)
+[![Line 49 arriving at the stop](Unity/Images/Boarding.jpg)](https://vpukhanov.github.io/Frunze/#ride)
 
-**First visit** · The Unity Web player downloads about 113 MB. Use a recent WebGL 2 browser and give the game focus. On a phone, turn the screen sideways. To play without a connection, extract the offline ZIP and open **Play Frunze.html** in a desktop browser.
+The Unity Web player downloads about 114 MB on first launch. Use a browser with WebGL 2, give the game focus and turn a phone sideways. To play offline, extract the ZIP and open **Play Frunze.html** in a desktop browser. No sign-in is required. The game has no player accounts, Unity Cloud link or game telemetry.
 
-* **Walk and fly.** Use WASD or the arrow keys to move. Hold Shift to move faster. Press J to switch on the jetpack, rise with Space or E and descend with Q or C. Press J again to land.
-* **Drive.** Face moving traffic and press E to flag down a vehicle. Stand beside a slow or stopped vehicle and press E to take the wheel. Use W to accelerate, A and D to turn, S to brake and then reverse, Space for a hard stop, Q for the horn and C to cycle through chase, driver and bonnet views. Select reverse to see the camera guides bend as you steer. At parking speeds, a Front or Rear reading estimates how much farther you can travel at that steering angle. Press E again to pull up and get out. If passengers are boarding, press E to request the seat. Stay beside that bus until the doors clear, or press E again to cancel.
-* **Ride as a passenger.** At a departure stop, press **T** to wait for the next bus. It opens its doors and takes you to the next stop. Look around, press **C** to switch sides and watch the distance count down. Try [Dyadkovo to Leskova](https://vpukhanov.github.io/Frunze/#ride) or the [return trip](https://vpukhanov.github.io/Frunze/#ride-back).
-* **Serve a stop.** In a bus, follow the yellow stop marker on the minimap. Pull up parallel to the kerb and hold the brake at the stop. When both doors close you can continue along the avenue. See the [transit guide](Unity/Transit.md).
-* **Explore.** M opens the map. V opens the street comparisons. H hides the interface, R resets the walk or returns a vehicle to its pickup position, and Esc opens the menu. See the [Unity guide](Unity/README.md) for gamepad and touch controls.
-* **Inspect the buildings.** Press **B** on foot to start the building tour, then **[** or **]** to switch views. Or browse [91 matched comparisons](https://vpukhanov.github.io/Frunze/buildings/) without loading the game. Drag the handle and choose **Play this view** to explore that spot. Try [the Wildberries stairs](https://vpukhanov.github.io/Frunze/#view=shop23a), [the restaurant entrance](https://vpukhanov.github.io/Frunze/#view=pizzanorth), [the pharmacy](https://vpukhanov.github.io/Frunze/#view=pharmacy), [Ilyinsky Lane 25](https://vpukhanov.github.io/Frunze/#view=packages), [the construction site](https://vpukhanov.github.io/Frunze/#view=eastport) or [the tyre workshop](https://vpukhanov.github.io/Frunze/#view=shinkoin). See [references and reconstruction limits](SOURCES.md).
-* **Leave local notes.** Run [the review tool](review/README.md), then open [the map](http://127.0.0.1:48377/). Use a pin for a location, an area for a group of buildings or an extension to propose more walkable land. Saved notes stay on your computer and are excluded from Git and Pages. Press **B** to compare the [35 buildings](http://127.0.0.1:48377/#buildings) or open a saved outline to compare just the models inside it. Select **Comment on building** to include the footprint and viewing angle in a new review.
+## Start exploring
 
-| [Take the wheel](https://vpukhanov.github.io/Frunze/#drive) | [Catch the next bus](https://vpukhanov.github.io/Frunze/#bus) |
+| Start here | Controls |
 | --- | --- |
-| ![Liftback in driver view](Unity/Images/Cabin.jpg) | ![Passengers at the stop](Unity/Images/Boarding.jpg) |
+| [Walk across the Dunayka](https://vpukhanov.github.io/Frunze/#bridge) | Move with **WASD** or the arrow keys. Hold **Shift** to run. **J** toggles the jetpack. Rise with **Space** or **E**, descend with **Q** or **C** and hold **Shift** to boost. |
+| [Drive a car](https://vpukhanov.github.io/Frunze/#drive) | Press **E** beside a stopped vehicle. To flag down moving traffic, face the vehicle and press **E**, then use **E** beside it once it stops. Use **W** to accelerate, **A** and **D** to steer, **S** to brake and reverse, **Space** to stop hard and **Q** for the horn. Press **C** to switch cameras and **E** to get out. |
+| [Ride to Leskova](https://vpukhanov.github.io/Frunze/#ride) or [ride back](https://vpukhanov.github.io/Frunze/#ride-back) | Press **T** at a departure shelter to join or leave the queue. Two southbound displays count down to the next bus. **C** changes seats. **E** lets you off before departure. After one stop you step onto the pavement automatically. |
+| [Drive line 49](https://vpukhanov.github.io/Frunze/#bus) | Press **E** beside the bus. During boarding, stay beside the door to take over once it closes, or press **E** to cancel. Follow the yellow stop marker on the minimap. Pull up parallel to the kerb and hold **Space**. Watch passengers get off at the middle door and board at the front. |
+| [Explore the buildings](https://vpukhanov.github.io/Frunze/#view=packages) | Press **B** on foot and use **[** or **]** to switch views. **V** opens street references. **M** opens the map. **H** hides the interface. **R** recovers a vehicle or resets the walk. **Esc** opens the menu. |
+
+| [Service yard](https://vpukhanov.github.io/Frunze/#drive) | [Bus cabin](https://vpukhanov.github.io/Frunze/#bus) |
+| --- | --- |
+| ![Driving past the tyre workshop](Unity/Images/Driving.jpg) | ![Frunze Avenue from the driving seat](Unity/Images/BusCabin.jpg) |
+
+See the [Unity controls and gamepad guide](Unity/README.md#controls) and [bus service notes](Unity/Transit.md). The headways are simulated. One Leskova platform is shifted 152 m to keep both directions playable inside the district.
+
+## Check a building
+
+The [91-view gallery](https://vpukhanov.github.io/Frunze/buildings/) loads without starting Unity. Drag the divider to compare game renders, use the caption link to check the real location, or choose **Play this view** to visit it. The [sources](SOURCES.md) distinguish observed details from estimates.
+
+| [Frunze 51](https://vpukhanov.github.io/Frunze/buildings/#entry51) | [Ilyinsky Lane 21](https://vpukhanov.github.io/Frunze/buildings/#lane21) | [Лента, Frunze 56Д](https://vpukhanov.github.io/Frunze/buildings/#sign) |
+| --- | --- | --- |
+| ![Tiled entrance and steps](tools/architecture/review/entry51-after.jpg) | ![Bronze loggias and hipped roof](tools/architecture/review/lane21-after.jpg) | ![The two levels above the supermarket entrance](tools/architecture/review/sign-after.jpg) |
+
+Run the [local review map](review/README.md) to add pins, review polygons and proposed extensions. Open [unresolved reviews](http://127.0.0.1:48377/#reviews/active) to compare the buildings in those areas, high priority first. **Comment on building** saves the footprint and viewing angle with your note. The notes stay on your computer and are excluded from Git and Pages.
 
 ## Inside the project
 
@@ -26,7 +40,7 @@ Explore **0.4656 km²** of Yaroslavl around Prospekt Frunze. Walk along the aven
 | --- | --- |
 | Unity game | `Unity/` |
 | [Standalone comparisons](tools/architecture/review/index.html) | Open the HTML from a local clone with its neighbouring images and script. |
-| Blender files | [District](models/Frunze.blend), [35 building overlays](tools/architecture/Buildings.blend), [Nine vehicle interiors and bodies](models/Coachwork.blend) |
+| Blender files | [District](models/Frunze.blend), [35 building overlays](tools/architecture/Buildings.blend), [Nine cars and a city bus](models/Coachwork.blend) |
 | Local map comments and playable extensions | `review/` |
 | Shared geographic data, meshes, imagery and audio | `assets/` |
 | Survey, projection, terrain, OSM, Blender builders and photo references | `tools/` |

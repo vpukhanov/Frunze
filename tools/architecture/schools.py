@@ -35,11 +35,14 @@ def _deck(s,b,p,col,norm,offsets,starts,tri):
     s.triangulation={}
     s.openings=[]
     levels=[]
+    # Contact and atlas packing retain the surveyed roof palette. The
+    # Leskova shed has a distinct red-brown membrane.
+    roofing={432077750:'93a6b4',95867617:'795d52'}
     first=offsets[:-1]
-    top=(col[first,3]==5)&(norm[first,2]>124)&np.isin(col[first,0],[96,102])
+    top=(col[first,3]==5)&(norm[first,2]>124)&np.isin(col[first,0],[96,102,121])
     for j in np.flatnonzero(top):
         i,k=int(offsets[j]),int(offsets[j+1])
-        if tuple(col[i,:3]) not in ((96,94,91),(102,102,97)):continue
+        if tuple(col[i,:3]) not in ((96,94,91),(102,102,97),(121,93,82)):continue
         slab=p[i:k].astype('d')
         slab[:,2]-=b['base']
         verts=[tuple(row) for row in slab]
@@ -48,7 +51,7 @@ def _deck(s,b,p,col,norm,offsets,starts,tri):
         s.triangulation[len(s.faces)]=tri[starts[j]:starts[j+1]].astype('int64')-i+len(s.verts)
         # Blue-weighted vertex colour selects the pale membrane in
         # Envelope.hlsl. Keep the smaller roofs in the original atlas.
-        s.face(verts,'93a6b4' if b['id']==432077750 else '686866',TAR,uv)
+        s.face(verts,roofing.get(b['id'],'686866'),TAR,uv)
     if len(levels)!=len(outline)-2 or max(levels)-min(levels)>.00001:
         raise ValueError(f"Resurvey required for the building {b['id']} roof")
     return levels[0]
@@ -720,41 +723,52 @@ def _repair(s,d,x,z,w,rng,c):
 
 
 def _yard(s,d,b,H):
-    """Rear service block of No. 26. The gate photograph shows an almost
-    blank brick end, a utility cabinet, and a higher head at the north."""
+    """Lebedevskaya 26. The end in the two entrance views is the north
+    return, higher than the long roof. See schools_evidence.md for the fit."""
     rng=Random(b['id'])
     for k,L in _edges(s,d,b):
-        red='a15c48'
-        _kerb(s,d,L,H,'655450',.423,red,.135)
-        _wall(s,L,.423,H,red,6)
-        s.box(L*.5,-.029,H-.221,L+.044,.211,.175,'807771',5,59)
+        red='a9604b'
+        _kerb(s,d,L,H,'70544a',.233,red,.125)
+        _wall(s,L,.233,H,red,6)
+        s.box(L*.5,-.041,H-.102,L+.052,.21,.121,'827872',5,59)
         if k==3:
-            # Raised gable facing the nursery gate.
-            s.box(L*.5,.084,H-.007,L+.101,.244,.59,'a15c48',6,27)
-            s.box(L*.5,.092,H+.567,L+.227,.336,.066,'695f57',19,59)
-            s.box(1.616,-.086,.901,.772,.181,1.103,'78766c',CAST,59)
-            _frame(d,1.616,-.184,.907,.741,1.084,.036,.042,'67655d',19)
-            d.panel(1.616,-.205,1.492,.384,.247,'bdbbb0',ENAMEL)
-            d.tube((1.28,-.086,.22),(1.28,-.086,1.063),.036,'504b44',19,6)
-            d.tube((1.852,-.064,1.955),(1.852,-.064,3.152),.026,'544f48',19,6)
-            d.tube((1.852,-.064,3.152),(0,-.064,3.152),.026,'544f48',19,6)
-            _repair(s,d,L*.717,.574,1.62,rng,'9a5744')
+            # Deep, dark coping with visible turns on the two parapet ends.
+            s.box(L*.5,.09,H-.013,L+.102,.302,.792,red,6,27)
+            s.box(L*.5,.087,H+.757,L+.283,.423,.071,'564e48',19,63)
+            for j in range(5):
+                x=L*(j+.5)/5
+                d.box(x,-.123,H+.724,L/5-.016,.026,.067,'665f58',19,59)
+            for x in (.041,L-.041):
+                for j in range(4):
+                    d.box(x,.012,H+.148+j*.156,.176 if j%2 else .143,
+                          .236,.071,'8a4e3b' if j%2 else '9a553f',6,27)
+            # Three grey covers below the brickwork, with a darker backing board.
+            x=1.714
+            s.box(x,-.058,.872,1.229,.142,.852,'737b79',CAST,59)
+            for j in range(3):
+                cx=x+(j-1)*.394
+                s.box(cx,-.141,.914,.348,.131,.789,'909a99',CAST,59)
+                d.box(cx,-.152,1.687,.362,.159,.052,'a5aca7',19,59)
+                d.box(cx,-.212,.949,.318,.016,.06,'707877',19,59)
+            _repair(s,d,L*.717,.344,1.26,rng,'9a5744')
         elif k==2:
             for j in range(5):
                 x=(j+.5)*L/5
-                _steel(s,d,x,3.083,2.536,('616a67','687773','776f60','61736e','5c6b6c')[j])
-                if j%2==0:_light(s,d,x,3.012)
+                _steel(s,d,x,3.083,2.37,('616a67','687773','776f60','61736e','5c6b6c')[j])
+                if j%2==0:_light(s,d,x,2.755)
             for a in (.212,.604):_drain(s,d,L*a,H)
-            _hood(s,d,L*.256,3.413,H,.765,.971,.395)
+            # The two elongated roof features are about 10 and 6.5 m
+            # from the high end in both 2016 and 2025.
+            for u,v in ((L-10.05,2.09),(L-6.45,4.86)):
+                _hood(s,d,u,v,H,.582,1.674,.431)
         else:
             if k==1:_steel(s,d,2.16,1.166,2.191,'66675e')
             for j in range(2 if k==1 else 4):
-                _shutter(s,d,(j+.5)*L/(2 if k==1 else 4),2.787,1.119,.459,'817166')
+                _shutter(s,d,(j+.5)*L/(2 if k==1 else 4),2.419,1.119,.389,'817166')
             if k==0:
                 for j in range(5):
-                    _repair(s,d,(j+.5)*L/5,.496+(.166 if j==1 else 0),1.451,rng,'975847')
+                    _repair(s,d,(j+.5)*L/5,.336+(.166 if j==1 else 0),1.451,rng,'975847')
                 _drain(s,d,L-.346,H)
-                _vent(s,d,L*.87,3.147,H,.087,.362)
 
 
 def _transformer(s,d,b,H):
@@ -856,9 +870,8 @@ def _workshop(s,d,b,H):
                 if j:
                     s.box(j*L/6,-.055,.483,.316,.163,H-.777,'b5886d',6,11)
             for a in (.013,.987):_drain(s,d,L*a,H)
-            if k==1:
-                for a in (.163,.515,.858):
-                    _hood(s,d,a*L,5.641,H,1.582,1.106,.583)
+            # The 2021 and 2025 views show a continuous brown roof
+            # across the centre. No large row of rooftop plant is visible.
         elif k==0:
             _steel(s,d,L*.325,1.385,2.267,'666f6e')
             _light(s,d,L*.325,2.852)

@@ -505,75 +505,135 @@ def av_office(a,x,pickup):
   for j in range(6):a.stone(x+.332,2.221+j*.082,.388,.029,'e6e7e4',0,front-.082)
 
 
+# Panel blocks. Entries run from southeast to northwest in each courtyard.
+# These data are shared by the raw model and the layout, in local metres.
+av_entries={95867670:(36,40,44,48,2,6),94511646:(2,8,14,18,22,28)}
+av_post_left=(-2.617,-1.423)
+av_post_right=(1.349,2.014)
+av_porch_depth=2.541
+av_porch_lip=2.924
+av_step_count=4
+av_step_run=.222
+
+def av_balcony_look(key,index,level):
+ """One bank schedule shared by both Blender passes. Levels count from 1.
+ Only the broad face is reliable on most upper storeys. Glazing hidden
+ behind trees or at the far ends retains an estimated mixture of styles.
+ """
+ north=key==95867670
+ opened=({3:{5,6,7,9,10,11,12},4:{7,8},5:{7,9},6:{2,8},7:{3,11},
+          8:{7,9},9:{6},10:{10},11:{8,11}} if north else
+         {0:{6},1:{3,7},2:{10},3:{7,9},4:{3,4,7},5:{5,9},6:{10},7:{8,11}})
+ seed=index*61+level*19+(13 if north else 47)
+ exposed=(level in opened[index]) if index in opened else level>2 and seed%13 in (2,6)
+ short_open=exposed and (index!=3 or not north) and seed%5 in (1,2,4)
+ count=(5,5,4,6,4,5,6,4,5)[seed%9]
+ frame=('d5d4c9','cfcdc1','a4a398','d4d5cf','d0cfc6','978574','9c9b98')[seed%7]
+ cold=('a7b1b2','b5b9b6','a3adae','b3b9b6','b2b7b2','adb7bb','b1b6b2')
+ warm=('b9aea0','ad977e','8e7d6a','c7bdad','a19383')
+ patched=level>3 and seed%23 in ((1,10) if north else (4,5,16))
+ colour=warm[seed%len(warm)] if patched else cold[seed%len(cold)]
+ # Pale blue-grey returns on the projecting wing, dark enclosed corner
+ # at 51, and the timber-coloured divider visible at the 49 setback.
+ marked=({(1,2):('b8c2c1','e4e4d9',6),(1,3):('a4b1b0','a4a39b',5),
+          (2,2):('b8bdb7','8a8277',6),(2,3):('b0bbbd','dfddd3',5),
+          (3,2):('9ca8ae','5c5750',5),(3,3):('afb8bc','e6e3dc',6),
+          (3,8):('b4b8b3','8d684d',6)} if north else
+         {(0,2):('b8bdba','81766c',4),(0,3):('805d4a','59483e',6),
+          (0,4):('aab2b5','bfc3bf',5),(0,5):('aeb9bb','756e62',6),
+          (1,4):('b2b8ba','726254',5),(1,6):('8e6756','8a6758',5),
+          (3,2):('8c6d60','605146',6),(5,2):('afbab9','d3d4c8',6),
+          (6,2):('a2adac','b5aca2',6)})
+ if (index,level) in marked:
+  colour,frame,count=marked[index,level]
+  patched=False
+ return exposed,short_open,colour,frame,count,patched
+
+def av_contacts(data,ground):
+ """Add the projecting lobby cheeks, rails and actual stair contacts.
+ Each height is a local offset from the terrain, sampled independently at
+ its own tread centre. The building base is level across the whole block.
+ """
+ import math
+ for edge in av_entries.get(data['id'],()):
+  a,e=data['outline'][edge:edge+2]
+  L=math.dist(a,e)
+  u,v=(e[0]-a[0])/L,(e[1]-a[1])/L
+  def pt(x,y):return (a[0]+u*(L*.5+x)-v*y,a[1]+v*(L*.5+x)+u*y)
+  def rect(left,right,start,end,h):
+   z=ground(*pt(.5*(left+right),.5*(start+end)))
+   limit='b'+str(data['id']) if h is None else round(h+data['base']-z,4)
+   return [pt(left,start),pt(right,start),pt(right,end),pt(left,end)],limit
+  for left,right in (av_post_left,av_post_right):
+   yield rect(left,right,-av_porch_depth,.013,None)
+  yield rect(-.98,.98,-.191,.018,2.96)
+  for j in range(av_step_count):
+   x=1.185-.008*j
+   start=-1.56+j*av_step_run
+   yield rect(-x,x,start,start+av_step_run+.003 if j<av_step_count-1 else -.177,.196+j*.151)
+  for i in (-1,1):
+   yield rect(i*1.10-.039,i*1.10+.039,-1.459,-.192,1.548)
+
 class av_P44(av_Facade):
  """Build each of the twelve sections on its own terminal axis.
 
  The narrow offset changes in the outline locate the projecting panel faces.
- Each stair has two adjoining apartment balcony bays above a recessed plinth.
+ The loggias face the avenue. Each rear elevation has a bank of stair lights.
  """
  def __init__(self,data):
   super().__init__(data)
   self.slab=2.815;self.z0=1.094;self.wall=23
   self.white='dedbd1';self.gold='c6ac6e';self.base='594f47'
-  self.ends='c9c7c0'
+  self.ends='dbd9d0'
+  self.data_key=data['id']
+  self.bank=0
   self.h=self.z0+self.slab*12
   self.top=self.h+1.893
   self.rim=[]
-  self.no=0
   self.suspended=True
  def flank(self,p,q,full=False):
   L=self.span(p,q)
   self.sills(L,self.top)
-  self.stone(L/2,self.z0+self.slab,L,self.top-self.z0-self.slab,self.ends,23,u=(0,L/max(1,round(L/3.21))))
+  self.stone(L/2,self.z0+self.slab,L,self.top-self.z0-self.slab,self.ends,23,u=(0,L))
   if full:
    for x in [.097,L-.097]:self.stone(x,self.z0+self.slab,.117,self.top-self.z0-self.slab,'a8a7a2',5,-.019)
    self.f.tube((L-.169,-.125,self.z0+self.slab),(L-.169,-.125,self.top),.079,'8b9090',19,6)
- def panel_bay(self,w,count,bodies,entry=None,centre=False):
+ def panel_bay(self,w,count,bodies):
   # Vertical cream rib with gold infill between narrow windows.
   step=w/count
-  self.regular(0,w,count,12,self.white,self.h,bodies,entry=entry,air=.077)
+  self.regular(0,w,count,12,self.white,self.h,bodies,air=.054)
   self.stone(w*.5,self.h,w,self.top-self.h,self.gold,23,-.002,u=(0,step))
   self.stone(w*.5,self.h-.05,w,.103,'b2aca1',5,-.017)
-  if not centre:return
   for level in range(12):
    if not level:continue
    z=self.z0+level*self.slab
    u=w*.50
-   self.stone(u,z+.012,step*.562,.745,self.gold,5,-.018)
-   self.stone(u,z+2.368,step*.562,.414,self.gold,5,-.018)
-   if level<11:self.stone(u,z+self.slab-.052,step*.573,.106,'aaa598',5,-.019)
-   if entry:
-    self.stone(u,z+.85,.067,1.423,'d7d2c5',5,-.022)
-    self.stone(u,z+1.55,1.59,.072,'e0ddd0',5,-.022)
+   self.stone(u,z+.012,1.581,.745,self.gold,5,-.018)
+   self.stone(u,z+2.368,1.581,.414,self.gold,5,-.018)
+   if level<11:self.stone(u,z+self.slab-.052,1.603,.106,'aaa598',5,-.019)
   self.block(w*.5,self.h+.127,step*.62,.198,'aaa79d',5,-.032,.16)
- def balcony(self,w,flip,depth,balcony_width=None,street=True):
+ def balcony(self,w,flip,depth):
   f=self.f
   # The loggia is split into a long front and a shorter angled return.
   # Reversing each second bay produces the characteristic paired silhouette.
   # Most are glazed by residents. Open ones retain a shadowed rear opening.
-  start=0;finish=w
+  width=w
   z0=self.z0
-  if balcony_width!=None:
-   # Rear elevations typically mix a plain sash and a narrower loggia.
-   amt=w-balcony_width
-   if flip:
-    start=amt;self.panel_bay(amt,1,[1.55])
-   else:
-    finish=w-amt;self.regular(finish,amt,1,12,self.white,self.h,[1.55])
-    self.stone((finish+w)*.5,self.h,amt,self.top-self.h,self.gold,5)
-  width=finish-start
-  b=width*(.68 if street else .74)
-  def X(t):return finish-t if flip else start+t
+  bank=self.bank;self.bank+=1
+  b=width*.68
+  def X(t):return width-t if flip else t
   def patch(x1,y1,x2,y2,z,h,ink,m=0,index=None):
    uv=atlas(index) if index!=None else [(0,z),(abs(x2-x1),z),(abs(x2-x1),z+h),(0,z+h)]
-   f.face([(X(x1),y1,z),(X(x2),y2,z),(X(x2),y2,z+h),(X(x1),y1,z+h)],ink,m,uv)
+   # The mirrored bank still has an outward normal and a legible UV frame.
+   a,b=(X(x1),y1),(X(x2),y2)
+   if flip:a,b=b,a
+   f.face([(*a,z),(*b,z),(*b,z+h),(*a,z+h)],ink,m,uv)
   first=z0+self.slab
-  # The ground-floor window line falls back behind the projecting slabs.
-  self.regular(start,width,2 if width>4.3 else 1,1,self.white,first,[1.47,1.74],air=0)
-  self.stone((start+finish)/2,first,width,self.top-first,'68655f',5)
+  # The final pass follows the surveyed window line beneath the slabs.
+  self.stone(width*.5,first,width,self.top-first,'68655f',5)
   lip=-depth
   corner=-depth+.22
-  narrow=-depth*(.69 if street else .75)
+  narrow=-depth*.69
   # Deep party wall, metal flashing and a raised parapet at each join.
   for x,y,size in [(0,lip,.112),(width,narrow,.117)]:
    self.block(X(x),first-.12,size,self.top-first+.65,'87817a',5,y*.5,-y+.172,63)
@@ -585,16 +645,15 @@ class av_P44(av_Facade):
    for left,right,ya,yb in [(0,b,lip,lip),(b,width,corner,narrow)]:
     patch(left,ya-.047,right,yb-.047,z-.113,.152,'bfbeb5',5)
     for h,C in [(z-.113,'716e68'),(z+.039,'c7c6ba')]:
-     f.face([(X(left),ya-.047,h),(X(right),yb-.047,h),(X(right),.016,h),(X(left),.016,h)],C,5)
+     corners=[(X(left),ya-.047,h),(X(right),yb-.047,h),(X(right),.016,h),(X(left),.016,h)]
+     if (h<z)!=flip:corners.reverse()
+     f.face(corners,C,5)
    if level==12:break
-   plate=self.r.choice(['ccc7bd','d7d4cb','dad7cb','cccac4','b1a79a','d3cfc0','c5c2b9','d0cabd','a59a89','99755d','a9aba9','bbb29e'])
-   metal=self.r.choice(['e8e5da','e4e3df','d6d5d2','deddd7','d1d5cf','8d8175','9c8773','7f8684'])
-   bright=self.r.random()>.195
+   exposed,short_open,plate,metal,_,patched=av_balcony_look(self.data_key,bank,level+1)
    for j,(left,right,ya,yb) in enumerate([(0,b,lip,lip),(b,width,corner,narrow)]):
-    support='c6c4bc' if j else plate
-    patch(left,ya,right,yb,z+.037,.953,support,5 if self.r.random()<.84 else 7)
+    patch(left,ya,right,yb,z+.037,.953,plate,7 if patched else 5)
     patch(left,ya-.015,right,yb-.015,z+.982,.076,'777971',19)
-    if bright or (j and self.r.random()>.34):
+    if not (short_open if j else exposed):
      k=self.r.randrange(32)+(32 if right-left>2.47 else 0)
      patch(left,ya+.026,right,yb+.026,z+1.056,self.slab-1.17,white,12,k)
      patch(left,ya-.009,right,yb-.009,z+1.05,.047,metal)
@@ -610,23 +669,161 @@ class av_P44(av_Facade):
      f.panel(X(left+span*.63),-.023,z+.14,span*.31,2.056,white,12,self.r.randrange(32))
      f.panel(X(left+span*.245),-.023,z+.873,span*.398,1.321,white,12,self.r.randrange(32))
      patch(left,ya,right,yb,z+1.126,.053,'615c55')
-     if j==0 and self.r.random()<.43:
-      self.block(X(left+span*.43),z+.93,.74,.197,'8d5a3f',0,ya-.118,.211)
-      for t in [-1,0,1]:self.block(X(left+span*.43+.222*t),z+1.105,.197,.14,'63714a',0,ya-.1,.168)
    # A stepped side cheek between the two parts of the same installation.
    self.block(X(b),z+.048,.074,self.slab-.145,metal,0,(lip+corner)/2,corner-lip+.077)
    if level<4 and self.r.random()<.26:
     # Small condensate drain on the rear wall of open loggias.
-    if not bright:f.tube((X(width*.147),-.094,z+.18),(X(width*.147),-.094,z+2.56),.029,'a3a39b',0,5)
+    if exposed:f.tube((X(width*.147),-.094,z+.18),(X(width*.147),-.094,z+2.56),.029,'a3a39b',0,5)
   # Services and dark roof-level screening terminate the loggias.
-  self.stone((start+finish)/2,self.h+.044,width,self.top-self.h-.042,'9f9075',5,-.035)
+  self.stone(width*.5,self.h+.044,width,self.top-self.h-.042,'9f9075',5,-.035)
   patch(0,lip,b,lip,self.h+.05,.839,'aca394',5)
   patch(b,corner,width,narrow,self.h+.05,.839,'98968c',5)
   for h in (.904,1.38):patch(0,lip,width,narrow,self.h+h,.046,'5e605d')
   for x in [width*.24,width*.481,width*.72]:
    y=lip+(narrow-lip)*x/width
    self.block(X(x),self.h+.838,.046,.59,'585958',0,y,.053)
- def panel_run(self,i,j,count,front,depth):
+ def core(self,L):
+  """Narrow full casement and short stair light in a warm tiled band."""
+  f=self.f
+  span=3.286
+  u=L*.5-span*.5
+  side_count=2 if L>12.6 else 1
+  for start in (0,u+span):
+   self.regular(start,u,side_count,12,self.white,self.h,[1.504,1.561],air=.050)
+  for level in range(1,12):
+   z=self.z0+level*self.slab
+   for x,extent,width,bottom,height in ((u+.992,1.984,1.407,.796,1.507),
+                                        (u+2.635,1.302,.941,1.662,.641)):
+    for k,h,w,c in ((z,bottom,extent,x),(z+bottom+height,self.slab-bottom-height,extent,x),
+                    (z+bottom,height,.5*(extent-width),x-.25*(extent+width)),
+                    (z+bottom,height,.5*(extent-width),x+.25*(extent+width))):
+     self.stone(c,k,w,h,'cfc19f',23,u=(u,span))
+    # Plain white sash frames without curtains or bars in the staircase.
+    a,b=x-width/2,x+width/2
+    v,t=z+bottom,z+bottom+height
+    f.panel(x,.15,v-.012,width+.02,height+.024,white,12,2+4*(level%7))
+    f.face([(a,0,v),(a,.154,v),(a,.154,t),(a,0,t)],'918d80')
+    f.face([(b,.154,v),(b,0,v),(b,0,t),(b,.154,t)],'aaa495')
+    f.face([(a,0,t),(a,.154,t),(b,.154,t),(b,0,t)],'837f73')
+    f.face([(a-.017,-.074,v-.016),(b+.017,-.074,v-.016),
+            (b,.157,v),(a,.157,v)],'c0b6a3',19)
+    if level<5:self.stone(x,v-.041,width+.034,.034,'9d9480',19,-.074)
+  self.stone(L*.5,self.h,L,self.top-self.h,self.gold,23,-.003,u=(0,L/max(1,round(L/3.21))))
+  self.panel_seals(L)
+
+ def panel_seals(self,L):
+  # Dark vertical expansion seal between adjacent panels. The painted
+  # metal clips pick up the staggered joints visible along the court.
+  for x in (.056,L-.056):
+   self.block(x,self.z0+self.slab,.105,self.h-self.slab-self.z0,'bab6ad',5,-.026,.071,11)
+   self.stone(x,self.z0+self.slab,.026,self.h-self.slab-self.z0,'77756d',19,-.065)
+  for j in (1,2,3,5):
+   self.stone(.148,self.z0+j*self.slab,.287,.046,'77736a',19,-.071)
+
+ def courtyard(self,i,j):
+  """Keep every stair bank directly above its surveyed ground-floor door.
+  The return walls in the court follow the offsets in the original ring.
+  """
+  self.rim.extend(self.pts[i:j+1])
+  for k in range(i,j):
+   L=self.start(k)
+   self.sills(L,self.top)
+   if k in av_entries[self.data_key]:
+    self.core(L)
+    self.roofroom(L*.5,3.63,self.top,5.58,4.24,2.37,'bcb6a9')
+    for side in (-1,1):
+     av_duct(self.f,L*.5+side*6.085,6.832 if side<0 else 5.903,self.top,.57 if side<0 else .82)
+    self.f.tube((L*.5,5.673,self.top+.124),(L*.5,8.01,self.top+.124),.043,'777b76',19,5)
+   elif L>3:
+    n=max(1,round(L/3.26))
+    self.regular(0,L,n,12,self.white,self.h,[1.52,1.71,1.507],air=.058)
+    self.stone(L*.5,self.h,L,self.top-self.h,self.gold,23,-.003,u=(0,L/n))
+   else:
+    self.stone(L*.5,self.z0+self.slab,L,self.top-self.z0-self.slab,'d5d1c7',23,u=(0,L))
+
+ def posting_case(self,x,no,depth):
+  """Weather hood, backing plate and overlapping anonymous notices."""
+  f=self.f
+  y=-depth-.071
+  z=1.394 if no%2 else 1.357
+  f.box(x,y+.037,z,.858,.089,.789,'82614e' if self.data_key==94511646 else '66716e',19,59)
+  f.panel(x,y-.012,z+.027,.787,.731,'aca48d',5)
+  for sign in (-1,1):
+   f.box(x+.352*sign,y+.017,.319,.032,.053,z-.316,'676256',19,11)
+  f.box(x,y-.021,z+.788,.922,.118,.036,'797568',19)
+  # Thin, sometimes curled, edges and simple print blocks. No legible copy.
+  cards=((-.250,.390,.212,.298),(.023,.329,.243,.321),
+         (.258,.448,.171,.271),(-.208,.136,.232,.267),
+         (.078,.077,.219,.302),(.249,.149,.134,.217))
+  ink=('dbd4bd','eee9d8','d4d5cc','e2d0a6','eae4d7','d4d8d1')
+  for i,(dx,start,w,h) in enumerate(cards):
+   if no%3==i and i<2:continue
+   face=y-.019-i*.003
+   dx*=1 if no%2 else -1
+   angle=.022*((no*7+i*3)%9-4)
+   ca,sa=cos(angle),sin(angle)
+   def pt(a,b,t=0):return (x+dx+ca*a-sa*b,face-t,z+start+sa*a+ca*b)
+   def strip(left,bottom,right,top,c):
+    f.face([pt(left,bottom,.001),pt(right,bottom,.001),
+            pt(right,top,.001),pt(left,top,.001)],c)
+   crease=.17*h
+   tint=ink[(no+i)%6]
+   f.face([pt(-w*.5,crease),pt(w*.5,crease),pt(w*.5,h),pt(-w*.5,h)],tint)
+   curl=.012 if (i+no)%4==1 else .003
+   f.face([pt(-w*.5,0,curl),pt(w*.5,0,curl*.4),pt(w*.5,crease),pt(-w*.5,crease)],col(tint,.946))
+   strip(-.37*w,.778*h,.37*w,.887*h,('69615a','758296','9c7061')[(i+no)%3])
+   for j in range(3):
+    low=h*(.318+j*.119)
+    strip(-.37*w,low,w*(.175+.087*j),low+.008,'938e83')
+
+ def lobby(self,L,no):
+  """Ceramic return walls, metal-faced door, four treads and a deep hood."""
+  f=self.f
+  x=L*.5
+  for left,right in ((0,x+av_post_left[0]),(x+av_post_right[1],L)):
+   span=right-left
+   n=0 if span<1.45 else 2 if span>4.03 else 1
+   self.regular(left,span,n,1,self.white,self.z0+self.slab,[1.52],air=0)
+  a,b=av_post_left[0],av_post_right[1]
+  self.stone(x+.5*(a+b),self.z0,b-a,self.slab,self.white,23,u=(x+a,b-a))
+  for left,right in (av_post_left,av_post_right):
+   u=x+.5*(left+right)
+   self.block(u,-.297,right-left,3.374,'dddace',23,-av_porch_depth*.5,av_porch_depth,11)
+   self.block(u,-.306,right-left+.034,.694,'777264',5,-av_porch_depth*.5,av_porch_depth+.043,27)
+  trim=('874d3c','804836','834739','87483a','924836','775045')[no-1]
+  for off in (av_post_left[1]-.066,av_post_right[0]+.066):
+   self.block(x+off,.338,.191,2.763,trim,19,-av_porch_depth,.173,27)
+  # Corner vestibules leave the old threshold and approach centre clear.
+  for j in range(av_step_count):
+   run=j*av_step_run
+   self.block(x,.04+j*.151,2.37-.016*j,.156,'a9a49a',5,-.765+run*.5,1.59-run)
+  self.block(x,.65,1.96,2.31,'46423f',0,-.083,.17)
+  self.stone(x,.69,1.77,2.12,trim,19,-.19)
+  self.stone(x-.249,.69,.025,2.12,'242829',0,-.213)
+  self.block(x-.153,1.43,.044,.48,'cccfc8',19,-.26,.102)
+  self.block(x+1.04,1.68,.174,.35,'242825',19,-.102,.071)
+  for side in (-1,1):
+   for y,h in [(-1.429,.232),(-.66,.683)]:f.tube((x+side*1.10,y,h),(x+side*1.10,y,h+.834),.027,'504846',19,6)
+   f.tube((x+side*1.10,-1.429,1.07),(x+side*1.10,-.66,1.53),.039,'595351',19,6)
+  u=x+.5*(a+b)
+  self.block(u,3.041,b-a+.237,.237,'b9b4a8',5,-av_porch_lip*.5,av_porch_lip)
+  self.block(u,3.278,b-a+.272,.079,'494a42',19,-av_porch_lip*.5,av_porch_lip+.031)
+  self.block(u,3.064,b-a+.291,.302,'a9aaa4',19,-av_porch_lip,.129)
+  self.block(x,2.957,.568,.072,'f9e0ac',16,-.54,.196)
+  # Use the recorded stair order in the source mesh as well as the overlay.
+  y=-av_porch_lip-.078
+  if no<=4:f.panel(x,y,3.063,.409,.32,white,11,23+no)
+  else:
+   self.stone(x,3.063,.408,.320,'234665',0,y)
+   for idx,(dx,dz,w,h) in enumerate([(0,0,.094,.023),(0,.084,.094,.023),(0,-.084,.094,.023),(-.043,.044,.019,.087),(.043,-.044,.019,.087),(-.043,-.044,.019,.087)]):
+    if idx!=5 or no==6:self.stone(x+dx,3.224+dz-h/2,w,h,'f3ede0',0,y-.012)
+  # The small plate belongs on the unobstructed tile above the case.
+  u=x+sum(av_post_left)*.5-.071
+  self.posting_case(u,no,av_porch_depth)
+  self.block(u,2.441,.907,.321,'efeee7',0,-av_porch_depth-.026,.047)
+  f.panel(u,-av_porch_depth-.054,2.454,.879,.289,white,11,self.plaque)
+
+ def panel_run(self,i,j,count,depth):
   # Piecewise fit to the mapped wing. Compute three longitudinal panel
   # regions per stair from the min/max projection of the surveyed edge.
   p=self.pts[i];q=self.pts[j]
@@ -649,26 +846,19 @@ class av_P44(av_Facade):
   pitch=L/count
   for k in range(count):
    start=pitch*k
-   edge=pitch*(.266 if front else .261)
+   edge=pitch*.266
    left=height(start+edge*.56);mid=height(start+pitch*.515);right=height(start+pitch-edge*.56)
    y0,y1,y2=round(left,2),round(mid,2),round(right,2)
-   if not front:self.no+=1
    # Split staggered blocks into paired mirror-image loggias, interrupted
    # by the central pier of three window stacks and the ochre stripe.
    for ix,(u,v,y) in enumerate([(0,edge,y0),(edge,pitch-edge,y1),(pitch-edge,pitch,y2)]):
     gap=nextspan(at(start+u,y),at(start+v,y))
     self.sills(gap,self.top)
     if ix==1:
-     self.panel_bay(gap,3,[1.58,1.48,1.58],None if front else (1,self.no),True)
-     if not front:
-      self.roofroom(gap*.5,3.63,self.top,5.58,4.24,2.37,'bcb6a9')
-      for side in (-1,1):
-       av_duct(self.f,gap*.5+side*6.085,6.832 if side<0 else 5.903,self.top,.57 if side<0 else .82)
-      self.f.tube((gap*.5,5.673,self.top+.124),(gap*.5,8.01,self.top+.124),.043,'777b76',19,5)
-      self.f.tube((.15,-.117,self.z0+self.slab),(.15,-.117,self.top),.071,'818482',19,6)
+     self.panel_bay(gap,3,[1.58,1.48,1.58])
     else:
      z=max(1.05,min(2.10,depth+.38*(y-mid)))
-     self.balcony(gap,ix==0,z,None if front else 3.23,front)
+     self.balcony(gap,ix==0,z)
   if math.dist(self.rim[-1],q)>.011:self.flank(self.rim[-1],q)
   self.rim.append(q)
  def end(self,i,j,full=True):
@@ -681,6 +871,7 @@ class av_P44(av_Facade):
    if not v or math.dist(v[-1],p)>.011:v.append(p)
   if math.dist(v[-1],v[0])<.012:v.pop()
   self.roof(v,self.top)
+  assert self.bank==12
   # First storey and basement track the original footprint vertex for vertex.
   # This preserves the exact collision envelope underneath the balcony slabs.
   self.suspended=False
@@ -688,45 +879,54 @@ class av_P44(av_Facade):
   self.roof(v,z-.017)
   self.roof(self.pts,z-.024)
   if self.address=='49':
-   entries=[6,2,48,44,40,36];blank={9,19,33,51}
-   plates=[10,32]
+   blank={9,19,33,51}
+   plates=(9,33)
   else:
-   entries=[28,22,18,14,8,2];blank={11,31,53,65}
-   plates=[32,64]
+   blank={11,31,53,65}
+   plates=(31,65)
   for k in range(len(self.pts)):
    L=self.start(k)
    self.sills(L,z)
    n=0 if k in blank or L<2.28 else max(1,round(L/3.26))
-   if k in entries:
-    number=entries.index(k)+1
-    count=max(1,2*math.floor(L/6)+1)
-    self.regular(0,L,count,1,self.white,z,[1.57],(count//2,number),air=0)
-    self.address_plate(.982,3.442)
-    self.block(L/2,3.134,3.061,.127,'7d8281',5,-.815,1.882)
+   if k in av_entries[self.data_key]:
+    self.lobby(L,av_entries[self.data_key].index(k)+1)
+   elif self.data_key==94511646 and k==32:
+    # The first bay at the northwest corner has a broad ground-floor
+    # enclosure. Keep its pale apron over the original dark plinth.
+    w=.461*L
+    self.regular(w,L-w,1,1,self.white,z,[1.524],air=0)
+    self.stone(w*.5,self.z0,w,.862,'e5e2d8',5,-.019)
+    self.stone(w*.5,3.468,w,z-3.468,'d2d1c7',23,u=(0,w))
+    self.aperture(w*.5,1.956,w,1.512,style=42)
+    for x in (.049,w-.049):self.block(x,1.107,.093,2.391,'e6e3da',5,-.017,.173,11)
+    self.block(w*.5,1.862,w+.041,.085,'968778',19,-.018,.236)
+    self.block(w*.5,3.419,w,.069,'655e54',19,-.014,.114)
+    for x in (w/3,w*2/3):self.block(x,1.955,.069,1.515,'6b5d50',19,.082,.074,11)
    else:
     self.regular(0,L,n,1,self.white,z,[1.524,1.492,1.606],air=0)
-    if k in plates:self.address_plate(1.079,3.434)
+    # The street plates sit on the blank gables, clear of the glass.
+    if k in plates:self.address_plate(L-1.637 if k==plates[0] else 1.625,2.96)
   return self.f
 
 def av_49(data):
  a=av_P44(data)
  # Northern two sections sit closer to the road than the southern four.
- a.panel_run(0,9,2,False,1.24);a.end(9,10)
- a.panel_run(10,19,2,True,1.32);a.end(19,20)
- a.panel_run(20,33,4,True,1.29);a.end(33,34)
- a.panel_run(34,51,4,False,1.35);a.end(51,0)
+ a.courtyard(0,9);a.end(9,10)
+ a.panel_run(10,19,2,1.32);a.end(19,20)
+ a.panel_run(20,33,4,1.29);a.end(33,34)
+ a.courtyard(34,51);a.end(51,0)
  return a.finish()
 
 def av_51(data):
  a=av_P44(data)
  # Four sections on the north wing followed by two stepped sections to
  # the southeast. The exposed end plate is immediately above the bus stop.
- a.panel_run(0,5,1,False,1.075);a.end(5,6,False)
- a.panel_run(6,11,1,False,1.22);a.end(11,12)
- a.panel_run(12,31,4,False,1.235);a.end(31,32)
- a.panel_run(32,53,4,True,1.41);a.end(53,54)
- a.panel_run(54,59,1,True,1.31);a.end(59,60,False)
- a.panel_run(60,65,1,True,1.08);a.end(65,0)
+ a.courtyard(0,5);a.end(5,6,False)
+ a.courtyard(6,11);a.end(11,12)
+ a.courtyard(12,31);a.end(31,32)
+ a.panel_run(32,53,4,1.41);a.end(53,54)
+ a.panel_run(54,59,1,1.31);a.end(59,60,False)
+ a.panel_run(60,65,1,1.08);a.end(65,0)
  return a.finish()
 
 def avenue_colliders(data):

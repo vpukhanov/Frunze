@@ -3,6 +3,7 @@ Never writes the Blender library, base catalog, district, terrain or scene.
 """
 import argparse
 import gzip
+import hashlib
 import io
 import math
 from pathlib import Path
@@ -352,11 +353,34 @@ def source_row(key,p,c,uv,tri):
     return f'{key},{vector(pivot)},{len(p)},{tri.size},{vector(high-low)},{signature},{vector(shape)},{layout}'
 
 
+def verify_anchors(mesh,path):
+    """Check a prepared package before installing it over an existing one."""
+    rows=path.read_text().splitlines()[1:]
+    recorded={int(row.split(',',1)[0]):row for row in rows}
+    actual={key:source_row(key,p,c,uv,tri) for key,p,uv,c,_,_,_,tri in mesh_loops(mesh)}
+    changed=[k for k in sorted(TARGETS|recorded.keys()|actual.keys())
+             if k not in actual or actual[k]!=recorded.get(k)]
+    if changed or len(rows)!=len(recorded):
+        raise ValueError(f'Architecture source differs for {changed}. Finish the survey export and rebake.')
+    print(f'Verified {len(actual)} source meshes against {path.name}')
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--rays',type=int,default=80)
+    parser.add_argument('--check-anchors',action='store_true',help='Compare saved anchors with today’s survey and exit')
     opts=parser.parse_args(sys.argv[sys.argv.index('--')+1:])
+    mesh=ROOT/'Unity/Frunze/Assets/Frunze/Survey/Architecture.frmesh'
+    if opts.check_anchors:
+        verify_anchors(mesh,opts.out/'Anchors.csv')
+        return
+    # A parallel layout or base export can otherwise pair old geometry
+    # with new placements. Leave any previous output intact in that case.
+    inputs=(ROOT/'assets/world.json.gz',ROOT/'assets/city.bin.gz',mesh)
+    def snapshot():
+        return tuple(hashlib.sha256(p.read_bytes()).digest() for p in inputs)
+    before=snapshot()
     opts.out.mkdir(exist_ok=True,parents=True)
     world=buildings()
     anchors={}
@@ -366,7 +390,7 @@ def main():
     panes=io.BytesIO()
     def packed(dest):return gzip.GzipFile(fileobj=dest,mode='wb',mtime=0)
     with packed(body) as sh, packed(trim) as de, packed(panes) as gl:
-        for key,p,uv,c,n,offsets,starts,tri in mesh_loops(ROOT/'Unity/Frunze/Assets/Frunze/Survey/Architecture.frmesh'):
+        for key,p,uv,c,n,offsets,starts,tri in mesh_loops(mesh):
             b=world[key]
             anchors[key]=source_row(key,p,c,uv,tri)
             args=b,p,uv,c,n,offsets,starts,tri
@@ -389,6 +413,8 @@ def main():
                 print('  storefront',len(glass[-1]),'triangles')
             print(key,'shell',len(geom[-1]),'detail',extras,round(time.monotonic()-start,1),'s',flush=True)
     assert set(anchors)==TARGETS,TARGETS.symmetric_difference(anchors)
+    if snapshot()!=before:
+        raise RuntimeError('Survey changed during the architecture bake. Wait for the export and rerun.')
     (opts.out/'Envelopes.frmesh').write_bytes(body.getvalue())
     (opts.out/'Joinery.frmesh').write_bytes(trim.getvalue())
     (opts.out/'Storefronts.frmesh').write_bytes(panes.getvalue())

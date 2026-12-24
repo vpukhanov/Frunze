@@ -9,6 +9,7 @@ import gzip
 import json
 from math import cos, radians, sin
 from pathlib import Path
+from runpy import run_path
 
 import numpy as np
 import shapely
@@ -45,6 +46,8 @@ HOMES = [
     (367, 6.16, -10), (269, 9.13, 284), (311, 4.38, -164),
     (87, 8.98, 207), (-221, 10.44, 158), (185, 9.94, 256),
     (206, 7.12, 179), (213, 9.63, 305), (255, 6.54, -136),
+    # Side glazing along Ilyinsky Lane and the notch at Frunze 51 к3.
+    (284, 8.4, 342), (330, 8.0, 59),
 ]
 
 # Directional resolution around a shop entrance is especially valuable.
@@ -66,8 +69,8 @@ SHOPS = [
     (-34, 3, 6, 323),
     (-18, 3, 8, 53),
     (113, 4, -114, 270),
-    (125, 4, -88, 0),
-    (126, 4, -136, 180),
+    # High glazing behind the low entrance canopy at Frunze 56Д.
+    (38.42, 7.60, -248.28, 57.5),
     (-17.3, 4.6, 279, 237.3),
     (-8, 4.9, 261, 237.3),
     (-16, 5, 297, 327.3),
@@ -78,7 +81,7 @@ SHOPS = [
 ]
 
 
-def select(points, normals, cameras, obstacles, shop):
+def select(points, normals, cameras, obstacles, shop, heights=None, tops=None):
     centers = np.asarray(cameras)[:, [0, 2]]
     delta = centers[None, :, :] - points[:, None, :]
     distance = np.linalg.norm(delta, axis=2)
@@ -88,7 +91,13 @@ def select(points, normals, cameras, obstacles, shop):
     rows, cols = np.where((distance < (44 if shop else 70)) & (projection > .34))
     lines = shapely.linestrings(np.stack((points[rows] + normals[rows]*.93, centers[cols]), axis=1))
     visible = np.ones(len(rows), dtype=bool)
-    visible[obstacles.query(lines, predicate='intersects')[0]] = False
+    ray,wall = obstacles.query(lines, predicate='intersects')
+    if heights is not None:
+        ends = np.asarray(cameras)[cols[ray],1]
+        # A low strip of roof cannot obstruct a ray wholly above it.
+        # Reject crossings conservatively if either endpoint is too low.
+        ray = ray[np.minimum(heights[rows[ray]], ends) <= tops[wall]]
+    visible[ray] = False
     ok = np.zeros_like(distance, dtype=bool)
     ok[rows[visible], cols[visible]] = True
     # Prefer the same panorama across a row of shop panes. A bearing
@@ -97,6 +106,8 @@ def select(points, normals, cameras, obstacles, shop):
     if shop:
         front = np.asarray([(sin(radians(a)), cos(radians(a))) for *_,a in cameras])
         cost += 22 * (1 - normals @ front.T)
+        if heights is not None:
+            cost += 2 * np.abs(heights[:,None]-np.asarray(cameras)[None,:,1])
     else:
         cost += .45*np.maximum(0, 8-projection)
     cost[~ok] = np.inf
@@ -139,7 +150,20 @@ def bake(folder):
                      if k=='b99779099'), key=lambda p:p.area)
     walls = [shopfront if b['id']==99779099 else Polygon(b['outline'], b['holes'])
              for b in world['buildings']]
-    obstacles = STRtree([p.buffer(-.43) for p in walls])
+    # The hypermarket's front windows sit at two depths and its three
+    # levels share one address. Use the same decks as the Blender passes.
+    market = run_path(str(ROOT/'tools/lenta.py'))['Market']
+    pieces, tops = [], []
+    for b, wall in zip(world['buildings'],walls):
+        if b['id'] == 481261831:
+            for rim,deck in market(b['outline']).decks():
+                pieces.append(Polygon(rim))
+                tops.append(b['base']+deck+.31)
+        else:
+            pieces.append(wall)
+            tops.append(np.inf)
+    obstacles = STRtree([p.buffer(-.43) for p in pieces])
+    tops = np.asarray(tops)
     rows = ['kind,id,east_or_start,height_or_end,north_or_vertices,bearing_or_station']
     for group,stations in [('Home',HOMES),('Shop',SHOPS)]:
         for j,(x,h,y,*heading) in enumerate(stations):
@@ -158,7 +182,8 @@ def bake(folder):
                 continue
             centers = np.asarray([p[offsets[i]:offsets[i+1],:2].mean(axis=0) for i in ids])
             normals = no[offsets[ids],:2].astype(float)/127.
-            chosen, distances = select(centers, normals, cameras, obstacles, shop)
+            heights = np.array([p[offsets[i]:offsets[i+1],2].min() for i in ids]) if shop else None
+            chosen, distances = select(centers, normals, cameras, obstacles, shop, heights, tops)
             misses = np.count_nonzero(chosen < 0)
             if misses:
                 print(f'  {key} · {misses} sheltered panes use sky and ground')

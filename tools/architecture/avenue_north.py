@@ -72,80 +72,6 @@ def _recut(f, p, uv, col, offsets, cuts):
                            [sample(t, *c) for c in corners])
 
 
-def _right_hand_bays(p, norm, col, offsets):
-    """Mirror the *winding* of the reversed balcony banks as well as the mesh.
-
-    In the earlier export the right-hand stack was copied with its X axis
-    reflected. Both faces were visible, but the catch, rails and pressure
-    plates then landed behind the glazing. Orient each window against the
-    plane of its own loggia, including the splayed outer light.
-    """
-    first = offsets[:-1]
-    tag = col[first,3]
-    a = p[first]
-    delta = p[first+1]-a
-    h = p[first+2,2]-a[:,2]
-    size = np.linalg.norm(delta[:,:2], axis=1)
-    vertical = (np.diff(offsets)==4) & (np.abs(delta[:,2])<.001)
-    inner = vertical & (tag==5) & np.all(col[first,:3]==[104,101,95],axis=1) & (h>30)
-    start = a[inner,:2]
-    width = size[inner]
-    axes = delta[inner,:2]/width[:,None]
-    inward = axes[:,::-1]*[-1.,1.]
-    height = np.array([.953, .152, .076, 1.645, .047, 1.624, 1.658, .053, .839, .046])
-    target = np.any(np.abs(h[:,None]-height[None,:])<.0001,axis=1)
-    target &= vertical & (a[:,2]>3.78) & np.isin(tag, [0,5,7,12,19])
-    for j in np.flatnonzero(target):
-        u = delta[j,:2]/size[j]
-        rel = a[j,:2] + .5*delta[j,:2] - start
-        x = (rel*axes).sum(axis=1)
-        y = (rel*inward).sum(axis=1)
-        match = (x>-.02) & (x<width+.02) & (y<-.51) & (y>-2.38)
-        if not np.any(match & (axes@u < -.91)):
-            continue
-        i = first[j]
-        idx = i + np.array([1,0,3,2])
-        p[i:i+4] = p[idx]
-        norm[i:i+4] *= -1
-
-
-def _address_clearance(b,p,col,offsets):
-    """The old signs crossed the concrete slab above the ground floor.
-    Place the avenue plates on the blank gable returns. Scale the entry plates
-    into the clear space above the sill and below the next slab.
-    """
-    if b['id']==NORTH:
-        ends={10:9,32:33}
-    else:
-        ends={32:31,64:65}
-    for j in np.flatnonzero(col[offsets[:-1],3]==11):
-        i=offsets[j]
-        w=dist(p[i],p[i+1])
-        if abs(w-1.728)>.001:
-            continue
-        section=slice(offsets[j-5],offsets[j+1])
-        mid=(p[i,:2]+p[i+1,:2])*.5
-        axis=(p[i+1,:2]-p[i,:2])/w
-        inward=axis[::-1]*[-1.,1.]
-        for edge,gable in ends.items():
-            a,along,normal=_axis(b,edge)
-            if dist(mid,a+1.079*along-.153*normal)>.01:
-                continue
-            corner,ax,ay=_axis(b,gable)
-            L=dist(corner,b['outline'][(gable+1)%len(b['outline'])])
-            # The first gable runs towards the street. The other runs back.
-            x=L-1.637 if edge in (10,32) and gable in (9,31) else 1.625
-            centre=corner+x*ax-.153*ay
-            rot=np.stack((axis,inward)).T@np.stack((ax,ay))
-            p[section,:2]=centre+(p[section,:2]-mid)@rot
-            p[section,2]-=.474
-            break
-        else:
-            local=p[section,:2]-mid
-            p[section,:2]-=.31*(local@axis)[:,None]*axis
-            p[section,2]=3.452+(p[section,2]-3.442)*.64
-
-
 def _line(f, points, r=.024, c='535655', m=19, sides=5):
     for a, e in zip(points, points[1:]):
         f.tube(a, e, r, c, m, sides)
@@ -158,7 +84,7 @@ def _fasteners(f, x, y, z, w, h):
             f.tube((u,y,z+v),(u,y-.008,z+v),.007,'a1a19b',FRAME,6,caps=True)
 
 
-def _porch(f, avenue):
+def _porch(f, avenue, panel=False):
     """Origin at the centre of the door face, z at the lower seal."""
     # A weatherproof call panel and metal card reader under a sheet-steel hood.
     x = 1.04 if avenue else -.909
@@ -185,6 +111,7 @@ def _porch(f, avenue):
                 f.tube((u,v,H),(u,v,H+.092),.039,'5d5f59',19,7,caps=True)
             _line(f,[(u,-1.24,.055),(u,-.47,.515),(u,.036,.515)],.018,'767874',FRAME)
             _line(f,[(u,-1.24,.379),(u,-.47,.841),(u,.036,.841)],.031,'93968d',FRAME)
+        if panel:return  # Deep tiled returns carry the apartment canopy.
         # Fixing plates and diagonal braces, finished trim around the soffit.
         for sign in (-1,1):
             f.box(1.33*sign,.114,1.309,.133,.091,.21,'586266',ENAMEL)
@@ -288,7 +215,7 @@ def _porch_and_glass(b, shell, d, p, uv, col, offsets, removed):
             f.frame(*xy[:2],angle,z)
         if k==19 and z<1 and abs(h-2.11)<.02 and abs(w-1.615)<.16:
             origin(d,True)
-            _porch(d,w>1.6)
+            _porch(d,w>1.6,panel)
             # Add an apron beneath the first step so it meets the graded entry.
             origin(shell,True)
             if w>1.6:
@@ -357,7 +284,54 @@ def _dish49(d,x):
     d.tube((x,-.578,.36),(x,-.659,.341),.039,'b8b3a8',FRAME,8,caps=True)
 
 
-def _entry_plates(b,s,d,p,col,offsets,cut):
+def _porch_hood(d,x,number,key,kit):
+    """Folds, dark felt edge, joint covers and an unlettered posting case.
+    The side returns and fascia themselves are part of the survey envelope.
+    """
+    depth=kit['av_porch_depth']
+    lip=kit['av_porch_lip']
+    a,b=kit['av_post_left']
+    c,e=kit['av_post_right']
+    centre=x+(a+e)*.5
+    width=e-a+.281
+    y=-lip-.067
+    # Three horizontal seams on the folded metal fascia.
+    for z in (3.082,3.168,3.254,3.336):
+        d.box(centre,y,z,width,.034,.021,'72756e',19,17)
+    for u in (centre-width*.5+.044,centre+width*.5-.044):
+        d.box(u,y-.006,3.067,.075,.041,.296,'959790',FRAME,11)
+    d.box(centre,-lip+.067,3.34,width-.015,.085,.045,'56564f',19)
+    # Rough, thin layers along the side of the weathered slab.
+    for side,off in ((-1,a),(1,e)):
+        u=x+off+side*.121
+        d.box(u,-lip*.5,3.243,.044,lip,.064,'5e5a4f',19,11)
+        d.box(u,-lip*.5,3.048,.046,lip,.046,'827f70',19,11)
+        for j in range(6):
+            h=.037+((number+j*7+key+side)%5)*.015
+            d.box(u+side*.019,-.257-.466*j,3.26-h,.027,.379,h,
+                  ('888274','716b59','605f4f')[(j+number)%3],5,11)
+    for u in (x+b-.067,x+c+.067):
+        d.box(u,-depth-.092,.363,.167,.032,.273,'675243',19,11)
+        d.box(u,-depth-.091,2.826,.164,.032,.04,'aa735a',19,11)
+    for u in (x+b+.048,x+c-.048):
+        d.box(u,-depth*.5,2.98,.114,depth-.015,.077,'938f85',5,43)
+    d.box(x,-.54,3.016,.679,.247,.037,'7c776b',FRAME)
+    for u in (x-.275,x+.275):
+        d.box(u,-.54,2.951,.042,.206,.066,'777269',FRAME,11)
+    # A slim folded rim protects the separate sheets on the backing plate.
+    u=x+.5*(a+b)-.071
+    y=-depth-.071
+    z=1.394 if number%2 else 1.357
+    square_frame(d,u,y-.02,z,.858,.789,.036,.048,'615b52',19)
+    _fasteners(d,u,y-.047,z,.833,.772)
+    # Pressed metal edge and a narrow return on the underside.
+    d.box(u,y-.077,z+.764,.922,.011,.042,'64645b',19,17)
+    # Dark capillary break on the two outer cheeks, above the plinth.
+    for left,right in ((a,b),(c,e)):
+        d.box(x+.5*(left+right),-depth-.022,.382,right-left,.035,.035,'77756b',19,17)
+
+
+def _entry_plates(b,s,d,p,col,offsets,cut,kit):
     """The door sequence descends towards the southeast on both blocks.
     Replace the two different old sign formats with the same physical plaque.
     """
@@ -367,28 +341,30 @@ def _entry_plates(b,s,d,p,col,offsets,cut):
     h=p[first+2,2]-a[:,2]
     k=col[first,3]
     old_digit=(k==0)&np.all(col[first,:3]==(35,70,101),axis=1)
-    candidates=np.flatnonzero((np.abs(a[:,2]-2.919)<.001)&(np.abs(h-.32)<.001)&
+    candidates=np.flatnonzero((np.abs(a[:,2]-3.063)<.001)&(np.abs(h-.32)<.001)&
                               (np.abs(width-.409)<.002)&((k==11)|old_digit))
     assert len(candidates)==6
-    order=(36,40,44,48,2,6) if b['id']==NORTH else (2,8,14,18,22,28)
+    order=kit['av_entries'][b['id']]
+    y=-kit['av_porch_lip']-.078
     for number,edge in enumerate(order,1):
         L=span(s,b,edge)
         span(d,b,edge)
         x=L*.5
-        centre=s.pos(x,-1.803,2.919)
+        centre=s.pos(x,y,3.063)
         hits=[j for j in candidates if dist(centre,(a[j]+p[first[j]+1])*.5)<.003]
         assert len(hits)==1
         j=hits[0]
         cut.add(j)
         if old_digit[j]:
-            strokes=range(j+1,j+(7 if number==1 else 6))
+            strokes=range(j+1,j+(7 if number==6 else 6))
             assert all(tuple(col[first[u],:3])==(243,237,224) for u in strokes)
             cut.update(strokes)
-        s.box(x,-1.808,2.907,.423,.022,.344,'204161',ENAMEL,59)
-        square_frame(s,x,-1.822,2.915,.406,.327,.009,.009,'dcded3',FRAME)
-        _letters(s,str(number),x,-1.839,2.972,.116 if number==1 else .151,
+        s.box(x,y-.005,3.051,.423,.022,.344,'204161',ENAMEL,59)
+        square_frame(s,x,y-.019,3.059,.406,.327,.009,.009,'dcded3',FRAME)
+        _letters(s,str(number),x,y-.036,3.116,.116 if number==1 else .151,
                  .211,'faf9ec','a8aba1',.015)
-        _fasteners(d,x,-1.824,2.918,.406,.325)
+        _fasteners(d,x,y-.021,3.062,.406,.325)
+        _porch_hood(d,x,number,b['id'],kit)
 
 
 def _balcony_crown(s,d,w,key):
@@ -425,17 +401,14 @@ def _open_loggia(s,d,w,depth,level):
     d.box(w*.5,.009,2.417,w-.09,.016,.018,'656468',19,11)
 
 
-def _balcony_lights(s,d,w,level,index,key):
+def _balcony_lights(s,d,w,level,index,key,colour,count):
     """Keep the photographed fine divisions. The two slider assemblies
     share a post and each has its own independent interior variation.
     """
     seed=index*61+level*19+(13 if key==NORTH else 47)
-    count=(5,5,4,6,4,5,6,4,5)[seed%9] if w>3.5 else 4
     left=(count+seed%2)//2
     seam=w*left/count
-    colour=('d5d4c9','cfcdc1','a4a398','d4d5cf','d0cfc6','978574','9c9b98')[seed%7]
     rail='66594c' if seed%8==1 else '94968e'
-    if key==SOUTH and index==0 and level==3:colour='524a40'
     for j,(x0,x1,n) in enumerate(((0,seam,left),(seam,w,count-left))):
         k=(seed+11*j)%32+(32 if n==3 else 0)
         X=(x0+x1)*.5
@@ -457,41 +430,30 @@ def _balcony_lights(s,d,w,level,index,key):
         d.box(w*.5,-.11,.955,w,.038,.046,'c5c3b9',FRAME,17)
 
 
-def _frunze_panels(b,s,d,p,uv,col,offsets,atlas):
+def _frunze_panels(b,s,d,p,col,offsets,kit):
     """Fit the 12 outward banks per street, leaving the floor slabs,
     party walls, ground-floor openings and roof triangulation in place.
     """
     key=b['id']
     cut=set()
-    _entry_plates(b,s,d,p,col,offsets,cut)
+    _entry_plates(b,s,d,p,col,offsets,cut,kit)
     first=offsets[:-1]
     a=p[first]
     delta=p[first+1]-a
     w=np.linalg.norm(delta,axis=1)
     h=p[first+2,2]-a[:,2]
     k=col[first,3]
-    # The old stair crosses duplicated the shader stiles and projected in
-    # front of the jamb. A single horizontal bar now sits in the rebate.
-    bar=(np.abs(w-.067)<.001)&(np.abs(h-1.423)<.001)
-    rail=(np.abs(w-1.59)<.001)&(np.abs(h-.072)<.001)
-    assert bar.sum()==rail.sum()==66 and np.all(k[rail|bar]==5)
-    cut.update(np.flatnonzero(bar|rail))
-    mid=a+.5*delta
-    mid[:,2]+=.5*h
-    stair=np.flatnonzero((k==12)&(np.abs(w-1.50)<.001)&(np.abs(h-1.524)<.001))
-    for j in np.flatnonzero(rail):
-        angle=atan2(delta[j,1],delta[j,0])
-        s.frame(*a[j,:2],angle,a[j,2])
-        s.box(w[j]*.5,.134,.15,1.492,.084,.055,'c1bfb4',FRAME,51)
-        target=np.asarray(s.pos(.795,.172,.020))
-        hits=stair[np.linalg.norm(mid[stair]-target,axis=1)<.001]
-        assert len(hits)==1
-        pane=hits[0]
-        slot=int(8*uv[first[pane],0])+8*int(8*uv[first[pane],1])
-        # The scene shader and the close-up frame use the same atlas.
-        # A stair window gets a single horizontal rail at the fitted height.
-        if slot%6==1 or slot%4==1:
-            uv[offsets[pane]:offsets[pane+1]]=atlas((slot+1)%32)
+    # Each stair has a nearly full-height casement and a short high light.
+    # The new windows are recessed in the original generator.
+    stairs=np.flatnonzero((k==12)&(np.abs(w-1.427)<.001)&(np.abs(h-1.531)<.001))
+    vents=np.flatnonzero((k==12)&(np.abs(w-.961)<.001)&(np.abs(h-.665)<.001))
+    assert len(stairs)==len(vents)==66
+    # The close-up pass supplies a recessed pull, so suppress the simple
+    # block handle present in the unadorned browser mesh.
+    pulls=np.flatnonzero((k==19)&(np.abs(a[:,2]-1.43)<.001)&(np.abs(w-.044)<.001)&
+                        (np.abs(h-.48)<.001)&np.all(col[first,:3]==(204,207,200),axis=1))
+    assert len(pulls)==6 and np.all(np.abs(w[pulls+1]-.102)<.001)
+    for j in pulls:cut.update(range(j,j+5))
     # Move low-level drainpipes to the solid jamb beside the rebuilt
     # balcony doors. The old drop was measured across both parts of the bay.
     tubes=np.flatnonzero((np.abs(h-2.38)<.001)&
@@ -503,14 +465,6 @@ def _frunze_panels(b,s,d,p,uv,col,offsets,atlas):
     backs=np.flatnonzero((w>4.8)&(h>30)&(k==5)&
                          np.all(col[first,:3]==(104,101,95),axis=1))
     assert len(panels)==132 and len(crown)==len(backs)==12
-    # Visible groups counted north to south. Use the survey's existing
-    # open/closed choice in the distant, indistinct or occluded stacks.
-    opened=({3:{7,10,11,12},4:{7,8},5:{7,9},6:{2,8},7:{3,11},
-             8:{7,9},9:{6},10:{10},11:{8,11}}
-            if key==NORTH else
-            {0:{6},1:{7},2:{10},3:{7,9},4:{3,4,7},5:{5,9},6:{10},7:{8,11}})
-    cold=('a7b1b2','b5b9b6','a3adae','b3b9b6','b2b7b2','adb7bb','b1b6b2')
-    warm=('b9aea0','ad977e','8e7d6a','c7bdad','a19383')
     for bank,group in enumerate(panels.reshape(12,11)):
         back=backs[bank]
         assert back<group[0]<group[-1]<crown[bank]
@@ -518,23 +472,14 @@ def _frunze_panels(b,s,d,p,uv,col,offsets,atlas):
             assert abs(a[j,2]-(1.131+2.815*(level-1)))<.001
             # Original wide part + shared cap + window or open rear wall.
             edge=next(q for q in range(j+4,j+26) if abs(h[q]-.953)<.001)
-            assert edge-j in (5,6,7,25)
+            assert edge-j in (5,6,7)
             cut.update(range(j+2,edge))
             angle=atan2(delta[j,1],delta[j,0])
             for f in (s,d):f.frame(*a[j,:2],angle,a[j,2]-.037)
             if key==NORTH and bank==5 and level==2:
                 _dish49(d,w[j]*.791)
-            seed=bank*17+level*11+int(key==SOUTH)
-            metal=(seed%19 in ((1,10) if key==NORTH else (4,5,11,16)))
-            colour=(warm[seed%len(warm)] if metal else cold[seed%len(cold)])
-            if key==SOUTH and bank==0 and level==3:colour='826957'
-            for t in (j,edge):
-                col[offsets[t]:offsets[t+1],:3]=list(bytes.fromhex(colour))
-                col[offsets[t]:offsets[t+1],3]=7 if metal else 5
-            if bank in opened:
-                exposed=level in opened[bank]
-            else:
-                exposed=abs(h[j+2]-1.645)>.001
+            exposed,_,_,frame,count,metal=kit['av_balcony_look'](key,bank,level)
+            assert exposed==(abs(h[j+2]-1.645)>.001)
             if exposed:
                 normal=delta[j,:2][::-1]*[-1,1]/w[j]
                 depth=(a[back,:2]-a[j,:2])@normal
@@ -550,7 +495,7 @@ def _frunze_panels(b,s,d,p,uv,col,offsets,atlas):
                             target=.094*w[j] if x<w[j]*.5 else .906*w[j]
                             p[offsets[tube[0]]:offsets[tube[-1]+1],:2]+=(target-x)*axis
                 _open_loggia(s,d,w[j],depth,level)
-            else:_balcony_lights(s,d,w[j],level,bank,key)
+            else:_balcony_lights(s,d,w[j],level,bank,key,frame,count)
             # Blue-grey sheet fronts have a white weather lip and two
             # narrower seams. Use painted steel except on renewed metal.
             if not metal:
@@ -606,6 +551,10 @@ def _panel_house(b, shell, d, p, col, offsets):
             shell.colors[j]=(128,125,119)
         if k==23:
             shell.tags[j]=TILED_PANEL
+        if k in (23,TILED_PANEL) and c==(221,218,206):
+            shell.tags[j]=MOSAIC  # Seamless ceramic lobby returns.
+        if k==CAST and abs(z-.69)<.001:
+            shell.colors[j]=(135,71,50) if b['id']==SOUTH else (112,78,65)
         if k==5 and c in ((89,79,71),(198,172,110)):
             shell.tags[j]=MOSAIC
         if k in (5,7) and abs(shell.verts[face[2]][2]-z-.953)<.002:
@@ -1232,15 +1181,74 @@ def _pickup_room(s,d,x):
         d.box(x, .266+.521*j,.815,3.506,.015,.004,'8e867e',shops.ROOM,16)
 
 
-def _shop_room(s,d,w,h,y,z,n):
+def _blind45(s,d,x,y,z,w,h):
+    """Pale internal blinds. The narrow lip on each slat catches light."""
+    s.box(x,y+.019,z,w,.036,h,'b8bdb8',shops.POLYMER,27)
+    count=max(2,round(h/.043))
+    for j in range(count):
+        t=z+h*j/count
+        d.face([(x-w*.5,y-.011,t),(x+w*.5,y-.011,t),
+                (x+w*.5,y-.002,t+.015),(x-w*.5,y-.002,t+.015)],
+               '979e9e',shops.POLYMER)
+    d.box(x,y,z-.021,w+.017,.067,.032,'8e948d',shops.ROOM,59)
+    for u in (x-w*.335,x+w*.335):
+        d.panel(u,y-.016,z,.009,h,'c3cac3',shops.POLYMER)
+
+
+def _office45(s,d,w,h,y,along):
+    """Single upper light, asymmetrical lower pair and a narrow open sash."""
+    g=s.storefront
+    split=w*.359
+    rail=1.483
+    for x in (0,w):
+        s.box(x,y+.018,0,.063,.142,h,'848e8d',FRAME,15)
+        d.box(x,y-.055,0,.045,.021,h,'abb2b0',shops.ALLOY,11)
+    for z in (0,rail,h):
+        s.box(w*.5,y+.009,z-.033,w+.058,.14,.066,'899491',FRAME)
+        d.box(w*.5,y-.072,z-.018,w+.068,.028,.036,'aab1b1',shops.ALLOY,11)
+    s.box(split,y+.012,0,.068,.126,rail,'8b9693',FRAME,15)
+    d.box(split,y-.059,.027,.047,.022,rail-.026,'a9b1ad',shops.ALLOY,11)
+    shops.pane(g,w*.5,y,rail,w,h-rail,shops.DARK)
+    shops.pane(g,(w+split)*.5,y,0,w-split,rail,shops.DARK,2)
+    # Tilt just the two lower opening lights seen above the pharmacy.
+    # Rotate the glass, seals and handle together about the bottom hinge.
+    frames=(g,s,d)
+    start=[len(f.verts) for f in frames]
+    shops.pane(g,split*.5,y-.008,.037,split-.058,rail-.067,shops.DARK,1)
+    square_frame(s,split*.5,y-.015,.031,split-.05,rail-.064,.043,.095,'8b9694')
+    square_frame(d,split*.5,y-.063,.049,split-.086,rail-.103,.019,.029,'b8bdbb',shops.ALLOY)
+    d.box(.102,y+.064,1.315,.023,.069,.105,'696f6e',shops.ROOM)
+    if abs(along-29.756)<.01 or abs(along-32.928)<.01:
+        angle=.122 if along>31 else .069
+        for f,begin in zip(frames,start):
+            ox,oy,_=f.pos(0,y,0)
+            for i in range(begin,len(f.verts)):
+                px,py,pz=f.verts[i]
+                v=f.c*(py-oy)-f.s*(px-ox)
+                z=pz-f.z-.037
+                delta=v*(cos(angle)-1)+z*sin(angle)
+                f.verts[i]=(px-f.s*delta,py+f.c*delta,pz+z*(cos(angle)-1)-v*sin(angle))
+    # Compact shutter head within the reveal, leaving the upper light clear.
+    s.box(w*.5,y+.188,h-.429,w-.029,.146,.431,'b6b9af',shops.POLYMER,59)
+    for j in range(6):
+        d.panel(w*.5,y+.109,h-.408+j*.067,w-.064,.014,'a0a39e',shops.POLYMER)
+
+
+def _shop_room(s,d,w,h,y,z,n,along):
     """One envelope aperture consumes its original blank glass and frame."""
     grocery=z==1.899
     pharmacy=z==2.694
     office=z==6.384
-    tint=shops.DARK if z>6 else shops.CLEAR
-    cuts={1.899:(1.038,2.364),2.694:(1.371,),6.384:(1.674,),6.263:(1.458,2.587)}
-    shops.glazed(s,d,s.storefront,w*.5,y,0,w,h,n,cuts[z],
-                 'abb1a8' if z<5 else '929893',tint,.081 if w>3 else .063)
+    if z==6.263:
+        _office45(s,d,w,h,y,along)
+    else:
+        # Keep the source mullion schedule in _shop_cuts for removing
+        # legacy triangles. In the photograph the three ground-floor
+        # pharmacy windows have two full-height casements apiece.
+        cuts={1.899:(1.038,2.364),2.694:(),6.384:(1.674,)}
+        shops.glazed(s,d,s.storefront,w*.5,y,0,w,h,2 if pharmacy else n,cuts[z],
+                     '929b98' if pharmacy else ('abb1a8' if grocery else '929893'),
+                     shops.DARK if office else shops.CLEAR,.081 if w>3 else .063)
     shops.sill(s,d,w*.5,y,-.008,w,'979892')
     bottom=-.115 if grocery else (-.884 if pharmacy else -.214)
     room_depth=4.431 if grocery else (2.138 if pharmacy else 2.997)
@@ -1275,8 +1283,12 @@ def _shop_room(s,d,w,h,y,z,n):
         for j in range(6):
             d.box(w*(j+.5)/6,y+.622,.067,.176,.12,.17+.057*(j%3),
                   ('cbd5c5','cec8b5','8eaea1')[j%3],shops.ROOM,27)
-        s.box(w*.5,y+.187,1.143,w-.047,.045,.674,'d0d4c8',shops.POLYMER,27)
-        d.box(w*.5,y+.187,1.117,w-.04,.048,.031,'a7a799',FRAME,27)
+        slot=round((along-29.086)/2.247)
+        assert 0<=slot<3
+        for i,lower in enumerate(((.273,.083),(.433,.298),(.101,.152))[slot]):
+            _blind45(s,d,w*(.25+.5*i),y+.193,lower,w*.5-.047,h-lower)
+        d.box(w*.54,y-.051,.829,.029,.068,.178,'b8c0ba',shops.ALLOY)
+        d.box(w*.571,y-.099,.969,.121,.046,.026,'d8dbce',shops.ALLOY)
     elif office:
         for i in range(n):
             u=w*(i+.5)/n
@@ -1288,7 +1300,6 @@ def _shop_room(s,d,w,h,y,z,n):
             s.box(u,y+.176,h0,w/n-.061,.026,h-h0,'c4c4bb',shops.POLYMER,27)
             d.box(u,y+.176,h0-.033,w/n-.061,.046,.03,'83857c',FRAME,27)
     else:
-        s.box(w*.5,y+.147,2.147,w-.056,.052,h-2.139,'b3b5b3',shops.POLYMER,27)
         s.box(w*.5,y+1.367,.04,w-.129,.71,.522,'847d76',shops.ROOM,31)
         d.box(w*.5,y+1.367,.566,w-.09,.783,.082,'635750',shops.ROOM)
         d.box(w*.5,y+1.332,1.214,w-.216,.166,.51,'726362',shops.ROOM)
@@ -1322,43 +1333,80 @@ def _open_door(s,d,x,y,z,w,h,side):
     shops.glazed(s,d,g,x,y+.063,z+2.59,w,.921,2,(),'909795',shops.CLEAR,.069)
     shops.indoor(s,x,y-.029,z-.006,2.345,3.594,2.065,'979d93','a8ada4','bab5a7','d4d4cc')
     _ceiling(s,d,x,y,z+3.588,2.174,2,1.977,True)
-    s.box(x,y+1.815,z+.01,1.307,.229,2.353,'a7a99e',shops.ROOM,27)
-    for side in (-1,1):
-        s.panel(x+.298*side,y+1.693,z+.17,.54,2.079,'5b6761',shops.ROOM)
-        d.panel(x+.316*side,y+1.681,z+1.652,.39,.23,'9e4635',shops.ROOM)
+    # The inner door is visible through the outer leaves. Kept opaque
+    # so sightlines terminate within this room on every quality setting.
+    s.box(x,y+1.815,z+.01,1.511,.229,2.389,'9c9f99',shops.ROOM,27)
+    for a,b in ((-.704,-.179),(-.118,.701)):
+        u=x+(a+b)*.5
+        for low,h in ((.072,.631),(.761,1.575)):
+            s.panel(u,y+1.693,z+low,b-a,h,'526262',shops.ROOM)
+        d.box(u,y+1.66,z+2.183,b-a-.021,.043,.073,'4a5252',shops.ROOM,27)
+        d.panel(u,y+1.648,z+1.652,b-a-.132,.23,'9e4635',shops.ROOM)
         for j in (0,1,2):
-            d.panel(x+.319*side,y+1.674,z+1.698+j*.053,.251-.03*j,.019,'d7caa8',shops.ROOM)
-    s.box(x,y+1.796,z+2.487,.831,.106,.211,'44775c',shops.ROOM)
-    d.panel(x,y+1.733,z+2.568,.379,.039,'e9e8c8',shops.ROOM)
-    # Grey herringbone tile, nested trolley baskets and a narrow drinks stack.
-    for i in range(4):
-        for sign in (-1,1):
-            dx=.345*sign
-            v=y+.271+i*.346
-            d.face([(x,v,z+.009),(x+dx,v+.149,z+.009),(x+dx,v+.226,z+.009),
-                    (x,v+.077,z+.009)],'797e78',shops.ROOM)
+            d.panel(u,y+1.641,z+1.698+j*.053,b-a-.173-.03*j,.019,'d7caa8',shops.ROOM)
+    d.box(x-.034,y+1.621,z+.828,.027,.031,.397,'c9c8bd',shops.ROOM)
+    s.box(x+.076,y+1.678,z+2.392,.367,.094,.124,'29764a',shops.ROOM)
+    d.panel(x+.076,y+1.625,z+2.426,.288,.043,'e6edcf',shops.LIGHT)
+    # The exit has a broad, louvred air curtain above the inner frame.
+    s.box(x,y+1.822,z+2.737,1.431,.287,.317,'ced0c7',shops.ROOM)
+    d.panel(x,y+1.672,z+2.786,1.143,.216,'545856',shops.ROOM)
+    for j in range(7):
+        d.panel(x,y+1.666,z+2.8+j*.028,1.15,.012,'989e95',shops.ROOM)
+    # Narrow grey and cream chevrons, joints between square tiles, and
+    # the dark rubber mat immediately inside the glass.
+    for i in range(8):
+        u=x-.928+i*.232
+        for j in range(15):
+            v=y+.091+j*.108
+            a=.106 if i%2==0 else 0
+            b=.106-a
+            d.face([(u,v+a,z+.011),(u+.231,v+b,z+.011),
+                    (u+.231,v+b+.049,z+.011),(u,v+a+.049,z+.011)],
+                   '878c86' if (i+j)%4 else '90948b',shops.FLOOR)
+    for j in range(5):
+        d.box(x-.928+j*.464,y+.869,z+.012,.006,1.732,.003,'575b57',shops.ROOM,16)
+    for j in range(4):
+        d.box(x,y+.071+j*.464,z+.012,1.856,.006,.003,'565c56',shops.ROOM,16)
+    d.box(x+.019,y+.372,z+.017,.946,.619,.009,'292e2e',shops.ROOM,16)
+    for j in range(17):
+        d.box(x+.019,y+.081+j*.036,z+.026,.924,.014,.003,'414341',shops.ROOM,16)
+    # Nested wire trolleys, the taller charcoal plastic baskets next to
+    # them, and a wrapped drinks display leave the centre aisle clear.
     for i in range(3):
-        X=x-.642
-        Y=y+.367+i*.308
+        X=x-.647
+        Y=y+.495+i*.253
         for side in (-1,1):
             u=X+side*.202
             for v in (Y-.124,Y+.149):
                 d.tube((u-.024,v,z+.084),(u+.019,v,z+.084),.083,'393c3a',shops.ROOM,8,caps=True)
                 d.tube((u,v,z+.129),(u,v-.056,z+.913),.013,'999f9a',FRAME,5)
             d.box(u,Y,z+.157,.023,.302,.02,'a29992',FRAME)
-        for j in range(4):
-            d.box(X,Y-.167,z+.436+j*.123,.437,.017,.022,'bbc1bd',FRAME)
-        for j in range(7):
-            d.box(X-.195+j*.065,Y-.166,z+.433,.014,.017,.401,'989b92',FRAME)
-        d.box(X,Y-.207,z+.932,.471,.046,.056,'54945d',shops.ROOM)
-    s.box(x+.755,y+.801,z+.01,.586,1.174,.824,'947851',shops.ROOM)
+            for j in range(3):
+                d.box(u,Y,z+.431+j*.196,.014,.336,.016,'afb6b0',shops.ROOM,11)
+        for j in range(5):
+            d.box(X,Y-.167,z+.436+j*.098,.437,.017,.015,'bbc1bd',shops.ROOM,27)
+        for j in range(9):
+            d.box(X-.196+j*.049,Y-.166,z+.433,.011,.017,.401,'929a96',shops.ROOM,27)
+        d.box(X,Y-.207,z+.932,.471,.046,.056,'468252',shops.ROOM)
+    for j in range(4):
+        X,Y=x-1.005,y+.305+j*.181
+        d.box(X,Y,z+.106,.248,.163,.986,'444949',shops.ROOM,27)
+        d.box(X,Y,z+1.043,.278,.204,.054,'7f8584',shops.ROOM)
+        for i in range(7):
+            d.panel(X,Y-.084,z+.665+i*.047,.21,.014,'242d32',shops.ROOM)
+    s.box(x+.781,y+.801,z+.01,.612,1.174,.824,'97774d',shops.ROOM)
+    for i in range(6):
+        d.panel(x+.538+i*.096,y+.207,z+.038,.089,.782,
+                ('b49566','b58c59','be9462')[i%3],shops.ROOM)
+    d.box(x+.775,y+.293,z+.818,.613,.307,.078,'79674b',shops.ROOM,27)
     for i in range(4):
         for j in range(3):
             p,q=x+.552+i*.13,y+.318+j*.257
-            d.tube((p,q,z+.832),(p,q,z+1.147),.056,'567586',shops.ROOM,7)
+            d.tube((p,q,z+.832),(p,q,z+1.147),.056,'455f73',shops.ROOM,7)
             d.tube((p,q,z+1.146),(p,q,z+1.209),.056,'849a9b',shops.ROOM,7,.019)
             d.tube((p,q,z+1.21),(p,q,z+1.243),.021,'355883',FRAME,6,caps=True)
-            d.tube((p,q,z+.928),(p,q,z+1.039),.058,'c8d6d4' if i%2 else '8d342e',shops.ROOM,7)
+            d.tube((p,q,z+.928),(p,q,z+1.039),.058,'b7c6c5' if i%2 else '8d342e',shops.ROOM,7)
+            d.panel(p,q-.058,z+.972,.076,.019,'ede2d7',shops.ROOM)
 
 
 def _basement_room(s,d):
@@ -1431,11 +1479,7 @@ def retrofit(b,p,uv,col,norm,offsets,starts,tri,base,kit):
         uv,col=uv.copy(),col.copy()
         remove=_frunze47(b,staged,trim,local,uv,col,offsets,kit['atlas'])
     elif key in (NORTH,SOUTH):
-        norm=norm.copy()
-        _right_hand_bays(local,norm,col,offsets)
-        _address_clearance(b,local,col,offsets)
-        uv,col=uv.copy(),col.copy()
-        remove=_frunze_panels(b,staged,trim,local,uv,col,offsets,kit['atlas'])
+        remove=_frunze_panels(b,staged,trim,local,col,offsets,kit)
     elif key==COURT:
         remove=_court_cuts(b,staged,trim,local,uv,col,offsets)
     elif key==ROZA:
@@ -1496,6 +1540,32 @@ def _reshape_corner(b,p,col,offsets):
         for lo,hi,factor in ((j-4,j+26,1.314),(j+26,j+93,1.0)):
             v=p[offsets[lo]:offsets[hi]]
             v[:,:2]+=(delta+(factor-1.)*((v[:,:2]-origin)@bx-x))[:,None]*bx
+    # The red and grey cassettes are recessed under the front beam.
+    # Discard the old flat run together with its backing and red strip.
+    j,=np.flatnonzero((k==0)&(np.abs(width-10.176)<.001)&(np.abs(h-3.927)<.001))
+    assert abs(width[j+25]-10.178)<.001 and abs(h[j+25]-.708)<.001
+    remove.update(range(j,j+31))
+    # Keep the upper reveal. Below the beam the same bearing is
+    # returned in grey and red cladding with the rest of the ramp.
+    j,=np.flatnonzero((k==19)&(np.abs(width-.323)<.001)&(np.abs(h-9.449)<.001)
+                       &(np.abs((a[:,:2]-origin)@bx-6.0455)<.001))
+    v=p[offsets[j]:offsets[j+6]]
+    v[:,2]=np.maximum(v[:,2],5.596)
+
+    # The over-sailing left end of the roof sign is a taller, open frame.
+    # Retain the actual channel letters and their returns. Compress their
+    # run to leave the opening, staying within the original roof envelope.
+    j,=np.flatnonzero((k==19)&(np.abs(width-15.926)<.001)&(np.abs(h-1.549)<.001)
+                       &((a[:,:2]-origin)@bx<.5))
+    ends=np.flatnonzero((k==0)&(np.abs(width-.121)<.001)&(np.abs(h-.103)<.001)
+                         &(np.abs(a[:,2]-12.695)<.001)&((a[:,:2]-origin)@by<.2))
+    assert len(ends)==2 and ends[0]>j+12
+    remove.update(range(j,j+12))
+    v=p[offsets[j+12]:offsets[ends[0]]]
+    v[:,:2]+=(.059*(16.029-(v[:,:2]-origin)@bx))[:,None]*bx
+    v[:,2]=11.414+.819*(v[:,2]-11.456)
+    v=p[offsets[ends[1]]:offsets[ends[1]+17]]
+    v[:,2]-=.213*np.maximum(0.,v[:,2]-11.194)
     return remove
 
 
@@ -1521,7 +1591,7 @@ def _shop_cuts(b,s,d,p,uv,col,offsets):
     cuts={}
     remove=set(boundary)
     s.shop_panes=[]
-    _,avenue,_=_axis(b,9)
+    origin,avenue,_=_axis(b,9)
     # Every assembly begins at the first clear light after its backplate.
     # The pane count and transom spacing follow the surveyed Frunze and
     # Leskova elevations. The two corner doors are rebuilt separately.
@@ -1590,7 +1660,7 @@ def _shop_cuts(b,s,d,p,uv,col,offsets):
         glass=z in (1.899,2.694,6.384) or (high and xaxis@avenue>.99999)
         if glass:
             remove.update(range(start,stop))
-            _shop_room(s,d,w,h,depth,z,n)
+            _shop_room(s,d,w,h,depth,z,n,(p0[:2]-origin)@avenue+w*.5)
         else:
             for q in range(j,j+n*m):
                 aim=.5*(p[first[q]]+p[first[q]+2])
@@ -1684,6 +1754,12 @@ def _supermarket(s,d,w,y):
     gap=w/6
     for j in range(6):
         u=gap*(j+.5)
+        # Opaque pale display backs behind the three rightmost grilles.
+        if j>=3:
+            s.box(u,y+.173,.046,gap-.037,.062,.957,'c3b898',shops.ROOM,27)
+            d.box(u,y+.131,.087,.034,.04,.887,'b4ad92',shops.ROOM,11)
+            for v in (.099,.859):
+                d.box(u,y+.113,v,gap-.066,.036,.03,'aea78e',shops.ROOM,11)
         colour=('843032','704a33','44483c','424841','49433c','743932')[j]
         s.panel(u,y-.019,1.091,gap-.112,1.054,colour,FRAME)
         s.panel(u,y-.028,2.039,gap-.129,.094,'aeb39e',FRAME)
@@ -1695,22 +1771,42 @@ def _supermarket(s,d,w,y):
             _number(s,u,y-.047,1.223,('','5','9','49','79','')[j],.576,'d9a359')
             d.panel(u,y-.054,1.859,.769,.099,'ded5c1')
             d.panel(u,y-.058,1.895,.545,.019,'8d7961')
-        if j<6:
-            # Expanded-metal pattern clipped to the lower pane.
-            for side in (-1,1):
-                for n in range(-8,10):
-                    a=n*.16
-                    lo=max(.056,-.686-a)
-                    hi=min(.993,.686-a)
-                    if hi<=lo+.019:
-                        continue
-                    d.face([(u+side*(a+v)+dx,y-.021,v) for dx,v in
-                            ((-.008,lo),(.008,lo),(.008,hi),(-.008,hi))],'889293',FRAME)
+        # Nested lozenges on the security screens. Clip each bar to
+        # the frame, with a short return across its centreline.
+        for side in (-1,1):
+            for up in (-1,1):
+                for n in range(1,10):
+                    r=n*.116
+                    lo=max(0,r-.469/1.228)
+                    hi=min(.685,r)
+                    if hi-lo<.02:continue
+                    points=[(u+side*t,y-.021,.524+up*((r-t)*1.228+dz))
+                            for t,dz in ((lo,-.01),(hi,-.01),(hi,.01),(lo,.01))]
+                    if side*up<0:points.reverse()
+                    d.face(points,'9ca3a1',FRAME)
 
 
 def _shop(b, shell, d):
     a,x,y=_axis(b,9)
     for j,(face,c,k) in enumerate(zip(shell.faces,shell.colors,shell.tags)):
+        # Smooth folded aluminium on the street corner uses the same
+        # coated finish as the reconstructed recesses. The original
+        # industrial sheet shader left heavy rust streaks on every cell.
+        if k==19 and all(abs(int(u)-v)<4 for u,v in zip(c,(213,215,213))):
+            shell.tags[j]=shops.CASSETTE
+            shell.colors[j]=(int(c[0])-14,int(c[1])-12,int(c[2])-9)
+        # Backing gaskets belong directly behind the silver folds. A
+        # deep gap at oblique angles produced isolated black crosses.
+        if k==0 and tuple(c) in ((115,118,119),(118,122,124),(109,114,116),(112,116,118)):
+            p,q=(np.array(shell.verts[i],float) for i in face[:2])
+            v=(q-p)[:2]
+            if np.linalg.norm(v)>1e-5:
+                step=.015*v[::-1]*[1.,-1.]/np.linalg.norm(v)
+                for i in face:
+                    px,py,pz=shell.verts[i]
+                    shell.verts[i]=(px+step[0],py+step[1],pz)
+                shell.tags[j]=FRAME
+                shell.colors[j]=(113,118,119)
         if k==5 and c==(121,119,117) and all(abs(shell.verts[i][2]-10.884)<.002 for i in face):
             shell.tags[j]=TAR
             for i in face:
@@ -1727,6 +1823,7 @@ def _shop(b, shell, d):
     span(d,b,9)
     # Split ashlar with dark mortar. Only selected individual stones project
     # from the base courses. Break these strips around the basement openings.
+    _ashlar(d,-.032,.508,-.166,[],91)
     _ashlar(d,16.48,35.894,-.031,
             [17.427+j*1.514 for j in range(6)]+[29.086+j*2.247 for j in range(3)],61)
     L=span(d,b,8)
@@ -1765,9 +1862,18 @@ def _shop(b, shell, d):
     # The grey over-sail at the end of the shopping-centre sign has an
     # open perforated support, carried on narrow steel uprights.
     span(d,b,9)
+    span(shell,b,9)
     for x in (.452,16.31):
         for n in range(3):
-            d.box(x,.631+n*.69,11.128,.043,.062,1.644,'695c5b',ENAMEL,15)
+            d.box(x,.631+n*.69,11.128,.043,.062,1.644 if x<1 else 1.303,'695c5b',ENAMEL,15)
+    # Step in the top and the missing square just before the first letter.
+    for l,r,low,high in ((.447,.674,11.232,12.748),(.674,1.461,11.232,11.379),
+                         (.674,1.461,12.186,12.748),(1.461,3.664,11.232,12.748),
+                         (3.664,16.373,11.232,12.407)):
+        shell.box((l+r)*.5,.214,low,r-l,.31,high-low,'a28179',shops.CASSETTE)
+    for l,r,z in ((.41,3.689,12.735),(3.664,16.426,12.394)):
+        shell.box((l+r)*.5,.159,z,r-l,.388,.089,'766c68',FRAME)
+    d.box(1.071,.192,12.168,.832,.303,.026,'715f54',FRAME)
 
 
 def _cards(f,x,y,z,cols,rows,w,h):
@@ -1808,6 +1914,79 @@ def _ashlar(d,start,end,y,windows,seed):
                 d.face([(x,face,z+.103),(x+w-.009,face,z+.103),
                         (x+w-.009,y+.02,z+.115),(x,y+.02,z+.115)],'8d8a81',5)
                 x+=w
+
+
+def _ramp_recess(s,d):
+    """Sheltered ramp and the glazed return immediately beside the door."""
+    left,right=6.742,16.053
+    depth=1.084
+    w=right-left
+    x=(left+right)*.5
+    # A continuous ceiling, a rough base and a thin folded sill. The
+    # structural plinth, ramp plane, guardrails and approach stay in place.
+    s.box(x-.248,(depth-.169)*.5,5.558,w+.547,depth+.231,.119,'a0a5a4',FRAME,43)
+    s.box(x-.237,(depth+.026)*.5,1.704,w+.512,depth+.189,.081,'676964',FRAME,27)
+    d.box(x-.239,-.057,1.747,w+.527,.112,.036,'8d9089',shops.ALLOY,51)
+    _ashlar(d,6.279,16.047,-.037,[],728)
+    s.box(x,depth+.058,1.773,w+.065,.063,3.798,'545757',FRAME,11)
+    # The grey cassettes continue across both jambs. The red band
+    # follows those returns, below the overhang, as in both 2026 views.
+    s.box(6.34,1.139,1.786,.868,.134,3.793,'595e5c',FRAME,11)
+    s.box(right+.049,(depth+.003)*.5,1.775,.097,depth+.074,3.793,'5f615e',FRAME,11)
+    courses=((1.793,.988),(2.795,1.059),(3.868,1.05),(4.934,.628))
+    for j,(z,h) in enumerate(courses):
+        red=j==3
+        for i in range(6):
+            c='ad3036' if red else ('a6a7a5','a8aaaa','a5a8a7')[(i+2*j)%3]
+            s.box(left+(i+.5)*w/6,depth,z,w/6-.016,.066,h,c,shops.CASSETTE,59)
+        c='86262a' if red else '909595'
+        s.box(6.343,1.014,z,.779,.126,h,c,shops.CASSETTE,59)
+        s.box(right-.017,(depth+.273)*.5,z,.055,depth-.273,h,c,shops.CASSETTE,61)
+    for i in range(7):
+        d.box(left+i*w/6,.437,5.538,.02,1.209,.022,'747976',FRAME,35)
+    d.box(x,.431,5.533,w,.018,.026,'727571',FRAME,35)
+    # Face the narrow side light towards the entrance mat. Inside this
+    # return a shallow, lit white panel backs the panes beside the post.
+    charts=[(f.x,f.y,atan2(f.s,f.c),f.z) for f in (s,d)]
+    for f in (s,d):f.frame(*f.pos(5.864,.871,0)[:2],atan2(f.s,f.c)-pi*.5)
+    shops.glazed(s,d,_follow(s),.465,0,1.822,.928,3.471,1,(1.159,2.438),
+                 '9ea39f',shops.CLEAR,.064)
+    shops.indoor(s,.46,.016,1.788,1.018,3.53,.147,'a2aca8','91938b','837d71','a3a8a1')
+    s.box(.463,.094,5.306,1.022,.272,.262,'a1a4a1',FRAME)
+    d.box(.507,.128,1.815,.039,.044,3.47,'838984',shops.ROOM,11)
+    for f,c in zip((s,d),charts):f.frame(*c)
+    # The end of the wall projects at the head of the ramp. Keep the
+    # original 323 mm wide bearing at the surveyed collision location.
+    s.box(5.952,-.083,1.789,.21,.077,3.771,'7e8281',FRAME)
+    s.box(6.207,.338,1.778,.311,1.262,3.8,'595b58',FRAME)
+    for j,(z,h) in enumerate(courses):
+        c='83252b' if j==3 else '909494'
+        s.box(6.207,-.301,z,.323,.033,h,c,shops.CASSETTE,59)
+        s.box(6.36,.323,z,.017,1.217,h,c,shops.CASSETTE,59)
+        s.box(6.054,.323,z,.017,1.217,h,c,shops.CASSETTE,61)
+        d.panel(5.949,-.126,z,.193,h,'79272c' if j==3 else '717678',FRAME)
+    d.box(6.507,-.053,5.556,.581,.159,.063,'979e9d',FRAME)
+
+
+def _pull45(d,x,y,z):
+    """One continuous tube. Keep the elbows closed at hand distance."""
+    for level in (z+.874,z+1.311):
+        d.tube((x,y-.057,level),(x,y-.113,level),.031,'9fa6a2',shops.ALLOY,10,caps=True)
+    rings=[]
+    path=[(y-.108,z+.874,0)]
+    for i in range(6):
+        a=pi*i/10
+        path.append((y-.169-.045*sin(a),z+.919-.045*cos(a),a))
+    for i in range(6):
+        a=pi*.5+pi*i/10
+        path.append((y-.169-.045*sin(a),z+1.266-.045*cos(a),a))
+    path.append((y-.108,z+1.311,pi))
+    for v,h,a in path:
+        rings.append([(x+.017*cos(t*pi/4),v+.017*sin(t*pi/4)*sin(a),
+                       h+.017*sin(t*pi/4)*cos(a)) for t in range(8)])
+    for A,B in zip(rings,rings[1:]):
+        for j in range(8):
+            d.face([A[j-1],A[j],B[j],B[j-1]],'c2c7bf',shops.ALLOY)
 
 
 def _entrance45(s,d):
@@ -1882,8 +2061,7 @@ def _entrance45(s,d):
         d.box(1.658,-.711+j*.307,z+.003,2.39,.033,.009,'887e61',19,17)
     # The red wall faces the street. The shopping centre door is at
     # right angles to it, wholly on the landing above the final step.
-    s.box(5.969,1.817,1.789,.323,1.903,3.781,'888b8b',19,27)
-    s.box(6.117,.374,1.791,.196,1.098,3.79,'aaaba7',19,27)
+    _ramp_recess(s,d)
     s.box(2.957,1.389,1.795,.221,1.66,3.773,'868886',19,27)
     s.box(2.957,2.641,4.219,.221,.86,1.349,'868886',19,43)
     s.box(1.531,3.109,1.794,2.851,.214,3.742,'8c2630',ENAMEL,27)
@@ -1908,7 +2086,13 @@ def _entrance45(s,d):
             d.panel(u,.863,z,w,.018,'6e7070',FRAME)
     # The dark hours panel and circular badge sit to the left of the door.
     d.box(3.537,.837,3.27,.381,.063,.615,'252827',FRAME)
-    _number(d,3.537,.797,3.486,'24',.156,'e3e7da')
+    d.panel(3.537,.801,3.448,.378,.222,'444a4b',FRAME)
+    _letters(d,'24',3.537,.79,3.511,.204,.127,'e7e9e3',depth=.005)
+    d.panel(3.537,.793,3.485,.236,.01,'dadfd7',FRAME)
+    d.panel(3.537,.793,3.463,.139,.009,'c7c9c1',FRAME)
+    for x in (3.367,3.707):
+        for z in (3.289,3.867):
+            d.tube((x,.8,z),(x,.81,z),.009,'939994',FRAME,7,caps=True)
     d.tube((3.537,.799,3.782),(3.537,.779,3.782),.062,'b1282d',ENAMEL,12,caps=True)
     _number(d,3.537,.767,3.744,'5',.073,'f6f4e9')
     for i,r in enumerate(('7fa054','b98942','b53a31')):
@@ -1916,13 +2100,15 @@ def _entrance45(s,d):
                .051,r,ENAMEL,10,caps=True)
     d.box(3.752,.828,3.117,.068,.082,.071,'33342e',19)
     for side in (False,True):
+        # Set both leaves inside the reveal. Their curved pulls meet
+        # the existing movement limits at 2.681 and .762 metres.
         charts=[(f.x,f.y,atan2(f.s,f.c),f.z) for f in (s,d)]
         if side:
             for f in (s,d):
-                f.frame(*f.pos(2.79,2.614,0)[:2],atan2(f.s,f.c)-pi*.5)
+                f.frame(*f.pos(2.917,2.614,0)[:2],atan2(f.s,f.c)-pi*.5)
             u,y,z,w,h=0.,0.,1.802,.781,2.417
         else:
-            u,y,z,w,h=4.61,.879,1.795,1.654,2.451
+            u,y,z,w,h=4.61,.997,1.795,1.654,2.451
         _open_door(s,d,u,y,z,w,h,side)
         square_frame(s,u,y-.056,z,w,h,.086,.083,'b6bbb7')
         seam=u+(.5 if side else left-.5)*w
@@ -1933,20 +2119,29 @@ def _entrance45(s,d):
         if side:
             s.panel(u,y-.054,z+.044,w-.121,.648,'9a9f9d',FRAME)
         else:
-            for i in range(6):
-                d.panel(u-.503,y-.062,z+.826+i*.222,.366,.168,
-                        ('cebb91','c9a488','e3dbc1','cec5b9','d4b9a3','e7d9c7')[i],FRAME)
-                for j in range(2):
-                    d.panel(u-.513,y-.069,z+.883+i*.222+j*.047,.251-.043*j,.015,'886659',FRAME)
-            d.panel(u+.236,y-.062,z+1.424,.533,.153,'9c413f',FRAME)
-            d.panel(u+.231,y-.067,z+1.493,.401,.031,'e1d9bf',FRAME)
+            # Paper offers sit behind the narrow leaf, with a much
+            # smaller red stripe across the broad door at eye level.
+            for i in range(3):
+                h0=z+.969+.249*i
+                d.panel(u-.501,y-.049,h0,.412,.233,'e5dfcf',shops.ROOM)
+                for j in (0,1):
+                    X=u-.602+j*.203
+                    d.panel(X,y-.054,h0+.177,.181,.037,'af4636' if (i+j)%2 else 'd1a85f',shops.ROOM)
+                    d.panel(X,y-.059,h0+.101,.127,.033,'615b53',shops.ROOM)
+                    d.panel(X,y-.059,h0+.071,.102,.014,'80796d',shops.ROOM)
+                    for n in (0,1):
+                        d.panel(X,y-.058,h0+.023+n*.019,.137-.022*n,.009,'989082',shops.ROOM)
+            d.panel(u-.501,y-.049,z+1.753,.411,.214,'917e58',shops.ROOM)
+            d.panel(u-.501,y-.053,z+1.877,.301,.032,'e6dcc7',shops.ROOM)
+            d.panel(u+.236,y-.062,z+1.367,.533,.126,'a7473e',FRAME)
+            d.panel(u+.236,y-.067,z+1.426,.352,.021,'e1d9bf',FRAME)
         for X in (u-w*.5+.079,u+w*.5-.079):
             for v in (.26,h*.684,h-.227):
                 d.tube((X,y-.109,z+v),(X,y-.109,z+v+.106),.019,'bdbcbc',FRAME,7,caps=True)
-        pull=seam+(-.136 if side else .097)
-        _line(d,[(pull,y-.09,z+.874),(pull,y-.169,z+.874),(pull,y-.214,z+.916),
-                 (pull,y-.214,z+1.266),(pull,y-.17,z+1.311),(pull,y-.089,z+1.311)],
-              .018,'c0c2bb',FRAME,8)
+        pull=seam+(-.083 if side else .059)
+        for level in (z+.874,z+1.311):
+            d.box((pull+seam)*.5,y-.083,level,.103,.032,.051,'969f9d',shops.ALLOY,27)
+        _pull45(d,pull,y,z)
         _line(d,[(u,y-.163,z+h-.067),(u+w*.145,y-.193,z+h-.111),
                  (u+w*.266,y-.086,z+h-.003)],.012,'474945',19,5)
         s.box(u,y-.091,z-.033,w+.051,.18,.058,'8a887e',5)
@@ -1973,6 +2168,7 @@ def _entrance45(s,d):
     for x in (.237,3.028,6.206,16.214):
         for j in range(7):
             v=2.57+j*1.197
+            if x==6.206 and v<5.596:continue
             d.box(x,-.103 if x<4 else -.319,v,.516 if x<4 else .314,.021,.016,'777878',FRAME,11)
         if x<4:
             for sign in (-1,1):
@@ -2064,7 +2260,11 @@ def _south_end(b,s,d):
         d.panel(35.532,-.134,2.021+j*.123,.271+.033*j,.026,'b5c8c0',FRAME)
     # Stairs lead from the avenue up to a landing which looks onto the side
     # street. Remain inside the mapped outline including the top tread.
-    s.box(35.89,3.36,-.264,.091,6.752,6.408,'918f89',19)
+    # Return the stair cheek around the upper door. The two local
+    # axes meet within a few millimetres here. Leave a small reveal.
+    for l,r,low,high in ((-.016,5.074,-.264,6.144),(6.224,6.736,-.264,6.144),
+                         (5.074,6.224,-.264,2.351),(5.074,6.224,4.797,6.144)):
+        s.box(35.89,(l+r)*.5,low,.091,r-l,high-low,'918f89',FRAME)
     s.box(37.825,.659,-.145,.382,1.359,2.532,'696457',details.SKIN)
     s.box(36.967,1.721,6.085,2.157,3.478,.113,'979996',19)
     for n in range(12):
@@ -2078,7 +2278,8 @@ def _south_end(b,s,d):
         _line(s,[(37.624,.031,1.101+dz),(37.624,3.246,3.295+dz),(37.624,4.263,3.295+dz)],
               .028 if dz==0 else .017,'9d926e',19,6)
     for j in range(4):
-        s.box(35.938,.917+j*1.632,2.151,.043,.021,3.964,'636362',19,9)
+        z=4.791 if j==3 else 2.151
+        s.box(35.938,.917+j*1.632,z,.043,.021,6.115-z,'636362',19,9)
     d.box(35.985,.411,2.614,.046,.786,.349,'d9d5c7',FRAME)
     d.box(36.013,.524,2.624,.018,.593,.129,'475870',FRAME)
     L=span(s,b,0)
@@ -2107,12 +2308,26 @@ def _south_end(b,s,d):
     s.box(3.673,1.095,6.08,7.363,2.236,.101,'929590',19,47)
     s.box(6.654,1.132,2.325,.867,1.917,3.804,'9e9d92',FRAME,27)
     s.box(7.208,1.132,-.236,.857,2.273,2.619,'706d62',details.SKIN,31)
-    cassette(3.699,4.995,2.376,3.732,4,3,2.014,'aaaead')
-    s.box(5.646,1.943,2.35,1.107,.176,2.429,'625d59',CAST,27)
-    s.panel(5.646,1.846,2.396,1.02,2.298,'49463a',14)
-    square_frame(d,5.646,1.813,2.365,1.079,2.41,.05,.096,'65625b')
-    d.panel(5.667,1.831,3.066,.787,1.26,'887d61',FRAME)
-    d.box(6.012,1.726,3.29,.041,.144,.367,'b3ada2',FRAME)
+    cassette(3.154,3.905,2.376,3.732,3,3,2.014,'aaaead')
+    cassette(5.651,1.089,4.771,1.337,1,1,2.014,'aaaead')
+    # A warm vestibule is visible through the upper doorway in November.
+    # Keep the game door shut. Only the view behind its glass is open.
+    shops.recess(s,5.646,2.354,1.098,2.438,1.814,2.241,'726f67')
+    shops.indoor(s,5.646,2.204,2.338,1.384,2.582,1.594,
+                 'ba9f77','987f60','65594c','d8c69f')
+    s.box(5.646,3.706,2.334,1.025,.18,2.237,'6e6558',shops.ROOM,27)
+    s.panel(5.646,3.602,2.39,.907,2.122,'947d61',shops.ROOM)
+    s.panel(5.646,3.59,3.064,.771,1.369,'5e5647',shops.ROOM)
+    d.box(5.25,3.544,3.243,.033,.052,.298,'b6aa8c',shops.ROOM)
+    d.box(5.646,3.576,4.297,.792,.042,.035,'81755b',shops.ROOM,27)
+    for side in (-1,1):
+        d.box(5.646+side*.663,2.969,2.339,.042,1.527,.084,'78624d',shops.ROOM,27)
+    s.box(5.632,2.921,4.796,.701,.367,.089,'fff0c6',shops.LIGHT)
+    shops.pane(_follow(s),5.646,1.846,2.974,1.016,1.738,shops.CLEAR)
+    s.box(5.646,1.881,2.368,1.018,.089,.654,'484843',FRAME,27)
+    square_frame(s,5.646,1.813,2.365,1.079,2.41,.059,.096,'50504e')
+    d.box(5.646,1.816,2.951,.991,.098,.061,'454542',FRAME,27)
+    shops.handle(d,6.046,1.851,3.255,.377)
     d.box(4.738,1.966,3.791,.376,.139,.343,'8f2a61',FRAME)
     _ozon(d,4.738,1.877,3.921,.058)
     _cooler(s,d,3.752,1.991,5.136)
@@ -2128,7 +2343,18 @@ def _south_end(b,s,d):
     s.box(7.266,.526,3.435,.236,1.039,2.028,'adb0ac',19)
     s.box(9.423,.146,3.438,.146,.341,1.991,'9da09b',FRAME)
     s.box(9.657,.106,2.322,.658,.234,.146,'968f84',5)
-    s.box(9.739,.56,-.211,.602,1.194,2.618,'8d8876',6)
+    s.box(9.739,.56,-.211,.602,1.194,2.618,'8c887d',6)
+    # Pale, staggered brick at the exposed end of the lower entrance.
+    for j in range(26):
+        z=.318+j*.079
+        for k in range(4):
+            a=9.439+(.213*k-.106*(j%2))
+            left,right=max(9.44,a),min(a+.203,10.038)
+            if right-left<.03:continue
+            d.panel((left+right)*.5,-.05,z,right-left,.07,
+                    ('c1bfb6','c7c4b6','bab8b0')[(k+5*j)%3],details.SKIN)
+        d.face([(9.432,-.049,z),(9.432,-.049,z+.07),
+                (9.432,1.145,z+.07),(9.432,1.145,z)],'b3b0a6',details.SKIN)
     shops.indoor(s,8.304,.212,2.959,2.186,2.579,2.585,'a1a29e','858982','85847c','babbb6')
     _stock(s,d,8.301,2.321,3.113,1.986,1987)
     _ceiling(s,d,8.307,.307,5.538,1.491,1,2.146)
@@ -2139,13 +2365,24 @@ def _south_end(b,s,d):
     square_frame(s,8.304,.164,3.452,2.144,1.946,.047,.083,'878783')
     s.box(8.303,.164,3.506,.043,.082,1.844,'98968e',19)
     s.box(8.303,.164,4.194,2.083,.081,.049,'898c8a',19)
-    for j in range(18):
-        d.panel(8.304,.287,4.255+j*.054,2.044,.039,'a6a79e',FRAME)
+    for i,u in enumerate((7.771,8.837)):
+        z=3.594+.063*i
+        _blind45(s,d,u,.388,z,1.01,5.359-z)
     # Basement entrance, physical jambs, overhead light and a short
     # paved sill. The ground mesh remains uncut beyond the outer doors.
     recess(s,8.457,.202,1.864,2.345,-.032,1.659,'847e71',6)
-    s.box(8.441,.739,-.25,1.963,1.963,.446,'8e887b',5,31)
-    s.box(8.44,.811,.19,1.856,1.93,.037,'938c7b',5,31)
+    s.box(8.441,.739,-.25,1.963,1.963,.446,'c1b9a8',5,31)
+    s.box(8.44,.811,.19,1.856,1.93,.033,'777268',5,31)
+    # Alternating rectangular pavers over the rough outer sill. Keep
+    # the original .227 m finished height and its collision footprint.
+    for i in range(8):
+        for j in range(8):
+            for side in (-1,1):
+                swap=(i+j)%2
+                x=7.635+i*.23+swap*side*.0575
+                y=-.031+j*.23+(1-swap)*side*.0575
+                d.box(x,y,.223,.224-.115*swap,.109+.115*swap,.004,
+                      ('898272','958d7c','8f887c')[(i+j*2+side)%3],5,16)
     _basement_room(s,d)
     square_frame(s,8.449,1.52,.222,1.461,2.197,.056,.086,'7a7e75',FRAME)
     s.box(8.185,1.524,.234,.047,.082,2.116,'888884',19)
@@ -2153,6 +2390,9 @@ def _south_end(b,s,d):
     d.panel(8.384,1.521,1.588,.28,.285,'b9b4a9',FRAME)
     for j in range(6):
         d.box(9.332,.04+j*.252,.223,.051,.028,2.14,'827666',19,15)
+    for z in (.296,2.289):
+        d.box(9.306,.678,z,.052,1.339,.042,'696458',FRAME,59)
+    d.box(7.47,-.129,.226,.097,.102,.033,'77543d',FRAME,27)
     for j in range(2):
         d.box(8.449,.345+j*.775,2.362,.317,.163,.056,'c3bba7',16)
     _line(d,[(7.47,-.154,.177),(7.47,-.154,1.16),(7.47,.111,1.051)],

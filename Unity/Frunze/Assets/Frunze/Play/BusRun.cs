@@ -14,6 +14,7 @@ namespace Frunze
         int boardedBefore,alightedBefore;
         bool loading;
         internal TransitStop Platform=>loading?docking:null;
+        internal TransitStop ServiceStop=>Bus?docking??next:null;
         public bool Serving=>docking!=null;
         public bool Aligning=>Serving && !loading;
         public bool Closing=>Serving && loading && docking.Departing;
@@ -135,6 +136,11 @@ namespace Frunze
                 {
                     boardedBefore=docking.boarded;
                     alightedBefore=docking.alighted;
+                    // The detached timetable entry has no path of its own.
+                    // Foot placement on a slope needs the actual parked pose.
+                    Car.service.point=Car.point;
+                    Car.service.yaw=Car.yaw;
+                    Car.service.axis=Survey.Direction(Car.yaw);
                     docking.Arrive(Car.service);
                     loading=true;
                     game.Play(Cue.AirBrake);

@@ -634,10 +634,17 @@ def normals(f):
     return n
 
 
+BUS_LAYERS = {
+    13:'Bus enamel',14:'Bus glazing',16:'Bus lighting',87:'Bus wheel alloy',
+    91:'Bus steering',95:'Destination',96:'Next stop',97:'Line number',
+    98:'Accessibility',99:'Seat fabric',101:'Side lettering',
+    102:'Fleet on glass',103:'Fleet on enamel',104:'CNG label',
+}
+
 def materials():
     palette={}
-    for k in (0,*range(72,87),STEER,GAUGE,CONSOLE):
-        name={STEER:'Steering',GAUGE:'Dials',CONSOLE:'Radio'}[k] if k>=STEER else 'Solid' if not k else ('Pearl paint','Window seals','Aluminium','Tyre','Wheel alloy','Brake rotor',
+    for k in (0,*range(72,87),STEER,GAUGE,CONSOLE,*BUS_LAYERS):
+        name=BUS_LAYERS[k] if k in BUS_LAYERS else {STEER:'Steering',GAUGE:'Dials',CONSOLE:'Radio'}[k] if k>=STEER else 'Solid' if not k else ('Pearl paint','Window seals','Aluminium','Tyre','Wheel alloy','Brake rotor',
             'Stop lamp','Reversing light','Running lamp','Number plate','Lens','Glass','Mirror','Tail lens','Wheel')[k-72]
         m=bpy.data.materials.new(name)
         m['layer']=k
@@ -649,14 +656,29 @@ def materials():
         a.location=(-426,60)
         tree.links.new(a.outputs[0],shader.inputs['Base Color'])
         shader.inputs['Roughness'].default_value=.2 if k in (PAINT,ALLOY,RIM,MIRROR,WINDOW) else .55
-        if k==WINDOW:
+        if k in (WINDOW,14):
             shader.inputs['Transmission Weight'].default_value=.89
             shader.inputs['IOR'].default_value=1.24
             shader.inputs['Roughness'].default_value=.057
-        if k==PAINT:
+        if k in (PAINT,13):
             shader.inputs['Metallic'].default_value=.18
             shader.inputs['Coat Weight'].default_value=.4
-        if k in (ALLOY,RIM,MIRROR):shader.inputs['Metallic'].default_value=.76
+        if k in (ALLOY,RIM,MIRROR,87):shader.inputs['Metallic'].default_value=.76
+        if k in (95,96,97,98,101,102,103,104):
+            image=bpy.data.images.get('Line49.png')
+            if not image:
+                image=bpy.data.images.load(str(ROOT/'Unity/Frunze/Assets/Frunze/Rendering/Resources/Frunze/Line49.png'))
+                image.pack()
+                image.filepath='//../Unity/Frunze/Assets/Frunze/Rendering/Resources/Frunze/Line49.png'
+            node=tree.nodes.new('ShaderNodeTexImage')
+            node.image=image
+            node.location=(-481,-112)
+            tree.links.new(node.outputs['Color'],shader.inputs['Base Color'])
+            if k==101:
+                tree.links.new(node.outputs['Alpha'],shader.inputs['Alpha'])
+            if k in (95,96,97):
+                tree.links.new(node.outputs['Color'],shader.inputs['Emission Color'])
+                shader.inputs['Emission Strength'].default_value=.72
         palette[k]=m
     Part.object.__globals__['palette']=palette
     return palette
@@ -682,6 +704,28 @@ def add(group,label,key,form,stream):
     return obj
 
 
+def build_bus(scene,stream):
+    group=bpy.data.collections.new('Garage · Line 49')
+    scene.collection.children.link(group)
+    coach=runpy.run_path(str(ROOT/'tools/city_bus.py'))
+    parts=coach['near_shell'](Part)
+    origin=Vector((0,-7.5,0))
+    for key,form in parts.items():
+        body=add(group,key,key,form,stream)
+        locations={'Bus door':[(x+s*.345,-1.261,0)
+                  for x in (coach['ENTRY'],coach['EXIT']) for s in (-1,1)],
+                  'Bus axle':[(-3.19,0,.487),(3.16,0,.487)]}
+        poses=locations.get('Bus door' if key=='Bus door windows' else key,[(0,0,0)])
+        body.location=origin+Vector(poses[0])
+        body['role']='Vehicle library prototype'
+        for pos in poses[1:]:
+            copy=bpy.data.objects.new(key+' · instance',body.data)
+            group.objects.link(copy)
+            copy.location=origin+Vector(pos)
+        print(key,len(body.data.loop_triangles),flush=True)
+    return group
+
+
 def build(out,scene,rows):
     sh=io.BytesIO()
     materials()
@@ -694,10 +738,11 @@ def build(out,scene,rows):
         for ob in (body,glass):
             ob.location=(6.*(i%3-1),3.78*(i//3-1),0)
         print(kind,len(body.data.loop_triangles),len(glass.data.loop_triangles),flush=True)
+    build_bus(scene,sh)
     if out:
         out.parent.mkdir(parents=True,exist_ok=True)
         out.write_bytes(gzip.compress(sh.getvalue(),compresslevel=6,mtime=0))
-        print(len(rows),'models in',out,out.stat().st_size)
+        print(len(rows)+1,'models in',out,out.stat().st_size)
     return scene
 
 
@@ -730,8 +775,8 @@ def main():
                 view.shading.show_object_outline=False
                 view.overlay.show_extras=False
                 view.overlay.show_floor=False
-                view.region_3d.view_location=(0,0,.63)
-                view.region_3d.view_distance=17.5
+                view.region_3d.view_location=(0,-2.2,1.25)
+                view.region_3d.view_distance=20.5
                 view.region_3d.view_rotation=Vector((-.46,.8,-.78)).to_track_quat('-Z','Y')
                 view.lens=45
         bpy.ops.wm.save_as_mainfile(filepath=str(args.library.resolve()),compress=True)

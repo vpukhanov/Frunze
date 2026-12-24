@@ -16,32 +16,9 @@ def wheel(f,x,y,r):
   f.tube(p,q,r*.069,'babab8',0,4)
 def vehicle(kind):
  if kind in ('SUV','City','Estate','Liftback'):return profile_car(kind)
- f=Form()
  if kind=='Bus':
-  f.box(0,0,.31,10.74,2.45,2.68,'ecc52f',13)
-  f.box(0,0,2.96,10.45,2.36,.11,'d9d7c9')
-  f.box(-.4,0,3.02,4.3,1.88,.25,'dbd9cd')
-  for s in [-1,1]:
-   for j in range(10):
-    x=-4.73+1.055*j
-    f.box(x,1.235*s,1.26,1.015,.06,1.44,'25323e',14)
-    f.box(x,s*1.276,2.38,1.01,.04,.049,'242523')
-   for x in [-3.19,3.16]:
-    wheel(f,x,s*1.246,.493)
-    f.box(x,s*1.245,.81,.36,.048,.14,'ec9b39')
-   f.box(0,1.235*s,.436,10.45,.06,.12,'4a5051')
-   f.box(5.1,s*1.37,2.04,.32,.38,.17,coal)
-   f.box(5.215,s*.89,.54,.4,.44,.18,'ecdcb2',16)
-  for x in [-.72,.02,4.04,4.79]:
-   f.box(x,-1.261,.37,.7,.08,2.29,coal)
-   f.box(x,-1.31,.47,.56,.036,2.07,'435662',14)
-  f.frame(0,0,pi/2)
-  f.panel(0,-5.384,.966,2.34,1.91,'2e3f4d',14)
-  f.panel(0,-5.397,2.52,1.9,.31,white,11,11)
-  f.panel(0,-5.386,.465,.52,.12,white,11,30)
-  f.panel(0,5.384,1.3,2.22,1.39,'24333f',14,reverse=True)
-  for k in [-.91,.91]:f.box(k,5.39,.52,.21,.09,.47,'b33221')
-  return f
+  import runpy
+  return runpy.run_path(str(ROOT/'tools/city_bus.py'))['street_shell'](Form)
  return motor(kind)
 def bench(f,y=0):
  for i in [-.83,.83]:
@@ -266,7 +243,147 @@ def works_object(key):
  return f
 
 
+def bus_shelter(name):
+ # Street is local -Y. Keep the U barrier, bench solid and roof cap in layout.py.
+ f=Form()
+ frame='343c45'
+ lip='20262d'
+ # Drip edges, folded yellow fascia and a four-panel soffit with recessed lights.
+ f.box(0,0,2.538,5.54,2.26,.052,frame,19,47)
+ f.box(0,0,2.59,5.54,2.26,.247,'f7ce32',13,14)
+ f.panel(0,-1.13,2.59,5.54,.247,'f7ce32')
+ f.panel(1.68,-1.134,2.607,1.45 if name=='Dyadkovo stop' else 1.63,.208,white,11,36 if name=='Dyadkovo stop' else 37)
+ f.box(0,0,2.837,5.54,2.26,.004,'81898a',7,31)
+ for y in (-1.115,1.115):f.box(0,y,2.841,5.54,.03,.009,'a1a6a0',7,31)
+ for x in (-1.36,0,1.36):
+  f.box(x,0,2.532,.016,2.2,.006,lip,0,47)
+  f.box(x,0,2.841,.021,2.2,.009,'a1a6a0',7,31)
+ for i in range(4):
+  x=(i-1.5)*1.36
+  f.box(x,0,2.522,.108,1.51,.016,lip,0,47)
+  f.box(x,0,2.516,.064,1.401,.006,'d7d6c6',16,47)
+
+ # Two pale corner housings seen on the Frunze installation.
+ for x in (-2.48,2.48):
+  f.tube((x,-.8,2.509),(x,-.8,2.538),.068,'b8beba',19,8)
+  f.tube((x,-.8,2.446),(x,-.8,2.509),.035,'e6e4dc',13,8,.067,True)
+  f.tube((x,-.8,2.436),(x,-.8,2.446),.022,'232c32',14,8,.029,True)
+
+ # Four equal rear bays, one clear end. The street kit uses opaque materials.
+ # Reflective edge strips in the steel channels leave the sightlines open.
+ def bay(x,width):
+  f.box(x,0,.217,width,.078,.069,frame,19,53)
+  f.box(x,0,2.454,width,.084,.084,lip,19,37)
+  for z in (.286,2.435):f.box(x,0,z,width,.014,.019,'86a5a6',14,5)
+  for sign in (-1,1):
+   u=x+sign*(width*.5-.014)
+   f.box(u,0,.286,.028,.039,2.168,lip,13,15)
+   f.box(u-sign*.019,0,.296,.010,.012,2.145,'84a4a8',14,5)
+  f.box(x-width*.5+.067,0,2.373,.062,.013,.062,'d9dbd0',13)
+ for x in (-2.6,-1.30,0,1.30,2.6):
+  for y in ((.8,-.8) if abs(x)>2 else (.8,)):
+   f.box(x,y,-.035,.076,.076,2.573,frame,19,15)
+   f.box(x,y,-.035,.082,.082,.164,'505960',7,31)
+   f.box(x,y,2.482,.082,.082,.056,lip,13,47)
+ f.frame(0,.8)
+ for i in range(4):bay((i-1.5)*1.30,1.224)
+ f.frame(2.6,0,pi*.5)
+ bay(0,1.524)
+
+ # Left information case with a small map of the playable service. Both
+ # faces are north-up. Gold dots identify the current pair of shelters.
+ f.frame(-2.6,0,pi*.5)
+ f.box(0,0,.182,1.524,.074,2.356,'bcc0bd',19)
+ f.box(0,0,.454,1.29,.082,1.931,lip,13)
+ for z in (.463,2.343):f.box(0,0,z,1.276,.114,.032,lip,13)
+ for x in (-.624,.624):f.box(x,0,.495,.031,.114,1.848,lip,13)
+ for s in (-1,1):
+  f.panel(0,s*.043,.495,1.215,1.851,'edbf48',19,reverse=s>0)
+  f.panel(0,s*.045,1.979,.949,.181,white,11,46,s>0)
+  f.panel(0,s*.045,.674,1.046,1.224,'edead9',0,reverse=s>0)
+  # Crop survey centre-lines to the card and extrude their width at 1:425.
+  def line(points,y,w,c):
+   for (x,z),(u,v) in zip(points,points[1:]):
+    dx,dz=u-x,v-z
+    d=hypot(dx,dz)
+    if d<.01:continue
+    lo,hi=0.,1.
+    for a,b,p,t in ((-133,277,x,dx),(-186,311,z,dz)):
+     if abs(t)<.0001:
+      if not a<=p<=b:hi=0
+      continue
+     i,j=(a-p)/t,(b-p)/t
+     lo,hi=max(lo,min(i,j)),min(hi,max(i,j))
+    if (hi-lo)*d<.3:continue
+    f.face([(-s*(x+dx*q-72+h*dz/d)/425,s*y,(z+dz*q-62.5-h*dx/d)/425+1.286)
+            for q,h in ((lo,w),(hi,w),(hi,-w),(lo,-w))],c)
+  for width,p,*_ in world['roads']:
+   if width>=4.75:line(p,.047,max(1.9,width*.42),'c1c8bb')
+  for p in world['routes']:line(p,.049,3.7,'2a6263')
+  for label,key in ((36,'Dyadkovo stop'),(37,'Leskova stop')):
+   for x,z,*_ in world['props'][key]:
+    if not (-130<x<274 and -184<z<309):continue
+    for r,y,color in ((.03,.051,'244051'),(.018,.053,'f7ce32' if key==name else 'fcf8e8')):
+     f.face([(-s*((x-72)/425+r*cos(j*pi/6)),s*y,(z-62.5)/425+1.286+r*sin(j*pi/6)) for j in range(12)],color)
+   u,v=(-.138,.975) if label==36 else (.194,1.639)
+   f.panel(-s*u,s*.055,v,.529,.103,white,11,label,s>0)
+  for z in (.57,2.187):f.box(.66,s*.041,z,.038,.018,.096,'9fa29c',7)
+ f.frame()
+ # Low backless timber seat. Leave space in front for the waiting pedestrian.
+ for x in (-1.44,-.48,.48,1.44):
+  f.box(x,.188,-.034,.093,.101,.473,frame,19,15)
+  f.box(x,.188,.439,.08,.309,.051,lip,13)
+  f.box(x,.188,-.034,.12,.154,.157,'505960',7,31)
+  for y in (.084,.292):f.tube((x,y,.538),(x,y,.542),.01,'777973',7,6,caps=True)
+ for j,c in enumerate(('b87943','c38e56','ad723f')):
+  y=.084+j*.104
+  f.box(0,y,.49,3.448,.095,.05,c,19)
+  f.panel(0,y-.049,.53,3.448,.008,'d79b5d')
+ return f
+
+def shelter_led(name):
+ # Overlay on the original shelter transform. The dark band hides the printed
+ # front name. Seven-row letters keep the station legible without a new atlas.
+ f=Form()
+ label='ДЯДЬКОВСКАЯ' if name=='Dyadkovo LED' else 'УЛИЦА ЛЕСКОВА'
+ glyphs={
+  'А':(14,17,17,31,17,17,17), 'В':(30,17,17,30,17,17,30),
+  'Д':(14,10,10,10,10,31,17), 'Е':(31,16,16,30,16,16,31),
+  'И':(17,17,19,21,25,17,17), 'К':(17,18,20,24,20,18,17),
+  'Л':(15,9,9,9,9,9,17),       'О':(14,17,17,17,17,17,14),
+  'С':(14,17,16,16,16,17,14), 'У':(17,17,17,15,1,17,14),
+  'Ц':(18,18,18,18,18,31,1),  'Ь':(16,16,16,30,17,17,30),
+  'Я':(15,17,17,15,5,9,17),   ' ':()}
+ f.box(0,-1.159,2.578,5.45,.061,.26,'21262b',19)
+ f.panel(0,-1.192,2.598,5.376,.22,'181c22',13)
+ for x in (-2.14,2.14):
+  for j in range(4):f.panel(x,-1.196,2.606+.052*j,1.057,.044,'e7b844',16)
+ for j,ch in enumerate(label):
+  for row,bits in enumerate(glyphs[ch]):
+   for i in range(5):
+    if bits&(16>>i):
+     x=((j-(len(label)-1)*.5)*6+i-2)*.032
+     f.panel(x,-1.198,2.77-.024*row,.026,.02,'e5ebdf',16)
+
+ # Information console in the right rear bay. The two dark recesses can carry
+ # live readouts. Display text faces the kerb (-Y) at y=.744 in these axes.
+ f.box(1.5,.801,1.922,1.19,.102,.611,'666f74',7)
+ f.panel(1.5,.749,1.948,1.137,.561,'232a32',13)
+ f.panel(1.5,.747,1.961,1.108,.338,'111920',13)
+ f.panel(1.272,.747,2.348,.651,.143,white,11,36 if name=='Dyadkovo LED' else 37)
+ f.panel(1.834,.747,2.348,.438,.143,'151b20',13)
+ for x in (.918,2.082):
+  for z in (1.943,2.512):f.panel(x,.747,z,.011,.011,'25292a',7)
+ return f
+
 def street(k):
+ if k in ('Blue entrance gate','Screened bin','Nursery rail'):
+  from pathlib import Path
+  from runpy import run_path
+  courts=run_path(str(Path(__file__).resolve().parent/'school_courts.py'))
+  return courts['street_mesh'](k,Form)
+ if k in ('Dyadkovo LED','Leskova LED'):return shelter_led(k)
+ if k in ('Dyadkovo stop','Leskova stop'):return bus_shelter(k)
  if k in ('Works store','Stacked slabs','Stacked shutters','Rosebay','Bent grass'):return works_object(k)
  if k in ('Yard railing','Line post','Lane sheet','Blue works fence'):return lane_object(k)
  if k=='Dunayka footbridge':return river_bridge()
@@ -337,35 +454,6 @@ def street(k):
   for x in [-.26,.26]:f.box(x,0,.046,.052,.074,.6,steel)
  elif k=='Dumpster':
   f.box(0,0,.23,1.4,.95,1.17,'4a6255',5);f.box(0,0,1.4,1.54,1.07,.1,coal)
- elif 'stop' in k:
-  bench(f,.16)
-  for x in [-2.55,2.55]:
-   for y in [-.816,.847]:f.box(x,y,.06,.114,.101,2.67,'353e48')
-   for z in [.24,1.24,2.49]:f.box(x,0,z,.113,1.716,.072,coal)
-  for x in [-1.23,.07,1.39]:f.box(x,.85,.08,.078,.082,2.64,coal)
-  for z in [.21,2.53]:f.box(0,.85,z,5.17,.087,.078,coal)
-  f.box(0,0,2.6,5.54,2.26,.268,'f6c827')
-  f.frame(0,0,pi*.5)
-  f.panel(0,-2.778,2.615,1.98,.222,white,11,36 if k=='Dyadkovo stop' else 37)
-  f.panel(0,2.778,2.615,1.98,.222,white,11,36 if k=='Dyadkovo stop' else 37,True)
-  f.frame()
-  f.panel(1.56,-1.135,2.633,1.91,.203,white,11,36 if k=='Dyadkovo stop' else 37)
-  f.box(-1.904,.783,.352,1.11,.093,2.049,'e5c351')
-  f.panel(-1.9,.732,1.95,1.01,.289,white,11,46)
-  f.panel(-1.9,.732,.68,.819,1.176,'fbf6df')
-  f.frame(0,0,pi*.5)
-  f.box(0,-2.556,.38,1.48,.057,2.05,'303c44')
-  f.panel(0,-2.596,.42,1.39,1.94,'e9bea1',5)
-  f.panel(0,-2.604,1.86,1.39,.5,white,11,44)
-  f.panel(0,-2.606,1.52,1.41,.38,white,11,45)
-  for j in range(7):
-   h=[.6,.84,.46,.79,.97,.86,.57][j]
-   x=-.61+j*.203
-   f.panel(x,-2.61,.429,.192,h,['234b53','245255','446157'][j%3])
-   for a in range(int(h/.14)):
-    f.panel(x,-2.615,.47+a*.139,.08,.059,'edbd7a')
-  f.frame()
-  for i in range(14):f.panel(-1.925,.727,.811+i*.069,.7,.021,'798289')
  elif k=='Climbing frame':
   for x in [-1,1]:
    for y in [-1,1]:f.tube((x,y,.05),(x,y,2.82),.065,'da7c33')

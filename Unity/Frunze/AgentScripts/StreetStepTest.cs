@@ -69,6 +69,17 @@ public static class StreetStepTest
             float middle=(p[k]-p[k+1]).magnitude*.5f;
             Walk("Portico "+k,920041902,k,middle,-10.94f,5.33f,1.96f,-.84f);
         }
+        void Entrance(string name,int way,int edge,float from,float landing,float end)
+        {
+            var p=ways[way].outline.p;
+            float centre=Vector2.Distance(p[edge],p[(edge+1)%p.Length])*.5f;
+            Walk(name,way,edge,centre,from,2.39f,landing,end);
+        }
+        Entrance("Ilyinsky 21",109972592,1,-4.95f,.495f,-1.975f);
+        foreach(int edge in new[]{36,40,44,48,2,6})
+            Entrance("Frunze 49 wall "+edge,95867670,edge,-3.55f,.649f,-.60f);
+        foreach(int edge in new[]{2,8,14,18,22,28})
+            Entrance("Frunze 51 wall "+edge,94511646,edge,-3.55f,.649f,-.60f);
         Walk("Lane display",95867627,0,11.23f,-4.25f,2.83f,.173f,-.47f,.10f);
         Walk("Lane service",95867627,0,27.09f,-4.25f,2.83f,.173f,-.47f,.10f);
         Walk("Workshop",118481774,3,15.218f,-2.5f,1.86f,.081f,-.58f,.13f);

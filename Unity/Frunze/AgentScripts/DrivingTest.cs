@@ -357,7 +357,10 @@ public static class DrivingTest
         int waited=0;
         while((bool)Get(focus,"Busy") && waited++<240)Step();
         Check((int)Get(focus,"alighted")>=1 && (int)Get(focus,"boarded")>=1,"Transfers incomplete");
+        int fleetId=((int)Get(car,"serial")+67)%128;
+        int DriverId()=>(int)((Vector4)Get(Get(d,"Car"),"tint")).w;
         Check(d.Interact() && d.Bus && (bool)Get(car,"taken"),"Could not take over bus");
+        Check(DriverId()==fleetId,"Fleet number changed on takeover");
         for(int i=0;i<180;i++)
         {
             d.Advance(1/60f,Vector2.up,false,false);
@@ -368,8 +371,9 @@ public static class DrivingTest
         for(int i=0;i<75;i++)d.Advance(1/60f,Vector2.zero,false,true);
         Check(d.Interact() && !d.Active,"Could not get off");
         Check(d.Interact() && d.Bus,"Lost parked bus");
+        Check(DriverId()==fleetId,"Fleet number changed on re-entry");
         j.Restart();
-        return new{stops=stops.Count,arrival=frames*.05f,transfer=2.3f+waited*.05f,metres,
+        return new{fleetNumber=49000+fleetId,stops=stops.Count,arrival=frames*.05f,transfer=2.3f+waited*.05f,metres,
             boarded=(int)Get(focus,"boarded"),alighted=(int)Get(focus,"alighted")};
     }
 }

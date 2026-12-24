@@ -279,6 +279,102 @@ namespace Frunze
             for(int i=0;i<2;i++)Arm(i,ResidentMesh.Shoulder(style),chest,spine,Cos(t-.29f),motion,talk,time,style==1||style==5,watch);
         }
 
+        // First sidestep across the aisle, then shift weight back into the
+        // cushion. The animation is reversible. At full weight every skin
+        // matrix matches the static mesh that replaces the moving passenger.
+        public void Settle(Walker w,float phase,Vector3 hipWorld,Quaternion bus)
+        {
+            var seat=ResidentMesh.SeatPose(w.model);
+            float side=SmoothStep(0,1,phase/.71f);
+            float bend=SmoothStep(0,1,(phase-.36f)/.64f);
+            float lean=Sin(bend*PI);
+            var level=Quaternion.Slerp(root.rotation,bus,side);
+            root.rotation=level;
+            var finalHip=Quaternion.Inverse(level)*(hipWorld-root.position)/w.scale;
+            Vector3 Pivot(Joint joint,Vector3 bind)
+            {
+                var bone=bones[(int)joint];
+                return bone.localPosition+bone.localRotation*bind;
+            }
+            Quaternion Blend(Joint joint,float t)=>Quaternion.Slerp(
+                bones[(int)joint].localRotation,seat[(int)joint].rotation,t);
+            Vector3 waist=Pivot(Joint.Hips,Hip);
+            waist.z=Lerp(waist.z,finalHip.z,side);
+            waist.x=Lerp(waist.x,finalHip.x,bend)+.038f*lean;
+            waist.y=Lerp(waist.y,finalHip.y,bend)-.024f*Sin(side*PI);
+            // Transfer weight from one foot to the other, retaining one
+            // supporting sole during the lateral step. Flex the stance knee
+            // before the swinging leg would pull a shoe off the deck.
+            Vector3 AnkleTarget(int i,out float t)
+            {
+                t=SmoothStep(0,1,(phase-(i==1?0:.36f))/.36f);
+                var bind=new Vector3(0,Ankle,(2*i-1)*Track);
+                var id=Joint.Foot+i;
+                var ankle=Vector3.Lerp(Pivot(id,bind),finalHip+seat[(int)id].MultiplyPoint3x4(bind),t);
+                ankle.y+=Sin(PI*t)*.087f;
+                return ankle;
+            }
+            var right=AnkleTarget(0,out float shiftRight);
+            var left=AnkleTarget(1,out float shiftLeft);
+            var pelvis=Blend(Joint.Hips,side);
+            var stance=pelvis*(Vector3.forward*Track);
+            float limit=Min(Limit(waist-stance,right),Limit(waist+stance,left));
+            waist.y+=Min(0,limit);
+            Bone(Joint.Hips,Hip,waist,pelvis);
+            // Keep both legs at their bind lengths. Ease out the foot solver
+            // at the seat, where even the toes use the baked pose.
+            for(int i=0;i<2;i++)
+            {
+                int s=2*i-1;
+                float t=i==0?shiftRight:shiftLeft;
+                var bind=new Vector3(0,Ankle,s*Track);
+                var id=Joint.Foot+i;
+                var ankle=i==0?right:left;
+                var spread=new Vector3(0,0,s*Track);
+                var a=waist+pelvis*spread;
+                var shoe=Blend(id,t);
+                // Blend the direction of the knee, never the position of
+                // the ankle. A rotation blend alone lifts both feet during
+                // the final few centimetres of descent.
+                var v=Vector3.ClampMagnitude(ankle-a,Reach);
+                var target=seat[(int)(Joint.Thigh+i)].rotation*Vector3.down;
+                var pole=Vector3.Slerp(Vector3.right,target,bend);
+                var knee=a+v*.5f+Vector3.ProjectOnPlane(pole,v).normalized*
+                    (.5f*Sqrt(Max(0,Reach*Reach-v.sqrMagnitude)));
+                var upper=Blend(Joint.Thigh+i,bend);
+                var lower=Blend(Joint.Shin+i,bend);
+                upper=Quaternion.FromToRotation(upper*Vector3.down,knee-a)*upper;
+                lower=Quaternion.FromToRotation(lower*Vector3.down,a+v-knee)*lower;
+                Bone(Joint.Thigh+i,Hip+spread,a,upper);
+                Bone(Joint.Shin+i,new Vector3(0,.505f,s*Track),knee,lower);
+                Bone(id,bind,a+v,shoe);
+            }
+
+            var spine=Quaternion.Euler(0,0,-16*lean)*Blend(Joint.Chest,bend);
+            var chest=waist+spine*(Chest-Hip);
+            Bone(Joint.Chest,Chest,chest,spine);
+            var neck=chest+spine*(Neck-Chest);
+            var look=Quaternion.Euler(0,0,-5*lean)*Blend(Joint.Head,bend);
+            Bone(Joint.Head,Neck,neck,look);
+            Bone(Joint.Eyes,Neck,neck,look);
+            Bone(Joint.Mouth,Neck,neck,look);
+            bones[(int)Joint.Eyes].localScale=bones[(int)Joint.Mouth].localScale=Vector3.one;
+            for(int i=0;i<2;i++)
+            {
+                float s=2*i-1;
+                var arm=new Vector3(0,1.435f,s*ResidentMesh.Shoulder(w.model));
+                var elbow=new Vector3(0,1.13f,s*(ResidentMesh.Shoulder(w.model)+.038f));
+                var wrist=new Vector3(0,.868f,elbow.z);
+                var shoulder=chest+spine*(arm-Chest);
+                var upper=Quaternion.Euler(0,0,13*lean)*Blend(Joint.Arm+i,bend);
+                var lower=Quaternion.Euler(0,0,22*lean)*Blend(Joint.Forearm+i,bend);
+                var joint=shoulder+upper*(elbow-arm);
+                Bone(Joint.Arm+i,arm,shoulder,upper);
+                Bone(Joint.Forearm+i,elbow,joint,lower);
+                Bone(Joint.Hand+i,wrist,joint+lower*(wrist-elbow),Blend(Joint.Hand+i,bend));
+            }
+        }
+
         void Expression(Joint part,float pivot,float scale,Vector3 neck,Quaternion gaze)
         {
             var bone=bones[(int)part];

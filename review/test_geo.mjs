@@ -82,11 +82,21 @@ console.log('Verified boundary, elevation, extensions, coordinate order, search,
 // The comparison selector and its source frames must cover every enhanced
 // model. These tests use public game geometry only.
 await import('../tools/architecture/review/views.js')
-const {listSites,within,intersects}=await import('./buildings.js')
+const {listSites,within,intersects,reviewGroup}=await import('./buildings.js')
 const sites=listSites(atlas)
 const anchorFile=new URL('../Unity/Frunze/Assets/Frunze/Architecture/Anchors.csv',import.meta.url)
 const ids=readFileSync(anchorFile,'utf8').trim().split('\n').slice(1).map(line=>Number(line.split(',')[0]))
 assert.deepEqual(sites.map(s=>s.id).sort(),ids.sort())
+const [first,second,third]=sites
+const requested=second.views.at(-1)
+const queue=reviewGroup([
+  {feature:{properties:{}},sites:[third,second]},
+  {feature:{properties:{sourceWayId:second.id,comparison:requested}},sites:[first,second]},
+  {feature:{properties:{sourceWayId:first.id,comparison:'unknown'}},sites:[first]}
+])
+assert.deepEqual(queue.map(s=>s.id),[third.id,second.id,first.id])
+assert.deepEqual(queue.map(s=>s.camera),[undefined,requested,undefined])
+assert(!second.camera)
 const angles=new Set()
 for(const site of sites) {
   assert.equal(geometryError('area',site.outline),'',site.name)
@@ -96,6 +106,20 @@ for(const site of sites) {
   for(const shot of site.shots)angles.add(shot.id)
 }
 assert.equal(angles.size,globalThis.frunzeViews.length)
+assert.deepEqual(new Set(Object.keys(globalThis.frunzeReferences)),angles)
+for(const {shots} of sites)for(const shot of shots){
+  const {reference,url,id}=shot
+  assert(reference.trim().length>3,id)
+  const parsed=new URL(url)
+  assert.equal(parsed.protocol,'https:',id)
+  assert.equal(parsed.username+parsed.password,'',id)
+  assert(!/[?&](token|key|email|session|uid|utm_\w*)=/i.test(url),id)
+  if(reference==='Aerial map'){
+    const [x,y]=parsed.searchParams.get('center').split(',').map(Number)
+    assert(x>39.89&&x<39.94&&y>57.57&&y<57.59,id)
+  }
+  if(/panorama/i.test(reference))assert.match(url,/panorama/,id)
+}
 const cameraFile=new URL('../Unity/Frunze/Assets/Frunze/Play/BuildingView.cs',import.meta.url)
 const stops=[...readFileSync(cameraFile,'utf8').matchAll(/new\(Group\.\w+,"([a-z0-9]+)",/g)].map(m=>m[1])
 assert.deepEqual([...stops].sort(),[...angles].sort())

@@ -95,8 +95,8 @@ half4 DistrictColor(Interpolator i) : SV_Target {
             float2 delta=st-float2(262.7,421.47);
             float2 block=float2(dot(delta,float2(-.882948,-.469472)),
                                 dot(delta,float2(.469472,-.882948)));
-            if(block.x> -1.33 && block.x<30.24 && block.y> -9.23 && block.y< -1.48){
-                float rim=min(min(block.x+1.31,30.2-block.x),block.y+9.2);
+            if(block.x> -.43 && block.x<30.24 && block.y> -8.65 && block.y< -1.33){
+                float rim=min(min(block.x+.41,30.2-block.x),block.y+8.62);
                 float face=rim<.24?1.:0.;
                 float2 courses=lerp(block,block.yx,face)/float2(.24,.12);
                 float2 footprint=fwidth(courses);

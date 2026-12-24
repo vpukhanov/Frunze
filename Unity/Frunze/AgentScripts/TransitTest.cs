@@ -157,7 +157,7 @@ public static class TransitTest
                     break;
                 }
             Check(index>=0,"No opening bus");
-            for(int frame=1;frame<=16*hz;frame++)
+            for(int frame=1;frame<=18*hz;frame++)
             {
                 sim.Step(1f/hz);
                 sim.read(index,out _,out _,out _,out _,out float next);
@@ -194,7 +194,9 @@ public static class TransitTest
         sim.Step(0);
         Check(Value(berth,"elapsed")==elapsed && sim.near(point,.04f),"Paused exchange moved");
         Check(!sim.take(id),"Bus taken during transfer");
-        sim.Step(4.7f);
+        // Wait for the last seated handoff, rather than the old aisle cut.
+        var busy=Bind<Func<bool>>(berth,"get_Busy");
+        for(int i=0;i<180 && busy();i++)sim.Step(.05f);
         Check(sim.take(id) && !sim.take(id) && !sim.read(id,out _,out _,out _,out _,out _),"Duplicate bus");
         Check(Field(berth,"vehicle")==null && Value(berth,"opening")==0,"Orphaned stop");
         Check(sim.take(15) && !sim.take(-1) && !sim.take(sim.cars.Count),"Bad vehicle index");
