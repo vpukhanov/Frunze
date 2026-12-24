@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Frunze · Architecture review</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--ink:#16201f;--paper:#f0f1eb;--line:#c4ccc3;--accent:#185a49;--handle:#c6fb99}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  main{width:min(96vw,max(880px,calc((100svh - 189px) * 1.6)),1440px);margin:1rem auto 2rem}
+  header,nav,footer,.switch{display:flex;align-items:center}
+  header,footer{justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header{padding-bottom:12px}
+  h1{font-size:clamp(20px,3vw,29px);font-weight:650;margin:0;letter-spacing:-.04em}
+  small{font:600 10px/1.4 ui-monospace,monospace;letter-spacing:.12em;color:#39544d}
+  button,select{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:6px;color:inherit;background:transparent;min-height:37px;padding:6px 12px}
+  button:hover,select:hover{background:#e0e5db}
+  button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent)}
+  select{max-width:calc(96vw - 100px)}
+  nav{gap:5px;font-size:14px}
+  nav button{font-size:17px;width:40px}
+  figure{margin:0}
+  .frame{--cut:42%;position:relative;isolation:isolate;aspect-ratio:1.6;overflow:hidden;background:var(--ink);border-radius:7px}
+  img,#slider,.divider,.tag{position:absolute}
+  img,#slider{inset:0;width:100%;height:100%;margin:0;padding:0}
+  #old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+  .divider{top:0;bottom:0;left:var(--cut);width:2px;background:var(--handle);margin-left:-1px}
+  .divider:after{content:"‹  ›";font-weight:bold;white-space:pre;position:absolute;top:50%;transform:translate(-50%,-50%);color:#122c25;background:var(--handle);font-size:23px;line-height:38px;width:38px;border-radius:50%;text-align:center;box-shadow:0 2px 20px #17241844}
+  #slider{appearance:none;background:transparent;color:transparent;display:block;opacity:0;cursor:ew-resize;touch-action:pan-y}
+  #slider::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+  #slider::-moz-range-thumb{width:1px;height:100%}
+  .frame:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+  .tag{top:14px;left:14px;color:white;background:#111916d9;border-radius:4px;padding:6px 11px;font-size:13px;font-weight:600;pointer-events:none}
+  #right{right:14px;left:auto}
+  footer{margin-top:13px;font-size:14px}
+  figcaption{max-width:70ch;flex:1;min-width:min(240px,90vw)}
+  #walk{text-decoration:none;display:inline-flex;align-items:center;min-height:37px;gap:.55em;border-radius:6px;padding:6px 14px;background:var(--accent);color:white;font-weight:600}
+  #walk:hover{background:#12493c}#walk span{color:var(--handle);font-size:16px}
+  .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .switch{gap:0}
+  .switch button{border-radius:0;margin-left:-1px}
+  .switch button:first-child{border-radius:6px 0 0 6px}
+  .switch button:last-child{border-radius:0 6px 6px 0}
+  .switch button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+  p{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:#536461}
+  a{color:inherit}
+  @media(min-width:771px) and (max-height:820px){
+    main{width:min(96vw,max(736px,calc((100svh - 196px) * 1.6)));margin:9px auto 6px}
+    h1{font-size:24px}header{padding-bottom:9px}
+    footer{margin-top:9px}figcaption{flex:1;min-width:0}
+    p{margin-top:9px;padding-top:7px}
+  }
+  @media(max-width:770px){.actions{gap:8px;width:100%;justify-content:space-between}.actions button,#walk{padding:6px 9px}main{width:94vw}footer{flex-direction:column;align-items:start}.tag{top:8px;left:8px;font-size:11px}#right{right:8px}nav{width:100%}select{flex:auto}}
+</style>
+<main>
+  <header>
+    <div><small>FRUNZE &nbsp; / &nbsp; YAROSLAVL &nbsp; · &nbsp; <span id="index"></span></small>
+    <h1>Building details</h1></div>
+    <nav aria-label="Viewpoints">
+      <button type="button" id="prev" aria-label="Previous view">←</button>
+      <select id="view" aria-label="Select a building and view"></select>
+      <button type="button" id="next" aria-label="Next view">→</button>
+    </nav>
+  </header>
+  <figure>
+    <div class="frame">
+      <img id="current" src="avenue-after.jpg" alt="Upgraded street façade of Frunze 53">
+      <img id="old" src="avenue-before.jpg" alt="Original street façade of Frunze 53">
+      <span class="tag" id="left">Before</span>
+      <span class="tag" id="right">After</span>
+      <i class="divider" aria-hidden="true"></i>
+      <input id="slider" type="range" min="0" max="100" value="42" aria-label="Share of original image" aria-describedby="help">
+    </div>
+    <footer>
+      <figcaption aria-live="polite"></figcaption>
+      <div class="actions"><div class="switch" role="group" aria-label="Comparison mode">
+        <button type="button" data-pos="100">Before</button>
+        <button type="button" data-pos="50">Compare</button>
+        <button type="button" data-pos="0">After</button>
+      </div>
+      <a id="walk" target="_blank" rel="noopener noreferrer">Play this view <span aria-hidden="true">↗</span></a></div>
+    </footer>
+  </figure>
+  <p id="help">Drag the divider or focus the image and use the arrow keys. Both renders use the same Unity camera, terrain and sun. Play this view opens the game at the same spot. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+</main>
+<script src="views.js"></script>
+<script>
+const scenes = globalThis.frunzeViews
+const q = selector=>document.querySelector(selector)
+const view=q('#view'), slider=q('#slider')
+let group
+for(const [id,label] of scenes){
+ const section={avenue:'Avenue, apartments and courtyards',restaurant:'Five commercial sites',
+  roza:'Northern Frunze Avenue',garden99:'Lebedevskaya',tp849:'Leskova and Ilyinsky Lane',
+  building:'Leskova construction site',yard:'Dunayka and Yaroslavskaya'}[id]
+ if(section){
+  group=document.createElement('optgroup')
+  group.label=section
+  view.append(group)
+ }
+ group.append(new Option(label,id))
+}
+function update(){
+ const percent=Number(slider.value)
+ q('.frame').style.setProperty('--cut',percent+'%')
+ q('.divider').hidden=percent===0||percent===100
+ q('#left').hidden=percent<18
+ q('#right').hidden=percent>82
+ slider.setAttribute('aria-valuetext',percent+'% before, '+(100-percent)+'% after')
+ document.querySelectorAll('[data-pos]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.pos)===(percent===0||percent===100?percent:50)))
+}
+function load(index){
+ view.selectedIndex=(index+scenes.length)%scenes.length
+ const [id,name,caption]=scenes[view.selectedIndex]
+ q('#index').textContent=String(view.selectedIndex+1).padStart(2,'0')+' / '+scenes.length
+ q('#current').src=id+'-after.jpg'
+ q('#current').alt='Upgraded '+name
+ q('#old').src=id+'-before.jpg'
+ q('#old').alt='Original '+name
+ q('figcaption').textContent=caption
+ q('#walk').href='../#view='+encodeURIComponent(id)
+ if(location.hash!=='#'+id && (location.hash||index!==0)) location.hash=id
+}
+function fromLink(){
+ const index=scenes.findIndex(row=>row[0]===location.hash.slice(1))
+ load(index<0?0:index)
+}
+q('#prev').onclick=()=>load(view.selectedIndex-1)
+q('#next').onclick=()=>load(view.selectedIndex+1)
+view.onchange=()=>load(view.selectedIndex)
+slider.oninput=update
+document.querySelectorAll('[data-pos]').forEach(el=>el.onclick=()=>{slider.value=el.dataset.pos;update()})
+window.addEventListener('hashchange',fromLink)
+fromLink()
+update()
+</script>
+</html>

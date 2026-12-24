@@ -26,17 +26,133 @@ small{display:block;font:600 12px ui-monospace,monospace;letter-spacing:.18em;co
 p{font-size:15px;line-height:1.5;color:#d0dfdf;margin:18px 0 0}
 footer{position:absolute;inset:auto 16px 5vh;color:#adbec0;font-size:12px;text-align:center}
 @media(max-height:520px){img{width:55px;height:55px}h1{font-size:45px;margin:0}small{margin:6px 0 25px}footer{bottom:9px}}
-footer a{color:inherit;text-underline-offset:.2em}</style>
+footer a{color:inherit;text-underline-offset:.2em}/* The opening frame is a camera capture of this build of the district.
+   Apply the same palette and alignment as the in-game welcome screen. */
+#launch {
+  --left:max(5.75vw,32px,calc(12px + env(safe-area-inset-left)));
+  background:
+    linear-gradient(0deg,rgba(6,17,20,.84),transparent 22%),
+    linear-gradient(90deg,rgba(4,18,20,.95) 0%,rgba(7,20,25,.72) 31%,rgba(9,16,21,.02) 77%),
+    #182832 url("vista.webp") center / cover no-repeat;
+  text-align:left;
+  justify-content:start;
+  padding-left:var(--left);
+}
+#launch section{padding:0;width:min(520px,87vw);display:flex;align-items:start;flex-direction:column}
+#launch small {
+  order:-1;display:flex;align-items:center;gap:14px;margin:0;color:#fff;
+  font:650 clamp(11px,1.18vw,16px)/1.2 system-ui,sans-serif;letter-spacing:.065em
+}
+#launch small img{width:clamp(31px,3.5vw,48px);height:auto}
+#launch h1{font-size:clamp(78px,min(10.5vw,18vh),168px);line-height:.96;letter-spacing:-.065em;margin:.135em 0 .46em -.049em;color:#fff}
+#launch .track{width:min(320px,81vw);height:5px;background:rgba(217,237,230,.25)}
+#launch #status{font-size:clamp(14px,1.18vw,19px);color:white;margin:12px 0 0;font-weight:530;font-variant-numeric:tabular-nums}
+#launch footer{left:var(--left);right:24px;bottom:max(3.7vh,env(safe-area-inset-bottom));text-align:left;font-size:clamp(11px,.95vw,15px);color:#e4efee;line-height:1.6}
+#launch footer a:hover,#launch footer a:focus-visible{color:var(--gold)}
+#launch.loaded{visibility:hidden;transition:opacity .32s,visibility 0s .32s}
+#launch #recovery{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:15px 0 0}
+#launch #recovery[hidden],#launch.failed .track{display:none}
+#recovery button,#recovery a{font:600 15px/1.25 system-ui,sans-serif;color:white;cursor:pointer}
+#recovery button{border:none;border-radius:6px;background:var(--gold);color:#142023;padding:.78em 1.25em}
+#recovery a{text-underline-offset:4px}
+#launch.failed h1{margin-bottom:.1em}
+#launch.failed{background-color:#10181b}
+#launch.failed #status{max-width:min(85vw,35ch);text-wrap:balance;text-shadow:0 1px 6px #061416}
+#launch footer{padding-right:env(safe-area-inset-right);text-shadow:0 1px 5px #061416}
+@media(max-height:540px){
+  #launch h1{font-size:clamp(48px,18vh,85px);margin:.12em 0 .32em -.05em}
+  #launch small img{width:27px}
+  #launch section{padding-bottom:26px}
+  #launch footer{bottom:max(7px,env(safe-area-inset-bottom))}
+  #launch #status{font-size:14px}
+  #launch.failed h1{font-size:47px}
+}
+@media(max-height:370px){
+  #launch.failed h1{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #launch,#launch.loaded,#bar{transition:none}
+}
+
+</style>
 </head>
 <body>
 <canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="Frunze. First-person district walk. Use WASD to walk, J for jetpack, and M for the map."></canvas>
 <div id="launch" aria-live="polite"><section>
-  <img src="frunze.png" alt=""><h1>Frunze</h1><small>YAROSLAVL &nbsp; / &nbsp; RUSSIA</small>
+  <h1>Frunze</h1><small><img src="frunze.png" alt="">YAROSLAVL &nbsp; / &nbsp; RUSSIA</small>
   <div class="track"><div id="bar"></div></div>
   <p id="status">Preparing the district…</p>
-</section><footer>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · Elevation GEDTM30 · <a href="credits.html" target="_blank" rel="noopener">Credits</a> · <a href="https://github.com/vpukhanov/Frunze" target="_blank" rel="noopener noreferrer">Source</a></footer></div>
+<div hidden id="recovery"><button type="button" onclick="location.reload()">Try again</button><a href="https://github.com/vpukhanov/Frunze/releases/latest" target="_blank" rel="noopener noreferrer">Offline download ↗</a></div></section><footer>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · Elevation GEDTM30 · <a href="credits.html" target="_blank" rel="noopener">Credits</a> · <a href="buildings/" target="_blank" rel="noopener">Buildings</a> · <a href="https://github.com/vpukhanov/Frunze" target="_blank" rel="noopener noreferrer">Source</a></footer></div>
 <div id="portrait"><section><img src="frunze.png" alt=""><h1>Frunze</h1><p>Turn your device sideways to explore.</p></section></div>
-<script src="Build/6165591f32b81728df3b63e2eb58e8eb.loader.js"></script>
+<!-- frunze-transport -->
+<script type="application/json" id="frunze-parts">[{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.000.unityweb","size":8388608,"sha256":"bc459a05904a7f07dda7bcad78c2ca24190d5c92cf0db7a415aab349615abc27"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.001.unityweb","size":8388608,"sha256":"17d62b911ac52f52f00ff2d7d3b39f90403689c9cf7d88d4450f237e14b4c3a6"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.002.unityweb","size":8388608,"sha256":"a39b522d5a22645ae7716cdd22b2bb1a324aa201c4063b55194c90c932dcbbb4"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.003.unityweb","size":8388608,"sha256":"ac6ed167c0e2017ad818cd812a96088a972128011c7776171398defde5b0db2c"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.004.unityweb","size":8388608,"sha256":"312c632cdc43381a9f0b21323942189db8541a257c400f9ae5e3acb35b29568f"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.005.unityweb","size":8388608,"sha256":"4f21deb949e711d772c8a52c4b0aa5689c532f1ac110b89f14fde97e23f04fda"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.006.unityweb","size":8388608,"sha256":"3828307ecbd5f03efaa3bf19007731be6924bd85f38974bc3824c0f5c5f1f2e5"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.007.unityweb","size":8388608,"sha256":"65c233d91b562eefdd4e3d1f3b10fae24160f035651fb67d1864457b670be1bb"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.008.unityweb","size":8388608,"sha256":"f698e528023bd7597f2c814b736c5bbad59ca9fcdaadc45b913611746385c1a3"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.009.unityweb","size":8388608,"sha256":"095398919ff78570348e1ce18b3d613ca933b73a46555a2f1cd5e463c9dcc30d"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.010.unityweb","size":8388608,"sha256":"4aa959ad41566bf6b0c180f81967dfe041ceea1b4c05cfd51b79509e359e5797"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.011.unityweb","size":8388608,"sha256":"fc6a42452a6c84aff1654127dc98ed31376bdb29ae1ce1cf126da742df40de00"},{"name":"Build/dd53e679435d72a50ba7f73cc643d6e8.data.012.unityweb","size":1795386,"sha256":"656eb127bc9ac3593d02442477db8387aeeec564e1286d82c36aa3135c849beb"}]</script>
+<script>
+// Static distribution for large Unity data files. Fetch a small number
+// of parts at once and give the standard decompressor one complete Blob.
+// Every URL is relative to this release. An interrupted request retries
+// only its own part. No service worker or account is required.
+async function launchFrunze(canvas, settings, progress) {
+  const parts = JSON.parse(document.getElementById("frunze-parts").textContent);
+  const total = parts.reduce((sum, part) => sum + part.size, 0);
+  const data = new Array(parts.length);
+  const stop = new AbortController();
+  let queued = 0, finished = 0, url;
+  const checksum = async bytes => {
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
+  };
+  async function read(part, attempt) {
+    const request = new AbortController();
+    const cancel = () => request.abort();
+    stop.signal.addEventListener("abort", cancel, {once:true});
+    const timer = setTimeout(cancel, 90000);
+    try {
+      const res = await fetch(part.name, {
+        signal:request.signal, cache:attempt ? "reload" : "default",
+        credentials:"omit", mode:"same-origin"
+      });
+      if (!res.ok) throw new Error("Data part HTTP " + res.status);
+      const bytes = await res.arrayBuffer();
+      if (bytes.byteLength !== part.size) throw new Error("Incomplete data part");
+      if (globalThis.crypto?.subtle && await checksum(bytes) !== part.sha256)
+        throw new Error("Incorrect data part");
+      return new Blob([bytes]);
+    } finally {
+      clearTimeout(timer);
+      stop.signal.removeEventListener("abort", cancel);
+    }
+  }
+  async function worker() {
+    while (queued < parts.length && !stop.signal.aborted) {
+      const i = queued++, part = parts[i];
+      for (let attempt = 0; !stop.signal.aborted; attempt++) {
+        try {
+          data[i] = await read(part, attempt);
+          finished += part.size;
+          progress(.68 * finished / total);
+          break;
+        } catch (error) {
+          if (attempt >= 2 || stop.signal.aborted) throw error;
+          await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+        }
+      }
+    }
+  }
+  try {
+    await Promise.all(Array.from({length: Math.min(4, parts.length)}, worker));
+    url = URL.createObjectURL(new Blob(data, {type:"application/octet-stream"}));
+    data.length = 0;
+    settings.dataUrl = url;
+    return await createUnityInstance(canvas, settings, n => progress(.68 + .32*n));
+  } finally {
+    stop.abort();
+    if (url) URL.revokeObjectURL(url);
+  }
+}
+
+</script>
+<!-- /frunze-transport -->
+<script src="Build/c3f6e89292ced3d5660206b077cc07c2.loader.js"></script>
 <script>
 const canvas=document.querySelector("canvas"), statusLine=document.getElementById("status");
 const coarse=matchMedia("(pointer: coarse)").matches;
@@ -48,19 +164,24 @@ function notify(progress){
 }
 function fail(error){
   console.error(error);
-  statusLine.textContent="The district could not start. Reload the page in a browser with WebGL 2 and hardware acceleration enabled.";
+  const launch=document.getElementById("launch");
+  launch.classList.add("failed");
+  document.getElementById("recovery").hidden=false;
+  statusLine.textContent = /data part|fetch|network|aborted|loader unavailable/i.test(String(error))
+    ? "The download stopped. Check your connection, then try again."
+    : "The game could not start. Use a WebGL 2 browser with hardware acceleration.";
 }
 if(location.protocol==="file:")statusLine.textContent="Open Play Frunze.command to start the local game server.";
 else if(typeof createUnityInstance!=="function")fail("Unity loader unavailable");
-else createUnityInstance(canvas,{
+else launchFrunze(canvas,{
   arguments: [],
-  dataUrl: "Build/2e9ada03eb5a4fe54b576bd99de7d607.data.unityweb",
+  dataUrl: "Build/dd53e679435d72a50ba7f73cc643d6e8.data.unityweb",
   frameworkUrl: "Build/740818aa55ec24d8d0777da8aab01277.framework.js.unityweb",
-  codeUrl: "Build/b27fdae154e20b8c2cf0d629ed1fe87f.wasm.unityweb",
+  codeUrl: "Build/a01e08c71ea81814e41c45832218e0ea.wasm.unityweb",
   streamingAssetsUrl: "StreamingAssets",
   companyName: "Frunze",
   productName: "Frunze",
-  productVersion: "1.0.0",
+  productVersion: "1.1.0",
   devicePixelRatio: Math.min(devicePixelRatio,coarse?1.3:1.55,Math.max(.86,Math.sqrt(2600000/(innerWidth*innerHeight))))
 },notify).then(player=>{
   if(coarse)player.SendMessage("Exploration","EnableTouch");
@@ -70,7 +191,7 @@ else createUnityInstance(canvas,{
   }
   function visit(){
     const fragment=location.hash.slice(1);
-    if(fragment.length<=96&&/^(drive|bus|bridge|workshop|court|frunze53|residents|review=[0-9.,-]+)$/.test(fragment))
+    if(fragment.length<=96&&/^(drive|bus|ride|ride-back|bridge|workshop|court|frunze53|residents|view=[a-z0-9]{1,30}|review=[0-9.,-]+)$/.test(fragment))
       player.SendMessage("Exploration","VisitMap",fragment);
   }
   addEventListener("hashchange",visit);
