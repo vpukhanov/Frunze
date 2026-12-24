@@ -64,6 +64,85 @@ def replace_lane_blocks(ways, blocks, solids, limits, trees, area, bodies):
     return bodies.difference(old).union(new).buffer(0)
 
 
+def lane_yard(side, road, dirt, bodies, area, trees):
+    """Only the paved east court at No. 22, seen over the north wall."""
+    from math import radians, sin, cos
+    from shapely.geometry import MultiPolygon, Polygon, Point
+    from shapely.ops import unary_union
+    x, y, length, width, degrees = _ln22_specs[_ln22_home]
+    c, s = cos(radians(degrees)), sin(radians(degrees))
+    def point(u,v):
+        # u increases south from the north end. v increases into the yard.
+        a, b = u - length*.5, v - width*.5
+        return (round(x+a*c-b*s,3), round(y+a*s+b*c,3))
+
+    # Keep the Leskova sidewalk, the grass beneath the birches and the
+    # uncertain house at No. 17. Stop the paving at the end of the façade.
+    patch = Polygon([point(u,v) for u,v in [
+        (-2.51,15.49), (-.09,15.49), (-.09,15.82),
+        (32.92,15.82), (32.92,24.54), (-2.51,24.54)]])
+    assert patch.disjoint(area)
+    court = patch.difference(bodies).difference(road).difference(dirt)
+    for u,v,h,a in [(-1.53,14.48,12.85,2.16),(-1.26,11.64,11.75,4.42)]:
+        p = point(u,v)
+        if Point(p).distance(side)>.32 and Point(p).distance(court)>.32:
+            trees.append([*p,h,1,a])
+    # Avoid reordering remote kerbs when overlaying this small court.
+    pieces = list(getattr(side,'geoms',(side,)))
+    touched = [k for k,ring in enumerate(pieces) if ring.intersects(court)]
+    if not touched:
+        return side.union(court)
+    joined = unary_union([court]+[pieces[k] for k in touched])
+    for k in reversed(touched):
+        del pieces[k]
+    pieces[touched[0]:touched[0]] = list(getattr(joined,'geoms',(joined,)))
+    return MultiPolygon(pieces)
+
+
+def _ln22_north_shelter(f, depth):
+    """Corner shelter on the north return. The local frame is the long west wall."""
+    # Low masonry steps below a short railing. Extend the bases below the
+    # paving where the terrain falls away from the corner of the building.
+    dark = '242a2c'
+    rise = -.191
+    for a,z in [(-1.87,.208),(-1.61,.322),(-1.35,.438)]:
+        f.box((a+.61)*.5,depth+1.576,rise,.61-a,3.087,z-rise,'867e76',5,31)
+        rise = z
+    low, high = -1.48, .702
+    def level(u):
+        return 2.261+.081*(u-low)
+    for v in (depth+.109,depth+3.043):
+        for a in (-1.277,.513):
+            f.box(a,v,.417,.083,.083,level(a)-.477,dark,19,15)
+        f.tube((low,v,level(low)-.092),(high,v,level(high)-.092),.045,dark,19,5)
+    # Slim pickets on the stair parapet, inset from the roof posts.
+    for v in (depth+.185,depth+2.953):
+        f.box(-.257,v,1.189,1.566,.051,.055,dark,19,31)
+        for k in range(8):
+            f.box(-1.023+k*.191,v,.428,.032,.032,.766,dark,19,15)
+    f.box(-1.027,depth+1.566,1.186,.054,2.797,.06,dark,19,31)
+    for k in range(1,16):
+        f.box(-1.027,depth+.186+k*.173,.427,.031,.033,.764,dark,19,15)
+
+    # A shallow fall to the north edge and folded metal ribs on the roof.
+    front, back = depth+3.191, depth+.012
+    top = [(u,v,level(u)) for u,v in [
+        (low,back), (high,back), (high,front), (low,front)]]
+    under = [(u,v,z-.069) for u,v,z in top]
+    f.face(top,'687680',7)
+    f.face(under[::-1],'364044',19)
+    for j in range(4):
+        i = (j+1)%4
+        f.face([under[j],under[i],top[i],top[j]],dark,19)
+    for j in range(13):
+        v = back+(front-back)*(j+.5)/13
+        za,zb = level(low),level(high)
+        f.face([(low,v-.031,za),(high,v-.031,zb),
+                (high,v,zb+.028),(low,v,za+.028)],'899397',7)
+        f.face([(low,v,za+.028),(high,v,zb+.028),
+                (high,v+.031,zb),(low,v+.031,za)],'566268',7)
+
+
 def lane_building(b):
     if b['id'] not in _ln22_specs:
         return None
@@ -123,7 +202,7 @@ def _ln22_window(f,rng,u,v,w,h):
 def _ln22_loggia(f,rng,x,w,first,top,pitch,cols):
     """Glazed loggia stack with exposed returns, slab ends and divided lights."""
     front=-1.463
-    edge,cap='59493e','726458'
+    edge,cap=('343a40','54616a') if first else ('59493e','726458')
     for j in range(first,9):
         z=.492+j*pitch
         # Red and cream masonry remains visible behind the return glazing.
@@ -132,8 +211,11 @@ def _ln22_loggia(f,rng,x,w,first,top,pitch,cols):
         span=w/cols
         for i in range(cols):
             u=x+(i+.5-cols*.5)*span
-            shade=rng.choice(('687379','778183','6a7477','5a6268','777c78','716e6a'))
-            if rng.random()<.16:shade='a19a8d'
+            # The wide court stacks have eight lights, with two adjacent
+            # pairs sharing a backing. Keep the other windows deterministic.
+            if cols!=8 or i not in (1,6):
+                shade=rng.choice(('687379','778183','6a7477','5a6268','777c78','716e6a'))
+                if rng.random()<.16:shade='a19a8d'
             f.panel(u,front,z+.058,span-.036,.878,'5b666c' if (j+i)%3 else '697377',14)
             f.panel(u,front,z+.995,span-.036,pitch-1.124,shade,14)
         for side in (-1,1):
@@ -268,7 +350,7 @@ def _ln22_occupied(b):
             _ln22_loggia(f,rng,x,3.143,1,roof-.318,pitch,3)
             for sign in (-1,1):
                 u=x+sign*(x-3.979)
-                _ln22_loggia(f,rng,u,6.133,1,roof-.318,pitch,6)
+                _ln22_loggia(f,rng,u,6.133,1,roof-.318,pitch,8)
                 for off in (-1.533,1.533):
                     f.box(u+off,-.798,-.216,.357,1.174,3.666,'aa5c4a',6,27)
         else:
@@ -281,6 +363,8 @@ def _ln22_occupied(b):
                 f.box(x+1.656,-1.135,3.217,4.887,2.513,.171,'756c5e',19,31)
                 f.panel(x+1.463,-2.303,.153,1.328,2.005,'70675a',19)
                 f.panel(x+3.214,-2.305,1.684,.911,.781,'515861',14)
+    _ln22_face(f,b,0)
+    _ln22_north_shelter(f,math.dist(*b['outline'][1:3]))
     f.frame()
     f.roof(b['outline'],roof,'686562')
     _ln22_equipment(f,_ln22_face(f,b,0),math.dist(*b['outline'][1:3]),roof)

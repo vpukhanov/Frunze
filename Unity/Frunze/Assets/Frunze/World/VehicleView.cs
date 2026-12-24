@@ -139,11 +139,17 @@ namespace Frunze
         {
             ReleaseMirrors();
             coach?.Dispose();
-            foreach(var model in people)if(model)Object.Destroy(model);
-            if(shade)Object.Destroy(shade);
-            if(paint)Object.Destroy(paint);
-            if(glazing)Object.Destroy(glazing);
-            if(shadeMaterial)Object.Destroy(shadeMaterial);
+            static void Release(Object item)
+            {
+                if(!item)return;
+                if(Application.isPlaying)Object.Destroy(item);
+                else Object.DestroyImmediate(item);
+            }
+            foreach(var model in people)Release(model);
+            Release(shade);
+            Release(paint);
+            Release(glazing);
+            Release(shadeMaterial);
         }
     }
 }

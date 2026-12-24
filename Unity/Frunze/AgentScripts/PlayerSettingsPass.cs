@@ -23,7 +23,7 @@ public static class PlayerSettingsPass
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone,"local.frunze.explorer");
         PlayerSettings.productName="Frunze";
         PlayerSettings.companyName="Frunze";
-        PlayerSettings.bundleVersion="1.0.0";
+        // Keep the release number tracked in ProjectSettings.asset.
         PlayerSettings.SplashScreen.show=false;
         PlayerSettings.WebGL.template="PROJECT:Frunze";
         PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;
@@ -32,7 +32,7 @@ public static class PlayerSettingsPass
         PlayerSettings.WebGL.initialMemorySize=384;
         PlayerSettings.WebGL.maximumMemorySize=2048;
         AssetDatabase.SaveAssets();
-        return new {web=PlayerSettings.WebGL.template,icon=icon.name,slots=sizes.Length,
+        return new {version=PlayerSettings.bundleVersion,web=PlayerSettings.WebGL.template,icon=icon.name,slots=sizes.Length,
             desktop=pc.msaaSampleCount,mobile=mobile.renderScale,id=PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Standalone),
             cloud=Application.cloudProjectId};
     }

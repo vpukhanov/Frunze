@@ -73,6 +73,8 @@ SHOPS = [
     (-16, 5, 297, 327.3),
     (15.5, 4.1, 259.2, 147.3),
     (213.6, 0.02, 107.3, 149.1),
+    # The south end of the market row has its own pickup window.
+    (70.3, 3.26, -277.9, 57.5),
 ]
 
 

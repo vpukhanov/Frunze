@@ -1,4 +1,86 @@
 """The unfinished seven-storey block on Leskova. See the panorama links in SOURCES.md."""
+def leskova_lattice(f):
+ """Tapered red and off-white silhouette above the south roof.
+
+ Estimates follow the two street elevations and the visible patch on the
+ 2025 roof. See architecture/leskova_evidence.md for the fit and limits.
+ """
+ f.frame(-161.76,117.91,.568)
+ red,white,dark='a54d3f','d3c9b7','673f38'
+ deck,cap=25.91,52.61
+ corners=[(-1,-1),(1,-1),(1,1),(-1,1)]
+ def half(z):return .631+1.096*(cap-z)/(cap-deck)
+ def at(i,z):
+  x,y=corners[i%4];r=half(z)
+  return (x*r,y*r,z)
+ # Four individual feet bear on the existing flat roofing.
+ for i in range(4):
+  u,v,z=at(i,deck+.275)
+  f.box(u,v,deck-.014,.754,.745,.281,'918c80',5)
+  f.box(u,v,deck+.267,.452,.452,.064,dark,19)
+  for dx in (-.134,.134):
+   for dy in (-.134,.134):f.box(u+dx,v+dy,deck+.317,.038,.038,.101,'62564c',19)
+ # The intervals narrow on the way up. An alternating diagonal always
+ # lands at a horizontal or the next corner of the lattice.
+ for j in range(15):
+  def level(k):
+   t=k/15
+   return deck+.316+(cap-deck-.316)*t*(1.37-.37*t)
+  a,b=level(j),level(j+1)
+  paint=red if j<3 or 6<=j<10 or j>=13 else white
+  for i in range(4):
+   f.tube(at(i,a),at(i,b),.061 if j<8 else .053,paint,19,6)
+   k=(i+j)%2
+   f.tube(at(i+k,a),at(i+1-k,b),.029,paint,19,4)
+   f.tube(at(i,b),at(i+1,b),.032,paint,19,4)
+   if j in (2,5,9,12):
+    x,y,_=at(i,b)
+    f.box(x,y,b-.071,.157,.157,.151,dark if j in (2,9) else 'a6a197',19)
+ # Top outline, overhanging platform and the short diagonal above it.
+ for y in (-1.389,-.661,.661,1.389):
+  f.box(0,y,cap-.158,3.631,.107,.178,dark,19)
+ f.box(0,0,cap,3.87,3.73,.155,'7f4640',19)
+ for sign in (-1,1):
+  for direction in range(2):
+   def pos(x,z):
+    return (x,sign*1.831,z) if direction else (sign*1.889,x,z)
+   l=1.891 if direction else 1.836
+   for k in range(5):
+    x=sign*(-l+2*l*k/5) if direction else -sign*(-l+2*l*k/5)
+    f.tube(pos(x,cap+.124),pos(x,cap+1.154),.029,red,19,5)
+   for z in (.635,1.154):f.tube(pos(-l,cap+z),pos(l,cap+z),.031,red,19,5)
+ f.tube((0,0,cap+.155),(0,0,cap+2.991),.062,'a04b41',19,7,.027,True)
+ f.tube((0,0,cap+1.049),(1.763,.08,cap+2.494),.052,red,19,5)
+ f.tube((0,0,cap+2.458),(1.763,.08,cap+2.494),.041,red,19,5)
+ f.frame()
+
+def leskova_fascia(f, span, k):
+ """Four daylight openings per exposed wall above the Frunze windows.
+
+ Keep the pale coping separate. The same pieces are retained by the fitted
+ Blender overlay, including both jambs and the sill of each through-opening.
+ """
+ slots=(.21,.383,.681,.807) if k in (5,13) else (.113,.299,.615,.898)
+ if k in (5,7):slots=tuple(1-u for u in slots[::-1])
+ start,end,mid=25.72,27.358,26.39
+ height,width=.457,.308
+ def concrete(x0,x1,z,h,mask):
+  f.box((x0+x1)*.5,-.107,z,x1-x0,.296,h,'a39d90',5,mask)
+ # Stops at the sides of each void rather than overlapping full-width faces.
+ concrete(-.024,span+.024,start,mid-start,47)
+ concrete(-.024,span+.024,mid+height,end-mid-height,31)
+ cursor=-.024
+ for ratio in slots:
+  x=span*ratio;left=x-width*.5;right=x+width*.5
+  concrete(cursor,left,mid,height,15)
+  f.face([(left,-.255,mid),(right,-.255,mid),(right,.041,mid),(left,.041,mid)],
+         'a39d90',5)
+  f.face([(left,.041,mid+height),(right,.041,mid+height),
+          (right,-.255,mid+height),(left,-.255,mid+height)],'a39d90',5)
+  f.box(x,-.267,mid-.062,.386,.061,.063,'756d61',19,63)
+  cursor=right
+ concrete(cursor,span+.024,mid,height,15)
+
 def construction_block(b):
  f=Form();rng=random.Random(920041902)
  pts=b['outline'];storey=3.49;floor=1.86;z7=floor+storey*6;H=z7+3.05
@@ -30,7 +112,8 @@ def construction_block(b):
   is_front=j in [14,18,16]
   f.panel(w/2,.002,-.35,w,H+.35,orange,6)
   f.box(w/2,-.022,1.56,w,.102,.154,ash,0,27)
-  f.box(w/2,-.064,H-.08,w+.03,.17,1.5,ash,5,27)
+  if j in (5,7,11,13):leskova_fascia(f,w,j)
+  else:f.box(w/2,-.064,H-.08,w+.03,.17,1.5,ash,5,27)
   f.box(w/2,-.06,H+1.39,w+.08,.27,.16,steel,0,27)
   if w<3.62:continue
   n=max(1,round(w/3.12))
@@ -73,7 +156,7 @@ def construction_block(b):
      if i==1 and t%3==1:continue
      f.panel(x,-.185,z7+.12+i*.931,d-.05,.908,'68819d',14)
     f.box(x-.47*d,-.188,z7-.18,.044,.07,3.15,steel,0,27)
-   for x in np.arange(1.,w-.52,3.35):
+   for x in (() if j in (7,11) else np.arange(1.,w-.52,3.35)):
     f.panel(x,-.157,H+.45,.244,.398,'3d3b39')
   if entry:
    h=floor+3*storey-.34
@@ -111,4 +194,5 @@ def construction_block(b):
    x=6+i*10.5
    f.box(x,6,H,1.15,1.04,1.82,'a0674b',6)
    f.box(x,6,H+1.82,1.34,1.19,.11,'c0b8ae')
+ leskova_lattice(f)
  return f

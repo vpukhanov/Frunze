@@ -41,12 +41,21 @@ ASSETS['/'] = ASSETS['/index.html']
 # Do not expose the tools directory, reference photographs or note files.
 GALLERY = ROOT / 'tools/architecture/review'
 ASSETS['/views.js'] = (GALLERY / 'views.js', 'text/javascript; charset=utf-8')
-for frame in GALLERY.glob('*-after.jpg'):
-    key = frame.name[:-10]
-    pair = [GALLERY / f'{key}-{side}.jpg' for side in ('before', 'after')]
-    if re.fullmatch('[a-z0-9]{1,30}', key) and all(p.is_file() and not p.is_symlink() for p in pair):
-        for item in pair:
-            ASSETS['/frames/' + item.name] = (item, 'image/jpeg')
+
+
+def asset_for(url):
+    # A model can gain a new viewpoint while the reviewer is still open.
+    # Recheck both files on demand so a refresh sees each complete pair.
+    if url in ASSETS:
+        return ASSETS[url]
+    frame = re.fullmatch(r'/frames/([a-z0-9]{1,30})-(before|after)\.jpg', url)
+    if not frame:
+        return None
+    key, side = frame.groups()
+    pair = {s: GALLERY / f'{key}-{s}.jpg' for s in ('before', 'after')}
+    if all(p.is_file() and not p.is_symlink() for p in pair.values()):
+        return pair[side], 'image/jpeg'
+    return None
 
 
 def etag(content):
@@ -253,8 +262,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, page.encode(), 'text/html; charset=utf-8')
         elif self.path == '/api/instance':
             self.send(200, json.dumps({'instance': INSTANCE}).encode())
-        elif self.path in ASSETS:
-            path, mime = ASSETS[self.path]
+        elif asset := asset_for(self.path):
+            path, mime = asset
             try:
                 data = path.read_bytes()
             except OSError:

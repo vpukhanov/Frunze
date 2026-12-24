@@ -113,6 +113,42 @@ half4 DistrictColor(Interpolator i) : SV_Target {
                 if(bump>.001)n=grooves(wp,n,(shift*.0028-.0036*joint)*bump*close);
             }
         }
+        // The 51 к4 forecourt is dusty and worn through to the hard surface.
+        // Local x follows the wall. Positive y runs past the posts into the yard.
+        // Keep the surveyed grade under the parked vehicles. See shops_evidence.md.
+        float2 gritDx=ddx(st)*.205,gritDy=ddy(st)*.205;
+        UNITY_BRANCH if(st.x>40. && st.x<81. && st.y> -31. && st.y<22.){
+            float2 offset=st-float2(55.747,-12.351);
+            float2 apron=float2(dot(offset,float2(-.500818,.865552)),
+                                dot(offset,float2(.865552,.500818)));
+            float2 edge=min(apron+float2(2.8,1.8),float2(26.25,22.4)-apron);
+            // Broken asphalt and gravel on the cleared strip south of the pump.
+            float2 yard=min(apron+float2(16.1,6.3),float2(2.65,16.8)-apron);
+            float worn=min(yard.x,yard.y);
+            float rim=max(min(edge.x,edge.y),worn);
+            UNITY_BRANCH if(rim>0.){
+                float patchiness=FNoise(st*.328);
+                float stones=FNoise(st*1.523);
+                float dusty=smoothstep(.72,6.64,apron.y+2.84*(patchiness-.5));
+                float feather=rim+min(rim,1.)*(1.52*(patchiness-.5)+.52*(stones-.5));
+                float apronWear=.355+.575*dusty;
+                float cleared=smoothstep(.15,3.22,worn)*(1.-smoothstep(-1.35,1.86,apron.x));
+                float edgeStone=smoothstep(6.77,11.62,apron.y+3.42*(patchiness-.5));
+                float grit=.726+.256*(patchiness-.5)-.213*edgeStone;
+                float mask=smoothstep(0.,3.26,feather)*lerp(apronWear,grit,cleared);
+                float3 gravel=SAMPLE_TEXTURE2D_ARRAY_GRAD(_Layers,sampler_Layers,st*.205,3,gritDx,gritDy).rgb;
+                gravel=gravel*float3(.883,1.030,1.236)+.094;
+                gravel*=.824+.198*patchiness+.134*stones;
+                gravel+=.137*grain+.121*micro;
+                float2 blot=(apron-float2(7.15,13.39))*float2(.545,.817);
+                float wearSpot=1.-smoothstep(.38,2.72,dot(blot,blot)+1.95*(stones-.5));
+                float arc=length(apron-float2(6.82,5.57))+.118*(stones-.5);
+                float tread=1.-smoothstep(.073,.324,abs(abs(arc-8.11)-.817));
+                float wheel=tread*smoothstep(8.,10.,apron.y)*(1.-smoothstep(13.,38.,dist));
+                gravel*=1.-(.191*wheel+.334*wearSpot)*(.39+.87*patchiness);
+                c=lerp(c,gravel,mask);
+            }
+        }
         // Oxidised paving, grass in the joints and soil washed into the old lot.
         if(fieldInfo.a<.245){
             float2 s=st-float2(465.5,-179.25);

@@ -72,6 +72,17 @@ public static class StreetStepTest
         Walk("Lane display",95867627,0,11.23f,-4.25f,2.83f,.173f,-.47f,.10f);
         Walk("Lane service",95867627,0,27.09f,-4.25f,2.83f,.173f,-.47f,.10f);
         Walk("Workshop",118481774,3,15.218f,-2.5f,1.86f,.081f,-.58f,.13f);
+        Walk("Pickup counter",432077750,3,3.875f,-4.81f,2.65f,.521f,-.86f);
+        Walk("Exterior stair",432077750,3,7.32f,-4.58f,4.62f,3.385f,2.79f);
+        Walk("North restaurant",894952980,2,19.971f,-6.15f,3.47f,.099f,-.82f,.09f);
+        Walk("Leskova 23 · wall 9",95867597,9,6.7216f,-3.2998f,2.35f,.495f,-0.6983f);
+        Walk("Leskova 23 · wall 13",95867597,13,6.6953f,-3.3006f,2.35f,.495f,-0.6977f);
+        Walk("Leskova 23 · wall 17",95867575,17,6.8756f,-3.3000f,2.35f,.495f,-0.6980f);
+        Walk("Leskova 23 · wall 21",95867575,21,6.7095f,-3.2997f,2.35f,.495f,-0.6986f);
+        Walk("Leskova 23 · wall 25",95867575,25,6.7445f,-3.3000f,2.35f,.495f,-0.6977f);
+        Walk("Leskova 23 · wall 29",95867575,29,6.6678f,-3.3000f,2.35f,.495f,-0.6983f);
+        Walk("Leskova 21 · wall 3",169317900,3,9.5592f,-4.0802f,2.35f,.495f,-1.4777f);
+        Walk("Leskova 21 · wall 11",169317900,11,12.8287f,-4.0802f,2.35f,.495f,-1.4784f);
         if(fail.Count>0)throw new InvalidOperationException("Step checks failed for "+string.Join(", ",fail));
         return new{trials,records};
     }

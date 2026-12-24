@@ -46,7 +46,9 @@ def _deck(s,b,p,col,norm,offsets,starts,tri):
         uv=[((x-a[0])*ax+(y-a[1])*ay,(y-a[1])*ax-(x-a[0])*ay) for x,y,_ in verts]
         levels.append(verts[0][2])
         s.triangulation[len(s.faces)]=tri[starts[j]:starts[j+1]].astype('int64')-i+len(s.verts)
-        s.face(verts,'686866',TAR,uv)
+        # Blue-weighted vertex colour selects the pale membrane in
+        # Envelope.hlsl. Keep the smaller roofs in the original atlas.
+        s.face(verts,'93a6b4' if b['id']==432077750 else '686866',TAR,uv)
     if len(levels)!=len(outline)-2 or max(levels)-min(levels)>.00001:
         raise ValueError(f"Resurvey required for the building {b['id']} roof")
     return levels[0]
@@ -306,6 +308,69 @@ def _stair(s,d,L,west=False):
     return centre
 
 
+def _classroom_roofs(s,d,k,L,H):
+    """One hood per pale patch across the three long classroom wings.
+
+    Edge 4 and the eastern end of edge 6 face away from one another
+    across the same roof. Count that mark once, from edge 6 only.
+    """
+    rows={
+        6: ((.157,5.34),(.365,6.63),(.642,6.42),(.843,6.02)),
+        12:((.284,4.36),(.672,4.46)),
+        0: ((.264,5.58),(.744,2.56)),
+        20:((.135,4.43),(.333,5.34),(.628,3.88),(.822,3.56)),
+    }
+    for pos,depth in rows.get(k,()):
+        _hood(s,d,L*pos,depth,H,1.04,1.486,.505)
+
+
+def _gable24(s,d,L):
+    """Driveway-end fittings at the north wing of Lebedevskaya 24.
+
+    The arrow of the short edge runs from the inner yard to the outer
+    loggias. The street plate, cabinet and lamp are near the latter.
+    """
+    _sign(s,d,L-1.263,-.072,2.379,1.387,.305,86)
+    steel='71685a'
+    yellow='d7a432'
+    blue='467997'
+    x=L-2.375
+    # Cabinet, sloping cap, blue angle legs and pipe dropping into the soil.
+    for u in (x-.374,x+.374):
+        s.box(u,-.142,-.229,.064,.092,1.147,blue,ENAMEL,31)
+        d.box(u,-.196,-.193,.079,.036,1.107,'487fa7',19,27)
+    s.box(x,-.13,.831,1.013,.253,.871,yellow,ENAMEL,31)
+    s.box(x,-.135,1.699,1.088,.299,.052,'936841',19,31)
+    d.box(x,-.263,.896,.912,.029,.724,'ebbb4f',ENAMEL,27)
+    for u in (x-.421,x+.431):
+        for z in (1.021,1.496):d.box(u,-.276,z,.042,.049,.095,'826d48',19,27)
+    d.box(x-.041,-.287,1.126,.262,.036,.136,'b87937',19,27)
+    d.box(x+.275,-.292,1.149,.038,.042,.107,steel,19,27)
+    # Wall pipe with short supported return beneath the box.
+    a=x-2.498
+    for p,q in [((a,-.132,2.894),(a,-.132,.563)),
+                ((a,-.132,.563),(x-.112,-.132,.563)),
+                ((x-.112,-.132,.563),(x-.112,-.132,.881)),
+                ((x+.146,-.131,.837),(x+.146,-.131,-.193))]:
+        s.tube(p,q,.049,'97713e',19,8,caps=True)
+    s.box(a,-.116,2.884,.241,.199,.167,yellow,ENAMEL,31)
+    for u,z in ((a,2.051),(a,.808),(x-1.016,.563)):
+        d.box(u,-.063,z,.085,.162,.087,steel,19,59)
+    # Small white wall light, backplate and bent bracket.
+    u=L-1.538
+    d.box(u,-.052,4.712,.167,.129,.248,steel,19,31)
+    d.tube((u,-.091,4.873),(u,-.412,5.039),.031,steel,19,7)
+    d.box(u,-.528,5.009,.341,.368,.088,'8e8971',19)
+    d.box(u,-.531,4.966,.311,.324,.053,'d1c9b3',16)
+    # Brick quoin with two stencilled oxide-red corner markers.
+    s.box(L-.484,-.04,.684,.959,.104,14.52,'c9ae84',6,27)
+    for u,z in ((L-.499,.978),(L-.129,.807)):
+        d.panel(u,-.098,z,.196,.201,'9f4235',37)
+    for z in (.674,3.479,6.322,9.178,12.024):
+        d.box(L-.484,-.099,z,.966,.042,.059,'ba9d70',6,27)
+
+
+
 def _nursery(s,d,b,H):
     """Double classroom strips and lower connecting spaces. The short end
     towards the western gate has three blue blank bays and a stair door."""
@@ -372,10 +437,7 @@ def _nursery(s,d,b,H):
                 s.panel(x,-.034,z-.126,w+.199,.125,'c4c6be',5)
         _wall(s,L,.656,H,'9db8c3',SKIN,holes)
         if k in (0,4,6,12,14,20,22):_drain(s,d,.128,H,.24)
-        if k in (6,12,20):
-            for pos in ((.186,.376,.723,.886) if k!=12 else (.298,.708)):
-                _hood(s,d,L*pos,4.283,H,1.04,1.486,.505)
-        if k in (0,4):_hood(s,d,L*.648,4.1,H,1.18,1.54,.527)
+        _classroom_roofs(s,d,k,L,H)
         if k in (3,11,15,23):
             _vent(s,d,L*.374,2.707,H,.106,.524)
 
@@ -566,7 +628,8 @@ def _residence(s,d,b,H):
         elif L>9:
             _drain(s,d,.228,H)
             s.panel(L*.5,-.017,H-.847,L,.629,'cdb88f',6)
-            if k in (2,5):_sign(s,d,1.496,-.054,2.934,1.573,.39,86)
+            if k==2:_sign(s,d,1.496,-.054,2.934,1.573,.39,86)
+            if k==5:_gable24(s,d,L)
             if k==0:_ac(s,d,L*.514,2.819)
             # Changes in the bond extend around the outer corners.
             for rise in (3.541,6.388,9.235,12.083):
@@ -610,7 +673,7 @@ def _shutter(s,d,x,z,w,h,tone='878a85'):
 def _steel(s,d,x,w,h,tone,power=False):
     """Metal leaf, rolled margin, fixed lintel and a small concrete threshold.
     All substantial parts stay within the collision radius of the old wall."""
-    import details
+    if power:import details
     z=.134
     s.box(x,-.077,-.272,w+.127,.327,z+.272,'89897e',5,27)
     s.box(x,-.025,z+h+.022,w+.462,.154,.172,'a39f91',5,59)
@@ -729,25 +792,32 @@ def _gas(s,d,b,H):
     rng=Random(b['id'])
     pipe='caa04c'
     for k,L in _edges(s,d,b):
-        _kerb(s,d,L,H,'716c63',.414,'bca67f',.124)
-        _wall(s,L,.414,H,'c3ad86',6)
-        s.box(L*.5,-.021,H-.241,L+.025,.157,.197,'988268',5,59)
+        _kerb(s,d,L,H,'837f76',.392,'c9c4af',.124)
+        _wall(s,L,.392,H,'e1ded2',6)
+        s.box(L*.5,-.021,H-.241,L+.025,.157,.197,'c6c0a9',5,59)
         if k==0:
-            _steel(s,d,L*.323,1.258,2.244,'706f63')
-            _label(s,d,L*.709,-.046,2.298,'ГРП-68')
-            _light(s,d,L*.323,2.786)
-            _shutter(s,d,L*.714,2.918,1.26,.63,'897f69')
+            # Seen across the gate. The lane-facing wall has a single
+            # dark upper rectangle. The steel access is on the far side.
+            x=L*.571
+            _shutter(s,d,x,1.719,1.67,1.324,'484a44')
+            s.box(x,-.077,1.642,1.892,.199,.101,'8a887d',19,59)
+            _label(s,d,x,-.049,1.164,'ГРП-68')
+            _repair(s,d,L*.238,.697,1.615,rng,'d8d3bf')
+            for u in (x-.578,x+.578):
+                d.box(u,-.104,1.734,.041,.081,1.287,'5e5b53',19,11)
             _vent(s,d,L*.67,3.14,H,.128,.703)
             _vent(s,d,L*.72,1.51,H,.067,.448)
         elif k==2:
             _steel(s,d,L*.674,1.469,2.185,'7c7464')
+            _light(s,d,L*.674,2.716)
             _shutter(s,d,L*.296,2.595,1.182,.724,'97876e')
         else:
-            _repair(s,d,L*.482,1.161,2.377,rng,'b19973')
+            _repair(s,d,L*.482,1.161,2.377,rng,'d7d1bf')
             _shutter(s,d,L*.236,2.868,1.065,.566,'8d877b')
             _shutter(s,d,L*.741,2.841,1.064,.597,'928575')
             # Short runs of yellow exterior service pipe and weathered clamps.
-            for a,c in [((.317,-.143,.607),(.317,-.143,1.899)),
+            for a,c in [((.317,.029,.607),(.317,-.143,.607)),
+                        ((.317,-.143,.607),(.317,-.143,1.899)),
                         ((.317,-.143,1.899),(L-.553,-.143,1.899)),
                         ((L-.553,-.143,1.899),(L-.553,.047,1.899))]:
                 s.tube(a,c,.072,pipe,ENAMEL,8,caps=True)
@@ -802,46 +872,9 @@ def _workshop(s,d,b,H):
 
 
 def _small_block(s,d,b,H):
-    """Compact two-storey block with a pale roof in the overhead view.
-    Light steel above bare masonry distinguishes it from the nearby shed."""
-    for k,L in _edges(s,d,b):
-        holes=[]
-        _kerb(s,d,L,H,'77766b',.516,'bfc5ba',.069)
-        s.box(L*.5,-.022,H-.27,L+.043,.247,.237,'a4aaa2',ZINC,59)
-        s.box(L*.5,-.01,3.373,L,.099,.128,'93958d',5,27)
-        if k==0:
-            for j in (0,1):
-                x=(.5+j)*L/2
-                _steel(s,d,x,3.234,2.834,('868f89','979e94')[j])
-                _light(s,d,x,3.09)
-            _vent(s,d,L*.68,2.654,H,.072,.38)
-        elif k==1:
-            _steel(s,d,L*.269,1.193,2.21,'778887')
-            _light(s,d,L*.269,2.737)
-            _shutter(s,d,L*.737,2.237,1.141,.615)
-        elif k==2:
-            for u in (.198,.785):_shutter(s,d,L*u,2.169,1.114,.641)
-            _hood(s,d,L*.215,2.521,H,.8,.894,.412)
-        else:
-            _drain(s,d,L-.135,H)
-        if k in (0,2,3):
-            n=3 if k!=3 else 2
-            for j in range(n):
-                x=(j+.5)*L/n
-                w=1.78 if k==0 else 1.343
-                z,h=(4.438,1.581) if k!=2 else (4.902,1.07)
-                _window(s,d,x,z,w,h,(1,13,19)[j],0,'cbcec2')
-                holes.append((x-w*.5,z,x+w*.5,z+h))
-                s.box(x,-.033,z+h+.029,w+.344,.119,.128,'b4b8af',5,59)
-        else:
-            _shutter(s,d,L*.5,5.286,1.885,.71)
-            _drain(s,d,.146,H)
-        _wall(s,L,.516,H,'d1cbb9',6,holes)
-        # Raised seams on the light metal deck are thin enough to preserve
-        # its original landing. The underlay still uses the shared roof UV.
-        if k==2:
-            for j in range(15):
-                d.box((j+.5)*L/15,2.977,H+.001,.026,5.646,.027,'9b9f9b',19,27)
+    # Keep the original deck, and share the built volumes with the browser.
+    from leskova23a import build
+    build(s,d,b,H,True)
 
 
 def retrofit(b,p,uv,col,norm,offsets,starts,tri,base,kit):

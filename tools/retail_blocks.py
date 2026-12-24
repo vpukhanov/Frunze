@@ -146,6 +146,48 @@ def rt_lenta_crest(f,x,z):
  for s in [-1,1]:
   rt_channel(f,[(X+s*a,z+b) for a,b in [(0,-.09),(.42,.46),(1.16,.47),(.85,.05),(.48,-.145),(.09,-.22)]],-.17,.225,green)
 
+def rt_pickup(f,C):
+ # The small upper lights end before the larger, nearly full-height bay.
+ pitch=(C-26.636)/33
+ for a,b in ((5,9),(12,16),(20,24),(26,31)):
+  z=.213 if a==26 else 2.016
+  n=3 if a==26 else 2
+  w=(b-a)*pitch
+  X=(a+b)*pitch/2
+  f.panel(X,-.282,z,w,2.652-z,'213049')
+  for j in range(n):
+   u=X+w*((j+.5)/n-.5)
+   f.panel(u,-.289,z+.043,w/n-.056,2.566-z,'485358',14)
+   f.panel(u,-.297,2.446,.369,.033,'fff2d2',16)
+  f.box(X,-.281,z-.039,w+.055,.097,.05,'384551',19)
+ f.box(7.518,-.583,2.728,.096,.686,.601,'a3379e')
+ f.box(8.24,-.351,2.733,.626,.171,.569,'bb368f')
+ f.box(16.381,-.306,2.793,.134,.147,.385,'ae244b')
+ # Plain lettering laid out in a four-by-six station grid.
+ paths={
+  'O':['103041453616050110'],
+  'Z':['06460040'],
+  'N':['00064046'],
+  'W':['0610243046'],
+  'I':['2026'],
+  'L':['060040'],
+  'D':['00062645413000'],
+  'B':['00063645443303','3342413000'],
+  'E':['46060040','0333'],
+  'R':['00063645433303','2340'],
+  'S':['46160504133342413000']
+ }
+ for x,w,label in ((10.071,2.272,'OZON'),(13.831,4.194,'WILDBERRIES')):
+  step=w/len(label)
+  for i,ch in enumerate(label):
+   X=x-w/2+step*(i+.113)
+   for code in paths[ch]:
+    pts=[(X+int(u)*step*.194,2.806+int(v)*.065)for u,v in zip(code[::2],code[1::2])]
+    for (u,v),(a,b) in zip(pts,pts[1:]):
+     fac=.028/hypot(a-u,b-v)
+     du,dv=(b-v)*fac,(u-a)*fac
+     f.face([(u+du,-.419,v+dv),(a+du,-.419,b+dv),(a-du,-.419,b-dv),(u-du,-.419,v-dv)],'f5f4ee',16)
+
 def rt_lenta(data):
  f=Form();p=data['outline'];H=10.93
  gold='eaaa26';blue='223f8c';navy='20377e';bright='f9bc30'
@@ -228,8 +270,10 @@ def rt_lenta(data):
    for j in range(4):f.box(C+s*8.319,.504,.527+.788*j,.958,1.708,.021,'1b2443')
    # Blue framing wraps around the side returns.
    f.box(C+s*18.34,-.747,.12,.251,1.4,3.758,bright,19)
+   f.box(C+s*18.34,-.743,3.878,.25,1.388,2.481,gold,19)
    f.box(C+s*8.58,-.449,.062,.659,.575,.776,'acaea6',19)
    f.box(C+s*8.58,-.453,.819,.657,.58,.091,'585a59')
+  rt_pickup(f,C)
   # Projecting canopy. The tiny rise over the centre is visible from the parking court.
   strips=46
   for k in range(strips):
@@ -253,12 +297,20 @@ def rt_lenta(data):
    f.tube((x,-.502,3.646),(x,-.502,3.734),.129,'fffadf',16,9,caps=True)
   f.box(C,.153,.015,16.028,3.333,.164,'8d8981',5)
   rt_grid(f,C,1.34,3.002,15.965,.762,navy,.76,.75,.025,'141c3b')
-  rt_window(f,C,1.298,.224,15.827,2.798,14,[2.228],'687070','223c78',.075)
-  for s in [-1,1]:
-   x=C+s*3.411
-   rt_doors(f,x,1.083,.182,2.367,2.244,'233979',True)
-   f.box(x,.467,.178,2.566,1.526,.018,'4a4843',19)
-   for k in range(6):f.box(x+.003,-.157+k*.186,.195,2.53,.031,.013,'645f5b')
+  rt_window(f,C,1.298,2.394,15.848,.612,13,(),'687070','223c78',.067)
+  u=C-7.924
+  for j,w in enumerate((2.116,1.202,2.391,4.43,2.391,1.202,2.116)):
+   x=u+w*.5
+   if j in (0,6):rt_doors(f,x,1.083,.182,w,2.173,'233979',True)
+   elif j in (2,4):
+    rt_window(f,x,1.051,.212,w,2.171,2,(),'718080','234791',.076)
+    f.box(x,.951,2.316,w*2,.113,.087,'819094',19)
+    f.box(x,.864,2.305,.222,.102,.066,'252e32')
+   else:rt_window(f,x,1.174,.209,w,2.183,3 if j==3 else 1,(),'637077','263e81',.062)
+   u+=w
+  f.box(C,-.246,.178,11.095,2.343,.018,'928d84',19)
+  for sign in (-1,1):f.box(C+sign*1.451,-.246,.196,.482,2.333,.006,'544f4a',0,16)
+  for j in range(23):f.box(C,-1.354+j*.099,.196,11.014,.013,.009,'706c64',19,16)
   # The line of floodlights and exposed roof plant remain visible from above.
   for j in range(-9,10):
    x=C+j*4.817
@@ -433,6 +485,15 @@ def rt_letters(f,text,x,y,z,w,h,face='f7f7ed',side='7c7871',d=.114):
    f.face([vertices[k] for k in ids[j:j+3]],face)
   X+=(advance+83)*scale
 
+def rt_pizza_wheel(f,x,y,z,r):
+ for radius,d,c in ((1,.093,'b13b33'),(.712,.124,'ebdfcb'),(.61,.138,'b43832')):
+  f.tube((x,y,z),(x,y-d,z),radius*r,c,0,19,caps=True)
+ for j in range(5):
+  u=x+.407*r*cos(2*pi*j/5+.174);v=z+.407*r*sin(2*pi*j/5+.174)
+  f.tube((u,y-.137,v),(u,y-.154,v),.121*r,'f9f1df',0,8,caps=True)
+ for j,w in enumerate((.63,.53,.43)):
+  f.box(x-r*(.76+w*.5),y-.057,z+r*(.24-.207*j),w*r,.098,.144*r,'af3831')
+
 def rt_pizza(data):
  f=Form()
  # Reference registration from the east entrance, aerial roof and garage wall.
@@ -480,13 +541,7 @@ def rt_pizza(data):
    f.box(C,-.681,2.644,w-1.208,.089,.044,'ffeacc',16)
    f.box(C,-.662,0,w-.308,1.282,.168,'93897d',5)
    f.box(C,-.794,.169,w-1.033,.793,.027,'524e45',19)
-   # Red and cream restaurant roundel with a hand-built chef's hat profile.
-   for radius,y,c0 in [(1.024,-.546,'bb3930'),(.944,-.57,'f3e2bd'),(.779,-.596,'e29c46')]:
-    f.tube((C,-.463,4.103),(C,y,4.103),radius,c0,0,41,caps=True)
-   for j in [-1,0,1]:
-    f.tube((C+j*.284,-.586,4.273-.101*abs(j)),(C+j*.284,-.645+.014*abs(j),4.273-.101*abs(j)),.288,'fff7dc',0,17,caps=True)
-   f.box(C,-.631,3.829,.735,.046,.405,'fff7dc')
-   rt_sign(f,C,-.73,3.57,1.568,.431,75,'be3531')
+   rt_pizza_wheel(f,C,-.462,4.134,.532)
    light(a*.494)
    span=(L-a-w)/2
    for k,word in enumerate(['ДЕТСКАЯ','ИГРОВАЯ']):
@@ -512,16 +567,48 @@ def rt_pizza(data):
     rt_letters(f,'ПИЦЦАФАБРИКА',22.35,-.442,3.76,9.684,1.062,'f9f3eb','88352b',.147)
     light(5.11);light(30.89)
    else:
-    for k in range(3):
-     X=2.795+4.59*k
-     glazed(X,4.177,3)
-     boards(X,4.201,-.126,2.757,2.543)
-    f.box(7.46,-.189,3.13,11.453,.167,1.724,metal)
-    rt_letters(f,'ПИЦЦАФАБРИКА',7.462,-.418,3.512,10.674,.971,'f8f1e6','ab4234',.157)
-    for k in range(3):light(17.687+k*6.749)
-    for x in [23.15,26.618,29.97]:
-     f.box(x,-.118,2.46,1.079,.214,.631,'262a2c')
-     for k in range(7):f.panel(x,-.233,2.52+.077*k,1.022,.029,'535658')
+    # The parking frontage has a separate portal beyond three unequal
+    # dining bays. Fit these stations to the north elevation photographs.
+    for a,b,word in ((1.006,4.866,''),(5.757,11.238,'СЕМЕЙНОЕ'),(12.129,17.391,'КАФЕ')):
+     X=(a+b)*.5;W=b-a
+     rt_window(f,X,-.064,.152,W,1.997,3,(),'4b5659',rim,.062)
+     f.box(X,-.119,.012,W+.074,.229,.187,'656560',5)
+     f.box(X,-.119,2.153,W+.063,.23,.093,rim)
+     f.panel(X,-.164,1.715,W/3,.058,rim)
+     for sign in (-1,1):
+      f.panel(X+sign*W*.228,-.099,.313,W*.403,.287,'ced2ca',13)
+      f.panel(X+sign*W*.228,-.098,.733,W*.35,.214,'538687',13)
+     boards(X,W+.027,-.136,2.243,2.465)
+     if word:rt_letters(f,word,X,-.281,3.303,4.13 if word=='СЕМЕЙНОЕ' else 2.083,.387,'fff9f0','785a4b',.148)
+     else:
+      # Round pizza, rolls, chopsticks and a carton on the first panel.
+      for u,v,r in ((-.943,3.49,.274),(-.192,3.627,.124),(.116,3.627,.124),(-.192,3.374,.124)):
+       f.tube((X+u,-.124,v),(X+u,-.231,v),r,'faf2e5',0,10,caps=True)
+       f.tube((X+u,-.23,v),(X+u,-.24,v),r-.043,'594639',0,10,caps=True)
+      for u in (-.097,.053):f.tube((X+u,-.221,3.263),(X+.383+u,-.221,3.606),.026,'fffbea',0,5)
+      for u in (-.15,.15):f.tube((X+.903+u,-.214,3.296),(X+.903+u*1.34,-.214,3.596),.024,'fffbea',0,5)
+      f.box(X+.903,-.213,3.287,.331,.062,.048,'fffbea')
+      f.box(X+.903,-.211,3.563,.521,.061,.046,'fffbea')
+    C=19.971
+    for sign in (-1,1):
+     u=C+sign*1.918
+     f.box(u,-.774,-.076,.704,1.588,5.922,metal,19)
+     rt_grid(f,u,-1.583,.025,.704,5.812,coal0,.7,.968,.013,'25282b')
+     u=C+sign*1.329
+     f.box(u,-.084,.086,.467,.225,5.264,'c3c5c1',19)
+     rt_grid(f,u,-.211,.09,.467,5.222,'d6d8d4',.5,1.044,.014)
+    f.box(C,-.774,5.275,3.147,1.59,.571,rim,19)
+    rt_grid(f,C,-1.585,5.279,3.139,.564,coal0,1.57,.56,.014)
+    f.box(C,-.765,5.844,4.598,1.677,.047,'636972',19)
+    rt_grid(f,C,-.211,2.214,2.221,3.06,'ebeae5',2.2,1.02,.012)
+    f.box(C,-.178,2.156,2.23,.19,.089,rim)
+    rt_pizza_wheel(f,C,-.212,3.563,.389)
+    rt_doors(f,C,-.154,.028,2.134,2.095,rim)
+    f.box(C,-.834,-.086,3.162,1.728,.159,'9b9489',5)
+    f.box(C,-.776,.073,2.316,1.149,.026,'474542',19)
+    for X in (25.892,31.953):
+     rt_window(f,X-.839,-.024,1.186,.585,.94,1,(),'676f6b',rim)
+     rt_window(f,X+.297,-.024,1.186,1.669,.94,1,(),'b9b29a',rim,.06,True)
    for x in [.28,L-.352]:rt_pipe(f,x,H-.2,metal,-.212)
   else:
    for x in [2.45,9.826]:
@@ -834,10 +921,22 @@ def retail_colliders(b):
   for x in (2.45,9.826):
    bay(3,x,2.249,.246,3.042)
    bay(3,x,2.318,1.105,.253)
-  # Shop windows and their short white bases. The terrace stays clear.
-  for i,l,r in ((0,11.213,length(0)-.521),(1,C+w/2,L),(2,.624,14.14)):
+  # Shop windows and their low plinths. The terrace stays clear.
+  for i,l,r in ((0,11.213,length(0)-.521),(1,C+w/2,L)):
    bay(i,(l+r)/2,r-l,.193)
    bay(i,(l+r)/2,r-l,.284,.398)
+  # North door, mat and landing. Only the piers occupy the full depth
+  # under the header. Both the legacy mesh and shops.py use this plan.
+  C=19.971
+  for s in (-1,1):
+   bay(2,C+s*1.918,.704,1.59)
+   bay(2,C+s*1.329,.467,.215)
+  bay(2,C,2.278,.351,2.203)
+  bay(2,C,3.162,1.698,.073)
+  bay(2,C,2.316,1.351,.099,.201)
+  for l,r in ((1.006,4.866),(5.757,11.238),(12.129,17.391)):
+   bay(2,(l+r)/2,r-l,.164)
+   bay(2,(l+r)/2,r-l+.074,.234,.199)
   for i in (0,2):
    for x in (.28,length(i)-.352):drain(i,x,.212)
  elif key==1495438872:

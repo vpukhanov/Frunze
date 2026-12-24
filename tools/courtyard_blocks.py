@@ -592,21 +592,123 @@ def ct_ilyinskaya19(f,r,b):
                 f.box(q*2,.224,H,.037,.037,.751,ct_iron)
     return f
 
+def ct_home_entry(f,x,num,depth=0,wing=False):
+    """The eight stepped threshold positions are shared with layout.py."""
+    if isinstance(f,ct_CollisionBuilder):
+        # Keep all contacts inside the surveyed 2.56 m landing. Resolve
+        # its actual three nosings rather than one 495 mm obstruction.
+        y=-depth
+        for j in range(3):
+            a=y-1.607+.2895*j
+            f.rect(x,2.56-.076*j,a,a+.292 if j<2 else y+.04,.195+.15*j)
+        for side in (-1,1):
+            f.rect(x+side*1.14,.084,y-1.574,y-.309,1.394)
+        f.rect(x,1.62,y-.254,y+.04,2.74)
+        return
+    if not wing:
+        ct_entry(f,x,num,depth)
+        return
+    # Keep the exact stair and door dimensions. Here the landing sits
+    # under a broad concrete slab, without the standard awning braces.
+    door=Form()
+    ct_entry(door,x,num)
+    tone=('876551','a26647','965534','885d49','8c553a','af542c')[num]
+    for face,colour,mat in zip(door.faces,door.colors,door.tags):
+        points=[door.verts[i] for i in face]
+        code=bytes(colour).hex()
+        if code=='475354':colour=tone
+        if code==ct_iron and min(p[2] for p in points)>2:continue
+        if min(p[2] for p in points)>2.84:continue
+        f.face(points,colour,mat,[door.uv[i] for i in face])
+    # Projecting slab and deep precast brow, with pale piers at the wall.
+    left=x-4.208
+    right=x+1.693
+    c=(left+right)*.5
+    span=right-left
+    f.box(c,-.777,3.092,span,1.744,.247,'c5c3ba',5)
+    f.box(c,-1.643,3.151,span+.054,.147,.264,'9a9991',5,59)
+    f.box(c,-.838,3.41,span+.096,1.824,.068,'807f79',19,31)
+    for u in (left+.17,right-.138):
+        f.box(u,-.113,-.231,.311,.249,3.347,'d7d4c7',5,27)
+        f.box(u,-.137,-.227,.319,.258,.648,'706761',5,27)
+        # Triangular precast haunches bear against the slab.
+        sides=[]
+        for side in (-1,1):
+            q=u+side*.155
+            pts=[(q,-.226,2.608),(q,-.226,3.099),(q,-1.051,3.099)]
+            sides.append(pts)
+            f.face(pts[::side],'b9b7b0',5,[(y,z) for _,y,z in pts[::side]])
+        a,e=sides
+        f.face([a[0],e[0],e[2],a[2]],'968f83',5,[(0,0),(.31,0),(.31,.96),(0,.96)])
+    f.box(x,-.034,2.711,1.597,.091,.314,'e5dfd3',5,59)
+    f.box(x,-.168,2.997,.695,.339,.066,'86857c',19,59)
+
+
+def ct_leskova21_lift(f,k,x,H,cream):
+    # Three pale metal caps are visible against the darker membrane. The
+    # first sits across the slab from the door, near the court-side wall.
+    y,w,d,rise={
+        3:(10.533,6.47,6.56,2.155),
+        11:(4.891,6.13,6.293,2.155),
+        15:(4.832,5.647,5.771,2.297),
+    }[k]
+    ct_roof(f,x,H,w,d,cream,rise,d*.5+.26-y)
+    z=H+rise+.029
+    a=w*.5+.118
+    e=d*.5+.124
+    centre=(x,y,z+.584)
+    rim=[(x-a,y-e,z),(x+a,y-e,z),(x+a,y+e,z),(x-a,y+e,z)]
+    for j,colour in enumerate(('a1a7a5','adb3af','949b98','a7ada8')):
+        p=rim[j]; q=rim[(j+1)%4]
+        f.face([p,q,centre],colour,19,[(p[0],p[1]),(q[0],q[1]),(x,y)])
+        f.tube(p,centre,.039,'737874',19,5)
+
 def ct_leskova21(f,r,b):
-    # The composite tower has three distinct planes in its rounded corner.
+    # The street end, courtyard returns and exposed stair wells differ.
     n=17;t=2.954;H=n*t+2.496
     honey='dbb460';oxide='bc785e';cream='ded4bf'
-    ct_shell(f,b,H,honey,'96503d',6,.709,lower=(6.61,oxide))
+    ct_shell(f,b,H,honey,'a5513f',6,.709,lower=(3.723,oxide))
     for k,L in ct_edges(f,b):
         if k in (0,7,10,11,18,3,5,6):
             if k==0:
                 windows=[];bays=[(.495,8.746)]
             elif k==7:
-                windows=[.067,.144,.378,.476,.53,.749,.838,.934]
+                # Beside the November 2026 pickup centre, one wide opening
+                # precedes the continuous cream frame of the first bay.
+                windows=[.071,.378,.472,.749,.934]
+                # The 2025 view down Ilyinsky Lane shows a second pale
+                # strip and paired glazing beyond the curved projections.
+                # Interpolate the obscured lower panels in the wall plane.
+                for left,end,lights in ((.136*L,.261*L-3.08,1),
+                                        (.512*L,.641*L-3.2905,1),
+                                        (.779*L,.896*L,2)):
+                    x=(end+left)*.5
+                    width=(end-left)/lights
+                    f.panel(x,-.032,.609,end-left,H-1.632,'e0ddd0',6)
+                    for j in range(n):
+                        z=.63+j*t
+                        for side in range(lights):
+                            ct_window(f,r,left+(side+.5)*width,z+1.01,width-.186,1.741,
+                                      trim=False,sill=False)
+                        f.panel(x,-.045,z+.953,end-left,.038,'afa99d',19)
+                ct_ac(f,L*.071+.315,6.611)
                 bays=[(.261,6.16),(.641,6.581)]
             elif k==10:
                 windows=[.115,.882];bays=[(.5,5.34)]
-            elif k in (11,18):
+            elif k==11:
+                # The gate photograph separates the wide open stack from
+                # the bank of narrow white sashes at the inside corner.
+                windows=[.092,.213,.686]
+                bays=[(.446,6.731)]
+                x=.872*L
+                ct_bay(f,r,x,3.751,n,t,['e2ded3','dad6ca','e7e4d9'],.357,'straight',
+                       first=1,glass_sides=True)
+                ct_window(f,r,x,1.473,2.965,1.528)
+                f.box(x,-.161,H-1.812,3.75,.353,1.864,cream,6,27)
+                for j in range(1,n):
+                    z=.63+j*t+1.02
+                    for a in (-1,0,1):f.panel(x+a*.907,-.383,z,.047,t-1.144,'e0ded4')
+            elif k==18:
                 windows=[.09,.214,.568,.719];bays=[(.381,4.572),(.875,4.182)]
             elif k==3:
                 windows=[.099,.427,.577,.9];bays=[(.255,3.96),(.744,4.11)]
@@ -616,42 +718,48 @@ def ct_leskova21(f,r,b):
                 windows=[.206,.766];bays=[]
             for j,(u,w) in enumerate(bays):
                 x=u*L
-                arch=k in [0,3,6,7,10]
-                if arch:
-                    ct_bay(f,r,x,w,n,t,[cream,'d7d2c6','d4cabb',cream,'c9c4b7'],1.685,'arc',first=0)
+                if k in [0,3,6,7,10]:
+                    panels=([honey]+['b3b1a9','b9b7b0','b6b5af','b9b7b3','a6a69e']*4
+                            if k==0 else [cream,'d7d2c6','d4cabb',cream,'c9c4b7'])
+                    ct_bay(f,r,x,w,n,t,panels,1.685,'arc',first=0)
                 else:
-                    ct_bay(f,r,x,w,n,t,[oxide,'b9795e','c38a6e',cream],1.23,'straight',first=1,glass_sides=True,openings=(2,3,5,6,9,10,13,14,16))
-                    ct_window(f,r,x,1.48,1.84)
-                f.box(x,-.41,H-1.79,w,.819,1.87,honey,6,27)
+                    ct_bay(f,r,x,w,n,t,[cream,'e4d7bb','e1d2b9',cream],1.23,'arc',
+                           first=1,glass_sides=True,openings=(2,3,5,6,9,10,13,14,16))
+                    ct_window(f,r,L*.375 if k==11 else x,1.48,1.84)
+                f.box(x,-.41,H-1.79,w,.819,1.87,cream if k in (11,18) else honey,6,27)
             for u in windows:
                 x=L*u
-                if k in (3,7,11,18) and u<.5:
-                    f.panel(x,-.017,6.624,2.822,H-7.66,cream,6)
+                if k==3 and .3<u<.5:
+                    f.panel(x,-.017,3.727,2.822,H-4.735,cream,6)
                 for j in range(n):
-                    if k in [3,11] and j==0 and .32<u<.65:continue
+                    if k==3 and not j and .32<u<.65:continue
                     z=1.43+j*t
-                    ct_window(f,r,x,z,1.49 if j%5 or k!=7 else 1.417,1.46,trim=j<4,sill=j<5)
-                    if j and r.random()<.075:ct_ac(f,x+.118,z-.582)
+                    width=2.112 if k==7 and (u<.1 or u>.92) else (1.49 if j%5 or k!=7 else 1.417)
+                    ct_window(f,r,x,z,width,1.46,trim=j<4,sill=j<5)
+                    if j and r.random()<.075 and not (k==7 and u<.1 and j<7):ct_ac(f,x+.118,z-.582)
                 f.panel(x,-.026,.286,.831,.272,'37372d',7)
             if k in (3,7,11,18):
                 ct_drain(f,.236,H)
-                for z in [6.588,H-1.43]:f.box(L/2,-.063,z,L,.167,.186,cream,5,27)
+                for z in [3.665,H-1.43]:f.box(L/2,-.063,z,L,.167,.147,cream,5,27)
             if k in [3,11]:
                 X=L*(.508 if k==3 else .568)
                 f.box(X,-.38,.036,3.2,.791,3.15,oxide,6,27)
-                ct_entry(f,X,0 if k==3 else 1,.78)
-                ct_roof(f,X,H,4.76,5.43,cream,2.155)
+                ct_home_entry(f,X,0 if k==3 else 1,.78)
+                ct_leskova21_lift(f,k,X,H,cream)
                 ct_sign(f,X,17,3.19,.914)
         elif k in (13,15,16):
             if k in (13,15):
-                if k==15:ct_roof(f,L*.5,H,4.28,4.951,cream,2.297,-1.69)
+                if k==15:ct_leskova21_lift(f,k,L*.5,H,cream)
                 for j in range(n):
                     ct_window(f,r,L*.5,1.352+j*t,1.37,1.49,trim=j<4,sill=j<5)
                     for side in [-1,1]:
                         ct_window(f,r,L*.5+side*2.19,1.37+j*t,1.132,1.4,trim=j<3,sill=j<3)
-            else:ct_bay(f,r,L*.5,4.5,n,t,[oxide,cream],1.2,'straight',first=1)
+            else:ct_bay(f,r,L*.5,4.5,n,t,[cream,'d9d5c8'],1.2,'straight',first=1)
+        elif k==2:
+            # Bare yellow brick return, visible beyond the glazed end.
+            f.box(L*.5,-.019,3.701,L,.048,.043,'d4ac65',6,27)
         elif L>2.88:
-            f.panel(L*.5,-.013,6.635,L,H-6.817,cream,6)
+            if k!=1:f.panel(L*.5,-.013,3.725,L,H-3.914,cream,6)
             for j in range(n):
                 ct_window(f,r,L*.5,1.49+j*t,1.282,1.444,trim=j<3,sill=j<4)
     return f
@@ -770,7 +878,7 @@ def ct_p44(f,r,b):
         if avenue and L<7.219:
             # The re-entrant joints are spanned by two independent enclosed loggias.
             for s in [.25,.75]:
-                ct_bay(f,r,L*s,L*.495,n,t,[milk,'afa995','b6aca1',milk,'c4b9a3'],1.69,'straight',first=1,base=.666,
+                ct_bay(f,r,L*s,L*.495,n,t,[milk,'c0b7a5','d9d6cb','c9c7ba','e0dad1'],1.69,'straight',first=1,base=.666,
                     openings=(r.randrange(4,10),),metal=True)
                 ct_window(f,r,L*s,1.561,1.759)
             continue
@@ -781,37 +889,50 @@ def ct_p44(f,r,b):
             for j in range(nb):
                 x=(j+.5)*w
                 if j in balconies:
-                    cols=[r.choice([milk,'c4c0b9','c8bca6','dedbd5','bcaea4','aaa99c','a69d8e']) for _ in range(n)]
+                    cols=[r.choice([milk,'d4d0c9','c8bca6','dedbd5','e0d9cc','c5c1b4','a69d8e']) for _ in range(n)]
                     ct_bay(f,r,x,w*.991,n,t,cols,1.076,'straight',first=1,base=.67,glass_sides=True,openings=(r.randrange(3,9),) if r.random()<.54 else (),metal=True)
                     ct_window(f,r,x,1.474,1.53,trim=False)
                     continue
                 central=abs(j-nb//2)==0
                 for level in range(n):
                     z=.67+t*level
-                    if central:f.panel(x,-.018,z+.09,w*.861,.691,ochre,5)
+                    if central:f.panel(x,-.018,z+.044,w*.936,2.847,ochre,5)
                     ct_window(f,r,x,z+.793,1.421 if central or j%2 else 2.057,1.462,trim=level<3,sill=level<6)
                     if r.random()<.079 and level:ct_ac(f,x+.163,z+.085)
                 f.panel(x,-.088,.338,.859,.353,'403e37',7)
             if k in [1,half-1]:ct_sign(f,L*.502,16,3.107)
         elif L>11.8:
-            # Main sections have the paired double doors and roof overrun.
-            ct_roof(f,L*.5,H,3.775,4.822,'bab4a7',1.816,-.922)
-            ct_entry(f,L*.5,count)
-            if count in (0,2):ct_sign(f,L*.5+2.111,16,3.126)
+            # A 2025 view along the rear drive shows flat panelled faces,
+            # with stair glazing in a continuous ochre strip. The projecting
+            # banks of metal-clad loggias face the opposite street.
+            ct_roof(f,L*.5,H,3.775,4.822,'bab4a7',1.816,-1.233)
+            ct_home_entry(f,L*.5,count,wing=True)
+            if count in (0,2):
+                f.box(L*.5,-1.733,3.089,1.654,.103,.339,'878581',19,27)
+                ct_sign(f,L*.5,16,3.026,1.799)
             count+=1
-            for j in range(5):
-                x=L*(j+.5)/5
-                if j in (0,4):
-                    ct_bay(f,r,x,L*.197,n,t,[milk,'d1ccbe','b7afa3',milk,'c2bdb3'],.827,'straight',first=1,base=.67,glass_sides=True,metal=True)
-                    ct_window(f,r,x,1.52,1.57,1.52)
-                else:
-                    for level in range(n):
-                        z=.67+level*t
-                        if j==2:
-                            if level:
-                                f.panel(x,-.018,z-.276,2.243,1.04,ochre,5)
-                                ct_window(f,r,x,z+.791,1.308,1.448,trim=level<3,sill=level<5)
-                        else:ct_window(f,r,x,z+.779,1.479,1.46,trim=level<3,sill=level<5)
+            # The projecting upper slab is carried by pale ground-floor
+            # piers. Dark base vents finish either side of the entrance.
+            for sign in (-1,1):
+                x=L*(.5+sign*.411)
+                f.panel(x,-.109,.359,.771,.277,'45483f',7)
+                f.box(L*.5+sign*(L*.5-.14),-.043,1.082,.273,.139,H-2.996,'c9c5b8',5,27)
+            z0=.67+t
+            f.panel(L*.509,-.017,z0,3.508,H-z0-1.925,'bfaa77',5)
+            f.box(L*.5,-.083,z0-.189,L+.061,.236,.217,'c7c5be',5,59)
+            for j,(u,w) in enumerate(((.088,1.528),(.279,1.687),(.509,1.325),(.708,1.362),(.906,1.754))):
+                x=L*u
+                for level in range(n):
+                    if not level and j==2:continue
+                    z=.67+level*t
+                    if j==2:
+                        ct_window(f,r,x,z+.773,w,1.474,trim=level<4,sill=level<6)
+                    else:
+                        ct_window(f,r,x,z+.779,w,1.461,trim=level<3,sill=level<5)
+            for level in range(1,n):
+                z=.67+t*level
+                f.panel(L*.509,-.019,z+.011,3.508,.044,'a69468',19)
+                f.panel(L*.509,-.018,z+.137,3.457,.326,'c9b78b',5)
         else:
             nwin=max(1,round(L/3.327))
             for j in range(nwin):
@@ -869,7 +990,8 @@ def ct_lebedevskaya24(f,r,b):
                 ct_drain(f,x-span*.483,H)
             if k==6:ct_sign(f,L-1.483,86,3.048)
         elif L>9:
-            ct_sign(f,1.357,86)
+            if k==5:ct_school_detail(f,ct_architecture('schools')['_gable24'],L)
+            else:ct_sign(f,1.357,86)
             f.panel(L*.5,-.021,H-.88,L,.633,sand,6)
             ct_drain(f,.285,H)
     return f
@@ -895,6 +1017,7 @@ def ct_iron_stair(f,L,h):
     for off in (-1.18,.04):f.box(x-run+off,-1.475,.006,.073,.083,h+.967,'3c7d8c',19)
 
 def ct_nursery(f,r,b):
+    hoods=ct_architecture('schools')['_classroom_roofs']
     c='9ab9c1';ivory='dad7c9';H=7.76
     ct_shell(f,b,H,c,'75675d',5,.664)
     for k,L in ct_edges(f,b):
@@ -923,8 +1046,7 @@ def ct_nursery(f,r,b):
         if k in (6,12,20):
             ct_drain(f,.181,H,.218)
             if k==6:ct_sign(f,2.665,87,3.294,.26,2.03)
-            f.box(L*.276,4.21,H,.997,1.47,.754,ivory,5)
-            f.box(L*.276,4.21,H+.726,1.116,1.688,.117,'717673',19)
+        if k in (0,6,12,20):ct_school_detail(f,hoods,k,L,H)
     return f
 
 def ct_utility(f,r,b):
@@ -1209,7 +1331,39 @@ def ct_pavilion(f,r,b):
             f.tube(arc(j*ct_math.pi/8),arc((j+1)*ct_math.pi/8),.019,ct_iron,19,5)
     return f
 
+
+def ct_architecture(name):
+    # tools/bake.py runs via exec from the project root. Resolve the
+    # surveyed details without assuming tools is installed as a package.
+    from pathlib import Path
+    from runpy import run_path
+    return run_path(str(Path(__file__).resolve().parent/'architecture'/(name+'.py')))
+
+def ct_school_detail(f,draw,*args):
+    # Use the same measured fittings in the browser source and Unity.
+    # The browser has a smaller palette of sheet, masonry and metal layers.
+    if isinstance(f,ct_CollisionBuilder):return
+    first=len(f.tags)
+    draw(f,f,*args)
+    fallback={33:19,35:19,36:5,37:19,38:7,43:7}
+    f.tags[first:]=[fallback.get(k,k) for k in f.tags[first:]]
+
+def ct_grp68(f,r,b):
+    if not isinstance(f,ct_CollisionBuilder):
+        f.frame()
+        f.roof(b['outline'],4.14,'666661')
+        ct_school_detail(f,ct_architecture('schools')['_gas'],b,4.14)
+    return f
+
+def ct_leskova23a(f,r,b):
+    model=ct_architecture('leskova23a')
+    if isinstance(f,ct_CollisionBuilder):model['contacts'](f,b)
+    else:model['build'](f,f,b)
+    return f
+
 ct_designs={
+    109830384:ct_grp68,
+    432077750:ct_leskova23a,
     95867605:ct_cottage,
     95867659:ct_cottage,
     95867669:ct_cottage,

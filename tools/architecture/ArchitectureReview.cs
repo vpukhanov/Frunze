@@ -112,7 +112,14 @@ public static class ArchitectureReview
         {
             // Advance between viewpoints to clear the street preview's
             // instanced submissions. Set all camera fields after the tick.
-            if(!timing) await Task.Yield();
+            if(!timing){
+                // Queue the editor player loop with the preview off. Let it
+                // consume the previous camera's instanced submissions before
+                // preparing a new distance band for this exact location.
+                EditorApplication.QueuePlayerLoopUpdate();
+                await Task.Yield();
+                await Task.Yield();
+            }
             camera.targetTexture=target;
             camera.fieldOfView=62;
             camera.transform.SetPositionAndRotation(new Vector3(x,level??(d.Terrain.Feet(new Vector2(x,z))+1.67f+aboveGround),z),
@@ -126,7 +133,10 @@ public static class ArchitectureReview
             }
             foreach(bool current in new[]{false,true}){
                 Set(current);
-                camera.Render();
+                // Both renders run in this frame. A second set of instances
+                // would double the opacity of the windows and tyre shadows.
+                street.preview=preview && !current;
+                try{camera.Render();}finally{street.preview=false;}
                 RenderTexture.active=target;
                 reader.ReadPixels(new Rect(0,0,w,h),0,0);
                 reader.Apply();
@@ -138,7 +148,8 @@ public static class ArchitectureReview
         }
         try
         {
-            if(timing) street.preview=false;
+            if(timing)street.preview=false;
+            else if(preview){street.preview=false;street.PreviewParkedCars(true);}
             var group=areas?BuildingView.Group.North:shops?BuildingView.Group.Shops:BuildingView.Group.First;
             foreach(var item in BuildingView.All)
                 if(item.group==group)await View(item.key,item.x,item.z,item.heading,item.pitch,item.lift);
@@ -153,6 +164,7 @@ public static class ArchitectureReview
         }
         finally
         {
+            if(!timing && preview)street.PreviewParkedCars(false);
             street.preview=preview;
             Set(true);
             camera.fieldOfView=angle;

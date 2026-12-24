@@ -341,6 +341,242 @@ def _porch_and_glass(b, shell, d, p, uv, col, offsets, removed):
                 _line(d,[(x,.07,-.031),(x,.32,.24)],.014,'8b8981',FRAME)
 
 
+def _dish49(d,x):
+    """A small dish on the low projecting bay in the south wing."""
+    d.box(x,-.052,.242,.114,.117,.367,'706e65',FRAME)
+    _line(d,[(x,-.035,.284),(x,-.271,.287),(x,-.317,.479)],.025,'63625c',19,6)
+    r=.286
+    def rim(j):
+        angle=j*pi/9.
+        return x+r*cos(angle),-.353+.073*sin(angle),.445+r*sin(angle)
+    for j in range(18):
+        a,q=rim(j),rim(j+1)
+        d.face([(x,-.29,.445),a,q],'c0bdb4',FRAME)
+        d.face([(x,-.272,.445),q,a],'8c8e88',FRAME)
+    _line(d,[(x,-.368,.198),(x,-.623,.269),(x,-.61,.367)],.012,'585954',19,6)
+    d.tube((x,-.578,.36),(x,-.659,.341),.039,'b8b3a8',FRAME,8,caps=True)
+
+
+def _entry_plates(b,s,d,p,col,offsets,cut):
+    """The door sequence descends towards the southeast on both blocks.
+    Replace the two different old sign formats with the same physical plaque.
+    """
+    first=offsets[:-1]
+    a=p[first]
+    width=np.linalg.norm(p[first+1]-a,axis=1)
+    h=p[first+2,2]-a[:,2]
+    k=col[first,3]
+    old_digit=(k==0)&np.all(col[first,:3]==(35,70,101),axis=1)
+    candidates=np.flatnonzero((np.abs(a[:,2]-2.919)<.001)&(np.abs(h-.32)<.001)&
+                              (np.abs(width-.409)<.002)&((k==11)|old_digit))
+    assert len(candidates)==6
+    order=(36,40,44,48,2,6) if b['id']==NORTH else (2,8,14,18,22,28)
+    for number,edge in enumerate(order,1):
+        L=span(s,b,edge)
+        span(d,b,edge)
+        x=L*.5
+        centre=s.pos(x,-1.803,2.919)
+        hits=[j for j in candidates if dist(centre,(a[j]+p[first[j]+1])*.5)<.003]
+        assert len(hits)==1
+        j=hits[0]
+        cut.add(j)
+        if old_digit[j]:
+            strokes=range(j+1,j+(7 if number==1 else 6))
+            assert all(tuple(col[first[u],:3])==(243,237,224) for u in strokes)
+            cut.update(strokes)
+        s.box(x,-1.808,2.907,.423,.022,.344,'204161',ENAMEL,59)
+        square_frame(s,x,-1.822,2.915,.406,.327,.009,.009,'dcded3',FRAME)
+        _letters(s,str(number),x,-1.839,2.972,.116 if number==1 else .151,
+                 .211,'faf9ec','a8aba1',.015)
+        _fasteners(d,x,-1.824,2.918,.406,.325)
+
+
+def _balcony_crown(s,d,w,key):
+    """Ochre precast heads follow each face including the angled returns.
+    The slim steel guard runs above the cap, clear of the glass below.
+    """
+    tone='b9a27c' if key==NORTH else 'bda583'
+    top=1.682
+    s.box(w*.5,.051,.005,w,.135,top,tone,5)
+    s.box(w*.5,.022,top-.029,w+.017,.215,.083,'676b69',19)
+    s.box(w*.5,.018,-.026,w+.014,.174,.086,'5c5f5c',19,59)
+    if w>3:
+        d.panel(w*.5,-.021,.057,.026,top-.078,'776f63',5)
+        d.panel(w*.5+.021,-.023,.057,.016,top-.078,'c1b396',5)
+    d.box(w*.5,.006,top+.294,w+.017,.047,.038,'525454',19,51)
+    for j in range(2 if w>3 else 1):
+        d.box(w*(.17+j*.62),.006,top+.017,.038,.042,.317,'575756',19,11)
+
+
+def _open_loggia(s,d,w,depth,level):
+    """A visible return wall, paired kitchen sash and single glazed door."""
+    door_left=level%2==0
+    tone='cccabf' if level%3 else 'c0b6aa'
+    def x(v):return w*(v if door_left else 1.-v)
+    for u,width,base,height,slot in ((.276,.203,.103,2.193,(8+level)%31),
+                                      (.612,.418,.851,1.445,32+(level*5)%31)):
+        X=x(u)
+        s.panel(X,depth-.022,base,width*w,height,'ffffff',12,slot)
+        square_frame(d,X,depth-.069,base,width*w,height,.043,.091,tone)
+        d.box(X,depth-.118,base-.028,width*w+.073,.21,.044,'b3aaa0',FRAME,19)
+    s.box(w*.5,-.005,1.079,w,.058,.044,'535852',ENAMEL,51)
+    for j in range(5):
+        d.box(w*(.052+j*.224),.007,.94,.033,.044,.152,'606359',19,27)
+    d.box(w*.5,.009,2.417,w-.09,.016,.018,'656468',19,11)
+
+
+def _balcony_lights(s,d,w,level,index,key):
+    """Keep the photographed fine divisions. The two slider assemblies
+    share a post and each has its own independent interior variation.
+    """
+    seed=index*61+level*19+(13 if key==NORTH else 47)
+    count=(5,5,4,6,4,5,6,4,5)[seed%9] if w>3.5 else 4
+    left=(count+seed%2)//2
+    seam=w*left/count
+    colour=('d5d4c9','cfcdc1','a4a398','d4d5cf','d0cfc6','978574','9c9b98')[seed%7]
+    rail='66594c' if seed%8==1 else '94968e'
+    if key==SOUTH and index==0 and level==3:colour='524a40'
+    for j,(x0,x1,n) in enumerate(((0,seam,left),(seam,w,count-left))):
+        k=(seed+11*j)%32+(32 if n==3 else 0)
+        X=(x0+x1)*.5
+        s.panel(X,.026,1.019,x1-x0,1.645,'ffffff',12,k)
+        if level<7:
+            for t in ((.333,.667) if n==3 else ((.58,) if k%2==0 else (.427,))):
+                d.box(x0+t*(x1-x0),.003,1.041,.049,.053,1.591,colour,FRAME,11)
+            if k%6==1:
+                d.box(X,.002,2.249,x1-x0,.054,.042,colour,FRAME,33)
+    for u in (.043,seam,w-.043):
+        s.box(u,-.006,1.021,.071,.093,1.644,colour,FRAME,11)
+    s.panel(w*.5,-.047,1.011,w,.065,colour,FRAME)
+    s.panel(w*.5,-.045,2.608,w,.058,colour,FRAME)
+    if level<7:
+        d.box(w*.5,-.036,.982,w,.139,.046,rail,FRAME,49)
+        d.box(w*.5,-.032,2.625,w,.157,.038,'b0ad9f',FRAME,49)
+    if level<5:
+        d.box(seam+.053,-.065,1.603,.023,.054,.164,rail,FRAME,27)
+        d.box(w*.5,-.11,.955,w,.038,.046,'c5c3b9',FRAME,17)
+
+
+def _frunze_panels(b,s,d,p,uv,col,offsets,atlas):
+    """Fit the 12 outward banks per street, leaving the floor slabs,
+    party walls, ground-floor openings and roof triangulation in place.
+    """
+    key=b['id']
+    cut=set()
+    _entry_plates(b,s,d,p,col,offsets,cut)
+    first=offsets[:-1]
+    a=p[first]
+    delta=p[first+1]-a
+    w=np.linalg.norm(delta,axis=1)
+    h=p[first+2,2]-a[:,2]
+    k=col[first,3]
+    # The old stair crosses duplicated the shader stiles and projected in
+    # front of the jamb. A single horizontal bar now sits in the rebate.
+    bar=(np.abs(w-.067)<.001)&(np.abs(h-1.423)<.001)
+    rail=(np.abs(w-1.59)<.001)&(np.abs(h-.072)<.001)
+    assert bar.sum()==rail.sum()==66 and np.all(k[rail|bar]==5)
+    cut.update(np.flatnonzero(bar|rail))
+    mid=a+.5*delta
+    mid[:,2]+=.5*h
+    stair=np.flatnonzero((k==12)&(np.abs(w-1.50)<.001)&(np.abs(h-1.524)<.001))
+    for j in np.flatnonzero(rail):
+        angle=atan2(delta[j,1],delta[j,0])
+        s.frame(*a[j,:2],angle,a[j,2])
+        s.box(w[j]*.5,.134,.15,1.492,.084,.055,'c1bfb4',FRAME,51)
+        target=np.asarray(s.pos(.795,.172,.020))
+        hits=stair[np.linalg.norm(mid[stair]-target,axis=1)<.001]
+        assert len(hits)==1
+        pane=hits[0]
+        slot=int(8*uv[first[pane],0])+8*int(8*uv[first[pane],1])
+        # The scene shader and the close-up frame use the same atlas.
+        # A stair window gets a single horizontal rail at the fitted height.
+        if slot%6==1 or slot%4==1:
+            uv[offsets[pane]:offsets[pane+1]]=atlas((slot+1)%32)
+    # Move low-level drainpipes to the solid jamb beside the rebuilt
+    # balcony doors. The old drop was measured across both parts of the bay.
+    tubes=np.flatnonzero((np.abs(h-2.38)<.001)&
+        np.all(col[first,:3]==(163,163,155),axis=1)).reshape(-1,5)
+    # Rebuild each wide glazed run using the old sill to locate both
+    # ends. The middle panels retain their original angled side returns.
+    panels=np.flatnonzero((np.abs(h-.953)<.001)&(w>3.4)&np.isin(k,(5,7)))
+    crown=np.flatnonzero((np.abs(h-.839)<.001)&(w>3.4)&(k==5))
+    backs=np.flatnonzero((w>4.8)&(h>30)&(k==5)&
+                         np.all(col[first,:3]==(104,101,95),axis=1))
+    assert len(panels)==132 and len(crown)==len(backs)==12
+    # Visible groups counted north to south. Use the survey's existing
+    # open/closed choice in the distant, indistinct or occluded stacks.
+    opened=({3:{7,10,11,12},4:{7,8},5:{7,9},6:{2,8},7:{3,11},
+             8:{7,9},9:{6},10:{10},11:{8,11}}
+            if key==NORTH else
+            {0:{6},1:{7},2:{10},3:{7,9},4:{3,4,7},5:{5,9},6:{10},7:{8,11}})
+    cold=('a7b1b2','b5b9b6','a3adae','b3b9b6','b2b7b2','adb7bb','b1b6b2')
+    warm=('b9aea0','ad977e','8e7d6a','c7bdad','a19383')
+    for bank,group in enumerate(panels.reshape(12,11)):
+        back=backs[bank]
+        assert back<group[0]<group[-1]<crown[bank]
+        for level,j in enumerate(group,2):
+            assert abs(a[j,2]-(1.131+2.815*(level-1)))<.001
+            # Original wide part + shared cap + window or open rear wall.
+            edge=next(q for q in range(j+4,j+26) if abs(h[q]-.953)<.001)
+            assert edge-j in (5,6,7,25)
+            cut.update(range(j+2,edge))
+            angle=atan2(delta[j,1],delta[j,0])
+            for f in (s,d):f.frame(*a[j,:2],angle,a[j,2]-.037)
+            if key==NORTH and bank==5 and level==2:
+                _dish49(d,w[j]*.791)
+            seed=bank*17+level*11+int(key==SOUTH)
+            metal=(seed%19 in ((1,10) if key==NORTH else (4,5,11,16)))
+            colour=(warm[seed%len(warm)] if metal else cold[seed%len(cold)])
+            if key==SOUTH and bank==0 and level==3:colour='826957'
+            for t in (j,edge):
+                col[offsets[t]:offsets[t+1],:3]=list(bytes.fromhex(colour))
+                col[offsets[t]:offsets[t+1],3]=7 if metal else 5
+            if bank in opened:
+                exposed=level in opened[bank]
+            else:
+                exposed=abs(h[j+2]-1.645)>.001
+            if exposed:
+                normal=delta[j,:2][::-1]*[-1,1]/w[j]
+                depth=(a[back,:2]-a[j,:2])@normal
+                assert .93<depth<2.21
+                if level<5:
+                    axis=delta[j,:2]/w[j]
+                    for tube in tubes:
+                        centre=a[tube].mean(axis=0)
+                        shift=centre-a[j]
+                        x=shift[:2]@axis
+                        if (abs(shift[2]-.143)<.004 and .01<x<w[j] and
+                            abs(shift[:2]@normal-depth+.094)<.004):
+                            target=.094*w[j] if x<w[j]*.5 else .906*w[j]
+                            p[offsets[tube[0]]:offsets[tube[-1]+1],:2]+=(target-x)*axis
+                _open_loggia(s,d,w[j],depth,level)
+            else:_balcony_lights(s,d,w[j],level,bank,key)
+            # Blue-grey sheet fronts have a white weather lip and two
+            # narrower seams. Use painted steel except on renewed metal.
+            if not metal:
+                s.panel(w[j]*.5,-.038,.089,w[j],.061,'d0d1c6',FRAME)
+                if level<8:
+                    for z in (.147,.906):
+                        d.panel(w[j]*.5,-.026,z,w[j],.026,'879291',FRAME)
+                    for x in (.207,.795):
+                        d.panel(w[j]*x,-.019,.159,.017,.732,'939b9c',FRAME)
+        j=crown[bank]
+        assert abs(h[j+1]-.839)<.001 and np.all(k[j+2:j+19]==0)
+        cut.update(range(j,j+19))
+        for t in (j,j+1):
+            angle=atan2(delta[t,1],delta[t,0])
+            for f in (s,d):f.frame(*a[t,:2],angle,a[t,2])
+            _balcony_crown(s,d,w[t],key)
+            if t==j:
+                # Join the straight and offset caps at their 22 cm step.
+                post=w[j] if bank%2==0 else 0.
+                s.box(post,.113,-.044,.103,.305,1.808,'776f65',19)
+                s.box(post,.112,1.703,.142,.313,.064,'575858',19)
+                d.box(post,.116,1.732,.043,.051,.294,'595957',19,11)
+                d.box(post,.111,1.97,.047,.262,.046,'535454',19,51)
+    return cut
+
+
 def _panel_house(b, shell, d, p, col, offsets):
     # Surveyed roof rooms. Each lift motor room has two pairs of vents.
     i=offsets[:-1]
@@ -409,6 +645,135 @@ def _panel_house(b, shell, d, p, col, offsets):
                 d.box(x+dx,-.028,z+.061,.037,.063,.09,'807b71',19,27)
 
 
+def _frunze47(b,s,d,p,uv,col,offsets,atlas):
+    """The broad avenue bay and two flanking bows have different coursing.
+    Keep the actual survey sills, wall reveals and both roof levels.
+    """
+    first=offsets[:-1]
+    a=p[first]
+    e=p[first+1]-a
+    w=np.linalg.norm(e,axis=1)
+    h=p[first+2,2]-a[:,2]
+    k=col[first,3]
+    red=(k==6)&np.all(col[first,:3]==(173,85,70),axis=1)
+    for match,ink in ((red&(a[:,2]<9.451),'bb7569'),(red&(a[:,2]>=9.451),'ae665a'),
+                      ((k==5)&np.all(col[first,:3]==(134,82,73),axis=1),'766c64')):
+        col[np.repeat(match,np.diff(offsets)),:3]=list(bytes.fromhex(ink))
+    # On the southeast return the bent bay starts over the second floor.
+    # Raise its soffit and the foot of both full-height brick cheeks.
+    L=span(s,b,7)
+    span(d,b,7)
+    i0=np.flatnonzero((k==5)&(np.abs(w-3.349)<.001)&(np.abs(h-.155)<.001))
+    assert len(i0)==1
+    j=i0[0]
+    assert abs(a[j,2]-3.564)<.001
+    assert np.max(np.abs(k[j+np.array([23,35,39,40])]-[12,12,6,6]))==0
+    cut=set(range(j+15,j+41))
+    for face in (j+15,j+16,j+27,j+28):
+        cut.remove(face)
+        p[offsets[face]:offsets[face+1],2]+=2.876
+    sl=p[offsets[j]:offsets[j+15]]
+    sl[sl[:,2]<4.,2]+=2.876
+    # The dark service aperture below the raised slab is narrower than
+    # the apartment openings. Its width and the diagonal braces are inferred.
+    u=L-1.635
+    s.panel(u,0,3.699,3.27,.884,'bb7569',6)
+    s.panel(u,0,5.846,3.27,.729,'bb7569',6)
+    for sign in (-1,1):
+        s.panel(u+sign*.999,0,4.583,1.272,1.263,'bb7569',6)
+        _line(d,[(u+sign*1.192,-.024,5.905),(u+sign*1.192,-.689,6.446)],
+              .045,'61534e',19,6)
+    shops.recess(s,u,4.583,.726,1.263,0,.153,'9d746a',6)
+    s.panel(u,.15,4.58,.747,1.27,'ffffff',12,14)
+    square_frame(d,u,.115,4.583,.726,1.263,.033,.082,'98998c')
+    d.box(u,-.047,4.546,.778,.246,.045,'a69d90',FRAME)
+    # Match the tighter white sash spacing of the bowed red balconies.
+    # The horizontal middle band has a mixture of two- and three-light units.
+    indices=np.flatnonzero((k==12)&(np.abs(h-1.725)<.001)&(w>2.04)&(w<2.3))
+    for f in indices:
+        level=round((a[f,2]-1.939)/2.876)
+        if level in (0,1,6) and f%3:continue
+        old=int(8*uv[first[f],0])+8*int(8*uv[first[f],1])
+        uv[offsets[f]:offsets[f+1]]=atlas(32+old%32)
+    # The silicate brick bands project in two steps. The top two floors
+    # contain tall pale surrounds, with small recessed red panels between.
+    for edge in (1,2,6,7):
+        length=span(s,b,edge)
+        span(d,b,edge)
+        left=4.04 if edge==6 else 0.
+        right=length-(4.04 if edge==2 else 0.)
+        centre=(left+right)*.5
+        width=right-left
+        if edge in (2,6):
+            for x in (left+width*.25,left+width*.75):
+                for sign in (-1,1):
+                    s.box(x+sign*.954,-.028,29.698,.282,.128,5.671,'c6bcb0',6,27)
+                    d.box(x+sign*1.094,-.051,29.701,.037,.062,5.666,'a39788',6,11)
+                for z,span_z in ((29.695,.668),(31.937,1.301),(34.823,.525)):
+                    s.box(x,-.027,z,1.666,.121,span_z,'c6bcb0',6,27)
+                for z in (30.286,33.174):
+                    s.box(x,-.086,z,1.772,.17,.088,'d2cabd',5,51)
+                for z in (31.904,34.78):
+                    s.box(x,-.058,z,1.751,.145,.111,'9b9488',5,51)
+                s.box(x,-.096,32.276,1.392,.046,.625,'a85e50',6,27)
+                for q in range(3):
+                    d.panel(x,-.125,32.342+q*.192,1.376,.023,'8d5049',6)
+                d.box(x,-.114,32.955,1.433,.041,.076,'d1c9b8',5,51)
+                # Three broad lights in most of the avenue apartments.
+                o,ax,ay=_axis(b,edge)
+                rel=a[:,:2]-o
+                ix=np.flatnonzero((k==12)&(np.abs(h-1.524)<.001)&
+                                  (np.abs(rel@ax+w*.5-x)<.001)&(np.abs(rel@ay-.15)<.001))
+                assert len(ix)==12
+                for f in ix:
+                    level=round((a[f,2]-1.631)/2.876)
+                    if level in ((0,1,2,4,5,11) if x<centre else (2,3,4,7,9,11)):
+                        old=int(8*uv[first[f],0])+8*int(8*uv[first[f],1])
+                        uv[offsets[f]:offsets[f+1]]=atlas(32+old%32)
+        # The course between the second and third storeys is considerably
+        # deeper than the single white line at the top of the plinth.
+        for z,rise,depth,c in ((.904,.18,.076,'c4bdaf'),
+                               (6.374,.079,.076,'915d53'),(6.453,.445,.09,'c0b9ab'),
+                               (6.898,.146,.142,'c9c1b2'),(7.044,.075,.105,'a19987'),
+                               (9.271,.183,.098,'c6bfb3'),(9.454,.113,.158,'898377'),
+                               (9.567,.064,.121,'d4cdbf'),
+                               (29.434,.118,.127,'8d8a7d'),(29.552,.137,.153,'d2cfc0'),
+                               (29.689,.095,.116,'a39787'),(35.341,.154,.104,'d2ccbf'),
+                               (35.495,.089,.138,'867b71'),(35.584,.42,.093,'ac6659')):
+            a0,a1=left,right
+            if edge==7 and 6.426<z<10.:
+                a1-=3.27
+            if edge==7 and z>29:a1-=3.27
+            s.box((a0+a1)*.5,-depth*.39,z,a1-a0,depth,rise,c,6,59)
+        # Horizontal rustication stops at each jamb, including the return.
+        for level in range(3):
+            z0=.823+level*2.876
+            for j in range(1,6):
+                z=z0+.464*j
+                if 6.35<z<7.18:continue
+                spans=[(left,right)]
+                if edge in (2,6) and .792<z-z0<2.358:
+                    x0=left+width*.25
+                    x1=left+width*.75
+                    spans=[(left,x0-.801),(x0+.801,x1-.801),(x1+.801,right)]
+                if edge==7:
+                    if level==2:spans=[(0,length-3.27)]
+                    elif .806<z-z0<2.353:
+                        clear=.719 if level==0 else .373
+                        spans=[(0,u-clear),(u+clear,length)]
+                for low,high in spans:
+                    d.panel((low+high)*.5,-.013,z,high-low,.029,'815148',6)
+                    d.panel((low+high)*.5,-.015,z+.031,high-low,.014,'cf9280',6)
+    # Condenser on the high pale bay close to its right-hand junction.
+    L=span(s,b,4)
+    span(d,b,4)
+    x=L-.918
+    _cooler(s,d,x,-.155,26.927)
+    _line(d,[(x+.387,-.361,27.096),(x+.582,-.328,27.04),
+             (x+.666,-.242,27.125),(x+.651,-.148,27.331)],.022,'aaa89a',FRAME)
+    return cut
+
+
 def _tower(b, shell, d):
     """Pale silicate courses interlock with red brick work at the corners.
     The narrow zinc head of the lift overrun is visible above the centre bay.
@@ -444,13 +809,14 @@ def _tower(b, shell, d):
             a=start+i*width*.5
             q=a+width*.5
             y,Y=(-depth,-depth-.525) if i==0 else (-depth-.525,-depth)
-            for step in range(1,13):
+            for step in range(2 if edge==7 else 1,13):
                 z=.823+2.876*step
                 d.face([(a,y-.042,z-.01),(q,Y-.042,z-.01),
                         (q,Y-.042,z+.041),(a,y-.042,z+.041)],'a6998c',19)
                 d.face([(a,y-.042,z+.041),(q,Y-.042,z+.041),
                         (q,Y+.046,z+.065),(a,y+.046,z+.065)],'cac1b2',19)
-        d.box(start+width*.5,-depth-.544,3.665,.054,.071,31.67,'8a6a5c',19,11)
+        bottom=6.541 if edge==7 else 3.665
+        d.box(start+width*.5,-depth-.544,bottom,.054,.071,35.335-bottom,'8a6a5c',19,11)
     # Lower two masonry belts stand slightly proud of the header brick.
     for edge in (0,1,2,6,7,8):
         L=span(d,b,edge)
@@ -1061,10 +1427,15 @@ def retrofit(b,p,uv,col,norm,offsets,starts,tri,base,kit):
     local=p.astype('d')
     local[:,2]-=b['base']
     remove=set()
-    if key in (NORTH,SOUTH):
+    if key==TOWER:
+        uv,col=uv.copy(),col.copy()
+        remove=_frunze47(b,staged,trim,local,uv,col,offsets,kit['atlas'])
+    elif key in (NORTH,SOUTH):
         norm=norm.copy()
         _right_hand_bays(local,norm,col,offsets)
         _address_clearance(b,local,col,offsets)
+        uv,col=uv.copy(),col.copy()
+        remove=_frunze_panels(b,staged,trim,local,uv,col,offsets,kit['atlas'])
     elif key==COURT:
         remove=_court_cuts(b,staged,trim,local,uv,col,offsets)
     elif key==ROZA:

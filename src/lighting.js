@@ -175,6 +175,42 @@ void main(){
   float track=fract((abs(cross)-6.3)/3.48);
   float wear=smoothstep(.08,.25,abs(track-.5))*smoothstep(5.,7.,abs(cross))*(1.-smoothstep(16.,19.,abs(cross)));
   c=(base-.045*wear)*vec3(.988,.993,1.01);
+  // The 51 к4 forecourt is dusty and worn through to the hard surface.
+  // Local x follows the wall. Positive y runs past the posts into the yard.
+  // Keep the surveyed grade under the parked vehicles. See tools/architecture/shops_evidence.md.
+  vec2 gritDx=dFdx(st)*.205,gritDy=dFdy(st)*.205;
+  if(st.x>40. && st.x<81. && st.y> -31. && st.y<22.){
+      vec2 offset=st-vec2(55.747,-12.351);
+      vec2 apron=vec2(dot(offset,vec2(-.500818,.865552)),
+                          dot(offset,vec2(.865552,.500818)));
+      vec2 edge=min(apron+vec2(2.8,1.8),vec2(26.25,22.4)-apron);
+      // Broken asphalt and gravel on the cleared strip south of the pump.
+      vec2 yard=min(apron+vec2(16.1,6.3),vec2(2.65,16.8)-apron);
+      float worn=min(yard.x,yard.y);
+      float rim=max(min(edge.x,edge.y),worn);
+      if(rim>0.){
+          float patchiness=noise(st*.328);
+          float stones=noise(st*1.523);
+          float dusty=smoothstep(.72,6.64,apron.y+2.84*(patchiness-.5));
+          float feather=rim+min(rim,1.)*(1.52*(patchiness-.5)+.52*(stones-.5));
+          float apronWear=.355+.575*dusty;
+          float cleared=smoothstep(.15,3.22,worn)*(1.-smoothstep(-1.35,1.86,apron.x));
+          float edgeStone=smoothstep(6.77,11.62,apron.y+3.42*(patchiness-.5));
+          float grit=.726+.256*(patchiness-.5)-.213*edgeStone;
+          float mask=smoothstep(0.,3.26,feather)*mix(apronWear,grit,cleared);
+          vec3 gravel=textureGrad(paint,vec3(st*.205,3.),gritDx,gritDy).rgb;
+          gravel=gravel*vec3(.883,1.030,1.236)+.094;
+          gravel*=.824+.198*patchiness+.134*stones;
+          gravel+=.137*grain+.121*micro;
+          vec2 blot=(apron-vec2(7.15,13.39))*vec2(.545,.817);
+          float wearSpot=1.-smoothstep(.38,2.72,dot(blot,blot)+1.95*(stones-.5));
+          float arc=length(apron-vec2(6.82,5.57))+.118*(stones-.5);
+          float tread=1.-smoothstep(.073,.324,abs(abs(arc-8.11)-.817));
+          float wheel=tread*smoothstep(8.,10.,apron.y)*(1.-smoothstep(13.,38.,dist));
+          gravel*=1.-(.191*wheel+.334*wearSpot)*(.39+.87*patchiness);
+          c=mix(c,gravel,mask);
+      }
+  }
   // Oxidised paving, grass in the joints and soil washed into the old lot.
   if(fieldInfo.a<.245){
       vec2 s=st-vec2(465.5,-179.25);

@@ -9,13 +9,13 @@ Use the `run_scene_tool` helper in the [Unity guide](README.md#rebuilding-the-sc
 | Check | Observed result |
 | --- | --- |
 | ArchitectureTest.Run, Entries, Shops and Shaders | 35 fitted shells and 35 detail sets, nine glass meshes. 41 roof points matched the model colliders. All 51 residential and 20 commercial approaches were clear. 114 other envelopes retained. Checked material variants on Metal and GLES3. |
-| BuildingViewTest.Run | All 86 viewpoints loaded. 51 are on foot and 35 use hover. Maximum displacement from the requested position was under 0.004 mm. |
-| StreetStepTest.Run | Walked up and back down nine approaches over 72 trials, including the raised pharmacy landing. |
+| BuildingViewTest.Run | All 91 viewpoints loaded. 56 are on foot and 35 use hover. Maximum displacement from the requested position was under 0.004 mm. |
+| StreetStepTest.Run | Walked and sprinted up and back down 20 approaches over 160 trials. This includes the raised pharmacy, eight residential stairs, the restaurant and both entrances at Leskova 23A. |
 | ResidentsTest.Run | 70 residents including six idle, 13,200 samples over 38 paths. None stalled. Minimum distance between people was 0.69 m. |
 | ResidentFootworkTest.Rates | Tested four walkers over turns, encounters and kerbs at 24, 30, 45, 60, 90 and 120 Hz. In 21,930 flat-foot samples the lowest outsole vertex was within 0.01 mm of its intended 1 mm clearance. Maximum lateral drift was 13.2 mm. |
-| DrivingTest.Parking | Approached all 491 parked vehicles on foot, entered and checked each body’s clearance in 10 cm increments. Of these, 478 had a clear metre in both directions, eight forwards only and five backwards only. |
-| FleetTest.PullAway | With pedestrians and traffic off, the driver got into all 491 parked vehicles and drove at least eight metres from each starting point. 374 had a straight route, 96 needed steering and 21 used a three-point turn. Each was returned to its bay before the driver got out. |
-| FleetTest.Ranging | In 2,946 static trials at low speed, tested both directions with the wheels straight, fully left and fully right. The guide detected 841 obstructions. At the first blocked step the largest error in estimated travel was 4.57 mm. |
+| DrivingTest.Parking | Approached all 500 parked vehicles on foot, entered and checked each body’s clearance in 10 cm increments. Of these, 487 had a clear metre in both directions, eight forwards only and five backwards only. |
+| FleetTest.PullAway | With pedestrians and traffic off, the driver got into all 500 parked vehicles and drove at least eight metres from each starting point. 383 had a straight route, 96 needed steering and 21 used a three-point turn. Each was returned to its bay before the driver got out. |
+| FleetTest.Ranging | In 3,000 static trials at low speed, tested both directions with the wheels straight, fully left and fully right. The guide detected 853 obstructions. At the first blocked step the largest error in estimated travel was 4.57 mm. |
 | FleetTest.TrafficKeys | Signalled, took over, moved at least 2.5 m and got out of all 60 road vehicles, including ten buses. The slowest response took 4.07 s. Run this check last in its own Play mode session as it removes the vehicles from traffic. |
 | DrivingTest.Run | A liftback travelled 29.72 m, steered, stopped, reversed, cycled through all three cameras, let the driver out and accepted the driver again. |
 | DrivingTest.Hail | Signalled a moving liftback from the kerb. It stopped in 3.1 s, with a 2.49 m gap to the following vehicle. Drove away, then dismounted. |
@@ -25,15 +25,15 @@ Use the `run_scene_tool` helper in the [Unity guide](README.md#rebuilding-the-sc
 | RiderTest.Interruptions | Checked both terminal stops, cancelled the queue, stepped off before departure, paused, changed traffic visibility and left for other locations. The player stayed aboard while the bus was moving. |
 | RiderTest.Obstruction | Run directly after DrivingTest.Bus. Its bus is parked just past the opening stop. The game warned the passenger, skipped the blocked platform and served the next platform three times over 90 s. |
 | TransitTest.Run | A six-minute simulation served four stops with 42 arrivals, 65 boardings and 66 alightings. The result depends on when the simulation starts. |
-| RoutesTest.Run | 90 walking routes with 2,122 links over 38.43 km and 90 flights were exercised on the extended perimeter. |
+| RoutesTest.Run | 90 walking routes with 2,123 links over 38.43 km and 90 flights were exercised on the extended perimeter. |
 | `python tools/check_entrances.py` | All 51 landings connected to the same paved network in both editions. The closest parked body was 1.43 m from a measured approach. Unity measured bottom steps of 29–177 mm and thresholds of 3–82 mm. |
-| `npm test` | Checked 456,919 ground triangles against the interpolated height field. Maximum difference was 0.006 mm. 370,197 clear grid points connected to the starting stop. |
+| `npm test` | Checked 463,521 ground triangles against the interpolated height field. Maximum difference was 0.006 mm. 369,555 clear grid points connected to the starting stop. |
 | `python tools/test_pages.py` | Verified the public file list, hashed data parts, reassembly, refusal to package a damaged part and single-HTML fallback. A WebKit fault test truncated one part and corrupted another twice. The player retried only the affected requests and finished loading. |
 | Browser | Tested the compressed Web player under a project subdirectory. Confirmed rendered vehicle bodies, movement, view changes and exit. Checked live mirrors and the reversing screen in Chromium and WebKit. The single-file edition also ran offline in both engines. |
 
 At 1,600 × 900 on the M3 Ultra, Chromium using ANGLE Metal delivered 60 animation callbacks per second in four-second samples from chase and driver views. The 95th percentile interval was 16.8 ms. This measures browser animation callbacks, which can include repeated game frames. WebKit touch emulation reported the optional polygon mode extension and unavailable fullscreen. The game stayed playable inline.
 
-The [building comparison](../tools/architecture/review/index.html) uses 86 pairs of views from matching positions. It checks the visual change against the earlier game. The [source ledger](../SOURCES.md) distinguishes observed details from inferred sides, interiors and heights.
+The [building comparison](../tools/architecture/review/index.html) uses 91 pairs of views from matching positions. It checks the visual change against the earlier game. The [source ledger](../SOURCES.md) distinguishes observed details from inferred sides, interiors and heights.
 
 ## Visual review
 

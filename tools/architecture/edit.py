@@ -36,7 +36,7 @@ ADDRESSES.update({99779099:'Frunze 45',94511643:'Frunze 47',95867670:'Frunze 49'
                   95867655:'Frunze 49 к2',95867592:'ТП-849',
                   95867595:'Kindergarten 99',95867617:'Leskova · long service building',
                   95867666:'Lebedevskaya 26 · service wing',95867673:'Lebedevskaya 24',
-                  109830384:'ГРП-68',432077750:'Leskova · two-storey outbuilding',
+                  109830384:'ГРП-68',432077750:'Leskova 23A · Wildberries',
                   95867575:'Leskova 23 · long wing',95867597:'Leskova 23 · short wing',
                   169317900:'Leskova 21',109972592:'Ilyinsky Lane 21',
                   95867627:'Ilyinsky Lane 25',920041902:'Leskova · construction',

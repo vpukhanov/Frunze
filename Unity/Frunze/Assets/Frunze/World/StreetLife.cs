@@ -33,7 +33,7 @@ namespace Frunze
         }
         readonly HashSet<string> vehicles=new HashSet<string>
             { "Wagon","Saloon","Crossover","Courier","Compact","City","SUV","Estate","Liftback" };
-        readonly HashSet<string> graded=new HashSet<string> { "Manhole","Drain","Fence","Park fence","Rail","Hoard","Cross rail","Yard railing","Lane sheet","Blue works fence" };
+        readonly HashSet<string> graded=new HashSet<string> { "Manhole","Drain","Fence","Park fence","Rail","Hoard","Cross rail","Yard railing","Lane sheet","Blue works fence","Works store","Stacked slabs","Stacked shutters" };
         readonly List<Band> scenery=new List<Band>();
         District district;
         Pavement preparedTerrain;
@@ -42,6 +42,23 @@ namespace Frunze
         Traffic flow;
         VehicleView vehicleView;
         internal Driving driver;
+#if UNITY_EDITOR
+        VehicleFleet reviewCars;
+        // A comparison should show the actual parked models without starting
+        // an interactive game. This transient fleet owns no saved scene data.
+        public void PreviewParkedCars(bool show)
+        {
+            if(Application.IsPlaying(gameObject))
+                throw new System.InvalidOperationException("Use the live fleet in Play mode");
+            if(!show){reviewCars=null;return;}
+            var owner=GetComponent<District>();
+            owner.ReadSurvey();
+            reviewCars=new VehicleFleet(owner,this,new ObstacleMap(owner));
+        }
+        VehicleFleet Parked=>driver?.fleet??reviewCars;
+#else
+        VehicleFleet Parked=>driver?.fleet;
+#endif
         internal bool ResidentInside(in VehicleHull box)=>locals!=null && locals.Inside(box);
         internal bool ResidentNear(Vector2 p,float range)=>locals!=null && locals.Near(p,range);
         bool fleetPrepared;
@@ -62,7 +79,7 @@ namespace Frunze
             district=GetComponent<District>();
             district.ReadSurvey();
             Prepared=0;
-            fleetPrepared=driver!=null;
+            fleetPrepared=Parked!=null;
             scenery.Clear();
             var remoteGarage=Lane("Distant bay",160,700,false);
             var remoteCar=Lane("Distant car",92,388,false);
@@ -78,7 +95,7 @@ namespace Frunze
                     continue;
                 }
                 bool tilt=garage || car || graded.Contains(key);
-                float full=key.StartsWith("Dunayka plants ",System.StringComparison.Ordinal) ? 104 : tree ? 88 : car ? 92 : garage ? 160 : key.Contains("light") ? 452 : 272;
+                float full=(key=="Rosebay" || key=="Bent grass") ? 84 : key.StartsWith("Dunayka plants ",System.StringComparison.Ordinal) ? 104 : tree ? 88 : car ? 92 : garage ? 160 : key.Contains("light") ? 452 : 272;
                 var near=Lane(key,0,full);
                 var distant=tree?Lane("Grove"+key.Substring(4),full,key=="Tree4"?192:510) : null;
                 foreach(var row in group.items)
@@ -175,7 +192,7 @@ namespace Frunze
         {
             if(!observer) observer=Camera.main;
             if(!observer) return;
-            if(!district || district.Terrain==null || preparedTerrain!=district.Terrain || flow==null || fleetPrepared!=(driver!=null)) Prepare();
+            if(!district || district.Terrain==null || preparedTerrain!=district.Terrain || flow==null || fleetPrepared!=(Parked!=null)) Prepare();
             var loc=observer.transform.position;
             Vector2 p=Survey.Plan(loc);
             float clearance=loc.y-district.Terrain.Feet(p)-1.67f;
@@ -184,9 +201,10 @@ namespace Frunze
             var mat=district.surfaces;
             foreach(var band in scenery) band.batch.Submit(mat);
             float dt=playing && !Frozen?Mathf.Min(.15f,Time.deltaTime):0;
-            if(playing && driver!=null)vehicleView??=new VehicleView(district);
+            var parked=Parked;
+            if(parked!=null)vehicleView??=new VehicleView(district);
             vehicleView?.Begin(clearance,fine,people,driver);
-            ParkedVisible=driver==null?0:driver.fleet.Draw(p,air,fine,mat,driver.Motion,vehicleView);
+            ParkedVisible=parked?.Draw(p,air,fine,mat,driver?.Motion??default,vehicleView)??0;
             flow.nearVehicles=vehicleView;
             flow.ShowPassengers=people && playing;
             if(!traffic)flow.Hide();
@@ -201,6 +219,7 @@ namespace Frunze
         {
             #if UNITY_EDITOR
             RenderPipelineManager.beginContextRendering -= EditPreview;
+            reviewCars=null;
             #endif
             scenery.Clear();
             driver?.fleet.Connect(null);

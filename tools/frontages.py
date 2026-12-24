@@ -290,6 +290,12 @@ PARKING = {
     (147.058,260.63): (146.663,261.196),
     (201.867,131.157): (201.317,130.829),
     (215.483,346.066): (214.807,347.153),
+    # 23A. The spring pickup photos show a parallel car left of the
+    # planter guard, leaving the two concrete stops and door approach clear.
+    (131.070,323.011): (136.457,323.256),
+    # 51 к4. Pull the liftback forward along its bay. The approach to
+    # the dispenser is then open on the same side as in the photographs.
+    (60.324,-2.382): (58.623,-3.435),
 }
 
 def clear_landings(props,carboxes,solids):

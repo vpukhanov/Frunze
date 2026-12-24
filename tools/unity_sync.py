@@ -15,7 +15,9 @@ root = Path(__file__).resolve().parents[1]
 src = root / "assets"
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument("--output", type=Path, default=root / "Unity/Frunze/Assets/Frunze/Survey")
-dst = cli.parse_args().output.resolve()
+cli.add_argument("--keep-audio", action="store_true", help="Update only the map, mesh and visual assets in an existing survey")
+options = cli.parse_args()
+dst = options.output.resolve()
 dst.mkdir(parents=True, exist_ok=True)
 w = json.loads(gzip.decompress((src / "world.json.gz").read_bytes()))
 changes = []
@@ -266,6 +268,7 @@ if __name__ == '__main__':
     plan()
     number_plates()
     field_textures()
-    sounds()
+    if not options.keep_audio:
+        sounds()
     print("Synced", len(changes), "assets at", dst)
     print("Source counts",len(w['buildings']),"buildings,",len(w['trees']),"trees,",sum(map(len,w['props'].values())),"street objects")

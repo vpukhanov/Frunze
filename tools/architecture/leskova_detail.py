@@ -156,8 +156,23 @@ def _housing(b, p, uv, col, norm, offsets, starts, tri, base, kit):
         def material(selection, finish):
             col[np.repeat(selection, np.diff(offsets)), 3] = finish
         material((tags == 5) & (colour('bfaa77') | colour('65594c')), MOSAIC)
-        material((tags == 19) & (abs(h-1.13) < .0005), GALVANISED)
+        # Clean folded aprons outnumber heavily weathered sheets in the
+        # April street view. Give each balcony a consistent finish.
+        apron = (tags == 19) & (abs(h-1.13) < .0005)
+        sheet = colour('c0b7a5') | colour('c5c1b4') | colour('a69d8e')
+        material(apron & sheet, GALVANISED)
+        material(apron & ~sheet, 7)
     shell, d = base(b, *_source(b, p, uv, col, norm, offsets, starts, tri, keep, cuts))
+    if key in WINGS:
+        # The common trim pass adds door hardware and defaults the metal
+        # to grey. Retain each original warm finish on its own door leaf.
+        leaves = (tags == 19) & (abs(w-1.46) < .002) & (abs(h-2.102) < .002)
+        paint = {tuple(p[first[i], :2]): tuple(c[i, :3]) for i in np.flatnonzero(leaves)}
+        for i, material_id in enumerate(shell.tags):
+            if material_id == details.CAST:
+                a = tuple(shell.verts[shell.faces[i][0]][:2])
+                if a in paint:
+                    shell.colors[i] = paint[a]
     shell.openings = reveals.openings
     _join(shell, reveals)
     return shell, d
@@ -328,7 +343,9 @@ def _frunze_parapet(s, d, k, width):
     x = width*.5
     mid = k == 9
     top = 27.713 if mid else 27.358
-    s.box(x, -.133, 25.72, width+.048, .241, top-25.72, 'a09b8e', 5)
+    through = k in (5, 7, 11, 13) and s.frunze_vents
+    if not through:
+        s.box(x, -.133, 25.72, width+.048, .241, top-25.72, 'a09b8e', 5)
     strip(s, x, -.079, top-.022, width+.089, .101, .457, '85847f', 19)
     strip(s, x, -.166, 25.673, width+.083, .133, .281, '777669', 5)
     if mid:
@@ -340,7 +357,7 @@ def _frunze_parapet(s, d, k, width):
         for sign in (-1, 1):
             for a in (1.619, 3.769):
                 d.panel(x+sign*a, -.263, 25.858, .027, top-24.441, '827e73', 5)
-    elif k not in (8, 10):
+    elif not through and k not in (8, 10):
         for i in range(max(1, round(width/3.4))):
             u = (i+.5)*width/max(1, round(width/3.4))
             s.panel(u, -.268, 26.383, .238, .403, '3c3933')
@@ -351,6 +368,12 @@ def _frunze_parapet(s, d, k, width):
             strip(s, x+side*(x-.052), -.021, top-.028, .521, .127, .521, '85847f', 19)
     for i in range(1, round(width/1.348)):
         u = i*width/round(width/1.348)
+        if through:
+            # Leave a clean bevel around each aperture instead of continuing
+            # a vertical casting joint through the opening.
+            d.panel(u, -.26, 25.816, .016, .535, '777366', 5)
+            d.panel(u, -.26, 26.925, .016, top-26.966, '777366', 5)
+            continue
         d.panel(u, -.26, 25.816, .016, top-25.857, '777366', 5)
 
 
@@ -715,12 +738,18 @@ def _site(b, p, uv, col, norm, offsets, starts, tri, base, kit):
     # The vent stems start 60 mm below the exposed deck. Their concrete
     # caps, door heads and the access rooms start above it.
     stems = np.all(col[first, :3] == (160, 103, 75), axis=1) & (lo > 25.81)
-    keep = deck | parapet | plinth | portico | stems
+    # The source shell now includes four concrete screens with open vents.
+    # Their lower bands begin below the flat deck. Retain these along with
+    # the sill plates. Earlier surveys still have uninterrupted fascia bands.
+    vents = np.all(col[first, :3] == (163, 157, 144), axis=1) & (lo > 25.716)
+    plates = np.all(col[first, :3] == (117, 109, 97), axis=1) & (lo > 26.3)
+    keep = deck | parapet | plinth | portico | stems | vents | plates
     # Original bottom faces sit a few centimetres above the pad. Continue
     # them into grade without altering the measured rise or upper surfaces.
     support = np.repeat(portico, np.diff(offsets))
     p[support & (p[:, 2] < .09), 2] = -.18
     shell, d = base(b, *_source(b, p, uv, col, norm, offsets, starts, tri, keep, {}))
+    shell.frunze_vents = bool(vents.any())
     shell.construction_reveals = []
     rng = Random(SITE)
     for k in range(len(b['outline'])):
@@ -737,7 +766,7 @@ ENTRIES = {
     TOWER: ((3, .508, .78), (11, .568, .78)),
     LANE: ((1, .5, 1.329), (3, .5, 1.329)),
 }
-RED_BAYS = ((.381, 4.572), (.875, 4.182))
+RED_BAYS = {11: ((.446, 6.731),), 18: ((.381, 4.572), (.875, 4.182))}
 OPEN_FLOORS = {2, 3, 5, 6, 9, 10, 13, 14, 16}
 ADDITIONAL_OPEN = {11: {1, 4, 7, 8, 11, 12, 15}, 18: {1, 4, 7, 11, 15}}
 
@@ -768,7 +797,12 @@ def _tune_housing(b, p, col, offsets, keep):
         paint(ink('65594c'), '605850')
     elif key == TOWER:
         paint(ink('dbb460'), 'd3ae67')
-        paint(ink('bc785e'), 'be7861')
+        paint(ink('bc785e'), 'cf907c')
+        for k in (13, 15, 16):
+            x, y = _local(b, k, centres[:, :2])
+            width = dist(*b['outline'][k:k+2])
+            face = (abs(y) < .025) & (x > 0) & (x < width)
+            paint(face & ink('dbb460'), 'ded7c7')
         for k in (11, 18):
             a, e = (b['outline']*2)[k:k+2]
             L = dist(a, e)
@@ -777,7 +811,7 @@ def _tune_housing(b, p, col, offsets, keep):
             # balconies at the gate. Keep the already cut rear doors.
             face = (abs(y) < .06) & (x > 0) & (x < L)
             paint(face & ink('dbb460'), 'dbd2bd')
-            for fraction, width in RED_BAYS:
+            for fraction, width in RED_BAYS[k]:
                 region = ((abs(x-L*fraction) < width*.5+.046)
                           & (y < -.066) & (y > -1.45)
                           & (z > 3.4) & (z < 50.96))
@@ -802,9 +836,7 @@ def _tune_housing(b, p, col, offsets, keep):
         shades = np.repeat((c[:, 3] == 0) & (abs(h-1.703) < .003), sizes)
         col[shades, 3] = ENAMEL
 
-    # The number plates had become partly hidden behind the projecting
-    # hoods. Attach tower plates to the front fascia; shift wing plates
-    # into the free space beside the hood.
+    # Attach tower plates to the front fascia of their extended hoods.
     for k, frac, depth in ENTRIES[key]:
         a, e = (b['outline']*2)[k:k+2]
         L = dist(a, e)
@@ -814,9 +846,6 @@ def _tune_housing(b, p, col, offsets, keep):
         if key == TOWER:
             mark = plate & (abs(x-frac*L) < .865) & (abs(y+.92) < .039)
             p[np.repeat(mark, sizes)] += (1.597*v, -1.597*u, -.202)
-        elif key in WINGS:
-            mark = plate & (abs(x-frac*L-2.111) < .879) & (abs(y+.089) < .044)
-            p[np.repeat(mark, sizes)] += (.302*u, .302*v, 0)
 
 
 def _intercom(d, x, y, z):
@@ -845,12 +874,12 @@ def _entrance(s, d, b, k, frac, depth):
     strip(d, x, y-.187, 2.79, .675, .063, .275, '707368', 19)
     for i in (-1, 1):
         strip(d, x+i*.292, y-.185, 2.698, .039, .098, .241, '72716f', 19)
-        strip(d, x+i*1.42, y-.78, 2.774, .083, .102, 1.657, '828179', 19)
-        # Face washers on the triangular awning bracket and rail feet.
-        strip(d, x+i*1.277, y-.04, 2.025, .152, .269, .075, '64655f', 19)
-        for v in (2.074, 2.242):
-            d.tube((x+i*1.275, y-.073, v), (x+i*1.275, y-.098, v),
-                   .022, '9c9a8b', 19, 6, caps=True)
+        if b['id'] not in WINGS:
+            strip(d, x+i*1.42, y-.78, 2.774, .083, .102, 1.657, '828179', 19)
+            strip(d, x+i*1.277, y-.04, 2.025, .152, .269, .075, '64655f', 19)
+            for v in (2.074, 2.242):
+                d.tube((x+i*1.275, y-.073, v), (x+i*1.275, y-.098, v),
+                       .022, '9c9a8b', 19, 6, caps=True)
         for j in (-.37, -1.511):
             height = .495 if j > -1 else .195
             strip(d, x+i*1.14, y+j, height, .123, .039, .129, '6a6962', 19)
@@ -880,10 +909,6 @@ def _entrance(s, d, b, k, frac, depth):
             d.panel(u+a, -.117, 1.372+v, w, rise, 'd6d1bd')
             for l in range(4):
                 d.panel(u+a, -.12, 1.373+v+rise-.057-l*.023, w*.774, .006, '8f887d')
-        # A grey folded roof edge and rain lip above each panel entrance.
-        strip(d, x, -1.719, 2.938, 3.095, .069, .091, '726c61', 19)
-        for side in (-1, 1):
-            strip(d, x+side*1.502, -.81, 3.032, .041, .092, 1.86, '88857d', 19)
     elif b['id'] == TOWER:
         strip(s, x, y-1.651, 3.014, 2.94, .371, .127, 'a3634e', 6)
         strip(s, x, y-1.69, 3.384, 3.126, .067, .244, '777169', 19)
@@ -931,7 +956,7 @@ def _court_lights(b, p, uv, col, norm, offsets, starts, tri, kit):
     normals = []
     for k, floors in ADDITIONAL_OPEN.items():
         L = span(f, b, k)
-        for u, width in RED_BAYS:
+        for u, width in RED_BAYS[k]:
             for level in sorted(floors):
                 z = .77+2.954*level
                 f.panel(L*u, -.046, z-.042, width*.6+.116, 2.492, '64605a', 5)
@@ -954,7 +979,7 @@ def _round_court(s, d, b, k):
     L = span(s, b, k)
     span(d, b, k)
     rng = Random(TOWER+k)
-    for u, w in RED_BAYS:
+    for u, w in RED_BAYS[k]:
         x, a, c = L*u, L*u-w*.5, L*u+w*.5
         profile = [(a, .015), (a, -.594), (a+.145, -.901), (a+.416, -1.106),
                    (x, -1.23), (c-.416, -1.106), (c-.145, -.901), (c, -.594), (c, .015)]
@@ -1011,7 +1036,7 @@ def _bay_profiles(s, d, b):
         screen = ((wing and k in (12, 14) and 1.737 < h < 1.752)
                   or (tower and k == 12 and 1.781 < h < 1.802)
                   or (b['id'] == LANE and k in (12, 14) and 1.813 < h < 1.827))
-        metal = wing and k == GALVANISED and 1.123 < h < 1.135
+        metal = wing and k in (7, GALVANISED) and 1.123 < h < 1.135
         curve = tower and k == 6 and 1.118 < h < 1.126
         grille = k == 7 and ((abs(h-.353) < .003 and wing) or (tower and abs(h-.272) < .003))
         if not (screen or metal or curve or grille):
@@ -1049,6 +1074,97 @@ def _bay_profiles(s, d, b):
 
 
 
+def _wing_details(s, d, b):
+    """Recessed stair lights, weather seals and portal joints along the drive."""
+    for k, frac, _ in ENTRIES[b['id']]:
+        L = span(d, b, k)
+        x = L*frac
+        left, right = x-4.208, x+1.693
+        centre = (left+right)*.5
+        strip(d, centre, -1.74, 3.36, right-left+.092, .089, .044, '777269', 19)
+        strip(d, centre, -1.688, 3.055, right-left+.041, .044, .054, '8f8a7c', 19)
+        for u in (left+.17, right-.138):
+            d.panel(u, -.243, .703, .259, 1.736, 'c9c7bc', 5)
+            for z in (.443, .709, 2.738):
+                strip(d, u, -.249, z, .31, .023, .029, 'a9a496', 19)
+        # Closer, rain channel, hinges and a mail slot.
+        strip(d, x-.304, -.287, 2.492, .44, .111, .099, '444441', 19)
+        d.tube((x-.303, -.329, 2.537), (x+.011, -.21, 2.669), .017, '73766e', 19, 5)
+        strip(d, x-.245, -.284, 1.996, .367, .094, .046, '353531', 19)
+        strip(d, x-.245, -.317, 2.061, .399, .029, .066, '989791', 19)
+        for z in (.731, 1.579, 2.281):
+            d.tube((x-.749, -.267, z), (x-.749, -.267, z+.177), .022, '5e584e', 19, 7, caps=True)
+        for side in (-1,1):
+            u=x+side*L*.411
+            square_frame(d, u, -.121, .333, .851, .324, .031, .047, '766e63', 19)
+            for j in range(4):
+                strip(d, u, -.141, .391+j*.063, .799, .021, .032, '737567', 19)
+        # Heavy light-grey reveal rails on both sides of the staircase.
+        for level in range(1,12):
+            z=.67+level*2.91
+            for i in (-1,1):
+                strip(d, L*.509+i*1.741, -.041, z+.037,
+                      .047, 2.852, .063, 'd5c796', 5)
+            if level<5:
+                strip(d, L*.509, -.071, z+.722, 1.522, .052, .087, 'a29d8d', 19)
+    # On the street side, white and grey enclosures stand beside older
+    # sheet-metal aprons. Flush gaskets at the joints stop the chrome
+    # strips disappearing between upper floors.
+    for k in range(1,len(b['outline'])//2-2,2):
+        L=span(d,b,k)
+        if L<8:continue
+        slots=round(L/3.12)
+        u=(slots//2+.5)*L/slots
+        for level in range(12):
+            z=.67+level*2.91
+            d.panel(u,-.022,z+.099,.035,.644,'aa9468',19)
+            if level>4:continue
+            strip(d,u,-.029,z+.709,2.357,.033,.059,'ad9867',5)
+
+
+def _tower_end(s,d,b):
+    """Narrow aluminium beads between the continuous tiers of end glazing."""
+    L=span(d,b,0)
+    x=.495*L
+    # Six curved sheets across the 8.746 m end. Extra horizontal bands
+    # follow the exact same cross-section as the street-facing glazing.
+    knots=[(x+4.373*sin(j*.147)/sin(.441), -1.685+4.45*(1-cos(j*.147))) for j in range(-3,4)]
+    for j,(a,e) in enumerate(zip(knots,knots[1:])):
+        for level in range(17):
+            z=.63+level*2.954
+            def rail(start,h,y,c):
+                d.face([(a[0],a[1]+y,start),(e[0],e[1]+y,start),
+                        (e[0],e[1]+y,start+h),(a[0],a[1]+y,start+h)],c,19,
+                       [(0,start),(dist(a,e),start),(dist(a,e),start+h),(0,start+h)])
+            rail(z+.861,.042,-.067,'8a8c89')
+            rail(z+.93,.08,-.077,'696a68')
+            if level in (2,4,7,12):rail(z+2.213,.062,-.082,'d6d3c7')
+            if not level:
+                # Painted yellow brick inset above the deep red footing.
+                rail(-.302,.972,-.057,'9c5045')
+    # The broad window beside the pickup shop has three casements.
+    L=span(d,b,7)
+    x=.071*L
+    for level in range(17):
+        z=1.43+level*2.954
+        square_frame(d,x,-.048,z-.045,2.187,1.549,.041,.069,'d9d7ca')
+        for j in range(4):
+            a=.136*L; e=.261*L-3.08
+            d.panel((a+e)*.5,-.049,z-.683+j*.197,e-a,.018,'ada99d',19)
+    # Pale back walls and narrow white frames around the two vertical
+    # groups of stair lights, as seen from the courtyard gate.
+    for k in (11,13,15):
+        L=span(d,b,k)
+        if k==11:
+            for i in (-1,1):
+                strip(d,L*.872+i*1.859,-.385,3.578,.066,47.212,.091,'dcd9ca',FRAME)
+        else:
+            x=L*.5+(-2.19 if k==15 else 2.19)
+            for j in range(17):
+                z=1.37+j*2.954
+                square_frame(d,x,-.041,z-.077,1.299,1.547,.053,.084,'dfdbcf')
+
+
 def _fittings(s, d, b):
     key = b['id']
     _bay_profiles(s, d, b)
@@ -1057,7 +1173,10 @@ def _fittings(s, d, b):
     if key == LANE:
         _lane(s, d, b)
         return
+    if key in WINGS:
+        _wing_details(s, d, b)
     if key == TOWER:
+        _tower_end(s, d, b)
         _inner_entry(s, d, b)
         for k in (11, 18):
             _round_court(s, d, b, k)
@@ -1065,19 +1184,43 @@ def _fittings(s, d, b):
 
 
 def _housing_roof(s, d, b):
-    key = b['id']
-    H = 52.714 if key == TOWER else 37.504
-    for k, u, depth in ENTRIES[key]:
-        x = span(s, b, k)*u
-        span(d, b, k)
-        if key == TOWER:
-            details.roof_detail(d, x, 2.975, H, 4.76, 5.43)
-        else:
-            details.roof_detail(d, x, 3.593, H, 3.775, 4.822)
-    if key == TOWER:
-        L = span(d, b, 15)
-        details.roof_detail(d, L*.5, 4.425, H, 4.28, 4.951)
-
+    # Keep the service fittings on the membrane, clear of the parapet.
+    # The values match ct_leskova21_lift and the two Leskova 23 wings.
+    if b['id'] in WINGS:
+        for k, frac, _ in ENTRIES[b['id']]:
+            x = span(d, b, k)*frac
+            details.roof_detail(d, x, 3.904, 37.504, 3.775, 4.822)
+        return
+    for k, frac, y, w, depth, rise in (
+        (3, .508, 10.533, 6.47, 6.56, 2.155),
+        (11, .568, 4.891, 6.13, 6.293, 2.155),
+        (15, .5, 4.832, 5.647, 5.771, 2.297),
+    ):
+        x = span(d, b, k)*frac
+        H = 52.714
+        details.roof_detail(d, x, y, H, w, depth)
+        # Rolled metal covers on the shallow pyramidal caps.
+        z = H+rise+.029
+        for a in (-1, 1):
+            for j in range(-3, 4):
+                u = j*.801
+                t = abs(u)/(w*.5+.118)
+                d.tube((x+u, y+a*(depth*.5+.124), z),
+                       (x+u, y+a*(depth*.5+.124)*t, z+.584*(1-t)),
+                       .019, '848b85', 19, 5)
+                t = abs(u)/(depth*.5+.124)
+                d.tube((x+a*(w*.5+.118), y+u, z),
+                       (x+a*(w*.5+.118)*t, y+u, z+.584*(1-t)),
+                       .019, '848b85', 19, 5)
+            strip(d, x+a*w*.483, y-depth*.5-.026, H+.19, .085, rise-.309,
+                  .078, 'aba99d', 19)
+        # A recessed metal service door in the side face.
+        side = x+w*.5
+        u = y+.093
+        d.frame(*d.pos(side,u,0)[:2], atan2(d.s,d.c)+atan2(1,0))
+        strip(d, 0, -.021, H+.025, 1.12, 1.952, .059, '5e6057', 19)
+        square_frame(d, 0, -.056, H+.026, 1.149, 1.972, .055, .101, '888980')
+        strip(d, .37, -.099, H+.967, .184, .048, .063, 'bcbbab', 19)
 
 
 def _lane(s, d, b):

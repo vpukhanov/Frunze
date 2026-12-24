@@ -69,7 +69,7 @@ def storage(s,d,rng):
             tyre(s,x,-1.401+rng.uniform(-.041,.032),z+.045+r,r,.21)
     for x in (-.824,-.123):
         for j in range(2):
-            tyre(s,x+rng.uniform(-.01,.01),-1.403+rng.uniform(-.03,.01),.039+j*.193,.322,.192,True)
+            tyre(s,x+rng.uniform(-.01,.01),-1.403+rng.uniform(-.03,.01),.101+j*.168,.322,.171,True)
 
 
 def painted(f,text,x,y,z,w,h,color,depth=.007,slope=0,lean=0,tag=ENAMEL):
@@ -102,11 +102,11 @@ def fascia(s,d,L,face):
         if face==1 and L*.067<u<L*.933:continue
         d.tube((u,-.275,2.993),(u,-.016,3.698),.012,'85403c',FRAME,5)
     if face==0:
-        skin(4.026,-.291,2.995,L-4.037,.703,'ec670d',ENAMEL)
+        skin(4.026,-.291,2.995,L-4.037,.703,'ed7518',shops.CASSETTE)
         x=(L+4.025)/2
         for du,dz in ((.028,-.037),(-.013,.021)):
-            painted(s,'ШИНОМОНТАЖ',x+du,-.263+.367*dz+.004*(du<0),3.104+dz,7.23,.467,'352e36',slope=.367)
-        painted(s,'ШИНОМОНТАЖ',x,-.274,3.104,7.226,.467,'fff8ed',slope=.367)
+            painted(s,'ШИНОМОНТАЖ',x+du,-.263+.367*dz+.004*(du<0),3.104+dz,7.23,.467,'352e36',slope=.367,tag=shops.CASSETTE)
+        painted(s,'ШИНОМОНТАЖ',x,-.274,3.104,7.226,.467,'fff8ed',slope=.367,tag=shops.CASSETTE)
         for i in range(17):
             u=4.076+i*(L-4.139)/16
             for z in (3.031,3.665):
@@ -161,7 +161,7 @@ def grated_threshold(s,d):
     """Narrow diamond-mesh trolley ramp serving the open left half of the bay."""
     x,w,run=5.669,.858,1.097
     a,b=x-w/2,x+w/2
-    h=lambda y:.189+.145*y
+    h=lambda y:.189+.093*y
     def p(u,v):return (u,v,h(v))
     s.face([p(a,-run),p(b,-run),p(b,.02),p(a,.02)],'474440',19)
     for u in (a,b):
@@ -183,7 +183,7 @@ def grated_threshold(s,d):
             u,v,z=end(v0)
             q,r,t=end(v1)
             d.face([(u-.005,v,z),(u+.005,v,z),(q+.005,r,t),(q-.005,r,t)],'8e887c',19)
-    s.box(x,-run,-.025,w+.057,.063,.078,'605348',19)
+    s.box(x,-run,-.025,w+.057,.063,.114,'605348',19)
     s.box(6.095,.011,-.061,1.903,.146,.251,'928477',CAST)
     s.box(6.247,-.052,-.052,.207,.218,.213,'8f6244',CAST)
 
@@ -269,6 +269,52 @@ def equipment(s,d):
                (4.933+.508*cos(b),4.331+.207*sin(b),.205),.016,'393938',FRAME,5)
 
 
+def gable_fittings(s,d,face,L):
+    """Keep the observed returns distinct. The June view is from the west."""
+    if face==1:
+        # Dark vent above the street window's left jamb in the spring panorama.
+        louvre(s,d,5.071,-.052,2.075,.594,.506)
+        # A short, uneven dark scrawl on the front half of the sheet.
+        # Irregular faded strokes suggest the size and position of the
+        # illegible mark, without assigning it any text.
+        strokes=[[(2.206,1.412),(2.435,1.248),(2.329,1.156),(2.209,1.253),
+                  (2.34,1.352),(2.606,1.103),(2.579,1.381),(2.461,1.231),
+                  (2.817,1.096),(2.677,1.419),(2.908,1.197)],
+                 [(2.703,1.084),(2.987,1.271),(3.115,1.219),(2.906,1.17),
+                  (3.211,1.061),(3.152,1.303),(3.403,1.171),(3.523,1.208)],
+                 [(2.16,1.332),(2.873,1.113),(3.514,1.099)],
+                 [(3.243,1.043),(3.313,.922),(3.378,1.171)]]
+        for i,stroke in enumerate(strokes):
+            for (u,v),(x,z) in zip(stroke,stroke[1:]):
+                t=.017/dist((u,v),(x,z))
+                a,q=(z-v)*t,(u-x)*t
+                y=-.034-i*.001
+                d.face([(u+a,y,v+q),(x+a,y,z+q),(x-a,y,z-q),(u-a,y,v-q)],
+                       ('737677','707172','85888a','757778')[i],19)
+    if face==3:
+        # The small dark rear opening is close to the top edge. Its
+        # distance from this corner is less certain than the barred window.
+        louvre(s,d,L*.277,-.055,2.282,.544,.402)
+        for j in range(4):
+            d.panel(L*.793-.113+j*.065,-.041,.764+.086*(j%2),.029,.24,'797b75',19)
+
+
+def notice(d):
+    """Round mark and the high-contrast hours strip visible in March."""
+    x=4.884
+    d.box(x,-.051,1.386,.348,.036,.525,'8ab6b4',FRAME)
+    d.panel(x,-.071,1.471,.306,.416,'e8e6dc',FRAME)
+    for i in range(3):
+        d.box(x,-.078,1.803+.022*i,.137+.041*i,.01,.012,'424849',FRAME)
+    for radius,y,colour in ((.094,-.086,'344b51'),(.074,-.091,'4d999b'),(.036,-.096,'337881')):
+        d.tube((x,y+.006,1.644),(x,y,1.644),radius,colour,FRAME,24,caps=True)
+    for j in range(12):
+        a=j*pi/6
+        d.tube((x+.043*sin(a),-.098,1.644+.043*cos(a)),
+               (x+.066*sin(a),-.098,1.644+.066*cos(a)),.0036,'a2c6bc',FRAME,5)
+    painted(d,'8:00 - 19:00',x,-.076,1.402,.283,.044,'e7e6d9',tag=FRAME)
+
+
 def bay(s,d):
     x=6.095
     # Cut a true opening with an interior beyond the reveals. Interior corners
@@ -292,13 +338,7 @@ def bay(s,d):
         d.box(u,-.087,.181,.021,.029,2.223,'807d74',19)
     s.box(x,-.029,2.385,1.919,.137,.072,'b9b2a3',FRAME)
     # Wall notice and small fittings along the jamb.
-    d.box(4.884,-.051,1.386,.348,.036,.525,'8ab6b4',FRAME)
-    d.panel(4.884,-.071,1.471,.306,.416,'e8e6dc',FRAME)
-    d.tube((4.884,-.075,1.655),(4.884,-.084,1.655),.089,'267f83',ENAMEL,18,caps=True)
-    for i in range(3):
-        d.box(4.884,-.079,1.815+.021*i,.138+.042*i,.011,.012,'484e50',FRAME)
-    for i in range(8):
-        d.box(4.777+i*.031,-.076,1.418,.018,.01,.029,'eee8db',FRAME)
+    notice(d)
     for u in (3.274,4.121):
         d.tube((u,-.054,1.473),(u,-.141,1.418),.011,IRON,19,6)
         d.tube((u,-.141,1.418),(u,-.157,1.468),.011,IRON,19,6)
@@ -364,12 +404,172 @@ def leaf(s,d):
     stroke((.614,1.987),(.379,1.987))
 
 
-def workshop(s,d,b):
+def forecourt(s,d,b,grid):
+    """Fit the worn approach to the survey's triangular relief.
+    The car spaces are separate asphalt surfaces with live wheel heights.
+    Stop each slab at the left bay and keep both sets of wheels clear.
+    """
+    for f in (s,d):span(f,b,2)
+    n,step,offset,mm=grid['n'],grid['step'],grid['offset'],grid['mm']
+    def grade(x,y):
+        X,Y,_=s.pos(x,y,0)
+        a=(X+offset)/step
+        q=(Y+offset)/step
+        i,j=int(a),int(q)
+        u,v=a-i,q-j
+        p=i+j*n
+        # Same SW to NE diagonal as the exported terrain.
+        z=mm[p]*(1-max(u,v))+mm[p+n+1]*min(u,v)
+        z+=mm[p+1]*(u-v) if u>v else mm[p+n]*(v-u)
+        return z*.001-b['base']
+    def split(verts,dist):
+        out=[]
+        p=verts[-1]
+        a=dist(*p)
+        if abs(a)<1e-8:a=0.
+        for q in verts:
+            t=dist(*q)
+            if abs(t)<1e-8:t=0.
+            if (a<0)!=(t<0):
+                w=a/(a-t)
+                if .000001<w<.999999:
+                    out.append((p[0]+w*(q[0]-p[0]),p[1]+w*(q[1]-p[1])))
+            if t>=0:out.append(q)
+            p,a=q,t
+        return out
+    # Clip against each vertical grid plane, horizontal grid plane and
+    # diagonal that crosses the six panels. The slab then stays flush to
+    # within its designed 20-31 mm lip at every interior point.
+    def planes():
+        corners=[s.pos(x,y,0) for x in (2.,10.15) for y in (-6.89,-1.80)]
+        for u,v in ((1,0),(0,1),(1,-1)):
+            samples=[u*x+v*y for x,y,_ in corners]
+            lo,hi=min(samples),max(samples)
+            for cell in range(int(lo//step)+1,int(hi//step)+1):
+                z=step*cell-u*s.x-v*s.y
+                yield lambda x,y,a=u*s.c+v*s.s,q=v*s.c-u*s.s,c=z:a*x+q*y-c
+    cuts=list(planes())
+    def partition(poly):
+        parts=[poly]
+        for plane in cuts:
+            chunks=[]
+            for part in parts:
+                values=[plane(*pt) for pt in part]
+                if min(values)<-1e-5 and max(values)>1e-5:
+                    for piece in (split(part,plane),split(part,lambda x,y:-plane(x,y))):
+                        if len(piece)>2:chunks.append(piece)
+                else:chunks.append(part)
+            parts=chunks
+        # Each grid vertex lies on three cutting planes. Snapping it
+        # above avoids losing a sliver on the third cut.
+        def twice_area(loop):
+            return sum(x*y2-x2*y for (x,y),(x2,y2) in zip(loop,loop[1:]+loop[:1]))
+        assert abs(sum(twice_area(t) for t in parts)-twice_area(poly))<.00001
+        return parts
+    def car_edge(x,y):
+        return x+.313*y-3.696
+    def lifting_socket(x,y,h):
+        # Cast pocket, chipped edges and a short rusting lifting eye.
+        for w,t,col,rise in ((.102,.069,'807669',.002),(.078,.048,'39362e',.004)):
+            ring=[(x+w*cos(k*pi/5),y+t*sin(k*pi/5)) for k in range(10)]
+            d.face([(u,v,grade(u,v)+h+rise) for u,v in ring],col,5)
+        u,v=x-.058,x+.058
+        a=(u,y,grade(u,y)+h+.005)
+        q=(v,y,grade(v,y)+h+.005)
+        m=(x,y,grade(x,y)+h+.024)
+        d.tube(a,m,.009,'644c3d',19,5)
+        d.tube(m,q,.009,'6f5340',19,5)
+    rng=Random(33079)
+    for j in range(3):
+        y0=-3.492-j*1.631
+        y1=y0+1.604
+        for k,(x0,x1) in enumerate(((2.419,6.087),(6.116,9.788))):
+            lip=(.097,.092,.095,.099,.094,.091)[j*2+k]
+            tone=('b1a794','b4ad9d','a59c8b','ada28f','b5aa98','aaa291')[j*2+k]
+            c,e,g,t=(rng.uniform(.018,.106) for _ in range(4))
+            poly=[(x0+c,y0),(x1-e,y0),(x1,y0+e*.83),(x1,y1-g),
+                  (x1-g*.91,y1),(x0+t,y1),(x0,y1-t*.81),(x0,y0+c)]
+            sections=[poly]
+            if k==0:
+                # Follow the asphalt bay corner in front of the estate.
+                sections=[]
+                if j==0:sections.append(split(poly,lambda x,y:y+2.481))
+                sections.append(split(split(poly,lambda x,y:-y-2.481),car_edge))
+            for poly in sections:
+                for part in partition(poly):
+                    s.face([(u,v,grade(u,v)+lip) for u,v in part],tone,5)
+                # Short exposed vertical edges. Split where the slope changes.
+                for a,q in zip(poly,poly[1:]+poly[:1]):
+                    if (abs(a[1]+2.481)<.001 and abs(q[1]+2.481)<.001
+                            and min(car_edge(*a),car_edge(*q))>-.00001):
+                        continue
+                    spans=[0.,1.]
+                    for plane in cuts:
+                        A,Q=plane(*a),plane(*q)
+                        if min(A,Q)<-.00001 and max(A,Q)>.00001:
+                            spans.append(A/(A-Q))
+                    spans.sort()
+                    for r,z in zip(spans,spans[1:]):
+                        if z-r<.0001:continue
+                        u,v=[(a[0]+(q[0]-a[0])*f,a[1]+(q[1]-a[1])*f) for f in (r,z)]
+                        low,high=grade(*u)+lip,grade(*v)+lip
+                        s.face([(*u,low-.045),(*v,high-.045),(*v,high),(*u,low)],'696051',5)
+            for x in (x0+.259,x1-.292):
+                for y in (y0+.244,y1-.251):
+                    if k==0 and y< -2.331 and car_edge(x,y)<.137:continue
+                    lifting_socket(x,y,lip)
+            for i in range(7):
+                x=rng.uniform(x0+.23,x1-.23)
+                y=rng.uniform(y0+.22,y1-.22)
+                if k==0 and car_edge(x,y)<.164:continue
+                a,t=rng.uniform(.036,.137),rng.uniform(.028,.102)
+                ink=rng.choice(('948977','8d806e','978c7b','a89f8f'))
+                points=[(x-a,y-t*.47),(x+a*.24,y-t),(x+a,y),
+                        (x+a*.75,y+t*.72),(x-a*.23,y+t),(x-a*.87,y+t*.69)]
+                d.face([(u,v,grade(u,v)+lip+.0017) for u,v in points],ink,5)
+    # Small remnants of paving in the grass to the left. All lie outside
+    # the timber approach, the wheel tracks and the rack.
+    for j in range(53):
+        x=rng.uniform(-.675,1.525)
+        y=rng.uniform(-5.21,-2.18)
+        w=rng.uniform(.066,.315)
+        h=rng.uniform(.061,.263)
+        if x+w*.54>1.563+.138*(y+5.21):continue
+        tone=rng.choice(('90877b','a69a83','968b79','766c5e','b3a992'))
+        # Chipped fragments with varied angles on the eroded patch.
+        angle=rng.uniform(-1.,1.)
+        co,si=cos(angle),sin(angle)
+        chipped=[(-.46,-.39),(.15,-.51),(.47,-.22),(.43,.36),
+                 (-.33,.51),(-.52,.38)]
+        rim=[(x+u*w*co-v*h*si,y+u*w*si+v*h*co) for u,v in chipped]
+        level=rng.uniform(.086,.125)
+        top=[(u,v,grade(u,v)+level) for u,v in rim]
+        d.face(top,tone,5)
+        for a,q in zip(top,top[1:]+top[:1]):
+            d.face([(*a[:2],a[2]-.068),(*q[:2],q[2]-.068),q,a],'72695c',5)
+    # Short summer verge growth gathered against the wall and door gaps.
+    for x0,x1,y0,y1,count in ((7.06,7.75,-.33,-.063,19),(8.74,11.57,-.238,-.055,35),
+                               (-.82,.536,-.721,-.083,18),(-1.83,1.307,-3.72,-2.26,61)):
+        for j in range(count):
+            x=rng.uniform(x0,x1)
+            y=rng.uniform(y0,y1)
+            z=grade(x,y)+.064
+            h=rng.uniform(.09,.277)
+            for i in range(5):
+                u=rng.uniform(-.116,.116)
+                v=rng.uniform(-.095,.095)
+                ink=rng.choice(('566031','626333','6d7039','60723a','737540','85844a'))
+                pts=[(x-.013,y-.004,z),(x+.013,y+.004,z),(x+u,y+v,z+h*rng.uniform(.53,1.136))]
+                d.face(pts,ink)
+                d.face(pts[::-1],ink)
+
+
+def workshop(s,d,b,grid):
     g=s.storefront=type(s)()
     rng=Random(3307)
     for k in range(4):
         L=shops.frame(s,d,g,b,(k+2)%4)
-        window={1:(L*.821,1.117,1.394,1.523),3:(L*.772,1.353,1.224,1.148)}.get(k)
+        window={1:(L*.787,.99,1.498,1.536),3:(L*.766,1.78,.807,.68)}.get(k)
         holes=[]
         if k==0:holes=[(.839,1.855,.155,2.145),(5.195,6.995,.18,2.422)]
         if window:
@@ -380,15 +580,16 @@ def workshop(s,d,b):
             s.panel(x,.254,z-.02,w+.165,h+.1,'3b474f',shops.ROOM)
             square_frame(s,x,-.028,z-.039,w+.077,h+.078,.037,.091,'cac7b8')
             s.box(x,-.083,z-.069,w+.149,.209,.062,'999d94',19)
-            for j in range(13):
-                u=x+(j-6)*w/13
+            bars=13 if k==1 else 7
+            for j in range(bars):
+                u=x+(j-bars//2)*w/bars
                 d.box(u,-.163,z,.013,.018,h,'b9b9aa',FRAME)
             for v in (.048,h*.429,h-.047):
                 d.box(x,-.168,z+v,w+.036,.032,.023,'c5c3b4',FRAME)
             for u in (x-w*.48,x+w*.48):
                 for v in (.05,h-.06):d.box(u,-.085,z+v,.036,.166,.032,IRON,19)
         s.box(L/2,.083,-.183,L,.179,.326,'827f75',5)
-        shops.wall(s,L,3.116,'c3c5c2',GALVANISED,holes,.141)
+        shops.wall(s,L,3.116,'c2c6c5',7,holes,.141)
         n=round(L/.119)
         for i in range(n):
             x=L*(i+.5)/n
@@ -396,7 +597,7 @@ def workshop(s,d,b):
             for a,b2,low,top in [*holes,(0,L,2.969,2.97)]:
                 if x<a-.013 or x>b2+.013:continue
                 if low-z0>.047:
-                    for dx,y,tone in ((-.022,-.012,'abaea9'),(.011,-.022,'c6c9c5')):
+                    for dx,y,tone in ((-.022,-.009,'b2b6b6'),(.011,-.016,'c7cbca')):
                         d.box(x+dx,y,z0,.023,.021,low-z0,tone,19,11)
                 z0=top
             if i%4==1:
@@ -418,15 +619,16 @@ def workshop(s,d,b):
             # Uneven duckboards meet the approach at the left of the ramp.
             for i in range(24):
                 u=.849+i*.174
-                h=.044+min(1,u*.2)*.047+rng.uniform(-.008,.008)
+                h=.099+min(1,u*.2)*.022+rng.uniform(-.008,.008)
                 s.box(u,-.932,h,.158,1.761+rng.uniform(-.074,.049),.043,
                       rng.choice(('7c7468','8c806e','918775','72695a')),shops.WOOD)
                 for y in (-.189,-1.712):
                     d.box(u,y,h+.041,.013,.014,.005,'544737',19)
             for y in (-.192,-1.709):
-                d.box(2.841,y,-.14,4.227,.085,.236,'514635',shops.WOOD)
+                d.box(2.841,y,-.14,4.227,.085,.269,'514635',shops.WOOD)
             storage(s,d,rng)
             bay(s,d)
+        if k in (1,3):gable_fittings(s,d,k,L)
         if k==1:
             for y in (-.16,-.964):d.box(6.502,y,-.041,2.741,.089,.116,'544839',shops.WOOD)
             for i in range(18):
@@ -444,6 +646,7 @@ def workshop(s,d,b):
     for y in (.062,H-.069):
         s.box(L/2,y,3.616,L,.114,.099,'7f817c',19)
     shops.exhaust(s,d,7.58,4.798,3.649,.647,.132)
+    forecourt(s,d,b,grid)
     # The right jamb is nearest. The free edge recedes into the bay.
     # The non-enterable footprint already contains the whole steel leaf.
     pos=s.pos(6.922,.047,0)
@@ -473,6 +676,9 @@ def pump(s,d):
     for i in range(n):
         exposed=1<i<n-2
         if exposed:
+            # Seal the small crescents between the twelve surveyed curb
+            # chords and the round shell with a sloped concrete haunch.
+            course(i,4.779,.119,.075,'838277',5,4.419)
             course(i,4.47,-.276,.441,'666961',5)
             course(i,4.47,.165,.338,'979587',CAST,4.456)
             course(i,4.456,.503,.046,'c2bcaa',CAST,4.426)
@@ -523,12 +729,12 @@ def pump(s,d):
         for z in (4.201,4.628,4.728):d.tube(vent(z),vent(z+.031),.193,'9c9787',19,18)
     # Entrance flat in the cylindrical plan, with dark returns into the cutout.
     s.box(0,-4.354,-.061,1.78,.169,2.548,'918e7f',CAST)
-    s.box(0,-4.448,.159,1.541,.123,2.284,'252e29',FRAME)
-    square_frame(s,0,-4.488,.153,1.59,2.328,.062,.098,'43524f')
+    s.box(0,-4.448,.215,1.541,.123,2.228,'252e29',FRAME)
+    square_frame(s,0,-4.488,.209,1.59,2.272,.062,.098,'43524f')
     for i in (-1,1):
         x=i*.363
-        s.box(x,-4.509,.186,.719,.079,2.205,'4c6664',ENAMEL)
-        for z,h in ((.276,.787),(1.191,1.104)):
+        s.box(x,-4.509,.242,.719,.079,2.149,'4c6664',ENAMEL)
+        for z,h in ((.332,.731),(1.191,1.104)):
             square_frame(d,x,-4.558,z,.625,h,.024,.021,'405958')
         shops.handle(d,i*.094,-4.534,1.04,.242)
         for z in (.407,1.23,2.108):
@@ -539,8 +745,10 @@ def pump(s,d):
     for i in (-1,1):
         s.tube((i*.821,-4.253,2.051),(i*.821,-4.88,2.492),.029,'474d48',19,5)
         d.box(i*.836,-4.521,2.481,.043,.798,.036,'5f604f',19)
-    s.box(0,-4.754,-.117,1.872,.829,.273,'999688',5)
-    s.box(0,-4.584,.13,1.509,.193,.058,'787665',19)
+    # The path rises across the landing. Clear its 128 mm surfacing
+    # and edging, including the high outer corner.
+    s.box(0,-4.754,-.117,1.872,.829,.329,'999688',5)
+    s.box(0,-4.584,.186,1.509,.193,.058,'787665',19)
     d.box(0,-4.459,2.813,.293,.124,.173,'595c54',FRAME)
     d.box(0,-4.543,2.85,.231,.063,.101,'bdb69f',shops.LIGHT)
     # Recessed louvre and maintenance ladder on the less exposed return.
@@ -563,7 +771,7 @@ def pump(s,d):
 def retrofit(b,p,uv,col,norm,offsets,starts,tri,base,kit):
     s=kit['Form']()
     d=kit['Form']()
-    if b['id']==TYRE:workshop(s,d,b)
+    if b['id']==TYRE:workshop(s,d,b,kit['world']['relief'])
     elif b['id']==PUMP:pump(s,d)
     else:raise KeyError(b['id'])
     return s,d

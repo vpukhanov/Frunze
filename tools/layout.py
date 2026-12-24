@@ -1,12 +1,13 @@
 """Generate a local east/north site plan. Run from the Frunze directory."""
 from geo import *
 import ilyinsky
-from lane22 import replace_lane_blocks
+from lane22 import replace_lane_blocks, lane_yard
 from avenue_blocks import avenue_colliders,avenue_footprint
 from retail_blocks import retail_colliders
 from courtyard_blocks import courtyard_colliders
 from west_skyline import west_additions
 from motors import car_model
+from washer import WASHER_POSE,WASHER_HULL,WASHER_TOP
 from shapely.geometry.polygon import orient
 from shapely.affinity import rotate,translate
 from shapely import contains_xy,prepare
@@ -100,6 +101,10 @@ for i,(g,t) in ways.items():
    # Ground steps are already in retail_colliders. Keep the unusually
    # high pharmacy landing out of the independent roof / awning index.
    if i==99779099:block['walkDeck']=2.358
+   if i==432077750:
+    # The Leskova 23A stair and landing have explicit tread solids.
+    block.update(name='Wildberries · Лескова, 23А',address='23А',street='улица Лескова',
+                 kind='retail',walkDeck=3.374)
    for footprint in avenue_colliders(block):solid(Polygon(footprint),'b'+str(i))
    for loop,cap in retail_colliders(block):solid(Polygon(loop),cap,.01 if i==118481774 else .05)
    for loop,cap in courtyard_colliders(block):solid(Polygon(loop),cap)
@@ -313,9 +318,9 @@ for x,y,a,n in [(150,-62,.564,12),(169,-48,.564,14),(-57,260,.564,12),(-36,272,.
 # Parked vehicles and parking-bay markings. Vehicles use local +X as forward.
 cars=[];carboxes=[]
 colors=['e4e0d6','eeebe4','d9e1e1','a8b3bc','b3b2ae','646c74','48535e','31373f','222830','23292f','323539','6f858e','864137','a42627','233951','bbc0c3','bbbcb8','e5e7e2','252d39','3f515d','474744']
-bin_row=orientbox(70.42,-14.29,1.416,13.47,1.903)
-prop('Collection point',70.07,-16.7,1.416)
-solid(bin_row,2.37)
+# The recycling cabinets in the April 2025 panorama had been cleared by
+# June. Keep the approach open, including during parking allocation.
+clear_apron=orientbox(70.42,-14.29,1.416,13.47,1.903)
 for x,y in [(62.3,-5.93),(66.7,-22.51)]:
  prop('Timber pole',x,y,-1.12)
  solid(Point(x,y).buffer(.15,quad_segs=2),7.53)
@@ -334,7 +339,7 @@ mall_center=LineString([shift(37,-249,.568,a,0) for a in (0,106)])
 returns=[shift(37,-249,.568,u,d) for u,d in [(44,-7.19),(73,15.32),(30,-26.16)]]
 lot_lights=[shift(37,-249,.568,u,d) for u,d in [(30,-21),(31,22),(81,21),(81,-23),(59,31.862),(59,-30)]]
 lot_posts=[shift(37,-249,.568,30,d) for d in [-12,12]]
-reserved=multi([bin_row.buffer(.68),Point(62.3,-5.93).buffer(.63),Point(66.7,-22.51).buffer(.63)]+[orientbox(x,y,.568,4.9,2.4) for x,y in returns]+[Point(x,y).buffer(.54) for x,y in lot_lights+lot_posts])
+reserved=multi([clear_apron.buffer(.68),Point(62.3,-5.93).buffer(.63),Point(66.7,-22.51).buffer(.63)]+[orientbox(x,y,.568,4.9,2.4) for x,y in returns]+[Point(x,y).buffer(.54) for x,y in lot_lights+lot_posts])
 projecting=building_obstacles
 # Keep the view past the shelter open across the service road. The driveway
 # and the marked parking aisles are circulation space, including the bends.
@@ -712,12 +717,23 @@ trees[:]=[t for t in trees if not contains_xy(verge,t[0],t[1])]
 playmat=multi(play).difference(road.union(B))
 from frontages import access, clear_landings
 ilyinsky.parking(car)
+import forecourt
+road,side,dirt=forecourt.restaurant(road,side,dirt,B,carboxes,prop,solid,stripe,orientbox)
 C=clear_landings(props,carboxes,solids)
+# Small washer-fluid dispenser between the workshop and the timber pole.
+# The front moulding projects into the narrow gap by the parked liftback.
+wx,wy,wa=WASHER_POSE
+prop('Washer kiosk',wx,wy,wa)
+solid(Polygon([shift(wx,wy,wa,*q) for q in WASHER_HULL]),WASHER_TOP)
 road=road.union(C.buffer(.46,join_style=2))
 road,side,dirt=access(road,side,dirt,B,playmat,trees,unsafe,roadmap,props)
 road,side,dirt=ilyinsky.locale(ways,B,C,road,side,dirt,props,trees,prop,fence,solid,roadmap,co_wires)
 B=replace_lane_blocks(ways,blocks,solids,limits,trees,area,B)
+road,side,dirt=forecourt.edges(road,side,dirt,B,trees,blocks,C)
+from works import placement as place_works
+dirt,storage,work_tracks=place_works(ways[467638778][0],blocks,prop,solid,trees,road,side,dirt,orientbox)
 side=side.difference(playmat).buffer(0)
+side=lane_yard(side,road,dirt,B,area,trees)
 dirt=dirt.difference(side.union(playmat))
 paved=multi([side,road,dirt,playmat,water,channel])
 ground=box(-970,-970,970,970).difference(paved)
@@ -741,7 +757,7 @@ import scipy.ndimage as ndi
 def dist(g):
  return ndi.distance_transform_edt(np.asarray(raster(g))<128).astype('float32')*(1120/3072)
 def blur(g,f):return np.array(raster(g).filter(ImageFilter.GaussianBlur(f)),dtype='f')/255
-occlusion=(1-.56*np.exp(-dist(B.union(G))*.62))*(1-.64*blur(C,2.6))*(1-.25*blur(C.buffer(1),5))
+occlusion=(1-.56*np.exp(-dist(B.union(G).union(storage))*.62))*(1-.64*blur(C,2.6))*(1-.25*blur(C.buffer(1),5))
 mask=Image.new('L',(3072,3072))
 d=ImageDraw.Draw(mask)
 for x,y,h,*_ in trees:
@@ -751,11 +767,12 @@ occlusion*=1-.38*np.array(mask.filter(ImageFilter.GaussianBlur(6)),dtype='f')/25
 md=dist(ground)
 occlusion*=1-.21*np.exp(-md*1.47)*(md>.02)
 def arr(k):return Image.fromarray(np.uint8(np.clip(k*255,0,255)))
-red=arr(occlusion);green=arr(np.minimum(dist(paved.union(B).union(G)),16)/16)
+red=arr(occlusion);green=arr(np.minimum(dist(paved.union(B).union(G).union(storage)),16)/16)
 blue=arr((np.asarray(raster(road))<128)*.55+(np.asarray(raster(side))>0)*.45)
 # Paired tire ruts on the unpaved lanes. Leave the alpha nonzero so that
 # colour channels survive premultiplied-alpha decoding in the browser.
 lanes=multi([strip(parallel(l,sign*.825),.366) for l in alley for sign in [-1,1]])
+lanes=lanes.union(work_tracks)
 lanes=lanes.union(multi([strip(LineString([(440,-238+u),(444,-234+u),(450,-231+u),(455,-239+u)]),.39) for u in [-.86,.86]]))
 # A lower alpha than any wheel rut identifies the old parking slabs for
 # the mottled road shader. The blue kerb channel is unchanged.

@@ -110,6 +110,23 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.request('PUT', body=collection())[0], 415)
         self.assertEqual(self.request('PUT', body=collection(), **{'Content-Type': 'application/json'})[0], 428)
 
+    def test_new_camera_pair(self):
+        with patch.object(server, 'GALLERY', server.HERE):
+            base = '/frames/entry23-'
+            before = server.HERE / 'entry23-before.jpg'
+            after = server.HERE / 'entry23-after.jpg'
+            self.assertEqual(self.request(path=base + 'before.jpg')[0], 404)
+            before.write_bytes(b'first')
+            self.assertEqual(self.request(path=base + 'before.jpg')[0], 404)
+            after.write_bytes(b'second')
+            self.assertEqual(self.request(path=base + 'after.jpg')[2], b'second')
+            self.assertEqual(self.request(path=base + 'before.jpg')[2], b'first')
+            after.rename(server.HERE / 'different.jpg')
+            self.assertEqual(self.request(path=base + 'before.jpg')[0], 404)
+            after.symlink_to('different.jpg')
+            self.assertEqual(self.request(path=base + 'after.jpg')[0], 404)
+            self.assertEqual(self.request(path=base + 'before.jpg')[0], 404)
+
     def test_reject_bad_input(self):
         tag = self.request()[1]['ETag']
         for data in [b'{', b'{}', collection(POINT, POINT), collection(dict(POINT, id='../../file')),

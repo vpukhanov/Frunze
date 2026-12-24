@@ -134,10 +134,140 @@ def lane_object(key):
    x,X=[-1.528+3.056*(j+u)/22 for u in (a,b)]
    f.face([(x,y,.041),(X,v,.041),(X,v,1.937),(x,y,1.937)],t,7,[(x,0),(X,0),(X,1.9),(x,1.9)])
  for h in (1.919,.032):f.box(0,-.011,h,3.057,.046,.022,colors[2],19)
+ if blue:
+  # Low coil visible against the sky above the Frunze run. End phases
+  # coincide on successive panels, including short sections near corners.
+  def coil(i):
+   t=i/40
+   return -1.525+3.05*t,-.027+.138*cos(t*10*pi),2.064+.147*sin(t*10*pi)
+  for i in range(40):
+   f.tube(coil(i),coil(i+1),.009,'8a8984',19,4)
+  f.tube((-1.51,.024,1.9),(-1.51,-.115,2.176),.021,'696763',19,5)
+  f.tube((-1.527,-.004,2.008),(1.527,-.004,2.008),.009,'807d76',19,4)
+  for x in (-1.486,0,1.486):
+   for h in (.469,1.657):f.tube((x,-.027,h),(x,-.038,h),.012,'b6b2ab',19,5,caps=True)
+ return f
+
+
+def works_object(key):
+ """Individual temporary stores, precast loads, rusted shuttering and weeds."""
+ f=Form()
+ r=random.Random(889+len(key))
+ if key=='Works store':
+  # Base hue stays close to neutral. The placement tint varies the oxide paint.
+  f.box(0,0,-.086,6.032,2.408,.283,'585752',19)
+  f.box(0,0,.177,5.929,2.347,2.215,'554e48',19)
+  for x in (-2.963,2.963):
+   for y in (-1.186,1.186):
+    f.box(x,y,.085,.149,.148,2.396,'75635b',19)
+    for z in (.039,2.336):
+     f.box(x,y,z,.202,.204,.171,'564d48',19)
+  for k in range(2):
+   f.frame(a=k*pi)
+   for z in (.187,2.249):f.box(0,-1.199,z,5.869,.078,.128,'8d7665',19)
+   for j in range(23):
+    x=-2.897+j*.252
+    hue=col('b7aa9a',r.uniform(.879,1.09))
+    for u,v,l,m,colr in ((0,.343,0,0,'827872'),(.343,.489,0,-.052,'928886'),
+                         (.489,.875,-.052,-.052,hue),(.875,1,-.052,0,'c3b5ab')):
+     x0,x1=x+.252*u,x+.252*v
+     y0,y1=-1.182+l,-1.182+m
+     f.face([(x0,y0,.31),(x1,y1,.31),(x1,y1,2.262),(x0,y0,2.262)],colr,19,
+            [(x0,0),(x1,0),(x1,1.952),(x0,1.952)])
+    # Rain streaks below the top rail and mud staining along the sill.
+    if r.random()<.4:
+     f.panel(x+.157,-1.237,.315,.075,r.uniform(.12,.529),'7d6e63',19)
+    if r.random()<.38:
+     h=r.uniform(.193,.839)
+     f.panel(x+.187,-1.237,2.253-h,.031,h,'958172',19)
+  f.frame(a=pi*.5)
+  for sign in (-1,1):
+   x=sign*.567
+   f.box(x,-2.991,.267,1.105,.121,2.041,'8f8076',19)
+   for j in range(4):
+    f.box(x,-3.06,.429+j*.467,.936,.055,.279,'9c9086',19)
+   for z in (.355,.987,1.641,2.087):
+    f.box(1.12*sign,-3.056,z,.213,.098,.115,'645e52',19)
+   for u in (x-.346,x+.346):
+    f.tube((u,-3.129,.257),(u,-3.129,2.329),.024,'b8afa4',19,6)
+    for z in (.345,1.84):f.box(u,-3.129,z,.078,.066,.078,'746d60',19)
+    f.box(u+sign*.135,-3.15,1.0,.293,.054,.046,'888175',19)
+  f.box(0,3.006,.23,2.34,.066,2.142,'978475',19)
+  for j in range(10):
+   f.box(-1.035+.23*j,3.055,.344,.106,.044,1.959,'aa998c',19)
+  f.frame()
+  f.box(0,0,2.36,5.939,2.389,.105,'b79d83',19)
+  for i in range(21):
+   f.box((i-10)*.271,0,2.462,.138,2.255,.052,col('c5ac92',r.uniform(.84,1.08)),19,31)
+ elif key=='Stacked shutters':
+  for x in (-1.253,1.253):f.box(x,0,-.121,.18,2.185,.324,'938673',9)
+  for i in range(6):
+   f.frame(r.uniform(-.02,.05),r.uniform(-.026,.048),r.uniform(-.034,.041))
+   base=.2+i*.157
+   f.box(0,0,base,3.48,2.148,.062,col('b8afa0',r.uniform(.7,1.13)),19)
+   for y in (-1.024,1.024):
+    f.box(0,y,base+.056,3.482,.068,.092,'aba69e',19)
+   for j in range(7):
+    f.box(-1.683+j*.555,0,base+.056,.069,2,.092,'cac3b6',19)
+  f.frame()
+  for x in (-1.351,1.351):
+   f.box(x,0,1.134,.059,2.304,.015,'473c34',19)
+   for s in (-1,1):f.box(x,s*1.131,.2,.059,.037,.94,'473c34',19)
+ elif key=='Stacked slabs':
+  for x in (-1.011,1.011):f.box(x,0,-.11,.326,1.256,.304,'756550',9)
+  for i in range(4):
+   f.frame(r.uniform(-.018,.058),r.uniform(-.027,.034),r.uniform(-.033,.044))
+   z=.19+i*.205
+   f.box(0,0,z,2.962,1.301,.175,col('c0bcb3',r.uniform(.891,1.041)),5)
+   for x in (-1.0,1.0):
+    if i<3:f.box(x,0,z+.174,.098,1.287,.04,'6c5d4e',9)
+   # Hollow-core ends remain distinct at walking height.
+   for side in (-1,1):
+    for j in range(6):
+     y=(j-2.5)*.205
+     f.tube((side*1.477,y,z+.087),(side*1.488,y,z+.087),.065,'484842',5,8,caps=True)
+   if i==3:
+    for x in (-1.1,1.1):
+     for y in (-.479,.479):
+      for sign in (-1,1):f.tube((x+sign*.047,y,z+.172),(x,y,z+.214),.0078,'6e503d',19,5)
+ else:
+  # Shared low instanced clusters. Individual bent stalks give a coherent
+  # profile against the steel even when the grass cards fade at a distance.
+  bloom=key=='Rosebay'
+  for j in range(5 if bloom else 9):
+   theta=r.uniform(-pi,pi);c,s=cos(theta),sin(theta)
+   length=r.uniform(.06,.75)
+   base=Vector((length*c,length*s,-.046))
+   lean=Vector((c,s,0))
+   cross=Vector((-s,c,0))
+   up=Vector((0,0,1))
+   h=r.uniform(.54,1.12) if bloom else r.uniform(.47,.917)
+   top=base+up*h+lean*r.uniform(.073,.318)
+   hue=col('7a8741' if bloom else 'a1a35c',r.uniform(.855,1.14))
+   f.tube(base,top,.011,hue,0,3,.004)
+   for m in range(6 if bloom else 5):
+    middle=base.lerp(top,.14+m*.106)
+    out=lean*math.cos(m*2.38)+cross*math.sin(m*2.38)
+    if bloom:
+     half=out.cross(up)*(.033-.002*m)
+     p=middle+out*(.125+.015*m)+up*.083
+     f.face([middle,p-half,p+out*.089-up*.033,p+half],hue)
+     f.face([middle,p+half,p+out*.089-up*.033,p-half],col(hue,.84))
+    else:
+     half=out.cross(up)*.013
+     p=middle+out*.174+up*.145
+     f.face([middle-half,middle+half,p+half*.58,p-half*.58],hue)
+     f.face([p-half*.58,p+half*.58,p+out*.118-up*.053],col(hue,1.141))
+   if bloom and j%2:
+    for idx in range(5):
+     q=top-up*(idx*.024)
+     c=col('d190a2',r.uniform(.899,1.17))
+     f.tube(q,q+up*.023,.017+.003*idx,c,0,4,.011+.003*idx,caps=True)
  return f
 
 
 def street(k):
+ if k in ('Works store','Stacked slabs','Stacked shutters','Rosebay','Bent grass'):return works_object(k)
  if k in ('Yard railing','Line post','Lane sheet','Blue works fence'):return lane_object(k)
  if k=='Dunayka footbridge':return river_bridge()
  if k=='River culvert':return river_culvert()
@@ -151,6 +281,7 @@ def street(k):
   return garage_bay(int(depth)*.1,int(variant or 0))
  elif k=='Co-op gate':return steel_gate()
  elif k=='Timber pole':return timber_light()
+ elif k=='Washer kiosk':return washer_kiosk()
  elif k=='Collection point':return recycle()
  elif k=='Mast':return mast()
  elif k.startswith('Billboard'):return board(int(k[-1]))
@@ -301,6 +432,60 @@ def street(k):
 def tree(variant,low=False):
  f=Form()
  rng.seed(3805+variant)
+ if variant==7:
+  # Scots pine at Leskova 23A. A tall straight leader, a visible interval of
+  # bare bark above the guard and an open crown that fits beside the roof.
+  up=Vector((0,0,1))
+  def trunk(h):
+   return Vector((.04*sin(.82*h),-.024*sin(.66*h),h))
+  def tuft(a,b,cross,radius,fac):
+   # Edge-on cards and the shorter terminal tufts leave holes in the crown.
+   center=(a+b)*.5
+   end=(b-a)*.796
+   f.face([center-end-cross*radius,center-end+cross*radius,
+           center+end+cross*radius*.737,center+end-cross*radius*.737],
+          col('a7abd9',fac),10,atlas(1,2,2,.021))
+  for j in range(8):
+   z=1.25*j
+   f.tube(trunk(z-.145 if not j else z),trunk(z+1.25),.139-.015*j,
+          '79604f' if j<3 else '98684c',8,6 if low else 10,.124-.015*j)
+  # The two long arms on the car side of the trunk stand out against the
+  # school. Several stubs under the lowest living bough carry no needles.
+  if not low:
+   for j in range(10):
+    z=2.013+j*.203
+    a=j*2.4
+    p=trunk(z)
+    f.tube(p,p+Vector((cos(a),sin(a),uni(-.15,.68)))*uni(.17,.396),
+           .031,'805c43',8,5,.014)
+  tiers=[(3.51,2.083,3),(4.27,1.853,4),(5.152,2.223,4),
+         (6.331,2.373,5),(7.086,1.692,4),(7.638,1.434,5),
+         (8.309,1.18,5),(8.917,.779,4),(9.347,.482,3)]
+  for j,(z,r,n) in enumerate(tiers):
+   if low and j in (2,4,7):continue
+   for i in range(n):
+    a=2*pi*i/n+j*2.39997+uni(-.282,.282)
+    along=Vector((cos(a),sin(a),0))
+    cross=Vector((-sin(a),cos(a),0))
+    origin=trunk(z+uni(-.148,.176))
+    length=r*uni(.587,1.122)*(.943+.16*cos(a-.302))
+    scoop=uni(.278,.642)
+    elbow=origin+along*(length*.416)+cross*uni(-.184,.141)+up*uni(-.157,.198)
+    tip=origin+along*length+up*scoop
+    bright=uni(.924,1.37)
+    width=(.388+.128*length)*(1.51 if low else 1)
+    if not low:
+     f.tube(origin,elbow,.044-.003*j,'866146',8,5,.023-.001*j)
+     f.tube(elbow,tip,.023-.001*j,'74533b',8,4,.008)
+     for sign in (-1,1):
+      twig=tip.lerp(elbow,uni(.242,.661))+cross*sign*length*uni(.139,.294)+up*uni(.008,.298)
+      f.tube(elbow,twig,.016,'917655',8,4,.006)
+      tuft(elbow.lerp(twig,.39),twig,up*.75+cross*.43,width*.626,bright*.871)
+      tuft(twig-cross*sign*.078,twig+up*uni(.15,.386)+along*.187,up*.52+cross*.86,width*.485,bright)
+    base=elbow-along*.172 if low else elbow.lerp(tip,.254)
+    tuft(base-up*.092,tip+up*.083,up+cross*.19,width*.618,bright*.829)
+    tuft(base,tip+up*.168,cross,width,bright)
+  return f
  if variant==6:
   # Spruces on the lawn at No. 53. Pitch the narrow sprays down from
   # each whorl, with a smaller rising tuft at the end of the bough.
@@ -413,7 +598,7 @@ def library():
  assets['Distant bay']=far_garage()
  assets['Distant car']=profile_car('Liftback',True)
  assets['Distant wagon']=profile_car('SUV',True)
- for i in range(7):
+ for i in range(8):
   assets['Tree'+str(i)]=tree(i)
   assets['Grove'+str(i)]=tree(i,True)
  for i in range(6):assets['Walker'+str(i)]=pedestrian(i)
@@ -439,7 +624,7 @@ def place(stage,coll,kit):
   if k=='Dunayka footbridge':z+=.068
   if k.startswith('Dunayka plants '):z+=.01028
   ob=bpy.data.objects.new(k,kit[k].data);ob.location=(x,y,z);ob.rotation_euler[2]=a
-  if k.startswith('Garage') or k in ('Wagon','Crossover','Compact','Saloon','Courier','SUV','City','Estate','Liftback','Fence','Park fence','Rail','Hoard','Cross rail','Manhole','Drain','Yard railing','Lane sheet','Blue works fence'):
+  if k.startswith('Garage') or k in ('Wagon','Crossover','Compact','Saloon','Courier','SUV','City','Estate','Liftback','Fence','Park fence','Rail','Hoard','Cross rail','Manhole','Drain','Yard railing','Lane sheet','Blue works fence','Works store','Stacked slabs','Stacked shutters'):
    ob.rotation_euler[1]=-math.atan((elevation(x+cos(a),y+sin(a))-elevation(x-cos(a),y-sin(a)))*.5)
    ob.rotation_euler[0]=math.atan((elevation(x-sin(a),y+cos(a))-elevation(x+sin(a),y-cos(a)))*.5)
   ob.scale=(s,s,s) if isinstance(s,(float,int)) else s

@@ -896,6 +896,148 @@ def dining(s,d,x,y,z,w,h,depth,play=False):
             d.panel(X,y+depth-.101,z+1.001,w*.111,.476,('98846c','684431','a2b48e','ad7662')[j],ROOM)
 
 
+def pizza_wheel(s,x,y,z,r):
+    # The 2026 views of both entrances show a small red roundel with
+    # a pale ring, pale dots and short bars extending to the left.
+    for radius,d,c in ((1,.093,'63302b'),(.928,.11,'b13b33'),(.712,.124,'ebdfcb'),(.61,.138,'b43832')):
+        s.tube((x,y,z),(x,y-d,z),radius*r,c,ALLOY,32,caps=True)
+    for j in range(5):
+        u=x+.407*r*cos(2*pi*j/5+.174)
+        v=z+.407*r*sin(2*pi*j/5+.174)
+        s.tube((u,y-.137,v),(u,y-.154,v),.121*r,'f9f1df',LIGHT,10,caps=True)
+    for j,w in enumerate((.63,.53,.43)):
+        strip(s,x-r*(.76+w*.5),y-.057,z+r*(.24-.207*j),w*r,.144*r,.098,'af3831',ALLOY)
+
+
+def pizza_pictograms(s,x):
+    """Three line illustrations mounted on the left timber panel."""
+    def line(points,t=.026):
+        for a,b in zip(points,points[1:]):
+            s.tube((x+a[0],-.232,3.491+a[1]),(x+b[0],-.232,3.491+b[1]),t,'fbf7ef',LIGHT,6,caps=True)
+    def dot(u,v,r,c='f9f7f4'):
+        s.tube((x+u,-.153,3.491+v),(x+u,-.234,3.491+v),r,c,LIGHT if c=='f9f7f4' else FRAME,16,caps=True)
+    dot(-.93,-.016,.278,'54403a')
+    line([(-.93+.248*cos(i*pi/10),-.016+.248*sin(i*pi/10)) for i in range(5,22)]+[(-.93,-.016),(-.93,.232)])
+    line([(-.854,.075),(-.854,.327),(-.741,.301),(-.651,.245),(-.61,.154),(-.854,.075)])
+    for a,b in ((-1.048,.051),(-1.054,-.106),(-.874,-.134)):dot(a,b,.038)
+    for u,v in ((-.192,.148),(.119,.148),(-.192,-.12)):
+        dot(u,v,.122,'503f37')
+        line([(u+.11*cos(i*pi/5),v+.095*sin(i*pi/5)) for i in range(11)],.024)
+        dot(u,v,.031)
+    for u in (-.067,.073):line([(u,-.256),(.36+u,.069)],.022)
+    line([(.689,.099),(.766,-.233),(1.003,-.233),(1.069,.099),(.689,.099)])
+    line([(.632,.104),(1.13,.104)])
+    for v in (.191,.288):line([(.893,v),(1.201,v+.019)],.017)
+    for u in (.813,.875):line([(u,.084),(u,.297)],.019)
+    dot(.881,-.049,.046)
+
+
+def pizza_corner(s,d):
+    # The two perpendicular glazed walls look into one space. Omit the
+    # two artificial partitions that would otherwise cut across these bays.
+    x,y=5.187,4.312
+    a,z,h=.018,.127,2.926
+    s.panel((a+x)/2,y,z,x-a,h,'78614f',ROOM)
+    s.face([(x,y,z),(x,a,z),(x,a,z+h),(x,y,z+h)],'82705e',ROOM)
+    floor=[(a,a,z),(x,a,z),(x,y,z),(a,y,z)]
+    s.face(floor,'928578',FLOOR)
+    s.face([(u,v,z+h) for u,v,_ in reversed(floor)],'534e49',ROOM)
+    for j in range(2):
+        u=1.352+2.075*j
+        pendant(s,d,u,1.636,2.716,.449)
+        sitting(d,u,2.279,z,1.741,'618b94')
+        restaurant_table(s,d,u,1.525,z,1.121)
+        for sign in (-1,1):chair(s,d,u+.354*sign,.818,z,'6c94a2',.099*sign)
+    # View through the playroom screen from either direction.
+    for j in range(7):
+        u=.36+.759*j
+        strip(s,u,3.089,z,.048,h,.071,'343737',ROOM)
+        if j<6:
+            strip(d,u+.212,3.511,z,.091,1.938,.084,'cb8245',ROOM)
+            strip(s,u+.381,3.613,1.617,.764,.133,.284,'b85441' if j%2 else 'caab5c',ROOM)
+    for i in range(15):
+        u=.531+i*.28
+        d.tube((u,3.324,z+.197),(u,3.324,z+.432),.128,'cd7944' if i%2 else '548b98',ROOM,7,caps=True)
+
+
+def north_restaurant(s,d,g,holes,L,H,dark):
+    # Westward along the parking frontage. Fit the unequal bays on either
+    # side of the cassette piers to the June 2022 and April 2023 elevations.
+    for j,(a,b,label) in enumerate(((1.006,4.866,''),(5.757,11.238,'СЕМЕЙНОЕ'),(12.129,17.391,'КАФЕ'))):
+        x,w=(a+b)/2,b-a
+        holes.append((a,b,.136,2.169))
+        recess(s,x,.136,w,2.033,-.154,.071,'44474b')
+        glazed(s,d,g,x,-.054,.152,w,1.997,3,(),dark,CLEAR,.063)
+        strip(s,x,-.119,.012,w+.074,.187,.229,'656560',5)
+        strip(s,x,-.119,2.153,w+.063,.093,.23,'393c40')
+        strip(s,x,-.121,1.711,w/3,.062,.109,'46484c')
+        square_frame(d,x,-.113,.195,w/3-.026,1.559,.032,.049,'515359')
+        for sign in (-1,1):radiator(d,x+sign*w*.228,.097,.313,w*.403)
+        if j:dining(s,d,x,.046,.119,w+.027,2.924,3.384,False)
+        else:pizza_corner(s,d)
+        boards(s,x,-.136,2.243,w+.027,2.465,'bd9070')
+        strip(s,x,-.078,4.708,w+.065,.047,.167,dark)
+        if label:
+            letters(s,label,x,-.281,3.303,4.13 if j==1 else 2.083,.441 if j==1 else .388,'fff9f0','785a4b',.148)
+        else:pizza_pictograms(s,x)
+    # Both the shadows and the oblique 2026 views show this full-depth
+    # second entrance. Keep the lintel open below and the door on the wall.
+    C=19.971
+    W=2.134
+    holes.append((C-W/2,C+W/2,.095,2.201))
+    for sign in (-1,1):
+        u=C+sign*1.918
+        strip(s,u,-.774,-.076,.704,5.922,1.588,'42474c',FRAME)
+        modules(s,u,-1.587,.025,.704,5.812,'52565b',1,6,.013)
+        for z in (1.001,1.969,2.936,3.905,4.873):
+            strip(d,u,-.794,z,.714,.012,1.561,'2d3339')
+        # Stainless inner corner trim and the pale lined returns.
+        strip(d,u-sign*.349,-1.582,.075,.027,5.16,.046,'737980',ALLOY)
+        strip(s,C+sign*1.329,-.084,.086,.467,5.264,.225,'c3c5c1',CASSETTE)
+        modules(s,C+sign*1.329,-.215,.09,.467,5.222,'d6d8d4',1,5,.013,CASSETTE,'878887')
+    s.box(C,-.774,5.275,3.147,1.59,.571,dark,FRAME)
+    modules(s,C,-1.589,5.279,3.139,.564,'53595e',2,1,.014)
+    s.box(C,-.765,5.844,4.598,1.677,.047,'636972',ALLOY,31)
+    for v in (-.359,-.925,-1.384):
+        d.box(C,v,5.239,3.146,.037,.042,'292e34',FRAME)
+    strip(s,C,-.118,2.192,2.232,3.071,.154,'bfc0bc',CASSETTE)
+    modules(s,C,-.215,2.214,2.221,3.06,'ebeae5',1,3,.012,CASSETTE,'999b9a')
+    strip(s,C,-.179,2.159,W+.087,.085,.174,'383c3e')
+    pizza_wheel(s,C,-.212,3.563,.389)
+    entry(s,d,g,C,-.154,.107,W,2.081,dark,True,False)
+    notice(d,C-.504,-.202,.905,.537,.651,'pizza')
+    indoor(s,C,-.108,.096,W+.074,2.319,3.752,'655a50','7b6b5f','766e63','6d645b')
+    for sign in (-1,1):
+        s.box(C+sign*.526,1.362,2.301,.118,2.246,.034,'fff4d9',LIGHT,31)
+        strip(s,C+sign*.451,3.579,.109,.852,2.083,.089,'413b35',ROOM)
+        s.panel(C+sign*.451,3.526,.243,.773,1.858,'7a7265',ROOM)
+    # The low threshold and mat share their plan with retail_colliders.
+    s.box(C,-.834,-.086,3.162,1.728,.159,'9b9489',PAVING)
+    s.box(C,-.776,.073,2.316,1.149,.021,'474542',FRAME)
+    for j in range(19):d.box(C,-1.327+j*.061,.094,2.284,.024,.005,'666461',ALLOY,16)
+    # Poster inset on the inner face of the right pier.
+    x=C+1.553
+    strip(d,x,-.865,1.162,.05,.756,.506,'3a3b3f',ALLOY)
+    d.face([(x-.028,-.636,1.191),(x-.028,-1.094,1.191),(x-.028,-1.094,1.886),(x-.028,-.636,1.886)],
+           'ffffff',INK,[shop_signs.uv('pizza',u,v) for u,v in ((0,0),(1,0),(1,1),(0,1))])
+    for x,y,z in ((C+1.273,-.245,3.072),(L-.742,-.019,3.143)):
+        strip(d,x,y-.051,z,.096,.133,.123,'4e5356',ALLOY)
+        d.tube((x,y-.088,z+.057),(x-.052,y-.291,z-.079),.065,'c3c6c5',ALLOY,9,caps=True)
+        d.tube((x-.052,y-.291,z-.079),(x-.058,y-.311,z-.091),.054,'212226',FRAME,9,caps=True)
+    # Two short windows with offset lights and pale blinds.
+    for x in (25.892,31.953):
+        w=2.263
+        holes.append((x-w*.5,x+w*.5,1.169,2.155))
+        recess(s,x,1.169,w,.986,-.067,.176,'3b3f42')
+        glazed(s,d,g,x-.839,.124,1.186,.585,.94,1,(),dark,FROST,.061)
+        glazed(s,d,g,x+.297,.124,1.186,1.669,.94,1,(),dark,FROST,.061)
+        sill(s,d,x,-.029,1.177,w,'949ea4')
+        indoor(s,x,.168,1.148,w+.047,1.045,.778,'646766')
+        for j,(dx,bw) in enumerate(((-.839,.546),(.297,1.657))):
+            strip(s,x+dx,.336,1.195,bw,.934,.018,'868983' if j==0 else 'c4bba8',POLYMER)
+            for t in range(12):d.panel(x+dx,.324,1.218+t*.075,bw,.012,'76786f' if j==0 else 'a19f93',POLYMER)
+
+
 def restaurant(s,d,g,b):
     H=5.59
     ash='606469'
@@ -927,7 +1069,7 @@ def restaurant(s,d,g,b):
             strip(s,C,-.029,2.691,w-1.012,H-2.841,.246,'c6c6bd',CASSETTE)
             modules(s,C,-.161,2.699,w-1.027,H-2.876,'eeeae2',2,3,.009,CASSETTE,'aaa9a2')
             recess(s,C,2.697,w-1.009,H-2.851,-.652,-.158,'888887',ALLOY)
-            badge(s,C,-.286,4.188,.867,'chef')
+            pizza_wheel(s,C,-.158,4.134,.532)
             strip(s,C,-.191,2.657,W+.24,.089,.215,'292b2e',ALLOY)
             strip(d,C,-.211,2.629,W*.819,.031,.066,'ffeac2',LIGHT)
             entry(s,d,g,C,-.225,.186,W,2.467,'41484f',True,False)
@@ -950,7 +1092,7 @@ def restaurant(s,d,g,b):
                 x=a+w+width*(j+.5)
                 bay=width-.485
                 holes.append((x-bay*.5,x+bay*.5,.35,2.528))
-                recessed_dining(s,d,g,x,bay,True)
+                recessed_dining(s,d,g,x,bay,True,corner=j==1)
                 boards(s,x,-.129,2.598,bay+.086,2.431,oak)
                 strip(s,x,-.116,5.037,width-.191,.085,.249,dark)
                 letters(s,word,x,-.291,3.614,width-.968,.483,'fcf9f2','866c59',.152)
@@ -989,15 +1131,7 @@ def restaurant(s,d,g,b):
             lamp(s,d,X-2.755,3.346)
             for u in (.28,L-.352):pipe(s,d,u,H-.158,-.212,dark)
         elif i==2:
-            for j in range(3):
-                X=2.795+j*4.59
-                holes.append((X-2.088,X+2.088,.35,2.528))
-                recessed_dining(s,d,g,X,4.176,False)
-                boards(s,X,-.13,2.614,4.201,2.545,'b68b68')
-            strip(s,7.46,-.194,3.112,11.451,1.691,.162,dark,FRAME)
-            letters(s,'ПИЦЦАФАБРИКА',7.462,-.423,3.434,10.649,1.025,'faf5ed','914432',.149)
-            for j in range(3):lamp(s,d,17.684+j*6.747,4.374)
-            for x in (22.613,26.618,29.97):louvre(s,d,x,-.071,2.46,1.073,.627)
+            north_restaurant(s,d,g,holes,L,H,dark)
             for u in (.28,L-.352):pipe(s,d,u,H-.189,-.212,dark)
         else:
             for x in (2.45,9.826):
@@ -1030,7 +1164,7 @@ def boards(s,x,y,z,w,h,c):
         s.panel(x,y-.003,z+j*h/n+.006,w,.012,tint(c,scale*1.092),WOOD)
 
 
-def recessed_dining(s,d,g,x,w,play):
+def recessed_dining(s,d,g,x,w,play,corner=False):
     z=.363
     recess(s,x,.349,w,2.181,-.186,.081,'47494a',FRAME)
     glazed(s,d,g,x,-.069,z,w,2.15,3,(),'44474c',CLEAR,.065)
@@ -1040,7 +1174,7 @@ def recessed_dining(s,d,g,x,w,play):
     square_frame(d,x,-.116,z+.023,w/3-.033,1.721,.031,.055,'606365')
     radiator(d,x-w*.336,.057,.442,w*.267)
     radiator(d,x+w*.335,.057,.442,w*.266)
-    dining(s,d,x,.069,.21,w+.033,2.851,3.344,play)
+    if not corner:dining(s,d,x,.069,.21,w+.033,2.851,3.344,play)
 
 
 def cladding(s,L,h,holes,c,y):
@@ -1533,8 +1667,8 @@ def market_soffit(s,d,C,gold,navy):
 
 
 def market_doors(s,d,g,C,navy):
-    # In the entrance photograph the two side exits flank fixed panes.
-    # The principal sliding pair is left of centre.
+    # Two automatic sliding pairs and two hinged exit pairs. Three fixed
+    # panes separate the sliders, with a single fixed pane near each exit.
     y=1.145
     z=.213
     dark='263d83'
@@ -1542,32 +1676,40 @@ def market_doors(s,d,g,C,navy):
     indoor(s,C,y+.013,.166,width+.082,3.551,6.151,'6b675f','646a75','858681','66635e')
     modules(s,C,y-.019,3.028,15.897,.687,navy,20,1,.016,PORCELAIN)
     glazed(s,d,g,C,y,2.394,width,.612,13,(),dark,DARK,.067)
+    spans=(2.116,1.202,2.391,4.43,2.391,1.202,2.116)
     left=C-width*.5
-    spans=(2.124,1.422,2.182,7.996,2.124)
     for j,w in enumerate(spans):
         x=left+.5*w
-        if j in (0,4):
+        n=(2,1,2,3,2,1,2)[j]
+        if j in (0,6):
             entry(s,d,g,x,y-.073,z,w,2.177,dark,False,False,DARK)
-            for sign in (-1,1):
-                d.panel(x+sign*.518,y-.099,1.158,.918,.147,'f5f3ec',LIGHT)
-                d.tube((x+sign*.51,y-.107,1.232),(x+sign*.51,y-.126,1.232),.067,dark,FRAME,12,caps=True)
-        elif j==2:
-            # Sliding leaves are recessed in their tracks. Show the second
-            # line of doors and shelf lighting through the outer glazing.
+        elif j in (2,4):
             glazed(s,d,g,x,y-.083,z,w,2.175,2,(),dark,CLEAR,.059)
-            strip(s,x,y-.151,2.288,2*w,.136,.233,'929794',ALLOY)
-            strip(d,x,y-.267,2.276,.297,.071,.092,'333c40',FRAME)
+            strip(s,x,y-.151,2.318,w*2,.082,.176,'819094',ALLOY)
+            strip(d,x,y-.267,2.306,.221,.066,.094,'252e32',FRAME)
             for sign in (-1,1):
-                d.panel(x+sign*.55,y-.103,1.203,.977,.092,'ecece7',LIGHT)
-                d.panel(x+sign*.55,y-.112,1.107,.977,.068,'e5bb44',LIGHT)
-            notice(d,x+.51,y-.136,1.592,.636,.181,'automatic')
-            strip(d,x,y-.346,.192,2.541,.019,.606,'575956')
-            s.box(x,.489,.178,2.755,1.651,.022,'4b4b49',FRAME)
-            for t in range(13):d.box(x,-.231+.119*t,.201,2.643,.027,.012,'767576',ALLOY,16)
+                u=x+sign*(w/2-.046)
+                strip(s,u,y-.154,z,.061,2.107,.039,'24539b',FRAME)
+                strip(s,x+sign*w*.25,y-.146,z,w*.488,.132,.017,'28589b',FRAME)
+            strip(d,x,y-.277,.192,w+.03,.019,.531,'686864')
         else:
-            n=1 if j==1 else 7
             glazed(s,d,g,x,y,z,w,2.184,n,(),dark,DARK,.061)
+            if j==5:
+                # The yellow stickers sit low on the fixed light.
+                for sign in (-1,1):
+                    u=x+sign*.275
+                    d.tube((u,y-.031,.817),(u,y-.041,.817),.143,'cdb34c',LIGHT,16,caps=True)
+                    for k in range(3):d.panel(u,y-.047,.783+.035*k,.19,.014,'655842',FRAME)
         left+=w
+    # Continuous inset entrance grid, twin darker strips and bright edging.
+    # All of it stays inside the existing granite walk-in slab.
+    s.box(C,-.246,.178,11.095,2.343,.018,'928d84',ALLOY,31)
+    for sign in (-1,1):
+        s.box(C+sign*1.451,-.246,.196,.482,2.333,.006,'544f4a',FRAME,16)
+        d.box(C+sign*5.534,-.246,.196,.037,2.343,.01,'79746d',ALLOY,16)
+        d.box(C,-.246+sign*1.154,.196,11.09,.04,.01,'79746d',ALLOY,16)
+    for j in range(12):d.box(C+(j-5.5)*.886,-.246,.196,.015,2.316,.006,'615f59',FRAME,16)
+    for j in range(43):d.box(C,-1.379+j*.054,.196,11.014,.011,.009,'706c64',ALLOY,16)
     # Fully modelled short interior. Lamps and aisle signs remain in the
     # base mesh when the near layer containing packets and frames is culled.
     for x in (C-6.013,C-2.981,C+.068,C+3.185,C+6.332):
@@ -1581,6 +1723,14 @@ def market_doors(s,d,g,C,navy):
     for i in range(9):
         strip(s,C+(i-4)*1.86,3.746,.179,.069,2.617,.094,'868785',ROOM)
     strip(s,C,3.731,2.761,15.342,.109,.12,'7f827c',ROOM)
+    # Interior door heads behind the two dark outer transoms. Keep
+    # straight view lines through the vestibule into the illuminated aisles.
+    for sign in (-1,1):
+        x=C+3.411*sign
+        strip(s,x,3.636,2.369,2.596,.136,.216,'4e565a',ROOM)
+        for j in (-1,0,1):
+            strip(s,x+1.172*j,3.614,.198,.061,2.198,.071,'43515b',ROOM)
+        strip(s,x,3.611,2.251,2.385,.061,.081,'43515b',ROOM)
     # Checkout and stacked goods beside the clear vestibule.
     for sign in (-1,1):
         x=C+5.528*sign
@@ -1619,6 +1769,59 @@ def market_doors(s,d,g,C,navy):
         for t in (.232,.469):
             d.tube((u,-.454,t),(u,-.454,t+.026),.286,'797c7b',ALLOY,14)
 
+
+def pickup_windows(C):
+    # Match the blue wall's horizontal tile joints to the opening heads.
+    u=(C-26.636)/33
+    return [(a*u,b*u,2.016,2.652) for a,b in ((5,9),(12,16),(20,24))]+[(26*u,31*u,.213,2.652)]
+
+
+def pickup_front(s,d,g,C,blue):
+    width=C-26.636
+    pitch=width/33
+    openings=pickup_windows(C)
+    # Keep this wall on one grid. A glazed bay takes five tile columns,
+    # then two more blue columns return to the gold section.
+    wall(s,width,3.898,'192c53',FRAME,openings,.144,-.231)
+    for i in range(33):
+        x=(i+.5)*pitch
+        for j in range(6):
+            z=.144+j*.627
+            if any(a<x<b and t<z+.314<u for a,b,t,u in openings):continue
+            s.panel(x,-.253,z+.009,pitch-.017,.61,tint(blue,.971+.008*((i*7+j*23)%8)),PORCELAIN)
+    for a,b,z,z1 in openings:
+        x=(a+b)/2
+        w=b-a
+        wide=z<1.
+        dark='243449'
+        recess(s,x,z,w,z1-z,-.256,-.08,dark,ALLOY)
+        glazed(s,d,g,x,-.129,z+.023,w-.052,z1-z-.04,3 if wide else 2,(),dark,DARK,.059)
+        sill(s,d,x,-.176,z,w-.046,'434e60')
+        indoor(s,x,-.033,.151,w+.088,3.187,3.286,'746c5c','756a60','68635e','6d6963')
+        for v in (.734,1.826,2.825):
+            strip(s,x,v,2.899,w*.511,.044,.197,'fffce3',LIGHT)
+        if wide:
+            stock(s,d,x,2.849,.177,w-.116,2.03,'food1')
+            for j in (-1,1):strip(s,x+j*w*.275,1.36,.168,.069,2.981,.106,'747676',ROOM)
+        else:
+            # A narrow strip of ceiling lights is visible above the counters.
+            strip(s,x,3.013,2.347,w*.751,.068,.162,'ffedbe',LIGHT)
+            strip(s,x,2.52,.178,w-.264,1.673,.397,'827665',ROOM)
+    for x,w,label in ((10.071,2.272,'OZON'),(13.831,4.194,'WILDBERRIES')):
+        strip(s,x,-.286,2.943,w+.097,.071,.088,'283f5c',FRAME)
+        letters(s,label,x,-.423,2.778,w,.443,'f5f4f2','354777',.153)
+    # Square violet projecting blade, matching flush tile and a direction arrow.
+    strip(s,7.518,-.583,2.728,.096,.601,.686,'a3379e',ALLOY)
+    for sign in (-1,1):
+        for j in range(5):
+            y=-.866+j*.115
+            v=7.57 if sign>0 else 7.466
+            p=[(v,y,2.751),(v,y+.029,2.751),(v,y+.198,3.303),(v,y+.169,3.303)]
+            s.face(p if sign>0 else p[::-1],'586dba',LIGHT)
+    strip(s,8.24,-.351,2.733,.626,.569,.171,'bb368f',ALLOY)
+    letters(s,'OZON',8.238,-.469,2.964,.577,.122,'fafbf8','712c7b',.043)
+    strip(s,16.381,-.306,2.793,.134,.385,.147,'ae244b',FRAME)
+    s.face([(16.337,-.381,2.957),(16.425,-.381,2.957),(16.381,-.381,3.067)],'ffdee3',LIGHT)
 
 def market(s,d,g,b):
     H=10.93
@@ -1662,7 +1865,7 @@ def market(s,d,g,b):
     # Close every return of the stepped fascia, behind the actual outer
     # joints. Leave the deep porch and upper ribbon window open.
     wall(s,L,H-.069,'454960',FRAME,[(C-7.973,C+7.973,.119,3.733),
-        (C-7.949,C+7.949,6.215,9.677)],z0=.119,depth=.082,maxsize=9)
+        (C-7.949,C+7.949,6.215,9.677),*pickup_windows(C)],z0=.119,depth=.082,maxsize=9)
     for x in (.022,L-.022):
         strip(s,x,-.109,.131,.047,6.212,.332,'b29b63',ALLOY)
         strip(s,x,-.016,6.31,.049,H-6.314,.182,'ad9561',ALLOY)
@@ -1675,7 +1878,8 @@ def market(s,d,g,b):
                     '926b24' if c==gold else '192c53')
         field(8.039,18.237,.142,3.593,navy,-.248)
         field(18.237,26.636,.144,6.183,gold,-.254)
-        field(26.636,C,.144,3.754,blue,-.253)
+        if sign<0:pickup_front(s,d,g,C,blue)
+        else:field(26.636,C,.144,3.754,blue,-.253)
         field(26.636,C,3.898,2.435,gold,-.254)
         field(31.832,C,6.333,H-6.333,gold,-.088,CASSETTE)
         field(7.914,31.832,6.333,H-6.333,blue,-.091,CASSETTE)
@@ -1708,10 +1912,6 @@ def market(s,d,g,b):
         strip(s,C+x,-.284,4.839,width+.113,.415,.081,'554936')
         letters(s,caption,C+x,-.416,4.864,width,.368,'f3f1e9','655b4e',.098)
     notice(d,C+19.679,-.312,1.934,.684,.356,'hyper_no')
-    for j in range(6):
-        u=2.074+j*2.129
-        s.box(u,-.319,2.262,1.459,.112,.486,'2d3952',FRAME)
-        d.panel(u,-.379,2.315,1.322,.342,'697a83',ALLOY)
     for j in range(19):
         x=C+(j-9)*4.817
         lamp(s,d,x,H-.115,-.04,'606562')

@@ -36,7 +36,7 @@ Touch devices use the left stick to move, the right side to look and contextual 
 
 ### Building tour
 
-Choose **Building tour** from Street references or press **B**. The arrows move through 86 viewpoints on 35 buildings. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://vpukhanov.github.io/Frunze/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
+Choose **Building tour** from Street references or press **B**. The arrows move through 91 viewpoints on 35 buildings. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://vpukhanov.github.io/Frunze/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
 
 ### From the driver's seat
 
