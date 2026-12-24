@@ -2,7 +2,7 @@
 
 [**Play in your browser**](https://frunze.pukhanov.ru/) · [Compare buildings](https://frunze.pukhanov.ru/buildings/) · [Download for offline play](https://github.com/vpukhanov/Frunze/releases/latest)
 
-**По-русски** · [Играть](https://frunze.pukhanov.ru/) · [Вид на двор с моста](https://frunze.pukhanov.ru/#windows) · [Как сменить язык](Unity/Localization.md)
+**По-русски** · [Дворы и люди](Unity/StreetLife.md) · [Ночной проспект](https://frunze.pukhanov.ru/#night) · [Играть](https://frunze.pukhanov.ru/) · [Вид на двор с моста](https://frunze.pukhanov.ru/#windows) · [Как сменить язык](Unity/Localization.md)
 
 The game starts in Russian. For English, select **Настройки → Язык → English**. The setting lasts for the current session.
 
@@ -13,6 +13,18 @@ Walk, fly or drive through **0.482 km² of Yaroslavl** around Prospekt Frunze. W
 The Unity Web player downloads about 116 MB on first launch. Use a browser with WebGL 2, give the game focus and turn a phone sideways. To play offline, extract the ZIP and open **Play Frunze.html** in a desktop browser. No sign-in is required. The game has no player accounts, Unity Cloud link or game telemetry.
 
 For Apple Silicon, see the [native Mac build guide](Unity/Mac.md). Full quality is selected on the Mac.
+
+## A day in the district
+
+Open **M → Дворы и люди** to walk to the playgrounds or find the blue kindergarten gate. **Настройки → Время суток** changes the hour. Choose **Сутки за 24 мин** to watch a whole day pass in 24 minutes. The [street life guide](Unity/StreetLife.md) explains the clock, walks and lighting in the Unity Web and Mac players.
+
+| [Morning at the kindergarten](https://frunze.pukhanov.ru/#morning-gate) | [Afternoon at Ilyinskaya 30](https://frunze.pukhanov.ru/#day-playground) |
+| --- | --- |
+| [![Families at the blue gate](Unity/Images/Gate.jpg)](https://frunze.pukhanov.ru/#morning-gate) | [![Playing ball near the swings](Unity/Images/Children.jpg)](https://frunze.pukhanov.ru/#day-playground) |
+| [Sunset over Frunze](https://frunze.pukhanov.ru/#sunset) | [Night on the avenue](https://frunze.pukhanov.ru/#night) |
+| [![Dusk over the avenue](Unity/Images/Evening.jpg)](https://frunze.pukhanov.ru/#sunset) | [![Buses arriving after dark](Unity/Images/Night.jpg)](https://frunze.pukhanov.ru/#night) |
+
+[Drive after dark](https://frunze.pukhanov.ru/#night-lot) · [Take a late bus](https://frunze.pukhanov.ru/#night-ride) · [Check the entrance at Frunze 51](https://frunze.pukhanov.ru/#night-view=entry51) · [Look across the courtyard at 23:00](https://frunze.pukhanov.ru/#night-windows)
 
 ## Start exploring
 

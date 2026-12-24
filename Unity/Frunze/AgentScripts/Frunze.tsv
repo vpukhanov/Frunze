@@ -406,3 +406,27 @@ enter.estate	Drive estate	В универсал	Take the driving seat in this ty
 enter.liftback	Drive liftback	В лифтбек	Take the driving seat in this type of vehicle
 enter.car	Drive distant car	В машину	Take the driving seat in this type of vehicle
 enter.far	Drive distant wagon	В универсал	Take the driving seat in this type of vehicle
+clock.night	Night	Ночь	Clock in the time-of-day settings
+clock.cycle	Day in 24 min	Сутки за 24 мин	Toggle automatic time. Off by default. One full day takes 24 real minutes.
+district.base	Landmarks	Ориентиры	District map categories
+district.life	Courtyards & life	Дворы и люди	District map categories
+outing.playground	Ilyinskaya slide	Горка на Ильинской	Neighbourhood destinations in the district map
+outing.playground.detail	No. 30 · Ball games in the afternoon	Дом 30 · Днём здесь играют в мяч	Neighbourhood destinations in the district map
+outing.swings	Frunze swings	Качели у Фрунзе, 51	Neighbourhood destinations in the district map
+outing.swings.detail	No. 51 · Benches beside the play area	Скамейки у детской площадки	Neighbourhood destinations in the district map
+outing.eastyard	East playground	Восточный двор	Neighbourhood destinations in the district map
+outing.eastyard.detail	Follow the path beside the open field	Тропинка вдоль поля к детской площадке	Neighbourhood destinations in the district map
+outing.nursery	Kindergarten	Детский сад	Neighbourhood destinations in the district map
+outing.nursery.detail	Northern playground · Follow the fence	Северная площадка у ограды	Neighbourhood destinations in the district map
+outing.gate	The blue gate	Синие ворота	Neighbourhood destinations in the district map
+outing.gate.detail	Families arrive in the morning	По утрам сюда приходят с детьми	Neighbourhood destinations in the district map
+outing.parcels	Parcel pickup	Пункт выдачи	Neighbourhood destinations in the district map
+outing.parcels.detail	Leskova · Collecting parcels after work	Улица Лескова · За посылками после работы	Neighbourhood destinations in the district map
+outing.shopping	Corner shop	Магазин у дома	Neighbourhood destinations in the district map
+outing.shopping.detail	Walk to the shops from Frunze 53	Пешком за покупками от Фрунзе, 53	Neighbourhood destinations in the district map
+outing.cafe	Avenue bench	Скамейка у кафе	Neighbourhood destinations in the district map
+outing.cafe.detail	Stop here for a break at lunchtime	Здесь отдыхают в обеденный перерыв	Neighbourhood destinations in the district map
+outing.shelter	Dyadkovo shelter	У остановки «Дядьково»	Neighbourhood destinations in the district map
+outing.shelter.detail	Watch departures or board a bus	Посмотрите на автобусы или садитесь в салон	Neighbourhood destinations in the district map
+outing.citybound	Towards the centre	В сторону центра	Neighbourhood destinations in the district map
+outing.citybound.detail	Leskova · Late buses and shop lights	Улица Лескова · Вечерние рейсы и витрины	Neighbourhood destinations in the district map

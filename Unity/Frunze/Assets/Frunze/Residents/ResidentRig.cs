@@ -7,7 +7,7 @@ namespace Frunze
 {
     /// <summary>One pooled renderer per nearby resident. Joints use flat, root-relative
     /// skin matrices so a planted foot can be solved independently of the spine.</summary>
-    internal sealed class ResidentRig
+    internal sealed partial class ResidentRig
     {
         public static float StrideLength(float angle)=>Lerp(1.30f,.49f,Abs(Sin(angle*Deg2Rad)));
         readonly Transform root;
@@ -193,23 +193,37 @@ namespace Frunze
             Bone(Joint.Foot+i,new Vector3(0,Ankle,z),foot.ankle,foot.shoe);
         }
 
-        void Arm(int i,float shoulder,Vector3 chest,Quaternion spine,float swing,float motion,float talk,float time,bool satchel,float watch)
+        void Arm(int i,float shoulder,Vector3 chest,Quaternion spine,float swing,float motion,float talk,float time,bool satchel,float watch,ResidentRoutine trip)
         {
             int s=i*2-1;
+            float carry=trip?.bag??0;
             var bind=new Vector3(0,1.435f,s*shoulder);
             var start=chest+spine*(bind-Chest);
             // A bag restricts the ipsilateral arm. Relax the elbow and wrist
             // independently at the backswing. A speaker lifts one forearm.
-            float gesture=i==0 ? talk : 0;
-            if(i==0)watch=0;
+            float gesture=i==0 ? talk*(1-carry) : 0;
+            if(i==0)watch=0;else carry=0;
             float clearance=satchel && s==1 ? 6 : 0;
             float arc=motion*(clearance>0?9:18)*s*swing;
-            float angle=-6+arc+gesture*23+watch*25+2*Sin(time)*s*(1-motion);
-            var upper=spine*Quaternion.Euler(-s*(2+clearance),0,angle);
+            float angle=-6+arc*(1-.73f*carry)+gesture*23+watch*25+2*Sin(time)*s*(1-motion);
+            var upper=spine*Quaternion.Euler(-s*(2+clearance+9*carry),0,angle);
             var elbow=new Vector3(0,1.13f,s*(shoulder+.038f));
             var bend=start+upper*(elbow-bind);
             var fore=upper*Quaternion.Euler(0,gesture*-27+watch*56,
                 14+5*s*swing*motion+gesture*(57+8*Sin(time*4))+watch*93)*Quaternion.AngleAxis(watch*88,Vector3.up);
+            if(i==0 && trip!=null && trip.HasBall)
+            {
+                // Dip before release, cushion the catch. The forearm turns
+                // palm up while the other arm continues to counter-swing.
+                float t=trip.Toss;
+                float lift=SmoothStep(0,1,(t+.226f)/.226f)*SmoothStep(0,1,(ResidentRoutine.Flight+.204f-t)/.204f);
+                float dip=SmoothStep(0,1,1-Abs(t+.22f)/.23f)+
+                          SmoothStep(0,1,1-Abs(t-ResidentRoutine.Flight-.24f)/.24f);
+                upper=spine*Quaternion.Euler(6,0,3+lift*13-dip*9-4*swing*motion);
+                fore=upper*Quaternion.Euler(0,-9,75+lift*9-dip*8)*Quaternion.AngleAxis(-87,Vector3.up);
+                bend=start+upper*(elbow-bind);
+                gesture=0;
+            }
             var wrist=new Vector3(0,.868f,elbow.z);
             var end=bend+fore*(wrist-elbow);
             var hand=fore*Quaternion.Euler(gesture*43,s*8,-6+gesture*12-watch*11);
@@ -230,7 +244,7 @@ namespace Frunze
             if(body.sharedMesh!=mesh)
             {
                 body.sharedMesh=mesh;
-                body.localBounds=new Bounds(new Vector3(0,.9f,0),new Vector3(1.65f,2.2f,1.45f));
+                body.localBounds=new Bounds(new Vector3(-.13f,.9f,0),new Vector3(2.12f,2.2f,1.45f));
             }
             body.enabled=true;
             Quaternion turn=Quaternion.Euler(0,w.yaw,0);
@@ -267,6 +281,16 @@ namespace Frunze
             Bone(Joint.Chest,Chest,chest,spine);
             var gaze=Quaternion.Euler(1.6f*shift,Lerp(look,-11,watch)+2*Sin(time*1.13f),
                 -2+breath+talk*3*Sin(time*4)-watch*29);
+            if(w.routine?.companion!=null)
+            {
+                float nod=SmoothStep(0,1,(Abs(look)-16)/20);
+                float difference=w.routine.companion.scale-size;
+                if(w.routine.resting && w.routine.Goal.kind==Visit.Play && w.routine.companion.routine.HasBall)
+                    nod=1-Clamp01(w.routine.companion.routine.Height*.78f);
+                gaze*=Quaternion.Euler(0,0,Clamp(75*difference,-22,23)*nod);
+            }
+            if(w.routine!=null && w.routine.HasBall)
+                gaze*=Quaternion.Euler(0,0,w.routine.Height*42-(w.routine.resting?12:0));
             var neck=chest+spine*(Neck-Chest);
             Bone(Joint.Head,Neck,neck,gaze);
 
@@ -274,9 +298,9 @@ namespace Frunze
             // prevents simultaneous blinks. Only the speaker articulates.
             float blink=Repeat(time,3.67f+style*.17f);
             float open=blink<.08f?SmoothStep(1,.1f,blink/.08f):SmoothStep(.1f,1,(blink-.08f)/.12f);
-            Expression(Joint.Eyes,1.626f,open,neck,gaze);
-            Expression(Joint.Mouth,1.567f,1+talk*1.45f*Abs(Sin(11*time)),neck,gaze);
-            for(int i=0;i<2;i++)Arm(i,ResidentMesh.Shoulder(style),chest,spine,Cos(t-.29f),motion,talk,time,style==1||style==5,watch);
+            Expression(Joint.Eyes,ResidentMesh.FaceHeight(style,1.626f),open,neck,gaze);
+            Expression(Joint.Mouth,ResidentMesh.FaceHeight(style,1.567f),1+talk*1.45f*Abs(Sin(11*time)),neck,gaze);
+            for(int i=0;i<2;i++)Arm(i,ResidentMesh.Shoulder(style),chest,spine,Cos(t-.29f),motion,talk,time,style==1||style==5,watch,w.routine);
         }
 
         // First sidestep across the aisle, then shift weight back into the

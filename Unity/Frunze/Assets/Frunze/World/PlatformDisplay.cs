@@ -115,15 +115,14 @@ namespace Frunze
             dirty=false;
         }
 
-        public void Show(Traffic flow,Vector2 eye,float seconds,int period,Material material)
+        public void Show(Traffic flow,Vector2 eye,float seconds,int minutes,Material material)
         {
             if((eye-station.shelter).sqrMagnitude>55*55)return;
             if(!mesh)Create();
             if(stamp<0 || seconds<stamp || seconds-stamp>=.2f)
             {
                 stamp=seconds;
-                int start=period==0?9:period==1?14:18;
-                Update(flow.Forecast(station),60*start+FloorToInt(seconds/60));
+                Update(flow.Forecast(station),minutes);
             }
             var settings=new RenderParams(material)
             {

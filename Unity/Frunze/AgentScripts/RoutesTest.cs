@@ -13,8 +13,8 @@ public static class RoutesTest
         var line=new List<Vector2>();
         int links=0, pairs=0;
         float distance=0, drift=0;
-        foreach(var a in d.Data.landmarks)
-        foreach(var b in d.Data.landmarks)
+        foreach(var a in d.Data.Destinations)
+        foreach(var b in d.Data.Destinations)
         {
             if(a==b)continue;
             if(!graph.Pin(b.Point,out var to) || !graph.Path(a.Point,to,line) || line.Count<2 ||

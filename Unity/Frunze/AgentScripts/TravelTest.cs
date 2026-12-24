@@ -22,20 +22,38 @@ public static class TravelTest
             button.onClick.Invoke();
             clicks++;
         }
-        Require(h.stops.Length==data.landmarks.Length && h.stops.Length==h.pins.Length && h.shots.Length==data.views.Length,"Stale map");
+        Require(h.mapGroups.Length==2 && h.stops.Length==data.Destinations.Length && h.stops.Length==h.pins.Length && h.shots.Length==data.views.Length,"Stale map");
         g.Restart();
         for(int i=0;i<h.stops.Length;i++)
         {
             g.Show(Page.Map);
+            bool outing=i>=data.landmarks.Length;
+            int start=outing?data.landmarks.Length:0,count=outing?Outings.Places.Length:data.landmarks.Length;
+            if(i==start)Click(h.mapGroups[outing?1:0]);
+            Require(h.stops.Count(s=>s.isActiveAndEnabled)==count && h.pins.Count(s=>s.isActiveAndEnabled)==count,"Map layers");
             Click(h.pins[i]);
             Require(h.SelectedStop==i,"Map symbol "+i);
-            Click(h.stops[(i+1)%h.stops.Length]);
-            Require(h.SelectedStop==(i+1)%h.stops.Length,"Map row");
+            int next=start+(i+1-start)%count;
+            Click(h.stops[next]);
+            Require(h.SelectedStop==next,"Map row");
             Click(h.stops[i]);
             Click(h.travelAction);
-            Require(g.Exploring && Vector2.Distance(g.Player.Point,data.landmarks[i].Point)<.01f,"Travel "+i);
+            var destination=data.Destinations[i];
+            float drift=Vector2.Distance(g.Player.Point,destination.Point);
+            Require(g.Exploring && drift<.01f,"Travel "+i+" "+destination.name+" drift "+drift+" at "+g.Player.Point);
+            if(outing)
+            {
+                g.VisitMap("night-"+destination.kind);
+                Require(g.Player.OnGround && g.district.LocalHour==23 && Vector2.Distance(g.Player.Point,destination.Point)<.01f,"Outing link "+i);
+            }
         }
+        g.VisitMap("night");
+        Require(g.Player.Flight==Pack.Hover && g.district.Night>.9f,"Night overview");
+        g.VisitMap("day");
+        Require(g.district.LocalHour==14,"Day overview");
+        g.Travel(data.Destinations[^1]);
         g.Show(Page.Map);
+        Click(h.mapGroups[0]);
         Click(h.stops[8]);
         Click(h.routeAction);
         Require(g.Guide.Active && g.Guide.Name==data.landmarks[8].name && g.Guide.Length>50,"Walking guidance");

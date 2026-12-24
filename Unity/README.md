@@ -39,6 +39,14 @@ The [native Mac build](Mac.md) opens at Full quality. The Web player uses the sa
 
 Touch devices use the left stick to move, the right side to look and contextual buttons for the current activity. On a small screen, use landscape orientation. Press the map to set a pin. On foot the guide follows streets and paths. A bearing guides flight and driving. The district has a hard playable edge. The jetpack can cross the river and land on the banks, bridge or a suitable roof.
 
+### Courtyards and time of day
+
+Open **M → Courtyards & life** for ten neighbourhood destinations. Choose **Landmarks** for the original map list. A destination works with both **Route here** and **Go here**. In **Settings → Time of day**, choose the hour or enable **Day in 24 min**. The clock on the compass cycles presets when the pointer is free.
+
+The [street life guide](StreetLife.md) includes morning, day, evening and night walks, what to look for and how to rebuild the routes and lamps.
+
+[![Frunze Avenue after dark](Images/Night.jpg)](https://frunze.pukhanov.ru/#night)
+
 ### Building tour
 
 Choose **Building tour** from Street references or press **B**. The arrows move through 101 viewpoints on 40 building footprints. Look around and move freely. The small camera on the tour bar returns you to the selected spot. Use **×** or press **B** again to dismiss the bar. Roof and upper-floor stops start the jetpack in hover. A [comparison](https://frunze.pukhanov.ru/buildings/#parcel49) opens at the same address through **Play this view**. Add a fragment such as `#view=parcel49` to a game link to start there directly.
@@ -100,7 +108,7 @@ python3 tools/offline.py --site ../FrunzePages --out "../Play Frunze.html"
 
 ## Rebuilding the scene
 
-Use the Editor in **Edit mode** with the saved Frunze scene open. Save intentional manual edits before running the generators. Run only the steps needed for the change. Terrain, vehicle packet or source mesh changes start at the [shared rebuild instructions](../README.md#toolchain). The base scene generator runs before the architectural installer.
+Use the Editor in **Edit mode** with the saved Frunze scene open. See [the courtyard kit](../tools/courtyards/README.md) for Blender regeneration and [pedestrian routes](StreetLife.md#how-the-systems-fit-together) for route rebaking. Save intentional manual edits before running the generators. Run only the steps needed for the change. Terrain, vehicle packet or source mesh changes start at the [shared rebuild instructions](../README.md#toolchain). The base scene generator runs before the architectural installer.
 
 ```sh
 cd Unity/Frunze
@@ -115,6 +123,8 @@ run_scene_tool InputBindings Apply
 run_scene_tool BuildWorld Apply
 run_scene_tool InstallArchitecture Apply
 run_scene_tool VehicleMaterials Apply
+run_scene_tool CourtyardMaterial Apply
+run_scene_tool LampTest Bake
 run_scene_tool ArchitectureTest Run
 run_scene_tool ArchitectureTest Entries
 run_scene_tool ArchitectureTest Shops

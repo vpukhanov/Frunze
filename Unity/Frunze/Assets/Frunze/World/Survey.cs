@@ -17,6 +17,8 @@ namespace Frunze
         public Building[] buildings;
         public Group[] groups;
         public Stop[] landmarks, views;
+        [NonSerialized] Stop[] destinations;
+        public Stop[] Destinations=>destinations??=Outings.With(landmarks);
         public Departure[] departures;
 
         [Serializable] public class Departure

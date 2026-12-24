@@ -200,6 +200,8 @@ half4 ArchitectureColor(Interpolator i) : SV_Target
     ambient+=float3(.073,.083,.101)*bounceWall;
     ambient+=float3(.062,.047,.032)*bounceWall*(1.-smoothstep(.48,5.9,alt));
     float3 light=ambient*contact+sunny*(diffuse*.612*vis)*lerp(.74,1.,contact);
+    light=NightLevel(p,alt,n,light,contact,vis,sun);
+    sunny=EveningSun(sunny);
     if(window) c=Glazing(p,n,eye,uv,c,light,sunny,sun,vis,dist,k==12,station);
     else{
         if(k==45 || k==46 || k==59) {
@@ -207,6 +209,7 @@ half4 ArchitectureColor(Interpolator i) : SV_Target
             // Soft shop lighting complements the offline contact bake.
             float interior=.546+.194*up+.102*lambert*vis+.094*max(0.,dot(n,float3(.51,.16,-.81)));
             light=interior*float3(1.071,1.015,.939);
+            light+=_FrunzeClock.x*float3(.26,.21,.175);
         }
         if(k==44) {
             // The lower half of the plates carries backlit shelf artwork.
@@ -222,11 +225,13 @@ half4 ArchitectureColor(Interpolator i) : SV_Target
             float3 b=lerp(float3(.237,.225,.209),float3(.611,.701,.823),horizon);
             b+=sunny*(.376*pow(saturate(dot(sun,r)),4.5)*vis);
             float sheen=k==49?.188:k==58?.065:k==48?.125:.094;
+            b*=lerp(float3(1.,1.,1.),float3(.161,.195,.269),_FrunzeNight);
             c=lerp(c,b,(sheen+.148*rim)*contact);
-            c+=.094*i.tint*(1.-vis*lambert);
+            c+=.094*i.tint*(1.-vis*lambert)*(1.-.82*_FrunzeNight);
         }
-        if(k==56)c=max(c,i.tint*1.02);
-        if(k==16)c=max(c,i.tint*.94);
+        if(k==56)c=max(c,i.tint*(1.02+.22*_FrunzeClock.x));
+        if(k==16)c=max(c,i.tint*(.94+.51*_FrunzeClock.x));
+        if(k==11)c+=.44*_FrunzeClock.x*i.tint*gray(c);
         if(k==35){
             // Diffuse bounce under entry canopies. The metal sits deep
             // within the frame and gets very little direct sun.
@@ -238,11 +243,11 @@ half4 ArchitectureColor(Interpolator i) : SV_Target
             c+=roughGloss*vis*sunny*pow(saturate(dot(n,h)),k==33 || k==49 || k==54 || k==48?86.:26.);
         }
     }
-    c=(c-.33)*1.052+.33;
+    c+=(c-.33)*lerp(.052,.014,_FrunzeNight);
     float distanceFog=1.-exp(-pow(max(0.,dist*_Haze),1.43));
     float forward=pow(max(dot(-eye,sun),0.),4.);
     float3 fog=lerp(float3(.724,.802,.858),float3(1.,.904,.727),forward*.94);
-    c=lerp(c,fog,saturate(distanceFog*(.94+.28*forward)));
+    c=lerp(c,EveningFog(fog),saturate(distanceFog*(.94+.28*forward)));
     c+=sunny*pow(max(.0,dot(-eye,sun)),12.)*.085*_Warmth;
     return half4(FrunzeRadiance(c),1.);
 }

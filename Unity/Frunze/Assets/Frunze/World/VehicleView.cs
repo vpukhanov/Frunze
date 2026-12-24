@@ -17,6 +17,8 @@ namespace Frunze
         readonly Mesh shade;
         readonly StreetBatch ground;
         readonly Material paint,glazing,shadeMaterial;
+        MotorLights headlights;
+        public MotorLights Beams { get; private set; }
         public readonly BusBody Coach;
         public Material Signage=>paint;
         TransitStop driverStop;
@@ -71,8 +73,10 @@ namespace Frunze
             }
         }
 
-        public void Begin(float altitude,bool fine,bool showPeople,Driving drive)
+        public void Begin(float altitude,bool fine,bool showPeople,Driving drive,Vector2 eye,bool illuminate)
         {
+            Beams=illuminate ? (headlights??=new MotorLights()) : null;
+            Beams?.Begin(eye);
             paint.SetVector(Readings,drive?.Instruments??default);
             Mirrors(drive,fine);
             occupied=showPeople;
@@ -104,6 +108,7 @@ namespace Frunze
         public bool Add(VehicleSpec spec,in Matrix4x4 transform,Vector4 tint,Vector4 motor,float d,bool driver=false,float opening=0,bool inside=false,float speed=0)
         {
             Contact(spec,transform,d);
+            if(driver)Beams?.Add(spec,transform,motor.w>.875f,motor.w<-.7f,true);
             if(spec.Bus)
             {
                 if(d>BusBody.DetailRange*BusBody.DetailRange && !driver)return false;
@@ -130,6 +135,7 @@ namespace Frunze
                 m.SetFloat(Haze,source.GetFloat(Haze));
                 m.SetFloat(Detail,source.GetFloat(Detail));
             }
+            Beams?.Submit();
             UpdateLighting(paint);
             UpdateLighting(glazing);
             ground.Submit(shadeMaterial);
@@ -152,6 +158,7 @@ namespace Frunze
                 else Object.DestroyImmediate(item);
             }
             foreach(var model in people)Release(model);
+            headlights?.Dispose();
             Release(shade);
             Release(paint);
             Release(glazing);

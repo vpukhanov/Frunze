@@ -80,7 +80,8 @@ else createUnityInstance(canvas,{
   }
   function visit(){
     const fragment=location.hash.slice(1);
-    if(fragment.length<=96&&/^(drive|lot|shinko|bus|ride|ride-back|leskova|bridge|windows|workshop|court|frunze53|residents|view=[a-z0-9]{1,30}|review=[0-9.,-]+)$/.test(fragment))
+    const target=fragment.replace(/^(?:dawn|morning|day|sunset|night)(?:-|$)/,'');
+    if(fragment.length>0&&fragment.length<=96&&(!target||/^(drive|lot|shinko|bus|ride|ride-back|leskova|bridge|windows|workshop|court|frunze53|residents|avenue|playground|swings|eastyard|nursery|gate|parcels|shopping|cafe|shelter|citybound|view=[a-z0-9]{1,30}|review=[0-9.,-]+)$/.test(target)))
       player.SendMessage("Exploration","VisitMap",fragment);
   }
   addEventListener("hashchange",visit);

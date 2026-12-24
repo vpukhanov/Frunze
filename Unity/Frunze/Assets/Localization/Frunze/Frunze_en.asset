@@ -424,6 +424,30 @@ MonoBehaviour:
   - rid: 7764591137423622421
   - rid: 7764591137423622422
   - rid: 7764591137423622423
+  - rid: 7764591137423622434
+  - rid: 7764591137423622435
+  - rid: 7764591137423622481
+  - rid: 7764591137423622482
+  - rid: 7764591137423622483
+  - rid: 7764591137423622484
+  - rid: 7764591137423622485
+  - rid: 7764591137423622486
+  - rid: 7764591137423622487
+  - rid: 7764591137423622488
+  - rid: 7764591137423622489
+  - rid: 7764591137423622490
+  - rid: 7764591137423622491
+  - rid: 7764591137423622492
+  - rid: 7764591137423622493
+  - rid: 7764591137423622494
+  - rid: 7764591137423622495
+  - rid: 7764591137423622496
+  - rid: 7764591137423622497
+  - rid: 7764591137423622498
+  - rid: 7764591137423622499
+  - rid: 7764591137423622500
+  - rid: 7764591137423622501
+  - rid: 7764591137423622502
   references:
     version: 2
     RefIds:
@@ -3278,3 +3302,171 @@ MonoBehaviour:
         m_Metadata:
           m_Items: []
         m_Value: Drive distant wagon
+    - rid: 7764591137423622434
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12725011726336
+        m_Metadata:
+          m_Items: []
+        m_Value: Night
+    - rid: 7764591137423622435
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 12725015920640
+        m_Metadata:
+          m_Items: []
+        m_Value: Day in 24 min
+    - rid: 7764591137423622481
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458533019648
+        m_Metadata:
+          m_Items: []
+        m_Value: Landmarks
+    - rid: 7764591137423622482
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213952
+        m_Metadata:
+          m_Items: []
+        m_Value: Courtyards & life
+    - rid: 7764591137423622483
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213953
+        m_Metadata:
+          m_Items: []
+        m_Value: Ilyinskaya slide
+    - rid: 7764591137423622484
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213954
+        m_Metadata:
+          m_Items: []
+        m_Value: "No. 30 \xB7 Ball games in the afternoon"
+    - rid: 7764591137423622485
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213955
+        m_Metadata:
+          m_Items: []
+        m_Value: Frunze swings
+    - rid: 7764591137423622486
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213956
+        m_Metadata:
+          m_Items: []
+        m_Value: "No. 51 \xB7 Benches beside the play area"
+    - rid: 7764591137423622487
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213957
+        m_Metadata:
+          m_Items: []
+        m_Value: East playground
+    - rid: 7764591137423622488
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213958
+        m_Metadata:
+          m_Items: []
+        m_Value: Follow the path beside the open field
+    - rid: 7764591137423622489
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213959
+        m_Metadata:
+          m_Items: []
+        m_Value: Kindergarten
+    - rid: 7764591137423622490
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213960
+        m_Metadata:
+          m_Items: []
+        m_Value: "Northern playground \xB7 Follow the fence"
+    - rid: 7764591137423622491
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213961
+        m_Metadata:
+          m_Items: []
+        m_Value: The blue gate
+    - rid: 7764591137423622492
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213962
+        m_Metadata:
+          m_Items: []
+        m_Value: Families arrive in the morning
+    - rid: 7764591137423622493
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213963
+        m_Metadata:
+          m_Items: []
+        m_Value: Parcel pickup
+    - rid: 7764591137423622494
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213964
+        m_Metadata:
+          m_Items: []
+        m_Value: "Leskova \xB7 Collecting parcels after work"
+    - rid: 7764591137423622495
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213965
+        m_Metadata:
+          m_Items: []
+        m_Value: Corner shop
+    - rid: 7764591137423622496
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213966
+        m_Metadata:
+          m_Items: []
+        m_Value: Walk to the shops from Frunze 53
+    - rid: 7764591137423622497
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213967
+        m_Metadata:
+          m_Items: []
+        m_Value: Avenue bench
+    - rid: 7764591137423622498
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213968
+        m_Metadata:
+          m_Items: []
+        m_Value: Stop here for a break at lunchtime
+    - rid: 7764591137423622499
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213969
+        m_Metadata:
+          m_Items: []
+        m_Value: Dyadkovo shelter
+    - rid: 7764591137423622500
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213970
+        m_Metadata:
+          m_Items: []
+        m_Value: Watch departures or board a bus
+    - rid: 7764591137423622501
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213971
+        m_Metadata:
+          m_Items: []
+        m_Value: Towards the centre
+    - rid: 7764591137423622502
+      type: {class: StringEntry, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_KeyId: 18458537213972
+        m_Metadata:
+          m_Items: []
+        m_Value: "Leskova \xB7 Late buses and shop lights"

@@ -2,7 +2,7 @@
 
 The player starts in Russian. Choose **Настройки → Язык → English** to follow the English labels below. **Максимальная** is the full quality preset.
 
-Open **Frunze.app** on the Mac that built it. The native player starts at **Full quality**. Select the full-screen icon in the top right to fill the display. Open **Settings → Street detail** to switch between **Full quality** and **Balanced** during a walk. Try **Morning** and **Evening** from the same spot to compare shadows.
+Open **Frunze.app** on the Mac that built it. The native player starts at **Full quality**. Select the full-screen icon in the top right to fill the display. Open **Settings → Street detail** to switch between **Full quality** and **Balanced** during a walk. Use **Settings → Time of day** to compare morning and night, or start **Day in 24 min** and watch the light change on your walk.
 
 | [Leskova Street](Images/MacLeskova.jpg) | [Above the junction](Images/MacAerial.jpg) |
 | --- | --- |
@@ -11,6 +11,7 @@ Open **Frunze.app** on the Mac that built it. The native player starts at **Full
 ## First walk
 
 * **Walk.** Choose **Start exploring**. Use **WASD**, drag to look, and hold **Shift** to run. **M** opens the map.
+* **Visit a courtyard.** Choose **M → Courtyards & life**, then select a [destination and time](StreetLife.md). Watch families at the gate at 08:00 and compare the same walk after sunset.
 * **Inspect the buildings.** On foot press **B**, then **[** or **]** to change views. **H** hides the interface. **V** opens the street references.
 * **Fly.** Press **J**, hold **Space** to climb or **Q** to descend, and hold **Shift** to boost. Press **J** again to land.
 * **Drive.** Choose **Drive**, press **E** beside the car and **T** to find the way out. Use **C** for the driver's view, **S** to brake or reverse, and **E** to step outside.
@@ -41,7 +42,7 @@ Both modes support HDR rendering and a 960 × 320 rear camera for mirrors and re
 
 ### Native player checks
 
-The 1.6.0 test player ran on an M3 Ultra using Metal. At 2484 × 1702 the scale was 1.24×. The scene used 4× MSAA, the 8192 px shadow atlas and a 60 fps cap. Across short 3.2-second samples in the avenue, at several entrances, in the car, aboard the bus and above the district, the player measured 59.4–60.0 fps. The 95th percentile frame time in those views was at most 17.4 ms. These samples describe one machine and window size. They do not measure sustained performance on other Macs or at higher resolutions.
+The 1.7.0 test player ran on an M3 Ultra using Metal. At 2484 × 1702, Full quality used an internal scale of 1.24×, 4× MSAA, high SMAA, HDR and the 8192 px shadow atlas. Each of 28 Full quality views was sampled for 3.2 seconds after settling. The samples ranged from 59.4 to 60.0 fps under a 60 fps cap. The largest 95th percentile frame time was 17.2 ms, aboard the night bus. Checks included the title, the four playgrounds, the map, the restored windows, sunset, headlights, apartment and shop lighting, and both bus rides. An additional Balanced sample at Leskova measured 59.7 fps. These short samples describe one machine at one window size.
 
 The [Mac graphics code](Frunze/Assets/Frunze/Play/DesktopQuality.cs) uses a runtime volume to reconstruct normals from the district's depth pass. Tests at Frunze 51 showed no change in contact shadows with the default depth-and-normals source. The depth source shaded the door surround, treads and underside of the awning. A radius of 0.30 m and intensity of 0.30 keep the existing model shading visible. Window glass draws afterwards. The sun, ambient palette, [afternoon look](Design.md) and Web renderer are unchanged by this setting.
 
@@ -49,8 +50,8 @@ The [Mac graphics code](Frunze/Assets/Frunze/Play/DesktopQuality.cs) uses a runt
 | --- | --- |
 | ![Tiled steps and door surround beneath the awning](Images/MacPorch.jpg) | ![Shop fascias, signs and entrance at the corner](Images/MacShoppingCentre.jpg) |
 
-All four images are full-size JPEG copies of native player captures. Follow the links to inspect individual frames.
+The images above are full-size JPEG copies of native player captures. Follow the links to inspect individual frames.
 
-The release build excludes the test recorder. The clean app and a freshly extracted copy passed signature checks. The release executable initialized Metal and shut down cleanly during its launch test. See [gameplay and Web checks](Verification.md) for the rest of the verification.
+The release build excludes the test recorder. The clean app and a freshly extracted copy passed signature checks. The release executable initialized Metal with no error records during a muted launch test. The test flag only affects that invocation. See [gameplay and Web checks](Verification.md) for the rest of the verification.
 
 Technical references include [Unity macOS player settings](https://docs.unity3d.com/6000.7/Documentation/Manual/PlayerSettings-macOS.html), [URP quality controls](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.7/api/UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset.html), [anti-aliasing](https://docs.unity3d.com/6000.7/Documentation/Manual/urp/anti-aliasing.html) and [screen-space ambient occlusion](https://docs.unity3d.com/6000.7/Documentation/Manual/urp/ssao-renderer-feature-reference.html).

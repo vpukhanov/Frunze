@@ -2,6 +2,7 @@
 #define FRUNZE_VEHICLE_FINISH
 #include "../../DistrictVertex.hlsl"
 #include "../../Atmosphere.hlsl"
+#include "../../StreetLighting.hlsl"
 
 TEXTURE2D_ARRAY(_Views); SAMPLER(sampler_Views);
 #ifndef MOTOR_WINDOW
@@ -50,9 +51,17 @@ Interpolator VehicleVertex(Vertex input)
         }
         p=hub+off;
     }
+    // The parked fleet and moving cars share meshes. Only a running
+    // vehicle has drive, brake or reverse state in its motor vector.
+    if(_FrunzeClock.x>.001 && abs(motor.w)>.1) {
+        if(k==85){k=80;o.tint=lerp(o.tint,float3(.894,.053,.018),_FrunzeClock.x);}
+        if(k==82 && p.x>.8 && o.tint.r>.57 && o.tint.g>.56) {
+            k=80;o.tint=lerp(o.tint,float3(1.32,1.359,1.38),_FrunzeClock.x);
+        }
+    }
     if(k==78 && motor.w>.875){k=80;o.tint=float3(1.37,.146,.077);}
     if(k==79 && motor.w<-.7){k=80;o.tint=float3(1.27,1.23,1.117);}
-    if(k==80 && motor.w==0)o.tint*=.64;
+    if(k==80 && motor.w==0)o.tint*=.64-.482*_FrunzeClock.x;
     if(k==88 || k==91)
     {
         // Rotate the complete steering wheel around its inclined shaft.
@@ -146,7 +155,7 @@ float3 VehicleEnvironment(float3 ray,float3 world,float lod)
 {
     float3 sky=SkyRadiance(ray);
     float ground=1.-smoothstep(-.29,.035,ray.z);
-    float3 reflected=lerp(sky,float3(.252,.263,.256),ground);
+    float3 reflected=lerp(sky,float3(.252,.263,.256)*(1.-.773*_FrunzeNight),ground);
     float coverage=1.-smoothstep(.295,.449,abs(ray.z));
     if(coverage>.001 && _Detail>.4)
     {
@@ -166,6 +175,7 @@ float3 VehicleEnvironment(float3 ray,float3 world,float lod)
             float4 high=HorizonBand(ray,axis,bank+1.,lod+.2);
             view=lerp(view,lerp(low,high,weight),yard);
         }
+        view.rgb*=lerp(float3(1.,1.,1.),float3(.19,.234,.302),_FrunzeNight);
         float3 through=view.rgb*lerp(float3(.88,.97,1.05),float3(1.04,.934,.815),saturate(_Warmth-.48))+
                        reflected*(1.-view.a);
         reflected=lerp(reflected,through,coverage*.958);
@@ -187,6 +197,7 @@ half4 MotorColor(Interpolator input) : SV_Target
     float cosV=saturate(dot(n,v));
     float rim=pow(1.-cosV,4.);
     float3 daylight=lerp(float3(.91,.966,1.054),float3(1.127,1.013,.863),_Warmth);
+    daylight=EveningSun(daylight);
     float3 c=input.tint;
     float alpha=1.;
     #if defined(MOTOR_WINDOW)
@@ -199,6 +210,7 @@ half4 MotorColor(Interpolator input) : SV_Target
             print.a*=step(0.,dot(input.normalWS,_WorldSpaceCameraPos-pos));
             float3 sky=VehicleEnvironment(r,pos.xzy,1.1);
             float3 vinyl=lerp(print.rgb*(.672+.226*saturate(dot(n,sun))),sky,.072+.24*rim);
+            vinyl=lerp(vinyl,vinyl*(.4+StreetIrradiance(pos.xz,1.37,n)*.44),_FrunzeNight);
             return half4(FrunzeRadiance(vinyl),print.a);
         }
         if(k==90)
@@ -226,6 +238,7 @@ half4 MotorColor(Interpolator input) : SV_Target
         float3 soft=lerp(float3(.341,.353,.366),float3(.724,.773,.83),n.z*.5+.5);
         float bright=visibility*sqrt(saturate(dot(n,sun)));
         float3 lighting=soft+.451*daylight*bright;
+        lighting=NightLevel(pos.xzy,1.2,n,lighting,1.,visibility,sun);
         if(k==93)c=MirrorImage(input.uv);
         else if(k==94)c=RearDisplay(input.uv);
         else if(k==89)c=Cluster(input.uv,input.tint.x);
@@ -268,7 +281,7 @@ half4 MotorColor(Interpolator input) : SV_Target
             c=SAMPLE_TEXTURE2D(_Plates,sampler_Plates,input.uv).rgb;
             c*=.31+.69*lighting;
         }
-        else if(k==80||k==16)c*=1.085;
+        else if(k==80||k==16)c*=1.085+.37*_FrunzeClock.x;
         else if(k==75)c*=lighting*.833;
         else
         {
@@ -310,7 +323,7 @@ half4 MotorColor(Interpolator input) : SV_Target
         }
     #endif
     float haze=1.-exp(-pow(max(.0,dist*_Haze),1.43));
-    c=lerp((c-.29)*1.051+.29,float3(.738,.806,.849),haze);
+    c=lerp(c+(c-.29)*lerp(.051,.009,_FrunzeNight),EveningFog(float3(.738,.806,.849)),haze);
     return half4(FrunzeRadiance(c),alpha);
 }
 #endif

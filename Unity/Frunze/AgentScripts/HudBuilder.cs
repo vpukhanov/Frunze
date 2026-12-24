@@ -411,16 +411,25 @@ public static class HudBuilder
         ui.line=Ink(img.transform,gold);
         ui.playerArrow=Arrow(img.transform,32);
         int stopColumn=sheet.childCount;
-        ui.stops=new HudButton[data.landmarks.Length];
-        ui.pins=new HudButton[data.landmarks.Length];
-        for(int i=0;i<data.landmarks.Length;i++)
+        ui.mapGroups=new[]{
+            Control(sheet,"Landmarks",Cmd.MapGroup,662,112,237,44,"Landmarks","map",false,0,19),
+            Control(sheet,"Outings",Cmd.MapGroup,907,112,237,44,"Courtyards & life","walk",false,1,19)
+        };
+        foreach(var tab in ui.mapGroups){tab.changeStyle=true;tab.pressScale=false;}
+        var places=data.Destinations;
+        ui.stops=new HudButton[places.Length];
+        ui.pins=new HudButton[places.Length];
+        for(int i=0;i<places.Length;i++)
         {
-            var stop=data.landmarks[i];
+            var stop=places[i];
             var uv=FrunzeHud.MapPosition(img,stop.Point);
-            var b=ui.stops[i]=Control(sheet,stop.name,Cmd.Place,662,112+43*i,482,40,stop.name,stop.icon,false,i,19);
+            int row=i<data.landmarks.Length?i:i-data.landmarks.Length;
+            var b=ui.stops[i]=Control(sheet,stop.name,Cmd.Place,662,163+38*row,482,36,stop.name,stop.icon,false,i,19);
             b.changeStyle=true;
             b.pressScale=false;
-            var n=ui.pins[i]=Control(img.transform,stop.name,Cmd.Place,302+uv.x-19,302-uv.y-19,38,38,"",stop.icon,false,i,18);
+            float sz=i<data.landmarks.Length?38:34;
+            var n=ui.pins[i]=Control(img.transform,stop.name,Cmd.Place,302+uv.x-sz*.5f,302-uv.y-sz*.5f,sz,sz,"",stop.icon,false,i,18);
+            if(i>=data.landmarks.Length){b.gameObject.SetActive(false);n.gameObject.SetActive(false);}
             n.plate.type=Image.Type.Simple;
             n.plate.sprite=Sprite("disc");
             n.pressScale=false;
@@ -479,15 +488,19 @@ public static class HudBuilder
     {
         Text(p,name+" heading",name,x,y,289,36,20,white,bold);
         result=Text(p,"Value","",x+269,y,133,36,18,gold,mono,R);
-        var area=Box(p,name,x,y+36,403,48);
+        return Track(p,name,x,y+36,403,from,to,value);
+    }
+    static Slider Track(Transform p,string name,float x,float y,float width,float from,float to,float value)
+    {
+        var area=Box(p,name,x,y,width,48);
         Art(area,Color.clear,null,true);
         var slider=Add<Slider>(area);
         slider.minValue=from;
         slider.maxValue=to;
-        Panel(area,"Track",10,20,383,8,Hex("3F5055"),"chip");
-        var track=Box(area,"Range",10,20,383,8);
+        Panel(area,"Track",10,20,width-20,8,Hex("3F5055"),"chip");
+        var track=Box(area,"Range",10,20,width-20,8);
         var color=Art(Fill(track,"Fill"),gold,"chip");
-        var line=Box(area,"Travel",10,11,383,26);
+        var line=Box(area,"Travel",10,11,width-20,26);
         var handle=Art(Anchor(line,"Handle",CL,C,0,0,26,0),white,"disc",true);
         slider.fillRect=color.rectTransform;
         slider.handleRect=handle.rectTransform;
@@ -507,10 +520,15 @@ public static class HudBuilder
         ui.angleGain=Bar(sheet,"Field of view",42,447,50,88,66,out ui.angleValue);
         Tall(Column(sheet,"Audio and camera",first,42,129,403,402),53,-118);
         first=sheet.childCount;
-        Text(sheet,"Time of day","Time of day",504,127,404,38,20,white,bold);
-        string[] days={"Morning","Afternoon","Evening"};
-        for(int j=0;j<3;j++)Control(sheet,days[j],Cmd.Light,504+j*143,178,135,52,days[j],null,false,j,19).changeStyle=true;
-        Text(sheet,"Scenery","Street detail",504,260,420,38,20,white,bold);
+        Text(sheet,"Time of day","Time of day",504,117,137,43,20,white,bold);
+        ui.localTime=Text(sheet,"Current time","",642,117,72,43,20,gold,mono,M);
+        Control(sheet,"Auto cycle",Cmd.Cycle,729,117,196,43,"Day in 24 min",null,false,0,18).changeStyle=true;
+        ui.timeSlider=Track(sheet,"Time slider",504,160,421,0,287,168);
+        ui.timeSlider.wholeNumbers=true;
+        string[] days={"Morning","Afternoon","Evening","Night"};
+        for(int j=0;j<days.Length;j++)
+            Control(sheet,days[j],Cmd.Light,504+j*107,208,100,47,days[j],null,false,j,18).changeStyle=true;
+        Text(sheet,"Scenery","Street detail",504,264,420,38,20,white,bold);
         Control(sheet,"Balanced",Cmd.Quality,504,308,207,52,"Balanced",null,false,0,19).changeStyle=true;
         Control(sheet,"Detailed",Cmd.Quality,720,308,205,52,"Detailed",null,false,1,19).changeStyle=true;
         var commands=new[]{Cmd.Traffic,Cmd.People,Cmd.Motion,Cmd.Mini,Cmd.Touch};
@@ -637,8 +655,10 @@ public static class HudBuilder
             label.rectTransform.anchorMin=label.rectTransform.anchorMax=C;
             Outline(label);
         }
-        var hd=Panel(nav,"Heading plate",120,43,74,33,glass,"small");
-        compass.degrees=Text(hd.transform,"Degrees","351°",0,0,74,33,17,gold,mono,M);
+        var hd=Control(nav,"Heading and time",Cmd.Clock,77,43,160,38,"",fill:glass);
+        compass.degrees=Text(hd.transform,"Degrees","351°",0,0,73,38,17,gold,mono,M);
+        Panel(hd.transform,"Separator",73,10,1,18,Hex("FFFFFF",.31f),"chip");
+        ui.clock=Text(hd.transform,"Clock","",75,0,85,38,17,white,mono,M);
         Panel(nav,"Index",155,27,4,16,gold,"chip");
 
         var top=Anchor(p,"Quick actions",TR,TR,-34,-33,384,56);

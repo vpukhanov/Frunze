@@ -14,6 +14,23 @@ namespace Frunze
         float thrust,air,motor,rolling;
         bool braking;
 
+        // Opt in per automated run. Leave the mixer levels, player preferences
+        // and other applications alone. The game UI still exercises both gains.
+#if UNITY_EDITOR || UNITY_STANDALONE_OSX
+        void Awake()
+        {
+#if UNITY_EDITOR
+            const string key="Frunze.SilentTest";
+            if(!UnityEditor.SessionState.GetBool(key,false))return;
+            UnityEditor.SessionState.EraseBool(key);
+#else
+            if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-frunze-silent")<0)return;
+#endif
+            foreach(var channel in new[]{avenue,jet,wind,shoes,feedback,engine,road})
+                if(channel)channel.mute=true;
+        }
+#endif
+
         void OnEnable()
         {
             game.Sound+=PlayCue;

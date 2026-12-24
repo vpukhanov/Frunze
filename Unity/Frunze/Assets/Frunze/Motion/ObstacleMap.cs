@@ -82,6 +82,7 @@ namespace Frunze
             if(data.channels!=null)
                 foreach(var polygon in data.channels) Add(polygon.p,river:true);
             foreach(var line in data.walls) Add(line.p,true,.06f);
+            foreach(var item in CourtyardScene.Footprints) Add(item.p,height:item.height);
             foreach(var g in data.groups)
             {
                 var spec=VehicleSpec.Of(g.key);

@@ -32,6 +32,7 @@ namespace Frunze
             score=new int[n];prev=new int[n];where=new int[n];rank=new int[n];heap=new int[n+1];
             parked=new byte[n];
             foreach(var bay in obstacles.ParkedBodies)Occupancy(bay,1);
+            foreach(var item in CourtyardScene.Footprints)Occupancy(item.p,1);
             obstacles.BayChanged+=Occupancy;
         }
 

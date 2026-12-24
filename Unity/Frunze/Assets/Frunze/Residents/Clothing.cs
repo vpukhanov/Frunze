@@ -41,8 +41,15 @@ namespace Frunze
             Loft(skin,0,16,0,new(1440,5,61,58,.68f),new(1518,12,53,50,.78f),new(1588,23,53,48,.89f));
             Loft(cloth,0,20,0,new(1466,0,86,97,.8f),new(1485,2,80,86,.87f),
                 new(slim?1490:1514,7,71,72,.93f),new(slim?1491:1515,7,60,62,.64f));
+            if(alternate && slim)
+            {
+                int lining=style==3?0x714539:style==5?0x4c3855:0x244239;
+                Loft(lining,0,20,0,new(1439,-4,93,118,.67f),new(1472,0,98,123),
+                    new(1486,-3,95,117,.91f),new(1506,1,76,96),new(1507,1,63,78,.74f));
+                if(fine)Cord(0xcdac89,2.6f,new(86,1462,-55),new(102,1474,0),new(84,1487,50));
+            }
 
-            if(!slim)
+            if(!slim || style>=6)
             {
                 // Zip front, hood or storm collar, front yoke and a backpack.
                 joint=Joint.Hips;
@@ -56,7 +63,7 @@ namespace Frunze
                     for(int s=-1;s<=1;s+=2)
                         Cord(Cream,3,new(76,1488,s*40),new(113,1406,s*47),new(140,1320,s*49));
                 }
-                int bag=style==4?0x544038:0x333d48;
+                int bag=style==6?0x3b7191:style==7?0xc46251:alternate?0x583e36:style==4?0x544038:0x333d48;
                 Loft(bag,0,16,1,new(1022,-165,48,113,.74f),new(1048,-174,75,130),
                     new(1130,-184,83,136),new(1330,-169,74,129),new(1396,-151,62,100),new(1410,-140,46,87,.83f));
                 Loft(bag,0,12,1,new(1060,-249,26,95,.8f),new(1080,-252,36,109,1.15f),
@@ -90,7 +97,7 @@ namespace Frunze
         // and normal of the blouse. No coplanar decals or extra materials.
         void Shirt(Ring[] rows)
         {
-            if(style!=3){ Loft(cloth,0,24,.38f,rows);return; }
+            if(style!=3 || alternate){ Loft(cloth,0,24,.38f,rows);return; }
             var cuts=new System.Collections.Generic.List<Ring>();
             var dye=new System.Collections.Generic.List<int>();
             int stripe=cloth;
@@ -148,7 +155,7 @@ namespace Frunze
                     Tri(n-4,n-1,n-3);Tri(n-3,n-1,n);
                 }
             }
-            if(!slim)
+            if(!slim || style>=6)
             {
                 int s=start>0?1:-1;
                 Cord(color,17,new(84,1100,s*157),new(0,1100,s*175),new(-172,1103,s*110));
@@ -209,7 +216,7 @@ namespace Frunze
         {
             joint=Joint.Arm;
             float z=s*(shoulder+38);
-            if(slim)
+            if(slim && !alternate)
             {
                 Loft(cloth,z,16,0,new(1210,-5,52,49,.72f),new(1223,-5,55,52,.95f),new(1231,-5,54,51),
                     new(1276,-4,58,51,1,-6*s),new(1377,-4,64,56,1,-23*s),new(1422,-3,56,53,1,-36*s),
@@ -226,11 +233,12 @@ namespace Frunze
                     new(1134,-7,55,49,.91f),new(1170,-3,60,52),new(1276,-4,67,56,1,-6*s),
                     new(1377,-4,70,64,1,-23*s),new(1422,-3,67,60,1,-36*s),new(1452,-3,42,41,1,-48*s),new(1461,-6,18,12,1,-52*s));
             }
-            if(s==1 && style!=1)
+            if(s==1 && style!=1 && style<6)
             {
-                Loft(Ink,z,12,0,new(857,0,slim?33:44,slim?28:41),new(878,0,slim?34:46,slim?29:42));
-                Oval(0xcdc2ae,0,868,z+(slim?29:42),17,17,6);
-                Oval(0x394958,0,868,z+(slim?32:45),14,14,5);
+                bool bare=slim && !alternate;
+                Loft(Ink,z,12,0,new(857,0,bare?33:44,bare?28:41),new(878,0,bare?34:46,bare?29:42));
+                Oval(0xcdc2ae,0,868,z+(bare?29:42),17,17,6);
+                Oval(0x394958,0,868,z+(bare?32:45),14,14,5);
             }
             joint=Joint.Hand;
             Loft(skin,z,12,0,new(769,2,36,15,.84f),new(790,2,41,18),

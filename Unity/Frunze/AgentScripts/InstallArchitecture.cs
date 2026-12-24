@@ -253,12 +253,13 @@ public static class InstallArchitecture
         if(!lighting) lighting=district.gameObject.AddComponent<BuildingLight>();
         lighting.envelope=material;
         lighting.storefront=glass;
+        int fittings=Frunze.Editor.LightSurvey.Bake(lighting);
         EditorUtility.SetDirty(lighting);
         EditorUtility.SetDirty(district);
         AssetDatabase.SaveAssetIfDirty(material);
         AssetDatabase.SaveAssetIfDirty(glass);
         AssetDatabase.SaveAssetIfDirty(installed);
         EditorSceneManager.MarkSceneDirty(scene);
-        return new{buildings=parts.Length,upgraded,trimmed,glazed,addedTriangles};
+        return new{buildings=parts.Length,upgraded,trimmed,glazed,addedTriangles,fittings};
     }
 }

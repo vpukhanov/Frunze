@@ -336,10 +336,28 @@ namespace Frunze
         public void VisitMap(string address)
         {
             if(string.IsNullOrEmpty(address) || address.Length>96)return;
+            // Optional lighting prefix keeps the destination format stable.
+            // #night, #night-windows, #night-ride and #dawn-view=entry51
+            // all use the same travel path as normal daytime addresses.
+            int separator=address.IndexOf('-');
+            string period=separator<0?address:address.Substring(0,separator);
+            float hour=period switch {"dawn"=>4.85f,"morning"=>8,"day"=>14,"sunset"=>20.75f,"night"=>23,_=>-1};
+            if(hour>=0)
+            {
+                district.SetTime(hour);
+                address=separator<0?"avenue":address.Substring(separator+1);
+            }
             if(address.StartsWith("view=",StringComparison.Ordinal))
             {
                 int view=BuildingView.Index(address.Substring(5));
                 if(view>=0)GoToBuilding(view);
+                return;
+            }
+            var outing=Outings.Find(address);
+            if(outing!=null){Travel(outing);return;}
+            if(address=="avenue")
+            {
+                Travel(new Survey.Stop{x=154,y=-43,heading=342,pitch=-8,agl=11,name="Frunze Avenue"});
                 return;
             }
             if(address=="windows")
@@ -464,6 +482,7 @@ namespace Frunze
             float dt=Mathf.Min(.117f,Time.deltaTime);
             if(!Started){TitlePose(dt);return;}
             if(!Exploring)return;
+            district.AdvanceClock(dt);
             Vector2 turn=Axis*(dt*126);
             turn.y=turn.y*.8f+Tilt*dt*74;
             if(MouseCaptured)turn+=Vector2.ClampMagnitude(MouseDelta,680)*.122f;

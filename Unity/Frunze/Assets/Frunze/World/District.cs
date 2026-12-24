@@ -18,7 +18,17 @@ namespace Frunze
         public Material surfaces;
         public Material markings;
         public Material sky;
-        [Range(0,2)] public int afternoon = 1;
+        [Range(0,3)] public int afternoon = 1;
+        public float LocalHour { get; private set; } = 14f;
+        public int LocalMinutes => (int)(LocalHour*60.0f+.001f)%1440;
+        public float Night { get; private set; }
+        public bool Cycle { get; set; }
+        public bool LampsOn { get; private set; }
+        public const float RealSecondsPerDay=24*60;
+        double minutes;
+        int lastLightingStep=-1;
+        StreetLights lighting;
+        public int LampCount=>lighting?.LampCount??0;
         [field:System.NonSerialized] public Survey Data { get; private set; }
         [field:System.NonSerialized] public Pavement Terrain { get; private set; }
 
@@ -64,29 +74,45 @@ namespace Frunze
         {
             if (!originalSky) return;
             if (RenderSettings.skybox==sky) RenderSettings.skybox=originalSky;
+            lighting?.Dispose();
+            SkyState.Reset();
             Destroy(surfaces);
             Destroy(markings);
             Destroy(sky);
         }
 
-        public void SetSun(int index)
+        // Manual presets, the time slider and the optional clock all go
+        // through one path. Transport keeps its own real-time simulation.
+        public void SetSun(int index)=>SetTime(index switch{0=>8f,1=>14f,2=>19f,_=>23f});
+
+        public void SetTime(float hour)
         {
-            afternoon=Mathf.Clamp(index,0,2);
-            var source = (afternoon==0 ? new Vector3(.74f,.68f,-.46f) :
-                     afternoon==1 ? new Vector3(-.71f,.855f,-.49f) : new Vector3(-.83f,.47f,.16f)).normalized;
-            float warmth = afternoon==0 ? .68f : afternoon==1 ? .84f : 1.34f;
-            float haze = afternoon==0 ? .0032f : afternoon==1 ? .00256f : .00332f;
-            sunlight.transform.rotation=Quaternion.LookRotation(-source);
-            sunlight.color=Color.Lerp(new Color(1,.988f,.959f),new Color(1,.785f,.56f),afternoon*.38f);
-            sunlight.intensity = afternoon==2 ? 1.08f : 1.22f;
-            sky.SetVector("_Solar",source);
-            sky.SetFloat("_Warmth",warmth);
-            foreach (var material in new[]{surfaces,markings})
-            {
-                material.SetVector("_Solar",source);
-                material.SetFloat("_Warmth",warmth);
-                material.SetFloat("_Haze",haze);
-            }
+            if(!float.IsFinite(hour))return;
+            minutes=(Mathf.Repeat(hour,24f)*60.0)%1440.0;
+            ApplyTime();
+        }
+
+        public void AdvanceClock(float dt)
+        {
+            if(!Cycle || dt<=0 || !float.IsFinite(dt))return;
+            minutes=(minutes+dt*(1440.0/RealSecondsPerDay))%1440.0;
+            // Throttle updates to the light matrices and shadow setup. At
+            // normal speed each step is under a hundredth of a degree.
+            if((int)(minutes*20)!=lastLightingStep)ApplyTime();
+        }
+
+        void ApplyTime()
+        {
+            lastLightingStep=(int)(minutes*20);
+            LocalHour=Mathf.Min((float)(minutes/60.0),23.99998f);
+            var state=new SkyState(LocalHour);
+            Night=state.night;
+            LampsOn=state.lights>0;
+            afternoon=state.preset;
+            state.Apply(sunlight,sky,surfaces,markings);
+            if(!Application.IsPlaying(gameObject))return;
+            if(state.lights>0 && lighting==null)lighting=new StreetLights(this);
+            lighting?.Switch(state.lights>0);
         }
 
         public void Detail(bool fine)

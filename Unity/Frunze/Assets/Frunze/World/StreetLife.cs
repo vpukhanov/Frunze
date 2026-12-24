@@ -65,8 +65,10 @@ namespace Frunze
         bool fleetPrepared;
         public int PassengersVisible=>flow?.PassengersVisible??0;
         public int ParkedVisible {get; private set;}
+        public int NightVehicles=>vehicleView?.Beams?.Count??0;
         Residents locals;
         Meadow meadow;
+        CourtyardScene courtyards;
 
         Band Lane(string key,float from,float to,bool shadow=true)
         {
@@ -87,6 +89,7 @@ namespace Frunze
             var remoteCar=Lane("Distant car",92,388,false);
             var remoteWagon=Lane("Distant wagon",92,388,false);
             var field=preparedTerrain=district.Terrain;
+            courtyards=CourtyardScene.Read();
             foreach(var group in district.Data.groups)
             {
                 string key=group.key;
@@ -103,6 +106,11 @@ namespace Frunze
                 var distant=tree?Lane("Grove"+key.Substring(4),full,key=="Tree4"?192:510) : null;
                 foreach(var row in group.items)
                 {
+                    if(courtyards!=null && courtyards.Replaces(key,row))
+                    {
+                        Prepared++;
+                        continue;
+                    }
                     Vector2 p=row.Point;
                     float z=field.Ground(p)+(tree?.055f:garage?0:Mathf.Max(0,field.Kerb(p)-.06f));
                     var rot=tilt ? field.Grade(p,row.yaw) : Quaternion.Euler(0,row.yaw,0);
@@ -229,10 +237,11 @@ namespace Frunze
             if((center-p).sqrMagnitude>81 || fine!=oldFine || air!=oldAir) Refresh(p,air);
             var mat=district.surfaces;
             foreach(var band in scenery)if(band!=signals)band.batch.Submit(mat);
+            courtyards?.Draw(loc,fine,mat);
             float dt=playing && !Frozen?Mathf.Min(.15f,Time.deltaTime):0;
             var parked=Parked;
             if(parked!=null)vehicleView??=new VehicleView(district);
-            vehicleView?.Begin(clearance,fine,people,driver);
+            vehicleView?.Begin(clearance,fine,people,driver,p,playing && district.LampsOn);
             ParkedVisible=parked?.Draw(p,air,fine,mat,driver?.Motion??default,vehicleView)??0;
             flow.nearVehicles=vehicleView;
             flow.ShowPassengers=people && playing;
@@ -259,6 +268,7 @@ namespace Frunze
             vehicleView?.Dispose();
             vehicleView=null;
             preparedTerrain=null;
+            courtyards=null;
             locals?.Dispose();
             locals=null;
             meadow?.Dispose();

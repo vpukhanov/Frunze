@@ -60,12 +60,14 @@ namespace Frunze
         public PathInk line;
         public TMP_Text destination,subline,routeLabel;
         public TMP_Text sourceTitle,sourceInfo,sourceCredit,sourceNumber;
-        public HudButton[] stops,shots,pins;
+        public HudButton[] stops,shots,pins,mapGroups;
         public HudButton routeAction,travelAction;
         public GameObject clearRoute;
 
         [Header("Settings")]
-        public Slider worldGain,effectGain,angleGain,lookGain;
+        public Slider worldGain,effectGain,angleGain,lookGain,timeSlider;
+        public TMP_Text clock,localTime;
+        int displayedMinute=-1;
         public TMP_Text worldValue,effectValue,angleValue,lookValue;
         public TMP_Text performance,skyName;
         public GameObject exitButton;
@@ -97,8 +99,22 @@ namespace Frunze
             effectGain.onValueChanged.AddListener(v=>{audioRig.effects=v;Gains();});
             angleGain.onValueChanged.AddListener(v=>{game.fieldOfView=v;Gains();});
             lookGain.onValueChanged.AddListener(v=>{game.sensitivity=v;Gains();});
+            timeSlider.onValueChanged.AddListener(v=>{
+                game.district.SetTime(v/12f);
+                Refresh();
+            });
             SafeArea();
         }
+
+        void ReadClock()
+        {
+            int minutes=game.district.LocalMinutes;
+            if(minutes==displayedMinute)return;
+            displayedMinute=minutes;
+            string value=(minutes/60).ToString("00")+":"+(minutes%60).ToString("00");
+            clock.text=localTime.text=value;
+        }
+
         void ApplyLanguage()
         {
             GameText.Load();
@@ -165,7 +181,7 @@ namespace Frunze
             {
                 if(game.Guide.Active)
                 {
-                    int landmark=Array.FindIndex(Data.landmarks,l=>
+                    int landmark=Array.FindIndex(Data.Destinations,l=>
                         l.name==game.Guide.Name && (l.Point-game.Guide.Goal).sqrMagnitude<2);
                     if(landmark>=0)SelectStop(landmark);else ChoosePin(game.Guide.Goal);
                 }
@@ -249,11 +265,14 @@ namespace Frunze
                         case Command.People:Active(b,game.street.people);break;
                         case Command.Motion:Active(b,game.headMotion);break;
                         case Command.Language:Active(b,b.value==(GameText.Code=="ru"?0:1));break;
+                        case Command.Cycle:Active(b,game.district.Cycle);break;
                         case Command.Light:Active(b,b.value==game.district.afternoon);break;
                         case Command.Quality:Active(b,b.value==(game.street.fine?1:0));break;
                     }
                 if(performance)performance.text=Text(game.street.fine?DesktopQuality.HighLabel:"Balanced");
-                if(skyName)skyName.text=Text(new[]{"Morning","Afternoon","Evening"}[game.district.afternoon]);
+                ReadClock();
+                timeSlider.SetValueWithoutNotify(Mathf.Min(287,game.district.LocalMinutes/5));
+                if(skyName)skyName.text=Text(new[]{"Morning","Afternoon","Evening","Night"}[game.district.afternoon]);
             }
             lastPosition=-1;
         }
@@ -286,11 +305,12 @@ namespace Frunze
                 case Command.Transit:game.ContextAction();return;
                 case Command.FindCar:game.Drive.FindCar();return;
                 case Command.Horn:game.Drive.Horn();return;
+                case Command.MapGroup:SelectStop(index==0?0:Data.landmarks.Length);break;
                 case Command.Place:SelectStop(index);break;
                 case Command.SelectView:SelectSource(index);break;
-                case Command.Route:game.Pin(pin,chosen>=0?Data.landmarks[chosen].name:"Map pin");return;
+                case Command.Route:game.Pin(pin,chosen>=0?Data.Destinations[chosen].name:"Map pin");return;
                 case Command.Travel:
-                    if(chosen>=0)game.Travel(Data.landmarks[chosen]);
+                    if(chosen>=0)game.Travel(Data.Destinations[chosen]);
                     else game.Travel(new Survey.Stop{name=Places.At(Data,pin),x=pin.x,y=pin.y,heading=Actor.Yaw});
                     return;
                 case Command.Clear:game.ClearPin();clearRoute.SetActive(false);line.Set(null,1);return;
@@ -306,6 +326,8 @@ namespace Frunze
                 case Command.CloseView:game.LeaveComparison();return;
                 case Command.Language:GameText.Select(index==0?"ru":"en");break;
                 case Command.Light:game.district.SetSun(index);break;
+                case Command.Clock:game.district.SetSun((game.district.afternoon+1)%4);break;
+                case Command.Cycle:game.district.Cycle=!game.district.Cycle;break;
                 case Command.Quality:game.SetDetail(index==1);break;
                 case Command.Traffic:
                     if(game.street.traffic && (game.Riding || game.Trip.Waiting))game.Trip.Return();
@@ -336,8 +358,20 @@ namespace Frunze
 
         public void SelectStop(int index)
         {
+            bool outing=index>=Data.landmarks.Length;
+            bool moving=game.State==Page.Map && !stops[index].isActiveAndEnabled;
             chosen=index;
-            var stop=Data.landmarks[index];
+            var stop=Data.Destinations[index];
+            for(int i=0;i<stops.Length;i++)
+            {
+                bool visible=(i>=Data.landmarks.Length)==outing;
+                stops[i].gameObject.SetActive(visible);
+                pins[i].gameObject.SetActive(visible);
+            }
+            mapGroups[0].Selected(!outing);
+            mapGroups[1].Selected(outing);
+            focus[(int)Page.Map]=stops[index].GetComponent<Button>();
+            if(moving)events.SetSelectedGameObject(stops[index].gameObject);
             // Match Guide.Set on the 1 m footpath grid. Go here keeps the
             // original, more precise camera location from the survey.
             if(!game.Guide.TryPin(stop.Point,out pin))pin=stop.Point;
@@ -360,6 +394,7 @@ namespace Frunze
         {
             for(int j=0;j<stops.Length;j++)
             {
+                if(!stops[j].gameObject.activeSelf)continue;
                 stops[j].Selected(j==chosen);
                 pins[j].Selected(j==chosen);
                 pins[j].transform.localScale=Vector3.one*(j==chosen?1.16f:1);
@@ -510,6 +545,7 @@ namespace Frunze
             bool route=game.Guide.Active;
             mouseGuide.SetActive(!offerTrip && !game.Riding && !game.touch && !game.Driving && !game.Drive.Available && !route && game.Comparison<0 && game.Building<0 && !aircraft && time-started<8 && Actor.Distance<8);
             compass.Turn(Actor.Yaw);
+            ReadClock();
             if(!game.Driving)flightState.color=speedIcon.color=gold;
             if(game.Riding || queue)
             {
@@ -582,7 +618,7 @@ namespace Frunze
                     if(line.Reverse)travelMode.SetText(Text("REVERSE {0:0} m"),Mathf.Ceil(line.Leg));
                     else if(line.Leg+1<line.Remaining && line.Leg<18)
                         travelMode.SetText(Text("AHEAD {0:0} m"),Mathf.Ceil(line.Leg));
-                    else travelMode.text="DRIVE";
+                    else travelMode.text=Text("DRIVE");
                 }
             }
         }

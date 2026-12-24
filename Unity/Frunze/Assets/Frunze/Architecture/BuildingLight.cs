@@ -8,6 +8,9 @@ namespace Frunze.Architecture
     public sealed class BuildingLight : MonoBehaviour
     {
         public Material envelope, storefront;
+        // xy = survey position, z = fixture height above grade, w = spill.
+        // Collected from the actual light and shop-sign mesh faces in Edit mode.
+        [HideInInspector] public Vector4[] fittings;
         District district;
         Material session, panes;
         static readonly int Solar=Shader.PropertyToID("_Solar");

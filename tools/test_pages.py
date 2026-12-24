@@ -33,6 +33,12 @@ class WebExport(unittest.TestCase):
         self.assertIn('>Фрунзе</h1>', page)
         self.assertIn('Загрузка прервалась', page)
         self.assertIn('windows|', page)
+        outings = (PROJECT / 'Assets/Frunze/World/Outings.cs').read_text()
+        slugs = re.findall(r'At\("([a-z0-9]+)",', outings)
+        self.assertEqual(len(set(slugs)), 10)
+        for slug in slugs:
+            self.assertIn('|' + slug + '|', page)
+        self.assertIn('dawn|morning|day|sunset|night', page)
         self.assertIn('>Повторить</button>', page)
         self.assertIn('document.getElementById("recovery").hidden=false;',page)
         self.assertNotIn(r'\n  launch.classList',page)

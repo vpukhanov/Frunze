@@ -19,7 +19,7 @@ MonoBehaviour:
   m_ResourceDatabase:
     rid: 7764591117027246154
   m_StartupSelectors:
-  - rid: 7764591137423622425
+  - rid: 7764591137423622436
   m_PreferredLoading: 1
   m_SmartStringsSettings: {fileID: 0}
   m_PreloadBehavior: 1
@@ -69,7 +69,7 @@ MonoBehaviour:
         - 2797a835541ec4b3fa86f44d97bae9fe_ru
         - Frunze_en
         - Frunze_ru
-    - rid: 7764591137423622425
+    - rid: 7764591137423622436
       type: {class: SpecificLocaleSelector, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_LocaleId:

@@ -595,10 +595,11 @@ namespace Frunze
                    Abs(delta.x*v.axis.y-delta.y*v.axis.x)<v.width-.24f)continue;
                 var p=Survey.World(v.point,road.Ground(v.point)+.004f);
                 var rot=road.Grade(v.point,v.yaw);
+                var spec=VehicleSpec.Of(Types[v.type]);
+                var pose=Matrix4x4.TRS(p,rot,Vector3.one);
+                nearVehicles?.Beams?.Add(spec,pose,v.braking,false,false);
                 if(nearVehicles!=null && dist<98*98)
                 {
-                    var spec=VehicleSpec.Of(Types[v.type]);
-                    var pose=Matrix4x4.TRS(p,rot,Vector3.one);
                     nearVehicles.Cabin(spec,pose,v.serial,dist,true,v,v.Servicing?v.Berth:null);
                     if(v.IsBus)nearVehicles.Contact(spec,pose,dist);
                     else if(spec.radius>.1f)
@@ -617,14 +618,14 @@ namespace Frunze
                 {
                     int k=v.type;
                     if(!v.IsBus && dist>74*74)k=(k==0||k==2||k==5||k==7)?9:8;
-                    batches[k].Add(Matrix4x4.TRS(p,rot,Vector3.one),v.color);
+                    batches[k].Add(pose,v.color);
                 }
                 count++;
             }
             foreach(var batch in batches)batch.Submit(material);
             if(live && nearVehicles!=null)
                 foreach(var display in displays)
-                    display.Show(this,eye,elapsed-startTime,journey?journey.district.afternoon:1,nearVehicles.Signage);
+                    display.Show(this,eye,elapsed-startTime,journey?journey.district.LocalMinutes:14*60,nearVehicles.Signage);
             if(show && live)riders.Draw(stops,eye,agl,material);
             else riders.Hide();
             return count;

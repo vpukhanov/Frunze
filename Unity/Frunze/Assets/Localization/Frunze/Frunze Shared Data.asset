@@ -2459,6 +2459,150 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 7764591117027246571
+  - m_Id: 12725011726336
+    m_Key: clock.night
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622432
+  - m_Id: 12725015920640
+    m_Key: clock.cycle
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622433
+  - m_Id: 18458533019648
+    m_Key: district.base
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622437
+  - m_Id: 18458537213952
+    m_Key: district.life
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622438
+  - m_Id: 18458537213953
+    m_Key: outing.playground
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622439
+  - m_Id: 18458537213954
+    m_Key: outing.playground.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622440
+  - m_Id: 18458537213955
+    m_Key: outing.swings
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622441
+  - m_Id: 18458537213956
+    m_Key: outing.swings.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622442
+  - m_Id: 18458537213957
+    m_Key: outing.eastyard
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622443
+  - m_Id: 18458537213958
+    m_Key: outing.eastyard.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622444
+  - m_Id: 18458537213959
+    m_Key: outing.nursery
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622445
+  - m_Id: 18458537213960
+    m_Key: outing.nursery.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622446
+  - m_Id: 18458537213961
+    m_Key: outing.gate
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622447
+  - m_Id: 18458537213962
+    m_Key: outing.gate.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622448
+  - m_Id: 18458537213963
+    m_Key: outing.parcels
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622449
+  - m_Id: 18458537213964
+    m_Key: outing.parcels.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622450
+  - m_Id: 18458537213965
+    m_Key: outing.shopping
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622451
+  - m_Id: 18458537213966
+    m_Key: outing.shopping.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622452
+  - m_Id: 18458537213967
+    m_Key: outing.cafe
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622453
+  - m_Id: 18458537213968
+    m_Key: outing.cafe.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622454
+  - m_Id: 18458537213969
+    m_Key: outing.shelter
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622455
+  - m_Id: 18458537213970
+    m_Key: outing.shelter.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622456
+  - m_Id: 18458537213971
+    m_Key: outing.citybound
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622457
+  - m_Id: 18458537213972
+    m_Key: outing.citybound.detail
+    m_Flags: 0
+    m_Metadata:
+      m_Items:
+      - rid: 7764591137423622458
   m_Metadata:
     m_Items: []
   references:
@@ -4096,3 +4240,99 @@ MonoBehaviour:
       type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
       data:
         m_CommentText: Take the driving seat in this type of vehicle
+    - rid: 7764591137423622432
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Clock in the time-of-day settings
+    - rid: 7764591137423622433
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Toggle automatic time. Off by default. One full day takes 24 real minutes.
+    - rid: 7764591137423622437
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map categories
+    - rid: 7764591137423622438
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: District map categories
+    - rid: 7764591137423622439
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622440
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622441
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622442
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622443
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622444
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622445
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622446
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622447
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622448
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622449
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622450
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622451
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622452
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622453
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622454
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622455
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622456
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622457
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map
+    - rid: 7764591137423622458
+      type: {class: Comment, ns: Unity.Localization, asm: UnityEngine.LocalizationRuntimeModule}
+      data:
+        m_CommentText: Neighbourhood destinations in the district map

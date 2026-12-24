@@ -46,19 +46,19 @@ namespace Frunze
             float t=InverseLerp(a.x,b.x,y),s=1-t;
             var r=Vector4.LerpUnclamped(a,b,t*t*(3-2*t))+(b.x-a.x)*t*s*(
                 (b-c)*(s/(b.x-c.x))-(d-a)*(t/(d.x-a.x)));
-            float jaw=slim?-5:style==2?4:2;
-            float cheek=style==2||style==3?2.5f:style==5?-2:0;
+            float jaw=style>=6?-3:slim?-5:style==2?4:2;
+            float cheek=style>=6?5:style==2||style==3?2.5f:style==5?-2:0;
             r.z+=jaw*Bell(y,1548,32)+cheek*Bell(y,1591,30);
             r.y+=(slim?-2:1)*Bell(y,1536,24)+(style==4?2:0)*Bell(y,1560,49);
             return r;
         }
         float EyeOffset=>style switch{1=>30,2=>33.1f,3=>32.6f,4=>31.4f,5=>33,_=>31.5f};
-        bool FacialHair=>style==0||style==2;
+        bool FacialHair=>style==2 || style==0 && !alternate;
         float Relief(float y,float z)
         {
             float a=Abs(z);
-            float strength=slim?.88f:style==4?1.1f:1;
-            float depth=style==4?1.08f:style==1?.92f:1;
+            float strength=style>=6?.82f:slim?.88f:style==4?1.1f:1;
+            float depth=style>=6?.62f:style==4?1.08f:style==1?.92f:1;
             float x=0;
             // Orbital recesses, the arch over each eye, the cheek and the temple.
             x-=4.8f*Bell(a,EyeOffset,17)*Bell(y,1626,10);
@@ -165,7 +165,7 @@ namespace Frunze
         void Eyelids(int s)
         {
             float centre=EyeOffset;
-            float width=slim?14:14.8f;
+            float width=style>=6?16.1f:slim?14:14.8f;
             int steps=fine?24:9;
             int brow=Mix(hair,0x4f3327,style==1||style==4?.5f:.1f);
             for(int i=0;i<=steps;i++)
@@ -174,7 +174,7 @@ namespace Frunze
                 float z=s*(centre+t*width);
                 float y=1626+t*(slim?1.45f:.64f);
                 float peak=Pow(Max(.0001f,Sin(PI*u)),.82f);
-                float high=y+peak*(slim?5.25f:4.81f)*(1-.19f*t);
+                float high=y+peak*(style>=6?6.35f:slim?5.25f:4.81f)*(1-.19f*t);
                 float low=y-peak*4.3f*(1+.15f*t);
                 float x=FaceDepth(1626,z);
                 int start=vertices.Count;
@@ -211,7 +211,7 @@ namespace Frunze
             {
                 float t=i/(float)segments,z=s*Lerp(13,53,t);
                 float y=1642+Sin(3.54f*t)*(slim?5.2f:3.15f)-2.9f*t;
-                float breadth=(slim?4.2f:6.2f)*(.56f+.44f*Sin(t*PI))*Ramp(1,.58f,t);
+                float breadth=(style>=6?3.9f:slim?4.2f:6.2f)*(.56f+.44f*Sin(t*PI))*Ramp(1,.58f,t);
                 int start=vertices.Count;
                 for(int k=0;k<4;k++)
                 {
@@ -226,7 +226,7 @@ namespace Frunze
         void Lips()
         {
             int n=fine?28:10;
-            int upper=Mix(skin,slim?0xa83d49:0x813e34,slim?.64f:.46f);
+            int upper=Mix(skin,slim?0xa83d49:0x813e34,style>=6?.36f:slim?.64f:.46f);
             int lower=Mix(upper,0xef9c93,.3f);
             for(int i=0;i<=n;i++)
             {
@@ -273,7 +273,7 @@ namespace Frunze
                     new(3,1628,s*83),new(-3,1619,s*84),new(0,1600,s*84),new(9,1588,s*83));
                 Cord(skin,2.4f,new(7,1618,s*85),new(5,1608,s*85),new(11,1599,s*85));
                 Oval(skin,20,1605,s*82,3,6,3);
-                if(slim)Oval(0xe6c88f,16,1586,s*83,3,4,3);
+                if(slim && style<6)Oval(0xe6c88f,16,1586,s*83,3,4,3);
                 // The lower edge of each nostril follows the nose surface.
                 for(int i=0;i<=10;i++)
                 {
@@ -294,7 +294,7 @@ namespace Frunze
         void Glasses(int sideSign)
         {
             if(style!=3 && style!=4)return;
-            bool shades=style==3;
+            bool shades=style==3 && !alternate;
             int frame=shades?0x342925:0x685347;
             int n=fine?36:14;
             var rim=new Vector3[n+1];
@@ -332,7 +332,7 @@ namespace Frunze
             float part=Bell(c,.9f,.3f)*Bell(s,style==0?.37f:-.34f,.095f);
             float wave=(.49f*Sin(fall*13)+.26f*Sin(fall*27+style)+.21f*Sin(fall*37+1.7f));
             float k=Cos(latitude)*(1+.025f*wave-.023f*part);
-            float bulk=slim?1.015f:style==4?1.01f:1.026f;
+            float bulk=style==6?.978f:slim?1.015f:style==4?1.01f:1.026f;
             return new(18+(116+3*s)*k*c*bulk,1626+(135+3*s)*Sin(latitude)+3*wave*k,
                 (slim?94:89)*k*s*bulk+4*t);
         }
@@ -360,6 +360,9 @@ namespace Frunze
                     {
                         var q=vertices[start+i]*1000;
                         Point(q,hair,.89f,HairFibre);
+                        // Copy the already proportioned outer ring. The
+                        // pupil adjustment in Point must only happen once.
+                        if(style>=6)vertices[vertices.Count-1]=q*.001f;
                         restUV[restUV.Count-1]=restUV[start+i];
                         vertices[start+i]=.001f*Vector3.Lerp(q,new Vector3(19,1626,0),.32f);
                     }
@@ -394,7 +397,13 @@ namespace Frunze
                     }
                 }
             }
-            if(style==2)
+            if(style==2 && alternate)
+            {
+                Loft(0x3b424b,0,30,0,new(1652,12,125,97,.76f),new(1683,13,128,99),
+                    new(1737,11,107,89),new(1774,9,69,62),new(1785,8,20,21));
+                Loft(0x565965,0,30,0,new(1654,14,127,101),new(1678,13,131,104));
+            }
+            if(style==2 && !alternate)
             {
                 Loft(Ink,0,28,0,new(1663,14,122,96),new(1685,13,123,97),new(1736,11,97,83),new(1770,10,56,54),new(1776,10,19,19));
                 Oval(Ink,121,1664,0,91,9,94,1,22);
@@ -404,7 +413,7 @@ namespace Frunze
             if(style==1||style==3)
             {
                 Oval(hair,-73,1601,0,56,108,85,1,18);
-                if(style==1)
+                if(style==1 && !alternate)
                 {
                     Oval(Leather,-120,1591,0,34,32,41);
                     Loft(hair,0,22,0,new(1393,-165,20,28,.81f),new(1423,-173,34,43),new(1509,-163,43,49),new(1590,-132,27,34));
@@ -413,7 +422,14 @@ namespace Frunze
                     Loft(hair,s*68,18,0,new(1516,-21,46,25,.86f),new(1552,-10,65,30),
                         new(1647,-8,79,25),new(1702,-9,63,16));
             }
-            if(style==5)Oval(hair,-87,1693,0,62,59,61,1,20);
+            if(style==5 && !alternate)Oval(hair,-87,1693,0,62,59,61,1,20);
+            if(style==5 && alternate)
+            {
+                Oval(hair,-76,1628,0,63,98,89,1,18);
+                for(int s=-1;s<=1;s+=2)
+                    Loft(hair,s*71,16,0,new(1542,-53,46,18),new(1572,-47,63,24),
+                        new(1631,-23,73,28),new(1680,-7,57,20));
+            }
         }
 
         void Portrait()

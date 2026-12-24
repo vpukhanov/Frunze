@@ -20,8 +20,8 @@ namespace Frunze
         const byte Skin=64, HairFibre=65, Knit=66, Denim=67, Hide=68, Cornea=69, Lens=70, Whisker=71;
         readonly List<BoneWeight> weights;
         readonly List<int> triangles;
-        readonly int style, skin, hair, cloth, pants, shoe;
-        readonly bool fine, slim;
+        readonly int outfit,style,skin,hair,cloth,pants,shoe;
+        readonly bool fine,slim,alternate;
         readonly float shoulder;
         Joint joint;
         int side;
@@ -38,10 +38,12 @@ namespace Frunze
             restUV=new(capacity);
             weights=new(capacity);
             triangles=new(capacity*6);
-            style=id;
+            outfit=id;
+            alternate=id>=8;
+            style=alternate?id-8:id;
             fine=detailed;
-            slim=id%2==1;
-            shoulder=Shoulder(id)*1000;
+            slim=style%2==1;
+            shoulder=Shoulder(style)*1000;
             (skin,hair,cloth,pants,shoe)=id switch
             {
                 0 => (0xd79a76,0x382723,0x557c94,0x414451,0x674c40),
@@ -49,34 +51,81 @@ namespace Frunze
                 2 => (0xbc825d,0x292325,0x455858,0x313942,0x252d35),
                 3 => (0xe7ab85,0x523228,0xe8dec4,0x53505e,0xece4db),
                 4 => (0xd4a07c,0x998b81,0x73795e,0x5b514f,0x764c3a),
-                _ => (0xe8b593,0x512e23,0xa65749,0x40546a,0xe9dfcf)
+                5 => (0xe8b593,0x512e23,0xa65749,0x40546a,0xe9dfcf),
+                6 => (0xe9b994,0x785234,0xdeac3c,0x395072,0x3774a3),
+                7 => (0xedb48b,0x462c21,0x498f88,0x424566,0xe5ddea),
+                8 => (0xe2b08e,0x543829,0x6b7559,0x363d47,0x693c29),
+                9 => (0xd5a47a,0x48281f,0x3c776c,0x463e49,0xcfc3aa),
+                10=> (0xddab87,0x442b26,0x995144,0x45494f,0x292830),
+                11=> (0xeeae88,0x904a32,0xc29c5c,0x283852,0x77493b),
+                12=> (0xd2a484,0xc0b5a1,0x455668,0x655e52,0x403630),
+                _ => (0xe0a782,0x2f2120,0x80648c,0x3c3845,0xd3c7b6)
             };
         }
 
         public static float Shoulder(int id) => id%2==1 ? .176f : id==2 ? .206f : .194f;
 
-        public Mesh Create()
+        void Tailor()
         {
             Trunk();
             Portrait();
+            if(style>=6)Pupil();
             for(side=0;side<2;side++)
             {
                 int sign=2*side-1;
                 Leg(sign);
                 Arm(sign);
             }
-            var mesh=new Mesh {name=$"Resident {style} · {(fine?"close":"street")}",hideFlags=HideFlags.DontSave};
+        }
+
+        Mesh SurfaceMesh(string label)
+        {
+            var mesh=new Mesh {name=label,hideFlags=HideFlags.DontSave};
             mesh.SetVertices(vertices);
             mesh.SetColors(colors);
             mesh.SetUVs(0,restUV);
             mesh.SetTriangles(triangles,0);
             mesh.RecalculateNormals();
+            return mesh;
+        }
+
+        public Mesh Create()
+        {
+            Tailor();
+            var mesh=SurfaceMesh($"Resident {outfit} · {(fine?"close":"street")}");
             // The rig writes skin matrices directly as local transforms.
             var bind=new Matrix4x4[(int)Joint.Count];
             for(int i=0;i<bind.Length;i++)bind[i]=Matrix4x4.identity;
             mesh.bindposes=bind;
             mesh.boneWeights=weights.ToArray();
             mesh.UploadMeshData(false);
+            return mesh;
+        }
+
+        // The avenue's instanced stride shader uses finish 24–31 for the
+        // moving limbs. Retain the clothes, proportions and school bags
+        // across the change of detail without retaining a distant skeleton.
+        public Mesh Silhouette()
+        {
+            Tailor();
+            for(int i=0;i<weights.Count;i++)
+            {
+                var w=weights[i];
+                var bone=(Joint)(w.weight0>=w.weight1?w.boneIndex0:w.boneIndex1);
+                var c=colors[i];
+                c.a=bone switch
+                {
+                    Joint.Arm or Joint.Forearm or Joint.Hand=>24,
+                    Joint.ArmL or Joint.ForearmL or Joint.HandL=>25,
+                    Joint.Thigh=>26,Joint.ThighL=>27,
+                    Joint.Shin=>28,Joint.ShinL=>29,
+                    Joint.Foot=>30,Joint.FootL=>31,
+                    _=>0
+                };
+                colors[i]=c;
+            }
+            var mesh=SurfaceMesh($"Walking {outfit}");
+            mesh.UploadMeshData(true);
             return mesh;
         }
 
@@ -117,6 +166,14 @@ namespace Frunze
 
         void Point(Vector3 p,int rgb,float shade,byte finish=255)
         {
+            if(style>=6 && (joint==Joint.Head || joint==Joint.Eyes || joint==Joint.Mouth))
+            {
+                // Grow the cranial case above the brow and soften the chin.
+                // Retain the child's neck pivot and every limb attachment.
+                p.x=12+(p.x-12)*(1.18f+.17f*SmoothStep(0,1,(p.y-1585)/81));
+                p.z*=style==6?1.36f:1.23f;
+                p.y=FaceHeight(style,p.y*.001f)*1000;
+            }
             if(finish==255)finish=Surface(rgb);
             vertices.Add(.001f*p);
             // Skinning moves the model, leaving the weave, vellus hair and
@@ -126,6 +183,31 @@ namespace Frunze
             colors.Add(new Color32((byte)Min(255,(rgb>>16)*shade),
                 (byte)Min(255,((rgb>>8)&255)*shade),(byte)Min(255,(rgb&255)*shade),finish));
             weights.Add(Weight(p.y));
+        }
+
+        public static float FaceHeight(int style,float y)
+        {
+            if(style<6)return y;
+            float top=Max(0,y-1.625f);
+            return 1.51f+(y-1.51f)*(style==6?1.25f:1.14f)+top*(style==6?.28f:.21f);
+        }
+
+        void Pupil()
+        {
+            joint=Joint.Head;
+            if(style==6)
+            {
+                Loft(0x376188,0,22,0,new(1663,14,124,98),new(1681,13,125,99),
+                    new(1732,10,101,84),new(1773,10,51,48),new(1776,10,18,18));
+                Oval(0x285677,121,1665,0,77,8,85,1,20);
+                Oval(Cream,130,1692,0,9,13,15);
+            }
+            else for(int s=-1;s<=1;s+=2)
+            {
+                Oval(hair,-61,1628,53*s,37,44,29);
+                Oval(0xd69450,-87,1627,66*s,19,24,17);
+                Oval(hair,-109,1602,73*s,24,54,23);
+            }
         }
 
         void Tri(int a,int b,int c){triangles.Add(a);triangles.Add(b);triangles.Add(c);}

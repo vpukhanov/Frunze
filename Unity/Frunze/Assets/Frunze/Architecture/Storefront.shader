@@ -71,6 +71,7 @@ Shader "Frunze/Storefront"
                 Light main=GetMainLight(shadow,i.positionWS,half4(1.,1.,1.,1.),true,false);
                 float vis=main.shadowAttenuation;
                 float3 solar=lerp(float3(.93,.991,1.05),float3(1.14,1.029,.91),_Warmth);
+                solar=EveningSun(solar);
                 float highlight=pow(saturate(dot(ray,sun)),386.);
                 view*=float3(.851,.945,1.02)+.14*(tint-.826);
                 view+=float3(.031,.043,.045)+solar*vis*highlight;
@@ -85,7 +86,7 @@ Shader "Frunze/Storefront"
                 view=lerp(view,float3(.64,.638,.61)*(.62+.32*vis),film);
                 view=lerp(view,lerp(gray(view).xxx,float3(.37,.46,.51),.47),frosted*.79);
                 float fog=1.-exp(-pow(max(0.,dist*_Haze),1.43));
-                view=lerp(view,float3(.724,.802,.858),saturate(.94*fog));
+                view=lerp(view,EveningFog(float3(.724,.802,.858)),saturate(.94*fog));
                 float a=saturate(reflectance+.057*lip+film*.58+frosted*.32);
                 return half4(FrunzeRadiance(view),a);
             }

@@ -65,6 +65,12 @@ The yellow bus is an original model. A [local two-door Volgabus](https://fotobus
 
 The [line 49 stop list](https://www.yargortrans.ru/config.php?rid=1095) provides the order of the stops and the two destinations. The [shelter evidence](tools/shelter_references.md) covers the steel frames, benches, yellow fascias and illuminated front panels. The game displays an estimate from the simulated vehicles. For a [trip in both directions](Unity/Transit.md#where-the-game-route-differs) within the district, the centre-bound Leskova stop now lies within about two metres of its map marker. The approach crosses the signalled junction. Windows and paint reflect renders of the district.
 
+## Courtyards, people and night
+
+The [courtyard evidence ledger](tools/courtyards/EVIDENCE.md) covers Ilyinskaya 30 and Frunze 49 к2, 51 and 53. It lists the sources for positions, paths and planting, including the portions hidden by apartment buildings or trees. The Blender kit uses original meshes for the slides, swings, rails, seats, bins, garden edging and planting. The construction, colour, wear and some equipment placements are estimates.
+
+The [street life guide](Unity/StreetLife.md) describes the pedestrian paths and the lighting model. The clock, occupants, journeys, boarding events, window use and light levels are simulated. The scene uses the modelled posts, entrances and shop signs as lighting anchors. It uses no live location or timetable service.
+
 ## Materials, type and sound
 
 [Poly Haven](https://polyhaven.com/license) provided CC0 surfaces and sky. The game uses resized, recompressed diffuse textures and the first eight corresponding OpenGL normal maps.
@@ -88,4 +94,3 @@ The window and foliage atlases, signage, material variation and geometry are gen
 * [Manrope](licenses/manrope.txt) and [IBM Plex Mono](licenses/plex.txt) use the SIL Open Font License.
 * The browser edition uses [Three.js](licenses/three.txt) under its MIT license. Its offline HTML contains these notices.
 * Unity projects and Players use Unity's own [Editor Software Terms](https://unity.com/legal/editor-terms-of-service/software).
-

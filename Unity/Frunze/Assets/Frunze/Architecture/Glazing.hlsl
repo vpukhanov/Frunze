@@ -10,6 +10,7 @@ float3 Neighbourhood(float3 p, int index, float3 ray, float distanceToEye)
 {
     float3 sky = SkyRadiance(ray);
     float3 floorLight = float3(.17,.19,.165) + .065*FNoise(p.xy*.17);
+    floorLight*=1.-_FrunzeNight*.749;
     float3 farView = lerp(floorLight, sky, smoothstep(-.045,.09,ray.z));
     float reach=_Detail<1.5?54.:170.;
     if (index<0 || distanceToEye>reach || abs(ray.z)>.87 || _Detail<.5) return farView;
@@ -50,6 +51,7 @@ float3 Neighbourhood(float3 p, int index, float3 ray, float distanceToEye)
     float coverage=1.-smoothstep(.8,1.04,abs(f.y));
     #endif
     float3 light = lerp(float3(.90,.98,1.03),float3(1.07,.934,.81),saturate(_Warmth-.48));
+    light*=lerp(float3(1.,1.,1.),float3(.189,.221,.302),_FrunzeNight);
     float3 through = view.rgb*light+(1.-view.a)*sky;
     // One distant green tree in the source view should not cast green
     // across a whole west-facing stack of windows.
@@ -147,8 +149,29 @@ float3 Glazing(float3 wp,float3 n,float3 eye,float2 tc,float3 tint,
     float weight=lerp(.38+.21*s,.84,fres);
     if(!residential)weight=.54+.31*fres;
     float3 transmitted=inside*lerp(.91,1.11,vis)*float3(.916,.951,.971);
+    if(_FrunzeNight>.001)
+    {
+        // A station and a room tile are constant on every point of a
+        // window, so occupants never change as the viewer moves or turns.
+        float household=FHash(cell+float2((float)station*5.13,13.7)+floor(tint.rg*255.+.5));
+        float on=Occupied(household);
+        float3 nocturnal=transmitted*float3(.18,.218,.306);
+        if(residential){
+            // Keep folds, blinds and existing room parallax. The upper wall
+            // catches indirect light, the sill remains slightly darker.
+            float3 cast=DomesticLight(household);
+            float ceiling=smoothstep(.39,.89,xy.y);
+            float lateral=1.-.313*abs(xy.x-.5);
+            float3 room=(.366+inside*1.36)*cast*(.894+.24*ceiling)*lateral;
+            nocturnal+=room*on;
+            weight=lerp(weight,.123+fres*.725,on);
+        } else {
+            nocturnal+=inside*float3(.927,.745,.525)*(.35+.68*on);
+        }
+        transmitted=lerp(transmitted,nocturnal,_FrunzeNight);
+    }
     float3 color=lerp(transmitted,view*float3(.896,.952,1.),weight);
-    color+=float3(.044,.05,.059);
+    color+=float3(.044,.05,.059)*(1.-.658*_FrunzeNight);
     color+=sunny*vis*.94*pow(saturate(dot(reflected,sun)),235.);
     if(residential && dist<22. && _Detail>1.5){
         // A little dust gathers along seals. Preserve areas of clean glass.

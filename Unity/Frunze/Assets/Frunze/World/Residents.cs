@@ -15,20 +15,30 @@ namespace Frunze
             public Vector2 home, goal, position, velocity, desired;
             public float scale, pace, yaw, cycle, motion, clock, look, wait, think, blocked, facing, direction, turn;
             public bool idle, toCorner;
+            public bool alternate;
+            public int Outfit=>model+(alternate?8:0);
             public Vector2? corner;
             public Walker partner;
             public Crosswalk crossing;
+            public ResidentRoutine routine;
+            public ResidentRig rig;
             public ResidentRig.Footing footing;
         }
 
         readonly List<Walker> paths=new();
+        readonly District district;
         readonly Pavement ground;
         readonly FootTraffic movement;
-        readonly StreetBatch[] distant=new StreetBatch[6];
-        const int Limit=12;
+        const int Outfits=14;
+        readonly StreetBatch[] distant=new StreetBatch[Outfits];
+        readonly Mesh[] silhouettes=new Mesh[Outfits-6];
+        readonly ResidentItems belongings=new();
+        readonly StreetBatch[] seats=new StreetBatch[Outfits];
+        readonly Mesh[] seatedMeshes=new Mesh[Outfits];
+        const int Limit=14;
         readonly Walker[] close=new Walker[Limit];
         readonly ResidentRig[] rigs=new ResidentRig[Limit];
-        readonly Mesh[,] wardrobe=new Mesh[6,2];
+        readonly Mesh[,] wardrobe=new Mesh[Outfits,2];
         static readonly float[] Sizes={1.024f,.954f,1.025f,.93f,1,.969f};
         int used;
         float elapsed;
@@ -127,6 +137,7 @@ namespace Frunze
 
         public Residents(District d)
         {
+            district=d;
             ground=d.Terrain;
             movement=new FootTraffic(d);
             for(int k=0;k<6;k++)distant[k]=new StreetBatch(d.street.Get("Walker"+k),true,true,28);
@@ -198,8 +209,9 @@ namespace Frunze
 
         internal void AtLights(Survey data,Traffic flow)
         {
-            if(data.crossings==null)return;
-            for(int i=0;i<data.crossings.Length;i++)
+            if(movement.schedule!=null)return;
+            movement.service=flow;
+            if(data.crossings!=null)for(int i=0;i<data.crossings.Length;i++)
             {
                 var p=data.crossings[i].p;
                 if(p.Length!=8)continue;
@@ -209,6 +221,7 @@ namespace Frunze
                 w.crossing=route;
                 w.pace=1.44f+.146f*Repeat(.671f*i+.03f,1);
             }
+            movement.schedule=new ResidentDay(district,movement,paths);
         }
 
         internal bool Near(Vector2 point,float radius)
@@ -234,13 +247,16 @@ namespace Frunze
         {
             foreach(var rig in rigs)rig?.Dispose();
             foreach(var mesh in wardrobe)if(mesh)Object.Destroy(mesh);
+            foreach(var mesh in seatedMeshes)if(mesh)Object.Destroy(mesh);
+            foreach(var mesh in silhouettes)if(mesh)Object.Destroy(mesh);
+            belongings.Dispose();
         }
 
         // Fixed-capacity nearest set. A metre of hysteresis prevents mesh
         // changes every frame when the camera idles near a detail threshold.
         void Select(Vector2 eye,float height,bool fine)
         {
-            int count=0,capacity=fine?Limit:6;
+            int count=0,capacity=fine?Limit:8;
             foreach(var w in paths)
             {
                 float distance=(w.position-eye).sqrMagnitude+height*height;
@@ -268,33 +284,67 @@ namespace Frunze
                 movement.Advance(paths,eye,height,dt);
             }
             if(playing)Select(eye,height,fine);
-            foreach(var model in distant)model.Clear();
+            foreach(var model in distant)model?.Clear();
+            foreach(var batch in seats)batch?.Clear();
+            belongings.Clear();
             int count=0,near=0;
             foreach(var w in paths)
             {
+                w.rig=null;
                 var p=w.position;
                 if((p-eye).sqrMagnitude>145*145)continue;
                 var pos=Survey.World(p,ground.Feet(p)+.002f);
+                var trip=w.routine;
+                bool bench=trip!=null && trip.Seated;
+                ResidentRig rig=null;
                 if(playing && w.detail>0)
                 {
                     int level=w.detail-1;
-                    var mesh=wardrobe[w.model,level]??=new ResidentMesh(w.model,level==1).Create();
-                    var rig=rigs[near++]??=new ResidentRig(ground,material);
+                    var mesh=wardrobe[w.Outfit,level]??=new ResidentMesh(w.Outfit,level==1).Create();
+                    rig=rigs[near++]??=new ResidentRig(ground,material);
+                    w.rig=rig;
                     float talk=w.speaker==0?0:SmoothStep(0,1,w.speaker*Sin(elapsed*.91f+.56f*Sin(elapsed*.63f)))*(1-w.motion);
                     float watch=w.idle && w.partner==null?
                         SmoothStep(0,1,1.9f-Abs(Repeat(w.clock,14)-7))*(1-w.motion):0;
+                    if(trip!=null){talk=trip.gesture;watch=trip.phone;}
                     rig.Show(mesh,w,pos,talk,watch);
+                    if(bench)rig.Bench(w,trip);
+                }
+                else if(playing && bench && trip.seat>.52f)
+                {
+                    int id=w.Outfit;
+                    if(seats[id]==null)
+                    {
+                        var m=seatedMeshes[id]=new ResidentMesh(id,false).Seated(false);
+                        seats[id]=new StreetBatch(m,true,false,4);
+                    }
+                    var hip=ResidentRig.BenchHip(ground,w,trip);
+                    var mat=Matrix4x4.TRS(hip,Quaternion.Euler(0,trip.Goal.yaw,0),Vector3.one*w.scale);
+                    seats[id].Add(mat,Vector4.one);
                 }
                 else
                 {
                     var mat=Matrix4x4.TRS(pos,Quaternion.Euler(0,w.yaw,0),Vector3.one*w.scale);
-                    distant[w.model].Add(mat,Vector4.one,new Vector4(2*PI*(w.cycle+.25f),w.motion,0,0));
+                    int id=playing?w.Outfit:w.model;
+                    if(!playing && id>=6)id=id==6?2:1;
+                    if(distant[id]==null)
+                    {
+                        var mesh=silhouettes[id-6]=new ResidentMesh(id,false).Silhouette();
+                        distant[id]=new StreetBatch(mesh,true,true,8);
+                    }
+                    distant[id].Add(mat,Vector4.one,new Vector4(2*PI*(w.cycle+.25f),w.motion,0,0));
                 }
+                if(playing && trip!=null)belongings.Draw(w,rig,pos);
                 count++;
             }
             while(used>near)rigs[--used].Hide();
             used=near;
-            foreach(var model in distant)model.Submit(material);
+            if(playing)foreach(var w in paths)
+                if(w.rig!=null && w.routine!=null && w.routine.hand>0 && w.routine.companion.rig!=null)
+                    w.rig.Join(w,w.routine.companion);
+            foreach(var model in distant)model?.Submit(material);
+            foreach(var batch in seats)batch?.Submit(material);
+            belongings.Submit(material);
             return count;
         }
     }

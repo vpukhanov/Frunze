@@ -3,6 +3,7 @@
 #ifndef FRUNZE_DISTRICT_LIT_INCLUDED
 #define FRUNZE_DISTRICT_LIT_INCLUDED
 #include "Atmosphere.hlsl"
+#include "StreetLighting.hlsl"
 TEXTURE2D_ARRAY(_Layers); SAMPLER(sampler_Layers);
 TEXTURE2D_ARRAY(_Grain); SAMPLER(sampler_Grain);
 TEXTURE2D(_Field); SAMPLER(sampler_Field);
@@ -49,7 +50,7 @@ float3 bounce(float3 wp,float3 eye,float3 n) {
     float3 r=reflect(-eye,n);
     float3 b=SkyRadiance(r);
     float tree=clamp(FNoise(float2(atan2(r.y,r.x)*18.,wp.z*.52))*.36-.125,0.,.2);
-    return lerp(float3(.155,.184,.172)+.086*FNoise(wp.xy*.21),b,smoothstep(tree-.12,tree+.11,r.z));
+    return lerp((float3(.155,.184,.172)+.086*FNoise(wp.xy*.21))*(1.-.735*_FrunzeNight),b,smoothstep(tree-.12,tree+.11,r.z));
 }
 #include "ResidentSurface.hlsl"
 half4 DistrictColor(Interpolator i) : SV_Target {
@@ -77,6 +78,7 @@ half4 DistrictColor(Interpolator i) : SV_Target {
     float occlude=lerp(1.,fieldInfo.r,1.-smoothstep(.04,4.5,localZ));
     float shine=0.,reflection=0.;
     float emission=0.;
+    float3 litWindows=0.;
     float bump=(1.-smoothstep(17.,64.,dist))*step(1.5,_Detail);
     if(kind==10){
         float4 leaf=SAMPLE_TEXTURE2D(_Branches,sampler_Branches,tc);
@@ -280,6 +282,10 @@ half4 DistrictColor(Interpolator i) : SV_Target {
         float cover=pane.x*pane.y;
         float farWindow=smoothstep(.22,.88,max(spread.x,spread.y)*2.);
         c=lerp(c,lerp(glass,float3(.313,.356,.394),farWindow),lerp(cover,.293,farWindow));
+        if(_FrunzeClock.x>.001){
+            float lit=lerp(cover*Occupied(glitter),.293*_FrunzeClock.x*_FrunzeClock.z,farWindow);
+            litWindows=DomesticLight(glitter)*lit*.679;
+        }
         c*=.88+.12*smoothstep(.0,2.2,localZ);
     }else if(kind==8||kind==15){
         float bark=gray(surface(7,tc*float2(1.83,.51)));
@@ -300,6 +306,11 @@ half4 DistrictColor(Interpolator i) : SV_Target {
         float ao=smoothstep(.01,.135,min(min(frame.x,frame.y),min(1.-frame.x,1.-frame.y)));
         c*=.78+.22*ao;
         shine=.13;reflection=(1.-smoothstep(.43,.72,gray(c)))*.362;
+        if(_FrunzeClock.x>.001){
+            float chosen=FHash(floor(tc*8.)+33.74);
+            float pane=1.-smoothstep(.38,.786,gray(c));
+            litWindows=DomesticLight(chosen)*Occupied(chosen)*pane*ao*(.481+gray(c)*1.22);
+        }
     }else if(kind==13||kind==21){
         shine=.44;reflection=.145;
     }else if(kind==14){
@@ -345,17 +356,22 @@ half4 DistrictColor(Interpolator i) : SV_Target {
     float3 sunny=lerp(float3(.935,.994,1.04),float3(1.116,1.014,.857),_Warmth);
     float3 light=skylight*occlude+sunny*(sqrt(diffuse)*.592*vis)*lerp(.76,1.,occlude);
     if(kind==10)light+=float3(.17,.13,.022)*pow(max(0.,dot(-eye,sun)),3.)*vis;
+    light=NightLevel(wp,localZ,n,light,occlude,vis,sun);
+    sunny=EveningSun(sunny);
+    if(kind==11)light+=.21*_FrunzeClock.x;
     c*=lerp(light,float3(1.02,1.02,1.02),emission);
+    if(kind==16)c*=1.+.69*_FrunzeClock.x;
     if(shine>0.){
             float fres=pow(1.-clamp(dot(n,eye),0.,1.),3.);
             if(reflection>0.)c=lerp(c,bounce(wp,eye,n)*float3(.81,.864,.949),reflection*(.55+fres*.73));
             c+=shine*sunny*vis*pow(max(0.,dot(n,normalize(sun+eye))),kind==1?16.:68.);
     }
-    c=(c-.33)*1.075+.33;
+    c+=litWindows;
+    c+=(c-.33)*lerp(.075,.018,_FrunzeNight);
     float distanceFog=1.-exp(-pow(max(0.,dist*_Haze),1.43));
     float forward=pow(max(dot(-eye,sun),0.),4.);
     float3 fog=lerp(float3(.724,.802,.858),float3(1.,.904,.727),forward*.94);
-    c=lerp(c,fog,clamp(distanceFog*(.94+.28*forward),0.,1.));
+    c=lerp(c,EveningFog(fog),clamp(distanceFog*(.94+.28*forward),0.,1.));
     c+=sunny*pow(max(.0,dot(-eye,sun)),12.)*.085*_Warmth;
     UNITY_BRANCH if(radial>810.)c=lerp(c,SkyRadiance(-eye),smoothstep(810.,961.,radial));
     return half4(FrunzeRadiance(c),1.);

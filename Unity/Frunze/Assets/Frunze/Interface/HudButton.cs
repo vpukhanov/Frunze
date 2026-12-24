@@ -7,7 +7,7 @@ namespace Frunze
 {
     public enum Command { Begin,Back,Menu,Welcome,Restart,Map,Compare,Controls,Settings,Jetpack,
         Clean,Audio,FullScreen,Place,SelectView,Travel,Route,Clear,Panorama,View,OpenCurrent,
-        Previous,Next,CloseView,Light,Quality,Traffic,People,Motion,Touch,Mini,Quit,Nothing,FindCar,UseVehicle,Horn,Buildings,Transit,Language }
+        Previous,Next,CloseView,Light,Quality,Traffic,People,Motion,Touch,Mini,Quit,Nothing,FindCar,UseVehicle,Horn,Buildings,Transit,Language,Clock,Cycle,MapGroup }
 
     [RequireComponent(typeof(Button))]
     public sealed class HudButton : MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,IPointerDownHandler,IPointerUpHandler
